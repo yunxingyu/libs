@@ -1,0 +1,310 @@
+
+#pragma once
+
+/**
+ * @brief 添加事件按照"EVENT_ID,  // 注释”格式，不要在注释中写入以“EV_”开头的字符串
+ */
+
+typedef enum {
+    EV_NULL = 0,                               // 空白事件
+
+    // ================================ INFO EVENTS ===========================================
+    EV_INFO_EVENT_START = 1000,
+    EV_BROADCAST,                              // 广播事件
+    EV_POWR_ON,                                // 上电开机
+    EV_USER_SHUTDOWN,                          // 用户关机
+    EV_SYSTEM_SHUTDOWN,                        // 系统主动关机
+    EV_LOW_BAT_POWEROFF,                       // 电量过低，自动关机
+    EV_EXIT_DORMANT,                           // 机器休眠唤醒
+    EV_IDLE_TIMEOUT_10MIN,                     // 待机超时10分钟
+    EV_SLEEP_TIMEOUT_1HOUR,                    // 睡眠超时1小时
+    EV_PAUSE_TIMEOUT_10MIN,                    // 暂停超时10分钟
+    EV_FACTORY_RESET_START,                    // 开始恢复出厂设置
+    EV_FACTORY_RESET_SUCCESS,                  // 恢复出厂设置成功
+    EV_FACTORY_RESET_FAIL,                     // 恢复出厂设置失败
+    EV_REBOOT,                                 // 重启设备
+    EV_FIND_ROBOT,                             // 查找机器人
+    EV_ENTER_SILENT_MODE,                      // 进入勿扰模式
+    EV_EXIT_SILENT_MODE,                       // 退出勿扰模式
+    EV_FACTORYTEST,                            // 工厂测试
+    EV_FACTORY_ENTER,                          // 进入工厂模式
+    EV_FACTORY_EXIT,                           // 退出工厂模式
+    EV_FACTORY_SN,                             // 工厂模式写SN
+    EV_NETWORK_CONNECTED,                      // 上位机已连接
+    EV_NETWORK_DISCONNECTED,                   // 上位机已断开
+    EV_LOG,                                    // 日志消息
+    EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
+    EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
+    EV_SHORT_ROCEVER,                          // 短抬起恢复
+    EV_LIFT_UP,                                // 工作中抱起设备或抱起状态下启动
+    
+    // iot
+    EV_WIFI_CONFIG_RESET,                      // 重置WiFi
+    EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
+    EV_WIFI_STA_CONNECTING,                    // WIFI 连接路由器中
+    EV_WIFI_STA_CONNECTED_FAIL,                // WIFI 连接路由器失败
+    EV_WIFI_STA_DISCONNECTED,                  // WIFI 路由器连接断开
+    EV_WIFI_AP_CREATE_SUCCESS,                 // WIFI AP设置成功
+    EV_WIFI_CONFIG_SUCCESS,                    // 配网成功
+    EV_WIFI_CONFIG_BEGIN,                      // 配网时APP给机器下发参数
+    EV_BT_CONNECTED,                           // 蓝牙已连接
+    EV_BT_CONNECTING,                          // 蓝牙连接中
+    EV_BT_DISCONNECTED,                        // 蓝牙已断开
+    EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
+    EV_BT_USER_ID,                             // 蓝牙用户ID
+    EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
+
+    // battery
+    EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
+    EV_BATTERY_FULL,                           // 电池充满
+    EV_BATTERY_MORE_80P,                       // 电池电量大于80%
+    EV_BATTERY_LESS_10P,                       // 电池电量小于10%
+    EV_BATTERY_LESS_3P,                        // 电池电量小于3%
+
+    // ui
+    EV_ENTER_PIN,                              // 输入PIN码
+    EV_PIN_RESET,                              // 重置PIN码
+    EV_PIN_RESET_FAIR,                         // 重置PIN码失败
+    EV_DISPLAY_OFF,                            // 面板灯关闭
+    EV_DISPLAY_ON,                             // 面板灯开启
+    EV_HOME_KEY_PRESS,                         // HOME键按下
+    EV_MOW_KEY_PRESS,                          // MOW键按下
+    EV_STOP_KEY_PRESS,                         // STOP键按下
+    EV_ONOFF_KEY_PRESS,                        // ON/OFF键按下
+    EV_ONOFF_KEY_LONG_PRESS,                   // ON/OFF键长按
+    EV_HOME_MOW_KEY_LONG_PRESS,                // HOME与MOW键同时长按
+    EV_HOME_ONOFF_KEY_PRESS,                   // HOME+ONOFF键按下
+    EV_MOW_ONOFF_KEY_PRESS,                    // MOW+ONOFF键按下
+    EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
+    EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
+    EV_UI_SCREEN_CTL,                          // 驱动数码管显示
+    
+    // carrier
+    EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
+    EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
+    EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
+    EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
+    EV_RAIN,                                   // 感应到开始下雨
+    EV_RAIN_END,                               // 感应到雨停了
+
+    // data_update
+    EV_MODS_DATA_UPLOAD,                       // 上传mod数据
+    EV_MAP_DATA_UPLOAD,                        // 上传地图数据
+    EV_PATH_DATA_UPLOAD,                       // 上传路径数据
+    EV_POSE3D_DATA_UPLOAD,                     // 上传姿态数据
+    EV_HOST_CTRL_MOD,                          // 主机下发控制MOD
+    EV_CLOCK_UPDATA,                           // 时钟显示更新
+    EV_LOCATION_POSE_UPDATA,                   // 位置信息更新
+    EV_LOCATION_PATH_UPDATA,                   // 路径信息更新
+    EV_MS_UPDATA,                              // 主机状态更新
+    EV_MAP_IOT_UPLOAD,                         // 地图数据IOT更新
+    EV_BASE_INFO_UPLOAD,                       // 基站数据更新消息
+    EV_LINE_LIDAR_DATA_UPLOAD,                 // 线激光数据更新
+    EV_BREAKPOINT_POS_DATA_UPLOAD,             // 断点数据更新（断点坐标）
+    EV_SEND_ERRORSTR,                          // 发送错误码字符串
+    EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
+
+    // info event end
+    EV_INFO_EVENT_END,    
+    // ================================ TASKS EVENTS ===========================================
+    // mow_task
+    EV_TASK_EVENT_START = 2000,
+    EV_MOW_START,                              // 开始割草
+    EV_MOW_PAUSED,                             // 暂停割草
+    EV_MOW_RESUME,                             // 继续割草
+    EV_MOW_END,                                // 结束割草
+    EV_MOW_FINISH,                             // 割草完成
+    EV_POINT_MOW_START,                        // 开始定点割草
+    EV_AREA_MOW_START,                         // 开始区域割草
+    EV_SCHEDULE_MOW_START,                     // 开始预约全局割草
+    EV_SCHEDULE_AREA_MOW_START,                // 开始预约区域割草
+    EV_CHARGE_OK_RESUME_MOW,                   // 充电时断点续割
+    EV_LOW_BATTERY_FIND_CHARGER,               // 割草中电量不足
+    EV_TOO_LOW_BATTERY_TO_MOW,                 // 低电无法割草
+    EV_MOW_CANNOT_ARRIVE,                      // 割草区域无法到达
+    EV_START_FORM_FORBID_AREA,                 // 从禁区启动割草
+    EV_START_FROM_MAGNETIC_WALL,               // 从硬件虚拟墙启动割草
+    EV_START_WITHOUTGUIDE,                     // 未在桩上或边界线上启动割草
+    EV_RAIN_END_RESUME_MOW,                    // 雨停继续割草
+
+    // charge_task
+    EV_CHARGING,                               // 上桩完成并开始充电
+    EV_BACK_TO_CHARGER_START,                  // 开始回充
+    EV_BACK_TO_CHARGER_PAUSED,                 // 暂停回充
+    EV_BACK_TO_CHARGER_RESUME,                 // 继续回充
+    EV_BACK_TO_CHARGER_FAIL,                   // 回充失败
+    EV_BACK_TO_CHARGER_END,                    // 结束回充
+    EV_TRY_POWEROFF_ON_CHARGER,                // 充电中关机
+    EV_CHARGER_LOCATION,                       // 在充电桩上摆好位姿
+
+    // update_task
+    EV_OTA_FIRMWARE_START,                     // 开始OTA固件升级
+    EV_OTA_FIRMWARE_UPGRADING,                 // OTA固件升级中
+    EV_OTA_CMDBACK_DATA_UPLOAD,                // OTA命令回复更新
+    EV_FIRMWARE_UPGRADE_START,                 // 开始升级固件
+    EV_FIRMWARE_UPGRADE_DONE,                  // 固件升级完成
+    EV_FIRMWARE_UPGRADE_FAIL,                  // 固件升级失败
+    EV_FIRMWARE_UPGRADE_DOWNLOAD_SUCCESS,      // 固件下载成功
+    EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,         // 固件下载失败
+    EV_FIRMWARE_UPGRADE_NO_CONDITION,          // 不满足升级条件
+    EV_FIRMWARE_UPGRADE_OPT,                   // 升级中进行其他操作
+    EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘MCU固件
+    EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级传感器板MCU固件
+    EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
+
+    // remote_task
+    EV_REMOTE_CTRL_START,                      // 开始遥控
+    EV_REMOTE_CTRL_STOP,                       // 退出遥控
+
+    EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
+
+    // task event end
+    EV_TASK_EVENT_END,
+    // ================================ PERCEPTION EVENTS =======================================
+    EV_PERCEP_MAP_EVENT_START = 3000,
+    //感知地图
+    EV_PERCEP_MAP_NO_MAP_INIT,                 // 无地图初始化
+    EV_PERCEP_MAP_NO_MAP_INIT_SUCCESSS,        // 初始化完成
+    EV_PERCEP_MAP_STOP,                        // 地图停止更新
+    EV_PERCEP_MAP_WORK,                        // 地图开始更新
+    EV_PERCEP_MAP_SAVE_MAP,                    // 保存地图（）
+    EV_PERCEP_MAP_SAVE_SUCCESS,                // 保存地图成功
+    EV_PERCEP_MAP_SAVE_FAIL,                   // 保存地图失败
+    EV_PERCEP_MAP_DELETE_MAP,                  // 删除地图
+    EV_PERCEP_MAP_DELETE_MAP_SUCCESS,          // 删除地图成功
+    EV_PERCEP_MAP_TRANFORM_MAP,                // 摆正地图
+    EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
+    EV_PERCEP_MAP_EVENT_END,
+    // ================================ NAVIGATOR EVENTS =======================================
+    EV_NAVI_EVENT_START = 4000,
+    //规控
+    EV_NAVI_CONTROL,                           // 规控控制
+    EV_NAVI_FORBID_AREA_UPDATE,                // 更新禁止区域
+    EV_CHECK_CAN_START_MOW,                    // 检测是否能开启割草
+    EV_NAVI_BACK_TO_CHARGER_SUCCESS,           // 回充成功
+    EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充失败
+    EV_RESET_NAVI_MAP,                         // 重置规控的地图
+    EV_NAVI_MOW_DONE,                          // 割草完成
+    EV_NAVI_STEP_DONE,                         // 步进完成
+    EV_NAVI_TARGET_SUCCESS,                    // 到点成功
+    EV_NAVI_MOW_CANNOT_ARRIVE,                 // 割草区域无法到达
+    EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
+    EV_RESET_MAP,                              // 重置地图与面积
+    //TODO,可能弃用
+    EV_NAVI_BUILD_MAP,                          
+    EV_NAVI_BUILD_MAP_RESUME,                 
+    EV_NAVI_BUILD_MAP_END,
+
+    // navigator event end
+    EV_NAVI_EVENT_END,
+    // ================================ VSLAM EVENTS =======================================
+    EV_VSLAM_EVENT_START = 5000,
+    // 双目vio：local_pose_provider
+    EVENT_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
+    EVENT_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
+    EVENT_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
+    EVENT_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
+    EVENT_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    // 鱼眼vo：global_pose_provider
+    EVENT_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
+    EVENT_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
+    EVENT_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
+    EVENT_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
+    EVENT_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EVENT_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
+    EVENT_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
+    EVENT_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
+    EVENT_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
+
+    // vslam event end
+    EV_VSLAM_EVENT_END,
+    // ================================ ERROR EVENTS ===========================================
+    EV_ERROR_EVENT_START = 6000,
+    EV_PIN_ERROR,                              // PIN码输入错误
+    EV_WIFI_CONFIG_PASSWD_ERROR,               // 配网密码错误
+    EV_WIFI_CONFIG_ERROR,                      // 配网失败
+    EV_WIFI_LINK_ERROR,                        // wifi连接错误
+    EV_BT_LINK_ERROR,                          // 蓝牙连接错误
+    EV_ERROR_LINE_SENSOR,                      // 线激光传感器异常
+    EV_ERROR_COLLISION_STUCK,                  // 碰撞传感器卡住
+    EV_ERROR_IMU_BIAS,                         // IMU偏置错误
+    EV_ERROR_IMU_DATA,                         // IMU数据错误
+    EV_ERROR_PHYSICAL_TRAPPED,                 // 机器被困
+    EV_ERROR_PHYSICAL_TURNOVER,                // 设备翻车
+    EV_LOCALIZATION_ERROR,                     // 定位错误
+    EV_ERROR_KIT_LEFT_WHEEL_ERR,               // 左轮开路或短路
+    EV_ERROR_KIT_RIGHT_WHEEL_ERR,              // 右轮开路或短路
+    EV_ERROR_LEFT_WHEEL_STUCK,                 // 左轮卡住
+    EV_ERROR_RIGHT_WHEEL_STUCK,                // 右轮卡住
+    EV_ERROR_WHEELMOTOR_STALL,                 // 行走轮电机堵转保护
+    EV_ERROR_WHEELMOTOR_OVERSPEED,             // 行走轮电机超速保护
+    EV_ERROR_WHEELMOTOR_CALIBRATION,           // 行走轮电机校准错误
+    EV_ERROR_WHEELMOTOR_CALIBRATION_CORRUPTED, // 行走轮电机校准损坏
+    EV_ERROR_WHEELMOTOR_CONMUNICATION,         // 行走轮电机通信错误
+    EV_ERROR_WHEELMOTOR_OVERTEMP,              // 行走轮电机温度过高
+    EV_ERROR_LIFT_MOTOR_STUCK,                 // 升降电机卡住
+    EV_ERROR_LIFT_MOTOR_STALL,                 // 升降电机电机堵转保护
+    EV_ERROR_LIFT_MOTOR_OVERCURRENT,           // 升降电机过流保护
+    EV_ERROR_KIT_LIFT_MOTOR_ERR,               // 升降电机开路或短路
+    EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
+    EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
+    EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
+    EV_ERROR_CUT_MOTOR_OVERVOLTAGE,            // 刀盘电机过压保护
+    EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,           // 刀盘电机欠压保护
+    EV_ERROR_CUT_MOTOR_OVERCURRENT,            // 刀盘电机过流保护
+    EV_ERROR_CUT_MOTOR_STALL,                  // 刀盘电机堵转保护
+    EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
+    EV_ERROR_BATTERY_OVERVOLTAGE,              // 电池过压保护
+    EV_ERROR_BATTERY_UNDERVOLTAGE,             // 电池欠压保护
+    EV_ERROR_BATTERY_OVERCURRENT,              // 电池过流
+    EV_ERROR_BATTERY_CHARGING,                 // 电池充电保护
+    EV_ERROR_BATTERY_OVERTEMP,                 // 电池温度过高
+    EV_ERROR_BATTERY_UNDERTEMP,                // 电池温度过低
+    EV_ERROR_DOCK_CONMUNICATION,               // 充电桩通信错误
+    EV_ERROR_DOCK_WIRE,                        // 充电桩导线错误
+    EV_ERROR_DOCK_OVERCV,                      // 充电桩过流或过压保护
+    EV_ERROR_SAFETY,                           // 功能安全
+    EV_ERROR_GROUND_APPGET,                    // 接地错误，由算法端获取
+    EV_ERROR_GROUND_BASEGET,                   // 接地错误，由基站获取
+    EV_ERROR_CLEARCODE,                        // 错误码清除
+    EV_ERROR_OUTOFBOUNDS,                      // 超出工作区域事件
+    EV_ERROR_SENSOR_LIFT,                      // 抬起传感器异常
+    EV_ERROR_SENSOR_WIREPOS,                   // 定位传感器异常
+    EV_ERROR_LMOTOR_OVERVOLTAGE,               // 左轮电机过压
+    EV_ERROR_LMOTOR_LACKVOLTAGE,               // 左轮电机欠压
+    EV_ERROR_LMOTOR_OVERCURRENT,               // 左轮电机过流
+    EV_ERROR_LMOTOR_STALL,                     // 左轮电机堵转
+    EV_ERROR_LMOTOR_PHASEOUT,                  // 左轮电机断相
+    EV_ERROR_LMOTOR_SHORTPHASE,                // 左轮电机短相
+    EV_ERROR_LMOTOR_OVERVLOAD,                 // 左轮电机过载
+    EV_ERROR_LMOTOR_BASEVOLTAGE,               // 左轮电机基准电压异常
+    EV_ERROR_LMOTOR_HALL,                      // 左轮电机霍尔异常
+    EV_ERROR_LMOTOR_TEMP,                      // 左轮电机温度异常
+    EV_ERROR_RMOTOR_OVERVOLTAGE,               // 右轮电机过压
+    EV_ERROR_RMOTOR_LACKVOLTAGE,               // 右轮电机欠压
+    EV_ERROR_RMOTOR_OVERCURRENT,               // 右轮电机过流
+    EV_ERROR_RMOTOR_STALL,                     // 右轮电机堵转
+    EV_ERROR_RMOTOR_PHASEOUT,                  // 右轮电机断相
+    EV_ERROR_RMOTOR_SHORTPHASE,                // 右轮电机短相
+    EV_ERROR_RMOTOR_OVERVLOAD,                 // 右轮电机过载
+    EV_ERROR_RMOTOR_BASEVOLTAGE,               // 右轮电机基准电压异常
+    EV_ERROR_RMOTOR_HALL,                      // 右轮电机霍尔异常
+    EV_ERROR_RMOTOR_TEMP,                      // 右轮电机温度异常
+    EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
+    EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
+    EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
+
+    // error event end
+    EV_ERROR_EVENT_END,
+
+    // max event id
+    EV_MAX
+} EventEnum;
+
+#define EV_CNT_INFO (EV_INFO_EVENT_END - EV_INFO_EVENT_START)
+#define EV_CNT_TASK (EV_TASK_EVENT_END - EV_TASK_EVENT_START)
+#define EV_CNT_NAVIGATOR (EV_NAVI_EVENT_END - EV_NAVI_EVENT_START)
+#define EV_CNT_VSLAM (EV_VSLAM_EVENT_END - EV_VSLAM_EVENT_START)
+#define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
+
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR)

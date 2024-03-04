@@ -1,0 +1,295 @@
+#include "system_utils.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include <sys/syscall.h>
+#include <sys/sysinfo.h>
+#include <net/if.h>
+#include <arpa/inet.h>
+
+#include <linux/wireless.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+#include <sched.h>
+#include <fcntl.h>
+#include "ld_log.h"
+#include "system_utils.h"
+#include "default_config.h"
+#include "rsaencdec.h"
+#include "md5.h"
+#include "base64.h"
+#include <fstream>
+
+
+size_t SystemUtils::GetSelfProcessPath(char* processdir, char* processname, size_t len) {
+    char* path_end;
+    if (readlink("/proc/self/exe", processdir, len) <= 0)
+        return -1;
+    path_end = strrchr(processdir, '/');
+    if (path_end == NULL)
+        return -1;
+    ++path_end;
+    strcpy(processname, path_end);
+    return (size_t)(path_end - processdir);
+}
+
+size_t SystemUtils::GetSelfProcessName(char* name, size_t len) {
+    char path[1024];
+    memset(path, 0, sizeof(path));
+    if (readlink("/proc/self/exe", path, sizeof(path) - 1) <= 0) {
+        return 0;
+    }
+
+    char* p_name = strrchr(path, '/');
+    //合法性判断
+    if (p_name != NULL && path + strlen(path) > p_name + 2) {
+        //判断提供的空间是否足够
+        if (strlen(p_name + 1) > len) {
+            return 0;
+        } else {
+            strcpy(name, p_name + 1);
+            return strlen(name);
+        }
+    } else {
+        return 0;
+    }
+}
+
+uint32_t SystemUtils::GetTid() {
+    return (uint32_t)syscall(SYS_gettid);
+}
+
+uint32_t SystemUtils::GetPid() {
+    return (uint32_t)syscall(SYS_getpid);
+}
+
+bool SystemUtils::AttachCPU(int cpu_id)
+{
+    // 获取当前在线的CPU数量
+    int cpu_num = get_nprocs();
+    cpu_set_t mask;
+
+    if (cpu_id == 0 || cpu_id > cpu_num) {
+        LOGE("cpu_id:%d illegal, cpu_num:%d", cpu_id, cpu_num);
+        return false;
+    }
+
+    // 设置当前进程的CPU Affinity
+    CPU_ZERO(&mask);
+    CPU_SET(cpu_id, &mask);
+    if (sched_setaffinity(0, sizeof(mask), &mask) == -1) {
+        LOGE("Could not set cpu:%d affinity", cpu_id);
+        return false;
+    }
+
+    // 检查当前进程的CPU Affinity
+    cpu_set_t affinity;
+    CPU_ZERO(&affinity);
+    if (sched_getaffinity(0, sizeof(affinity), &affinity) == -1) {
+        LOGE("Could not get Process affinity");
+        return false;
+    }
+    for (int i = 0; i < cpu_num; i++) {
+        //判断线程与哪个CPU有亲和力
+        if (CPU_ISSET(i, &affinity) && (i == cpu_id)) {
+            LOGI("Set Process affinity to cpu:%d success!", cpu_id);
+            return true;
+        }
+    }
+    return false;
+}
+
+unsigned long SystemUtils::GetCpuTotalOccupy(SystemUtils::SysCpuInfo &cpu_info)
+{
+    char buff[1024] = {0};
+    FILE *fd = fopen("/proc/stat", "r");
+    if (nullptr == fd) return 0;
+        
+    if(fgets(buff, sizeof(buff), fd) != NULL){
+        char name[64] = {0};
+        sscanf(buff, "%s %u %u %u %u %u %u %u", name, &cpu_info.usr, &cpu_info.nic, &cpu_info.sys,
+            &cpu_info.idle, &cpu_info.io, &cpu_info.irq, &cpu_info.sirq);
+    }
+    fclose(fd);
+    return cpu_info.usr + cpu_info.nic + cpu_info.sys + cpu_info.idle;
+}
+
+bool SystemUtils::GetMac(char* mac, const char* if_name, uint32_t len)
+{
+    int32_t ret = -1;
+    ifreq m_ifreq;
+    int32_t sock = 0;
+
+    sock = socket(AF_INET, SOCK_STREAM, 0);
+    if (sock < 0) {
+        return false;
+    }
+
+    strcpy(m_ifreq.ifr_name, if_name);
+
+    ret = ioctl(sock, SIOCGIFHWADDR, &m_ifreq);
+    if (ret < 0) {
+        close(sock);
+        return false;;
+    }
+    
+    snprintf((char*)mac, len, "%02X%02X%02X%02X%02X%02X", 
+        (uint8_t)m_ifreq.ifr_hwaddr.sa_data[0],
+        (uint8_t)m_ifreq.ifr_hwaddr.sa_data[1],
+        (uint8_t)m_ifreq.ifr_hwaddr.sa_data[2],
+        (uint8_t)m_ifreq.ifr_hwaddr.sa_data[3],
+        (uint8_t)m_ifreq.ifr_hwaddr.sa_data[4],
+        (uint8_t)m_ifreq.ifr_hwaddr.sa_data[5]);
+
+    close(sock);
+    return true;
+}
+
+bool SystemUtils::GetIp(char* ip, const char* if_name, uint32_t len)
+{
+    int32_t ret = -1;
+    ifreq m_ifreq;
+    int32_t sock = 0;
+
+    sock = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (sock < 0) {
+        return false;
+    }
+
+    strcpy(m_ifreq.ifr_name, if_name);
+
+    ret = ioctl(sock, SIOCGIFADDR, &m_ifreq);
+    if (ret < 0) {
+        close(sock);
+        return false;;
+    }
+
+    snprintf((char*)ip, len, "%s", inet_ntoa(((sockaddr_in*)&(m_ifreq.ifr_addr))->sin_addr));
+
+    close(sock);
+    return true;
+}
+
+int32_t SystemUtils::GetWifiRssi(const char* if_name)
+{
+    int32_t ret = -1;
+    ifreq m_ifreq;
+    int32_t sock = 0;
+
+    sock = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (sock < 0) {
+        return -1;
+    }
+
+    strcpy(m_ifreq.ifr_name, if_name);
+
+    ret = ioctl(sock, SIOCGIWAP, &m_ifreq);
+    if (ret < 0) {
+        close(sock);
+        return -1;;
+    }
+
+    close(sock);
+    return m_ifreq.ifr_qlen;
+}
+
+bool SystemUtils::CheckAppSingleton(const char* lock_file) {
+    int fd = -1;
+    pid_t pid;
+    char buf[128];
+    struct flock lock;
+    fd = open(lock_file, O_RDWR | O_CREAT, 0666);
+    if(fd < 0) {
+        return false;
+    }
+    bzero(&lock, sizeof(lock));
+    if(fcntl(fd, F_GETLK, &lock) < 0) {
+        return false;
+    }
+
+    lock.l_type = F_WRLCK;
+    lock.l_whence = SEEK_SET;
+    if(fcntl(fd, F_SETLK, &lock) < 0) {
+        return false;
+    }
+
+    pid = getpid();
+    int len = snprintf(buf, 32, "%d\n", (int)pid);
+    EXPECTTRUE(len > 0);
+    len = write(fd, buf, len);
+    EXPECTTRUE(len > 0);
+
+    return true;
+}
+
+#define MASK_PUB_KEY "-----BEGIN PUBLIC KEY-----\n\
+MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCzowIPfoHhSZSxKmWiB8EW2Knv\n\
+3ba9+YQxVAEcIxvsxX0ZuNu9SyZ1sXdXy3SN/y7ye5RbDcHbLYtUZAX9havG3p5G\n\
+wznLhPmqKZyjIj4qr6ESNLT8/uQ+LNHV0XD99qh5A17HNsrek5cCioaDKVcHj8wG\n\
+A7/PRCkAamfXD4Tp3QIDAQAB\n\
+-----END PUBLIC KEY-----\n"
+bool SystemUtils::CheckMaskId() {
+#ifdef NATIVE_BUILD
+    return true;
+#else
+    //get cpuid from file
+    std::ifstream fin;
+    fin.open(MARK_DATA_FILE, std::ios_base::in | std::ios_base::binary);
+    if (fin.fail()) {
+        //return true;//debug
+        return false;
+    }
+    int fileSize = 0;
+    fin.seekg(0, std::ios_base::end);
+    fileSize = fin.tellg();
+    ++fileSize;
+    fin.seekg(0, std::ios_base::beg);
+
+    char *encCpuId = new char[fileSize];
+    memset(encCpuId, 0, fileSize);
+    fin.read(encCpuId, fileSize);
+    fin.close();
+
+    //base64 decode
+    uint8_t* base64DecCpuId = NULL;
+    int decLen = base64Decode((char *)encCpuId, strlen(encCpuId), (unsigned char **)&base64DecCpuId);
+
+    uint8_t *decCpuId = new uint8_t[fileSize]();
+    RsaEncDec rsaDecObj;
+    rsaDecObj.InitPubKeyFormString(MASK_PUB_KEY);
+    if (rsaDecObj.DoDecryptWithPubKey(base64DecCpuId, decLen, decCpuId, fileSize) < 0) {
+        if (base64DecCpuId)
+            free(base64DecCpuId);
+        delete[] decCpuId;
+        return false;
+    }
+    if (base64DecCpuId)
+        free(base64DecCpuId);
+
+    //get cpuid from chip
+    char realCpuId[128] = { 0 };
+    FILE* fp = popen("cat /sys/class/sunxi_info/sys_info | grep \"serial\" | awk '{print $NF}'", "r");
+    if (fp != NULL) {
+        if (fgets(realCpuId, sizeof(realCpuId), fp) == NULL) {
+            delete[] encCpuId;
+            delete[] decCpuId;
+            return false;
+        }
+        pclose(fp);
+        fp = NULL;
+    }
+
+    if (strncmp(realCpuId, (const char *)decCpuId, 32)) {
+        delete[] encCpuId;
+        delete[] decCpuId;
+        return false;
+    }
+
+    delete[] encCpuId;
+    delete[] decCpuId;
+    return true;
+#endif
+}

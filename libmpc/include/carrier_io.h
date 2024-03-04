@@ -1,0 +1,89 @@
+/**
+ * @file carrier_io.h
+ * @author {lcg} (lcg@ldrobot.com)
+ * @brief 地盘相关接口
+ * @version 0.1
+ * @date 2023-11-13
+ * @copyright Copyright (c) {2022} 深圳乐动机器人版权所有
+ */
+#pragma once
+
+#include <stdint.h>
+#include "event_bus.h"
+#include "shm_mod.h"
+
+class CarrierIo {
+public:
+    CarrierIo();
+    ~CarrierIo();
+    /**
+     * @brief 设置底盘速度
+     * @param lineSpeed 
+     * @param angularSpeed 
+     * @param lineAcc 
+     * @param angularAcc 
+     * @return true 
+     * @return false 
+     */
+    static bool SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc = 0, int16_t angularAcc = 0);
+
+    /**
+     * @brief 底盘控制接口
+     * @param mode 
+     * @param lineSpeed 
+     * @param angularSpeed 
+     * @param lineAcc 
+     * @param angularAcc 
+     * @return true 
+     * @return false 
+     */
+    static bool SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc = 0, int16_t angularAcc = 0);
+    /**
+     * @brief 设置刀盘速度
+     * @param speed 
+     * @return true 
+     * @return false 
+     */
+    static bool SetCutter(int16_t speed);
+
+    /**
+     * @brief 刀盘电机控制接口
+     * @param speed 
+     * @param work_mode 
+     * @return true 
+     * @return false 
+    */
+    static bool SetCutter(int16_t speed, uint8_t work_mode);
+
+    /**
+     * @brief 设置刀盘升降
+     * @param pwm 
+     * @param height 
+     * @return true 
+     * @return false 
+     */
+    static bool SetCutterLift(int16_t pwm, uint8_t height);
+
+    /**
+     * @brief 设置空闲模式，复位所有电机
+     * @return true 
+     * @return false 
+     */
+    static bool SetIdleMode();
+
+    /**
+     * @brief 判断机器是否在桩
+     * @return true 在桩
+     * @return false 不在桩
+     */
+    static bool IsOnCharger();
+
+    /**
+     * @brief Get the Battery Level object
+     * @return uint8_t 
+     */
+    static uint8_t GetBatteryLevel();
+
+ private:
+    static ShmMod *shm_mod_;
+};

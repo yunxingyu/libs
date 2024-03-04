@@ -1,0 +1,308 @@
+﻿#pragma once
+// File: occupancy_msg.h
+// Author: LuoJinHong
+// Date: 2023-11-10
+// updateDate: 2023-11-10
+// Description: This file contains the implementation of perception map define
+
+#include <string>
+#include "data_protocol.h"
+// #include <math.h>
+#define gridmap_version 1.0
+
+namespace perception_map {
+// 定义地图分辨率
+#define para_local_width     3.0f //3.0m
+#define para_local_height    3.0f //3.0m
+#define para_local_step      0.01f //0.01m
+#define para_global_width    100.0f //100.0m
+#define para_global_height   50.0f // 50.0m
+#define para_global_step     0.05f //0.05m
+#define para_block_step      0.5f //0.5m
+
+// 障碍物体之间是互斥的，认为它们不会同时存在。而且可行使地面会覆盖障碍物
+// ground字段刷新 obstacle、hard、和cliff字段。先填入地面再填入障碍物
+// 更新slope时候每一帧输入斜坡方向和斜率刷新角度。记录最大角度。当方向相等时候更新角度大小为（0～15）斜率大小为（0～15）
+
+// 定义位掩码
+#define CONTAIN_MASK   0b10000000  // 用于记录有无信息
+#define SOFT_MASK      0b01000000  // 软边界
+#define AIGRASS_MASK   0b00100000  // 分割的草 与非草互斥
+#define AINOGRASS_MASK 0b00010000  // 分割的非草 与草互斥
+#define HARD_MASK      0b00001000  // 硬边界
+#define CLIFF_MASK     0b00000100  // 悬崖
+#define OBSTACLE_MASK  0b00000010  // 点云障碍物
+#define GROUND_MASK    0b00000001  // 可行驶地面
+#define ANGLE_MASK     0b00001111  // 用于记录slope angle的值
+#define DIRECTION_MASK 0b11110000  // 用于记录slope direction的值
+#define RESET_MASK     0b11110001  // 使用mask清除先前的硬障碍物(hard cliff obstacle)
+
+// 定义偏移量
+#define CONTAIN_SHIFT     7
+#define SOFT_SHIFT        6 
+#define AIGRASS_SHIFT     5
+#define AINOGRASS_SHIFT   4
+#define HARD_SHIFT        3 
+#define CLIFF_SHIFT       2 
+#define OBSTACLE_SHIFT    1 
+#define GROUND_SHIFT      0 
+#define ANGLE_SHIFT       0  // angle位的偏移量
+#define DIRECTION_SHIFT   4  // direction位的偏移量
+
+#ifndef NAN
+#define NAN (0.0f / 0.0f)
+#endif
+
+#ifndef M_PI
+#define M_PI		3.14159265358979323846	/* pi */
+#endif
+
+
+	//斜坡的角度和方向 还没有用上
+	// 解码角度 角度范围 -49～49，编码值为0时候认为是未知 解码值为NAN
+	inline float angleDecode(int angleEncode)
+	{
+		return angleEncode == 0 ? NAN : ((float)angleEncode - 8) * 7;
+	}
+	
+	//解码方向 directionEncode:0 ~ 15 directionDecode:-PI~PI
+	inline float directionDecode(int directionEncode)
+	{
+		return M_PI*(float(directionEncode) - 7.5) / 7.5;
+	}
+
+	//编码角度
+	inline int angleEncode(float angleDecode)
+	{
+		int angle = (angleDecode / 7 + 8);
+		angle = angle <= 0 ? 1 : angle;
+		angle = angle >= 15 ? 15 : angle;
+		return angle;
+	}
+
+	//编码方向
+	inline int directionEncode(float directionDecode)
+	{
+		return (directionDecode * 7.5 / M_PI + 7.5);
+	}
+
+	// 局部/全局地图里面的栅格元素，有两个成员分别是障碍物和斜坡。均被编码
+	struct OccupancyGrid
+	{
+		unsigned char obstacles_;
+		unsigned char slop_; //> 目前没有使用
+
+		OccupancyGrid() : obstacles_(0), slop_(0) {}
+
+		OccupancyGrid(const OccupancyGrid& other)
+			: obstacles_(other.obstacles_), slop_(other.slop_) {}
+
+		OccupancyGrid& operator=(const OccupancyGrid& other)
+		{
+			if (this != &other)
+			{
+				obstacles_ = other.obstacles_;
+				slop_ = other.slop_;
+			}
+			return *this;
+		}
+
+		//设置
+		inline void setContain()
+		{
+			obstacles_ = obstacles_ | CONTAIN_MASK;
+		}
+		inline void setGround()
+		{
+			obstacles_ = obstacles_ | GROUND_MASK;
+		}
+		inline void setObstacle()
+		{
+			obstacles_ = obstacles_ | OBSTACLE_MASK;
+		}
+		inline void setCliff()
+		{
+			obstacles_ = obstacles_ | CLIFF_MASK;
+		}
+		inline void setHard()
+		{
+			obstacles_ = obstacles_ | HARD_MASK;
+		}
+		inline void setSoft()
+		{
+			obstacles_ = obstacles_ | SOFT_MASK;
+		}
+		inline void setAINoGrass()
+		{
+			obstacles_ = obstacles_ | AINOGRASS_MASK;
+		}
+		inline void setAIGrass()
+		{
+			obstacles_ = obstacles_ | AIGRASS_MASK;
+		}
+		inline void clearHardObstacles()
+		{
+			obstacles_ = obstacles_ & RESET_MASK;
+		}
+
+		// 判断编码值
+		inline bool isContain() const
+		{
+			return (obstacles_ & CONTAIN_MASK) >> CONTAIN_SHIFT;
+		}
+		inline bool isGround() const
+		{
+			return (obstacles_ & GROUND_MASK) >> GROUND_SHIFT;
+		}
+		inline bool isObstacle() const
+		{
+			return (obstacles_ & OBSTACLE_MASK) >> OBSTACLE_SHIFT;
+		}
+		inline bool isCliff() const
+		{
+			return (obstacles_ & CLIFF_MASK) >> CLIFF_SHIFT;
+		}
+		inline bool isHard() const
+		{
+			return (obstacles_ & HARD_MASK) >> HARD_SHIFT;
+		}
+		inline bool isNoGrass() const
+		{
+			return (obstacles_ & AINOGRASS_MASK) >> AINOGRASS_SHIFT;
+		}
+		inline bool isGrass() const
+		{
+			return (obstacles_ & AIGRASS_MASK) >> AIGRASS_SHIFT;
+		}
+
+		inline bool isSoft() const
+		{
+			return (obstacles_ & SOFT_MASK) >> SOFT_SHIFT;
+		}
+		
+		inline float getSlopeAngle() const
+		{
+			float angle = (slop_ & ANGLE_MASK) >> ANGLE_SHIFT;
+			return angleDecode(angle);
+		}
+		inline float getSlopeDirection() const
+		{
+			float direction = (slop_ & DIRECTION_MASK) >> DIRECTION_SHIFT;
+			return directionDecode(direction);
+		}
+	};
+
+	// update In the process of update globalmap
+	// 分块地图里面的元素
+	struct BlockGrid
+	{
+		bool contain_ = false;// 是否已经到感知过
+		int timeStamp_ = 0;// 更新时间
+
+		//使用memcpy不可以有下面构造、赋值函数
+		BlockGrid() : contain_(false), timeStamp_(0) {}
+
+		BlockGrid(const BlockGrid& other)
+			: contain_(other.contain_), timeStamp_(other.timeStamp_) {}
+
+		BlockGrid& operator=(const BlockGrid& other)
+		{
+			contain_ = other.contain_;
+			timeStamp_ = other.timeStamp_;
+			return *this;
+		}
+	};
+
+    // 充电板位姿信息
+    // hasDetectedFlag_: 是否检测到充电板
+    // chargeheadPixelOffsetX_: 充电头在图像中间的偏移 x的宽度为268
+    // poseGoodFlag: 通过底板估计的位姿，含有所有位姿元素，如果为false，则应该调整机器人至flag为true。 
+    // chargeAngle_: 旋转角度，先旋转后平移
+    // chargeX_:平移X 机器人前进方向
+    // chargeY_:平移Y
+    struct ChargeMsg
+	{
+		//charge
+        bool hasDetectedFlag_ = false;
+        bool poseGoodFlag_ = false;
+        int chargeheadPixelOffsetX_ = -1000;
+        int chargeheadPixelOffsetY_ = -1000;
+        float chargeAngle_ = -1000;
+        float chargeX_ = -1000;
+        float chargeY_ = -1000;
+    };
+
+	//当前帧的信息
+    struct FrameMsg
+	{
+		uint64_t timeStamp_ = 0; // 时间戳
+		int rtkMode_ = 0; // rtk信号模式
+        ChargeMsg chargeMsg_; // 回充位姿信息
+        ModFusionPoseFb poseFusion_;//当前帧对应机器人位姿
+	};
+
+	struct MapPoint2f {
+    	float x, y;
+	};
+    // 全局地图以及局部地图的地图信息
+    struct GridMapInfo
+	{
+        float widthMeter_ = 0;// 地图物理宽度
+        float heightMeter_ = 0;// 地图物体高度
+        float stepLength_;// 地图分辨率
+        int width_ = 0; // 图像宽度
+        int height_ = 0; // 图像高度
+        int size_ = 0;// width_*height_
+
+        MapPoint2f mapLeftTop_;// 地图空间的左上角
+		MapPoint2f drawLeftTop_;// 实际地图的左上角
+		MapPoint2f drawRightDown_;// 实际地图的右上角
+
+        FrameMsg frameMsg_;// 当前帧信息
+
+        inline int get1DIndex(int r,int c) const
+		{
+            return (r * width_ + c);
+        }
+
+		// 输入物理位置获得像素位置
+        inline bool getIndex(float x, float y, int& r, int& c) const
+		{
+			int x_cal = (x - mapLeftTop_.x) / stepLength_;
+			int y_cal = (mapLeftTop_.y - y) / stepLength_;
+			if (x_cal < 0 || x_cal >= width_) 
+			{
+				return false;
+			}
+			if (y_cal < 0 || y_cal >= height_) 
+			{
+				return false;
+			}
+			r = y_cal;
+			c = x_cal;
+			return true;
+		}
+
+		// 输入像素位置获得物理位置
+		inline void getPosition(float& x, float& y, int r, int c) const
+		{
+			x = mapLeftTop_.x + c * stepLength_;
+			y = mapLeftTop_.y - r * stepLength_;
+		}
+	};
+
+#ifdef USE_BOOST
+	// current frame map Msg
+    template<typename PtrType>
+	struct MapInfo
+	{
+		double timestamp = 0;
+		int rtkMode_ = 0;
+		int imagecol_ = 0;
+		int imagerow_ = 0;
+		// std::vector<PtrType> image;
+		boost::interprocess::offset_ptr<PtrType> sem_mapPtr_;// bip::offset_ptr<OccupancyGrid> myImg(mapPtr_);//得到图像共享内存的地址
+
+	};
+#endif
+}

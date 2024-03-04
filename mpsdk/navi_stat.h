@@ -1,0 +1,249 @@
+#ifndef __NAVI_STAT_H__
+#define __NAVI_STAT_H__
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <vector>
+#include <cstring>
+#include "ld_log.h"
+#pragma once
+#pragma pack(push, 1)
+
+typedef struct {
+    int32_t x; ///< x坐标[mm]
+    int32_t y; ///< y坐标[mm]
+} Point2D;
+
+typedef enum : uint8_t {
+    NAVI_MOW_NULL = 0,
+    NAVI_MOW_IDEL,          ///< 待机模式
+    NAVI_MOW_TOTAL,         ///< 全局割草
+    NAVI_MOW_AREA,          ///< 区域割草
+    NAVI_MOW_ALONG_AREA,    ///< 区域沿墙
+    NAVI_STEP_MODE,         ///< 步进任务
+    NAVI_TARGET_MODE,       ///< 到点任务
+    NAVI_FIND_CHAGER,       ///< 回充任务
+    NAVI_FREE_CONTROL_MODE, ///< 外部控速（遥控等）
+    NAVI_MOW_MAX,
+} NaviSubMode;
+
+typedef enum : uint8_t {
+    NEED_MOW_AREA = 0, ///< 割草区域
+    FORBID_AREA,       ///< 禁区区域
+} AreaType;
+
+typedef enum : uint8_t {
+    INIT = 0, ///< 初始化
+    PAUSE,    ///< 暂停
+    RESUME,   ///< 继续
+    STOP,     ///< 停止
+} ControlType;
+typedef enum : uint8_t {
+    Y_DIRECTION = 0,    ///< 地图Y方向弓子
+    X_DIRECTION,        ///< 地图X方向弓子
+    AUTO_DIRECTION,     ///< 自动选择方向（正北）
+} DirectionType;
+struct Area{
+    AreaType area_type;              ///< 区域类型
+    uint16_t area_id;                 ///< 区域id
+    uint8_t clean_times;             ///< 该区域第几次清扫
+    DirectionType mow_direction;     ///< 割草时需要得方向，具体值对应待定
+    uint8_t zigzag_gap;              ///< 弓子间距 [cm]
+    uint16_t zigzag_max_line_speed;  ///< 弓子最大线速度 [cm/s] 最大350cm/s
+    uint16_t zigzag_max_angle_speed; ///< 弓子最大角速度 [毫弧度/s]
+    std::vector<std::pair<int32_t, int32_t>> points; ///< 区域点坐标，一般为矩形4个点[mm]
+
+    Area() {
+        area_type = NEED_MOW_AREA;
+        area_id = -1;
+        clean_times = -1;
+        mow_direction = Y_DIRECTION;
+        zigzag_gap = 0;
+        zigzag_max_line_speed = 0;
+        zigzag_max_angle_speed = 0;
+    }
+    
+    ///< 反序列化
+    Area(uint8_t *ptr) {
+        memcpy(&area_type, ptr, sizeof(AreaType));
+        ptr += sizeof(AreaType);
+        memcpy(&clean_times, ptr, sizeof(uint16_t));
+        ptr += sizeof(uint16_t);
+        memcpy(&clean_times, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(&mow_direction, ptr, sizeof(DirectionType));
+        ptr += sizeof(DirectionType);
+        memcpy(&zigzag_gap, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(&zigzag_max_line_speed, ptr, sizeof(uint16_t));
+        ptr += sizeof(uint16_t);
+        memcpy(&zigzag_max_angle_speed, ptr, sizeof(uint16_t));
+        ptr += sizeof(uint16_t);
+
+        uint32_t vectorSize = 0;
+        memcpy(&vectorSize, ptr, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        if (vectorSize > 0) {
+            points.resize(vectorSize);
+            for (uint32_t i = 0; i < vectorSize; i++) {
+                memcpy(&points[i].first, ptr, sizeof(int32_t));
+                ptr += sizeof(int32_t);
+                memcpy(&points[i].second, ptr, sizeof(int32_t));
+                ptr += sizeof(int32_t);
+            }
+        }
+    }
+
+    ///< 获取长度
+    uint32_t GetBinSize() {
+        uint32_t size = sizeof(AreaType) + sizeof(uint16_t) +  sizeof(uint8_t) + 
+                        sizeof(DirectionType) + sizeof(uint8_t) + sizeof(uint16_t) +
+                        sizeof(uint16_t) + sizeof(uint32_t) +
+                        points.size() * sizeof(std::pair<int32_t, int32_t>);
+        return size;
+    }
+
+    ///< 序列化,失败会返回需要的内存长度，成功返回-1
+    int GetBin(uint8_t *ptr, uint32_t ptr_len) {
+        uint32_t total_size = GetBinSize();
+        if (total_size != ptr_len) {
+            LOGD("total_size is %d, ptr_len is %d",total_size,ptr_len);
+            return total_size;
+        }
+        memcpy(ptr, &area_type, sizeof(AreaType));
+        ptr += sizeof(AreaType);
+        memcpy(ptr, &area_id, sizeof(uint16_t));
+        ptr += sizeof(uint16_t);
+        memcpy(ptr, &clean_times, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(ptr, &mow_direction, sizeof(DirectionType));
+        ptr += sizeof(DirectionType);
+        memcpy(ptr, &zigzag_gap, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(ptr, &zigzag_max_line_speed, sizeof(uint16_t));
+        ptr += sizeof(uint16_t);
+        memcpy(ptr, &zigzag_max_angle_speed, sizeof(uint16_t));
+        ptr += sizeof(uint16_t);
+        uint32_t vectorSize = points.size();
+        memcpy(ptr, &vectorSize, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        LOGD("vectorSize is %d,",vectorSize);
+        int32_t tmp = 0;
+        for (uint32_t i = 0; i < vectorSize; i++) {
+            ///< gcc g++标准导致无法正常通过，原因暂未知，且无法使用memcpy_s,先用临时变量缓存通过编译
+            tmp = points[i].first;
+            memcpy(ptr, &tmp, sizeof(int32_t));
+            ptr += sizeof(int32_t);
+            tmp = points[i].second;
+            memcpy(ptr, &tmp, sizeof(int32_t));
+            ptr += sizeof(int32_t);
+        }
+        return -1;
+    }
+};
+struct NavigatorParamCtl{
+    NaviSubMode sub_mode;     ///< 割草任务
+    ControlType control_type; ///< 控制具体类型
+
+    //NaviStepParam 步进信息
+    uint32_t step_dis;   ///< 步进允许得最大移动距离 [mm]
+    int16_t step_v;      ///< 步进时使用得线速度 [cm/s]
+    uint32_t step_angle; ///< 步进允许得最大角度变化 [角度]
+    int16_t step_w;      ///< 步进时使用得线速度 [毫弧度/s]
+
+    ///< 到点任务目标
+    Point2D target_point;
+
+    //NaviMowParam 割草相关
+    std::vector<Area> areas;         ///< 割草清扫区域
+
+    NavigatorParamCtl() {
+        sub_mode = NAVI_MOW_NULL;
+        control_type = INIT;
+
+        step_dis = 0.0;
+        step_v = 0.0;
+        step_angle = 0.0;
+        step_w = 0.0;
+
+        target_point.x = 0;
+        target_point.y = 0;
+    }
+
+    ///<反序列化
+    NavigatorParamCtl(uint8_t *ptr) {
+        memcpy(&sub_mode, ptr, sizeof(NaviSubMode));
+        ptr += sizeof(NaviSubMode);
+        memcpy(&control_type, ptr, sizeof(ControlType));
+        ptr += sizeof(ControlType);
+        memcpy(&step_dis, ptr, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        memcpy(&step_v, ptr, sizeof(int16_t));
+        ptr += sizeof(int16_t);
+        memcpy(&step_angle, ptr, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);        
+        memcpy(&step_w, ptr, sizeof(int16_t));
+        ptr += sizeof(int16_t);
+        memcpy(&target_point, ptr, sizeof(Point2D));
+        ptr += sizeof(Point2D);
+        uint32_t vectorSize = 0;
+        memcpy(&vectorSize, ptr, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        if (vectorSize > 0) {
+            areas.resize(vectorSize);
+            for (size_t i = 0; i < vectorSize; i++) {
+                areas[i] = Area(ptr);
+                ptr += areas[i].GetBinSize();
+            }
+        }
+    }
+
+    ///<获取总长度
+    uint32_t GetBinSize() {
+        uint32_t size = sizeof(NaviSubMode) + sizeof(ControlType) + sizeof(uint32_t) +
+                        sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) +
+                        sizeof(Point2D) + sizeof(uint32_t);
+        for (size_t i = 0; i < areas.size(); i++) {
+            size += areas[i].GetBinSize();
+        }
+        return size;
+    }
+
+    ///< 序列化,失败会返回需要的内存长度，成功返回-1
+    int GetBin(uint8_t *ptr, uint32_t ptr_len) {
+        uint32_t total_size = GetBinSize();
+        if (total_size != ptr_len) {
+            return total_size;
+        }
+        memcpy(ptr, &sub_mode, sizeof(NaviSubMode));
+        ptr += sizeof(NaviSubMode);
+        memcpy(ptr, &control_type, sizeof(ControlType));
+        ptr += sizeof(ControlType);
+        memcpy(ptr, &step_dis, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        memcpy(ptr, &step_v, sizeof(int16_t));
+        ptr += sizeof(int16_t);
+        memcpy(ptr, &step_angle, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        memcpy(ptr, &step_w, sizeof(int16_t));
+        ptr += sizeof(int16_t);
+        memcpy(ptr, &target_point, sizeof(Point2D));
+        ptr += sizeof(Point2D);
+
+        uint32_t vectorSize = areas.size();
+        memcpy(ptr, &vectorSize, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        if (vectorSize > 0) {
+            for (size_t i = 0; i < vectorSize; i++) {
+                uint32_t size       = areas[i].GetBinSize();
+                if (areas[i].GetBin(ptr, size) != -1) {
+                    LOGD("something error ");
+                }
+                ptr += size;
+            }
+        }
+        return -1;
+    }
+};
+#pragma pack(pop)
+#endif

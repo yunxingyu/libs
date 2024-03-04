@@ -1,0 +1,1039 @@
+/**
+ * @File Name: data_protocol.h
+ * @Brief :
+ * @Author : chenquan (cq@ldrobot.com)
+ * @Version : 1.0
+ * @Creat Date : 2023-02-07
+ *
+ * @copyright Copyright (c) {2021} 深圳乐动机器人版权所有
+ */
+#ifndef __DATA_PROTOCOL_H__
+    #define __DATA_PROTOCOL_H__
+
+    #include <stdbool.h>
+    #include <stdint.h>
+    #include <vector>
+    #include "navi_stat.h"
+
+/*
+  ====================
+  重要！！！
+  为实现上位机和其他自动化工具的读取和解析，对于所有的上下行数据，都需要严格按照以下规则进行定义：
+
+  1. 所有的上行数据(信息反馈和读取)，都是以Mod开头，并以Fb结尾，表示反馈数据，如：ModImuFb
+  2. 所有的下行数据(控制和反馈)，都是以Mod开头，并以Ctl结尾，表示控制数据，如：ModChassisCtl
+  3. 所有的上下行结构体的成员定义，都需要写注释。
+    3.1 注释规则：///< 注释内容 [单位] (详细说明)
+    3.2 解释：以///< 开头，紧跟着是简短的描述(一般不超过8个字)，
+        后面是用中括号括起来的单位(如果有)，再后面是用括号括起来的详细描述(如果有)。
+    3.3 举例：int32_t left_encoder_pos;    ///< 左轮积分 [mm] (用于计算里程，在MCU中已经完成了积分)
+  4. 所有的MOD_ID定义格式为：MOD_ID_模块名_功能名， 其中，功能名只能是：FB或CTL  如：MOD_ID_IMU_FB 或 MOD_ID_PARAM_CTL
+    4.1 MOD_ID定义的注释：所有的MOD_ID定义，都需要写注释，用于说明该ID的功能，对应的结构体是什么。
+    4.2 注释的规则是：// Mod描述 [结构体名]，如：// IMU模块 [ModImuFb]
+  5. 禁止使用类似于bool这种在不同的平台，不同语言，可能存在不同大小的定义，全部使用标准的，能够明确表明类型长度的类型。
+*/
+
+    #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
+/*
+| 主板名称   | 设备号 | 备注                                 |
+| ---------- | ------ | ------------------------------------ |
+| 广播       | 0x00   |目标设备设为0，所有设备都需要接收，中间设备需要做转发所有设备 |
+| 算法板     | 0x01   |                                      |
+| 底盘驱动板 | 0x02   | 连接算法板(230400)，定位板(230400)，充电基站(230400)等    |
+| 定位板     | 0x03   |                                      |
+| 充电基站   | 0x04   |
+| 上位机     | 0X05   |
+| RTK雷达设备| 0x06   | RTK 提供的定位评价数据
+| 多线雷达设备 | 0x07 | 多线雷达提供的定位评价数据
+                                 |
+*/
+
+#define OFFSET_OF(TYPE, MEMBER) ((unsigned long)(&((struct TYPE *)0)->MEMBER))
+#define LENGTH_OF(TYPE, MEMBER_START, MEMBER_END) (OFFSET_OF(TYPE, MEMBER_END) - OFFSET_OF(TYPE, MEMBER_START) + ((unsigned long)sizeof(((TYPE *)0)->MEMBER_END)))
+
+typedef struct {
+    uint8_t start_chip_id;  ///> 源数据系统
+    uint8_t target_chip_id; ///> 目标数据系统
+    uint16_t len;           ///> 保持兼容一代协议
+    uint32_t systick_ms;    ///> 数据的时间戳
+} RobotProtocolHeader;
+
+    #define ADDR_ID_ALL                0x00   ///< 广播ID
+    #define ADDR_ID_SOC                0x01   ///< 算法板ID
+    #define ADDR_ID_MAINBOARD          0x02   ///< 底盘驱动板ID
+    #define ADDR_ID_WIRE_POS           0x03   ///< 定位板ID
+    #define ADDR_ID_CHARGER            0x04   ///< 充电站ID
+    #define ADDR_ID_HOST               0x05   ///< 上位机ID
+    #define ADDR_ID_RTK_XYZ            0x06   ///< RTK 提供的参考坐标
+    #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
+    #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
+
+/*通讯协议中的mod id*/
+typedef struct {
+    uint8_t mod_type_id;
+    uint8_t mod_offset;
+    uint8_t mod_len;
+} SmallPackHead;
+
+typedef struct {
+    SmallPackHead head;
+    const uint8_t* mod_buf;
+} ModPack;
+
+    // 0x00 ~ 0x7F 上行 信息反馈和读取
+    // 格式： #define MOD_ID_XXXX_FB 0x00 // XXXX模块 [ModXXXXFb] (备注与说明)
+    // 对于没有定义[ModXXXXFb]的MOD_ID，上位机将不识别该模块，也不会解析该模块的数据
+    #define MOD_ID_CARRIER_POS_FB        0x02   // 底盘位姿模块 [ModChassisPosFb]
+    #define MOD_ID_IMU_FB                0x03   // IMU原始数据模块 [ModImuFb]
+    #define MOD_ID_IMU_EULER_FB          0x04   // IMU积分数据模块
+    #define MOD_ID_WHEEL_LEFT_FB         0x05   // 左轮数据模块 [ModWheelLeftFb]
+    #define MOD_ID_WHEEL_RIGHT_FB        0x06   // 右轮数据模块 [ModWheelRightFb]
+    #define MOD_ID_MOTOR_CUTTER_FB       0x07   // 刀盘电机数据模块 [ModMotorCutterFb]
+    #define MOD_ID_MOTOR_LIFT_FB         0x08   // 抬升电机数据模块 [ModMotorLiftFb]
+    #define MOD_ID_BATTERY_FB            0x09   // 电池数据模块 [ModBatteryFb]
+    #define MOD_ID_STOP_KEY_FB           0x0A   // 按键(原传感器)数据模块 [ModStopKeyFb]
+    #define MOD_ID_SYS_STATUS_FB         0x0B   // 系统信息数据模块 [ModSysStatusFb]
+    #define MOD_ID_DEBUG_INT32_FB        0x0C   // 定点调试数据模块 [ModDebugInt32Fb] (提供4个int32数据通道)
+    #define MOD_ID_WIRE_POS_FB           0x0D   // 前定位传感器模块 [ModWirePosFb]
+    #define MOD_ID_WIRE_PATROL_FB        0x0E   // 沿线传感器模块 [ModWirePatrolFb]
+    #define MOD_ID_GPS_FB                0x0F   // GPS传感器模块 [ModGpsFb]
+    #define MOD_ID_BASE_INFO_FB          0x10   // 充电桩数据模块 [ModBaseInfoFb]
+    #define MOD_ID_INFO_FB               0x11   // 主板信息模块 [ModInfoFb]
+    #define MOD_ID_CUTTER_LIFT_FB        0x12   // 刀盘升降模块 [ModCutterLiftFb]
+    #define MOD_ID_MAP_FB                0x13   // 地图数据
+    #define MOD_ID_PATH_FB               0x14   // 路径数据
+    #define MOD_ID_MOWER_POSE3D_FB       0x15   // 机器的3d pose [ModMowerPose3dFb]
+    #define MOD_ID_LOG_FB                0x16   // 日志模块 (数据全用字符串填充，\r\n为结束符)
+    #define MOD_ID_CHASSIS_OTA_BACK_FB   0x17   // 底盘固件更新回复模块   OTA命令回复模块 [ModOTAbackdataFb]
+    #define MOD_ID_COLLISION_FB          0x18   // 碰撞信息模块 [ModCollisionFb]
+    #define MOD_ID_PICK_UP_FB            0x19   // 抱起信息模块 [ModPickUpFb]
+    #define MOD_ID_RAINDET_FB            0x1A   // 雨量传感器模块 [ModRaindetFb] (上传IO状态和ADC值)
+    #define MOD_ID_ERROR_STATE_FB        0x1B   // 错误状态模块 [ModErrorStateFb]
+    #define MOD_ID_RTK_XYZ_FB            0x1C   // rtk 提供的位置数据 [ModRTKFB]
+    #define MOD_ID_MULTI_LIDAR_XYZ_FB    0x1D   // 多线雷达 提供的坐标数据
+    #define MOD_ID_RTK_POSE3D_FB         0x1E   // RTK 3d pose [ModRTKXPoseFB]
+    #define MOD_ID_MULTI_LIDAR_POSE3D_FB 0x1F   // 多线雷达3d pose
+    #define MOD_ID_WIRE_POSBACK_FB       0x20   // 后定位传感器模块 [ModWirePosBackFb]
+    #define MOD_ID_COVERAGE_FB           0x21   // 覆盖率模块
+    #define MOD_ID_KEY_PIN_FB            0x22   // PIN码和按键模块 [ModKeyPinFb]
+    #define MOD_ID_DEBUG_FLOAT_FB        0x23   // 浮点调试数据模块 [ModDebugFloatFb] (提供4个float数据通道)
+    #define MOD_ID_FACTORYTEST_FB        0x24   // 工厂测试数据 [ModFactoryTestFb]
+    #define MOD_ID_COVER_POSE3D_FB       0x25   // 覆盖率统计的3d pose [ModMowerPose3dFb]
+    #define MOD_ID_MS_STATUS_FB          0x26   // 状态机数据 [ModMsStatusFb]
+    #define MOD_ID_IMUCALIBRATION_FB     0x27   // IMU标定数据 [ModIMUCalibrationTestFb]
+	#define MOD_ID_MLOG_FB               0x28   // 主板上传日志模块 (数据全用字符串填充，\r\n为结束符，32字节最大)
+    #define MOD_ID_BREAK_POINT_FB        0x29   // 断点数据 [ModBreakPointDataFb]
+    #define MOD_ID_RTC_FB                0x2A   // RTC数据上行 [ModRtcFb]
+    #define MOD_ID_UI_BOARD_STATUS_FB    0x2B   // UI板状态模块 [ModUIBoardStatusFb]
+    #define MOD_ID_SOC_TO_HOST_FB        0x2C   // UI板发送到上位机的专用MOD_ID， [ModSocToHostFb]
+    #define MOD_ID_FUSION_POSE_FB        0x2D   // 融合定位的结果发送到上位机 [ModFusionPoseFb]
+    #define MOD_ID_LOCAL_POSE_FB         0x2E   // 双目VIO定位的结果发送到融合定位节点 [ModLocalPoseFb]
+    #define MOD_ID_SYNC_IMU_FB           0x2F   // 带同步功能的IMU数据[ModSyncImuFb]
+    #define MOD_ID_SYNC_CARRIER_POS_FB   0x30   // 带同步功能底盘位姿模块 [ModSyncChassisPosFb]
+    #define MOD_ID_SENSOR_BOARD_INFO_FB  0x31   // 传感器板的固件信息
+    #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
+    #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
+    #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
+
+    // 0x80 ~ 0xFF 下行 控制和反馈
+    #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
+    #define MOD_ID_WHEEL_LEFT_CTL         0x81   // 左轮控制指令模块 [ModWheelLeftCtl]
+    #define MOD_ID_WHEEL_RIGHT_CTL        0x82   // 右轮控制指令模块 [ModWheelRightCtl]
+    #define MOD_ID_MOTOR_CUTTER_CTL       0x83   // 刀盘电机控制指令模块 [ModMotorCutterCtl]
+    #define MOD_ID_MOTOR_LIFT_CTL         0x84   // 抬升电机控制指令模块 [ModMotorLiftCtl]
+    #define MOD_ID_NAVIGATOR_CTL          0x85   // 算法模块控制指令 [ModNavigatorCtl]
+    #define MOD_ID_BASE_CONFIG_TARGET_CTL 0x86   // 充电桩控制指令 [ModBaseSendtagetCtl] (基站配置模块)
+    #define MOD_ID_CUTTER_LIFT_CTL        0x87   // 刀盘升降控制模块 [ModCutterLiftCtl]
+    #define MOD_ID_PARAM_CTL              0x88   // 底盘各个模块参数控制模块 [ModParamCtl]
+    #define MOD_ID_HEART_CTL              0x89   // 心跳包模块
+    #define MOD_ID_CHASSIS_OTA_UPDATA_CTL 0x8A   // 底盘固件更新模块// OTA命令模块 [OTA_cmd_data_head]
+    #define MOD_ID_PC_CONFIG_UIBORAD_CTL  0x8B   // PC配置UI板模块
+    #define MOD_ID_FACTORY_CTL            0x8C   // 上位机下发生产模式控制
+    #define MOD_ID_FACTORYSN_CTL          0x8D   // 上位机下SN
+	#define MOD_ID_PIN_RST_CTL            0x8E	 // PIN码重置下行
+    #define MOD_ID_POWEROFF_CTL           0x8F   // 关机指令
+	#define MOD_ID_FACTORYTEST_CTL        0x90   // 工厂测试控制 [ModFactoryTestCtl]
+    #define MOD_ID_IMUCALIBRATION_CTL     0x91   // IMU标定控制
+	#define MOD_ID_FACTORYINFO_CTL        0x92   // 上位机读写数据
+    #define MOD_ID_RTC_CTL                0x93   // RTC数据下行 [ModRtcCtl]
+    #define MOD_ID_ALARM_CTL              0x94   // 闹钟数据下行 [ModRtcAlarmCtl]
+    #define MOD_ID_MOWER_CTL              0x95   // 上位机控制机器 [ModMowerCtl]
+    #define MOD_ID_RESET_SYNC_COUNT_CTL   0x96   // 复位脉冲同步计数(未用，废弃)
+    #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
+
+typedef uint8_t ModNavigatorCtl;
+typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
+typedef uint8_t ModHeartCtl;
+
+typedef struct {
+    uint64_t time_stamp;
+    uint32_t sync_count;   ///<  脉冲计数
+    int32_t trans_x;      ///x轴位置[mm]
+    int32_t trans_y;      ///y轴位置[mm]
+    int32_t trans_z;      ///z轴位置[mm]
+    int16_t yaw;          ///yaw角度  [mrad]
+    int16_t pitch;        ///pitch角度[mrad]
+    int16_t roll;         ///roll角度 [mrad]
+    int32_t global_yaw;   //角度里程计 yaw[mrad]
+    int32_t global_pitch;  //角度里程计 pitch[mrad]
+    int32_t global_roll;    //角度里程计 roll[mrad]
+    uint8_t rtk_status;   ///rtk的定位状态，4为固定解cm级精度，5为浮点解dm级精度
+    uint8_t chassis_status; ///轮速计的状态， 0:正常, 1：旋转打滑，2：平移打滑，3：旋转+平移打滑
+}ModFusionPoseFb;
+
+typedef struct {
+    uint64_t timestamp;
+    uint32_t sync_count;
+    /* GGA协议 */
+    double utc_timestamp; ///< utc时间
+    double lat;           ///< 纬度
+    char lat_dir;         ///< 纬度方向
+    double lon;           ///< 经度
+    char lon_dir;         ///< 经度方向
+    double alt;           ///< 海拔高度
+    char alt_unit;        ///< 高度单位
+    int qual;             ///< 定位模式
+    int sats;             ///< 使用的卫星个数
+    int age;              ///< 差分龄期
+    /* GST协议 */
+    float lat_std;        ///< 纬度精度
+    float lon_std;        ///< 经度精度
+    float alt_std;        ///< 高度精度
+    /* RMC协议 */
+    float speed;          ///< 速率
+    float track;          ///< 航迹角（单位度）
+} ModRTKFB;
+
+typedef struct{
+    uint64_t time_stamp; //时间戳
+    uint32_t sync_count;   ///<  脉冲计数
+    int qual;             ///< 定位模式
+    int sats;             ///< 使用的卫星个数
+    int age;              ///< 差分龄期
+    int32_t trans_x;      ///x轴位置[mm]
+    int32_t trans_y;      ///y轴位置[mm]
+    int32_t trans_z;      ///z轴位置[mm]
+    int16_t yaw;          ///yaw角度  [mrad]
+    float lat_std;        ///< 纬度精度
+    float lon_std;        ///< 经度精度
+    float speed;          ///< 速率
+}ModRTKXPoseFB;
+
+
+typedef enum {
+    LOC_STATE_INIT = 0,        // 初始化状态
+    LOC_STATE_TRACKING = 1,    // 跟踪状态
+    LOC_STATE_LOST = 2,        // 丢失状态
+} LocPoseState;
+typedef struct {
+    uint64_t base_timestamp;                 // 相对于这个时间戳
+    uint64_t timestamp;                      // 时间戳
+    double delta_x;                          // 位置(imu坐标)
+    double delta_y;
+    double delta_z;
+    double delta_qx;                         // 姿态四元数
+    double delta_qy;
+    double delta_qz;
+    double delta_qw;
+    double cov_pos[6];                       // 位置协方差矩阵,p11,p12,p13,p22,p23,p33
+    double cov_rot[6];                       // 姿态协方差矩阵，对称矩阵，只要6个元素，r11,r12,r13,r22,r23,r33
+    uint8_t confidence;                      // 置信度
+    uint8_t state;                           // 定位状态,LocPoseState
+}ModLocPoseFb;
+
+typedef struct {
+    uint8_t data_type;  ///< 数据类型: 0 - log, 1 - mods, 2 - path, 3 - map
+    int32_t real_len;   ///< 实际数据长度
+} ModSocToHostFb; // 该Mod是用于soc与上位机和文件之间的大数据传输， ModSocToHostFb后，紧跟着的是real_len长度的实际数据。
+
+/**
+ * @Brief : carrier & mcu data protocol (mcu 上行)
+ */
+
+typedef struct {
+    uint8_t work_state;   ///< 	IMU工作状态
+    int16_t gyro_x;       ///< 	x轴角速度 [mrad/s]
+    int16_t gyro_y;       ///< 	y轴角速度 [mrad/s]
+    int16_t gyro_z;       ///< 	z轴角速度 [mrad/s]
+    int16_t accel_x;      ///< 	x轴加速度 [1/2048 g]
+    int16_t accel_y;      ///< 	y轴加速度 [1/2048 g]
+    int16_t accel_z;      ///< 	z轴加速度 [1/2048 g]
+    int16_t yaw;          ///<  yaw角度 [mrad]
+    int16_t pitch;        ///<  pitch角度 [mrad]
+    int16_t roll;         ///<  roll角度 [mrad]
+} ModImuFb;
+
+typedef struct {
+    uint64_t time_stamp;  ///<  MCU端时间戳 [us]
+    uint32_t sync_count;   ///<  脉冲计数
+    ModImuFb imu_data;
+} ModSyncImuFb;
+
+typedef struct {
+    // uint32_t systick_ms;      ///< 	心跳<时间戳> [ms]
+    int32_t left_encoder_pos;    ///< 	左轮积分 [mm]
+    int32_t right_encoder_pos;   ///< 	右轮积分 [mm]
+    int16_t line_velocity;       ///< 	机器线速度 (两轮解算) [mm/s]
+    int16_t angular_velocity;    ///< 	机器角速度 (IMU角速度) [mrad/s]
+    int16_t skid_error;          ///< 	打滑系数 (陀螺仪的角速度和编码器计算的角速度的差值)
+    int16_t final_line_Speed;    ///<   底盘最终执行的线速度
+    int16_t final_angular_Speed; ///<   底盘最终执行的角速度
+    uint8_t mode;                ///< 	底盘状态 (底盘所处的工作状态)
+    uint8_t Causes_of_stress;    ///<   应激原因 (上次产生应激超时的原因) 	
+    uint8_t	Causes_of_static;    ///<   静止原因 (机器停下来的原因)	 
+} ModChassisPosFb;
+
+typedef struct {
+    uint64_t time_stamp;  ///<  MCU端时间戳 [us]
+    uint32_t sync_count;   ///<  脉冲计数
+    ModChassisPosFb chassis_pos;
+} ModSyncChassisPosFb;
+
+typedef struct {
+    uint8_t board_num;       ///< 板子ID
+    uint8_t ota_progress;    ///< 升级进度
+} ModMcuUpgradeProgress;
+
+typedef struct {
+    int32_t wirepos;      ///< 定位位置 [mm]
+    uint8_t confidence;   ///< 置信度
+    float ab_avg;         ///< 时间差
+    float ab_std;         ///< 标准差
+    float a_A_avg;        ///< A波幅值
+    float b_A_avg;        ///< B波幅值
+    uint32_t mcutick;     ///< MCU的tick
+    float adet_avg;       ///< A波偏差
+    float bdet_avg;       ///< B波偏差
+    uint32_t ver;         ///< 版本号
+} ModWirePosFb;           ///< 定位传感器模块
+
+typedef struct {
+    int32_t wirepos;      ///< 定位位置 [mm]
+    uint8_t confidence;   ///< 置信度
+    float ab_avg;         ///< 时间差
+    float ab_std;         ///< 标准差
+    float a_A_avg;        ///< A波幅值
+    float b_A_avg;        ///< B波幅值
+    uint32_t mcutick;     ///< MCU的tick
+    float adet_avg;       ///< A波偏差
+    float bdet_avg;       ///< B波偏差
+    uint32_t ver;         ///< 版本号
+} ModWirePosBackFb;       ///< 定位传感器模块(后电感)
+
+typedef struct {
+    int16_t wire_adc_fl;   ///< 左前ADC值 [mV]
+    int16_t wire_adc_fr;   ///< 右前ADC值 [mV]
+    int16_t wire_adc_bl;   ///< 左后ADC值 [mV]
+    int16_t wire_adc_br;   ///< 右后ADC值 [mV]
+	int16_t wire_adc_fl_base;   ///< 左前绕桩ADC值 [mV]
+    int16_t wire_adc_fr_base;   ///< 右前绕桩ADC值 [mV]
+    int16_t wire_adc_bl_base;   ///< 左后绕桩ADC值 [mV]
+    int16_t wire_adc_br_base;   ///< 右后绕桩ADC值 [mV]
+    int8_t winding_status;   	///< 工作状态 (0:还没上桩，没有获取正确的状态;1:圈内的电感为正值;-1：圈内的电感为负值；)
+    int16_t left_posi_max;    ///< 左正最大值
+    int16_t left_nega_max;    ///< 左负最大值
+    int16_t right_posi_max;   ///< 右正最大值
+    int16_t right_nega_max;   ///< 右负最大值
+	int8_t charge_current_dir;/// (上桩电流方向,0:还没上桩，没有获取正确的状态; 1:顺电流方向上桩; -1:逆电流方向上桩;)
+	uint8_t normalize_flag;   ///< 是否归一化了的标志位
+} ModWirePatrolFb;            ///< 沿线传感器模块， 同相位为正正，反相位为正负
+
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度  [0.01%](主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针, 10000 = 100%)
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 上次报错次数
+} ModWheelLeftFb;
+
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度 (主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针) [0.01%]
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 本次报错次数
+} ModWheelRightFb;           //
+
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度 (主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针) [0.01%]
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 本次报错次数
+} ModMotorCutterFb;          //
+
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度 (主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针) [0.01%]
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 本次报错次数
+} ModMotorLiftFb;            //
+
+typedef struct {
+    float x;   // X [m]
+    float y;   // Y [m]
+    float z;   // Z [m]
+} Position3D;
+
+typedef struct {
+    float roll_rad;    // 横滚角 [rad]
+    float pitch_rad;   // 俯仰角 [rad]
+    float yaw_rad;     // 航向角 [rad]
+} Attitude3D;
+
+typedef struct {
+    Position3D position;   ///< 位置
+    Attitude3D attitdue;   ///< 姿态
+} ModMowerPose3dFb;
+
+typedef ModMowerPose3dFb Pose3D;   // 机器的3d pose
+
+typedef struct {
+    uint8_t cur_height;        ///< 当前高度 (相对原始高度)
+    uint8_t tar_height;        ///< 目标高度
+    uint8_t last_tar_height;   ///< 上一次目标高度
+    uint8_t damaged_or_not;    ///< 升降电机是否受损
+} ModCutterLiftFb;             // 抬升电机模块
+
+typedef struct {
+    double latitude;    ///< 纬度[度]
+    double longitude;   ///< 经度[度]
+    int16_t height;     ///< 高度[0.1m]
+    uint8_t status;     ///< 定位状态
+} ModGpsFb;
+
+#define IS_ONPILE(BatteryFb)  (BatteryFb.charge_IsOnPile)
+typedef struct {
+    uint8_t charge_status;        ///< 充电状态  (0:无状态 1:正在充电 2：充满 3：禁止/停止充电)
+    uint16_t charge_voltage;      ///< 充电电压
+	uint8_t battery_status;       ///< 电池状态  显示电池的电量
+    uint16_t battery_voltage;     ///< 电池电压
+    uint8_t real_battery_level;   ///< 电池电量  显示电量计的电量
+    uint8_t charge_IsOnPile;      /// 是否上桩   0 未上桩  1 上桩 
+    int8_t battery_temp;          ///< 电池温度
+} ModBatteryFb;                   ///< 电池模块
+
+typedef struct {                  ///<
+    uint8_t hours;                ///< 小时
+    uint8_t day;                  ///< 日期
+    uint8_t month;                ///< 月份
+    uint16_t year;                ///< 年份
+} BuildCodeTimeType;              // 代码编译时间
+
+typedef struct {
+    uint16_t project_ver;                ///< 项目版本号
+    uint16_t hw_board_ver;               ///< 主板硬件版本号
+    uint16_t sw_board_ver;               ///< 软件版本号
+    BuildCodeTimeType build_code_time;   ///< 代码编译时间
+    uint8_t host_code;                   ///< 代码编译主机
+} ModInfoFb;                             ///< 主板信息模块 (超慢包)
+
+typedef union {
+    struct CollisionState_T {
+        uint8_t left : 1;    // 正左 (左上角方触发时，第0\1bit同时置位)
+        uint8_t front : 1;   // 正前 (左上角方触发时，第0\1bit同时置位)
+        uint8_t right : 1;   // 正右
+        uint8_t back : 1;    // 正后
+    } state;                 // 状态
+    uint8_t data;            // 数据
+} CollisionStateType;
+
+typedef union {
+    struct PickUpState_T {
+        uint8_t left : 1;    // 第0bit为:robot左边抬起
+        uint8_t right : 1;   // 第1bit为:robot右边抬起
+    } state;                 // 状态
+    uint8_t data;            // 数据
+} PickUpStateType;
+
+typedef struct {
+    uint8_t sys_state;              ///< 系统状态
+    CollisionStateType collision;   ///< 碰撞
+    PickUpStateType pick_up;        ///< 抬起
+} ModSysStatusFb;                   ///< 系统状态，快包
+
+typedef struct {
+    uint16_t bg_adc;     // 背景值 (下电)
+    uint16_t open_adc;   // 上电值
+    uint16_t raw_adc;    // 实时原始值
+    int16_t org_adc;     // 差值
+} IrHall_AdcType;        // 红外、霍尔等传感器ADC采集数据
+
+typedef struct {
+    uint8_t bg_level;     // 背景值 (下电)
+    uint8_t open_level;   // 上电值
+    uint8_t raw_level;    // 实时原始值
+    int8_t org_level;     // 差值
+} IrHall_LevelType;       // 红外、霍尔等传感器电平level采集数据
+
+typedef struct {
+    CollisionStateType collision;   ///<
+    uint8_t is_collision;              ///< 是否碰撞
+    int16_t collision_angle;   ///< 碰撞触发角度 [mrad](赋值 MAX：-3141 ~ +3141与 is_ollision结合使用)
+    IrHall_AdcType hall_x;     ///< X_HALL (robot 正前方为X正方向)
+    IrHall_AdcType hall_y;     ///< X_HALL (robot 左边为Y正方向)
+} ModCollisionFb;              ///< 碰撞模块(慢包)
+
+typedef struct {
+    PickUpStateType pick_up;     ///<
+    IrHall_LevelType ir_left;    ///< Left_IR
+    IrHall_LevelType ir_right;   ///< Right_IR
+} ModPickUpFb;                   ///< 抱起数据模块，慢包
+
+typedef enum {
+    KEY_NONE = 0,        ///< 无反应
+    KEY_SHORT_PRESS,     ///< 按键短按
+    KEY_SHORT_RELEASE,   ///< 按键短按释放
+    KEY_LONG_PRESS,      ///< 按键长按
+    KEY_LONG_RELEASE,    ///< 按键长按释放
+    KEY_TIMEOUT,         ///< 超时
+} KeyState;
+
+typedef struct {
+    uint8_t power;           ///< 电源按键
+    uint8_t mow;             ///< 割草按键
+    uint8_t home;            ///< 回充按键
+    uint8_t pin_code[4];     ///< PIN码
+    uint8_t pin_input[4];    ///< 输入的PIN码
+    uint8_t cur_num;         ///< 当前的数字
+    uint8_t cur_pos;         ///< 当前的位数
+    uint8_t correct_pin;        ///< 是否PIN码正确
+    uint8_t pin_change_flag;    ///< PIN码是否修改
+    uint8_t pin_change[4];   ///< 修改的PIN码
+    uint8_t pin_first_correct;///<第一次pin码成功
+} ModKeyPinFb;
+
+typedef struct {
+    uint8_t stop_key_state;           ///< 急停按键
+    IrHall_LevelType stop_key_data;   ///< 急停按键数据
+} ModStopKeyFb;
+
+typedef struct {
+    uint8_t israinOK;        ///< 是否有雨
+    uint16_t adcmV;       ///< 雨量ADC [mV]
+    uint16_t adcmVTemp;   ///< 温度ADC [mV]
+} ModRaindetFb;           ///< 雨量&温度模块，慢包
+
+typedef union {
+    struct BatErrState_T {
+        uint16_t bat_overvoltage : 1;         // 电池过压
+        uint16_t bat_lackvoltage : 1;         // 电池欠压
+        uint16_t bat_overcurrent : 1;         // 电池过流
+        uint16_t bat_open : 1;                // 电池开路
+        uint16_t bat_short : 1;               // 电池短路
+        uint16_t bat_overtemp : 1;            // 电池过温
+        uint16_t bat_charge_no_current : 1;   // 电池充电异常
+    } state;
+    uint16_t data;
+} BatErrorStateType;
+
+typedef union {
+    struct MotorErrState_T {
+        uint16_t motor_overvoltage : 1;   // 电机过压
+        uint16_t motor_lackvoltage : 1;   // 电机欠压
+        uint16_t motor_overcurrent : 1;   // 电机过流 (可以分为堵转、断相、短相、过载，这几种情况都会使得电流过大。)
+        uint16_t motor_stall : 1;          // 电机堵转
+        uint16_t motor_phase_out : 1;      // 电机断相
+        uint16_t motor_short_phase : 1;    // 电机短相
+        uint16_t motor_overload : 1;       // 电机过载
+        uint16_t motor_base_voltage : 1;   // 基准电压判断
+        uint16_t motor_hall : 1;           // 电机的霍尔异常
+        uint16_t motor_temp : 1;           //  电机温度异常
+        uint16_t motor_ocp  : 1;           // 电机OCP触发
+    } state;
+    uint16_t data;
+} MotorErrorStateType;
+
+typedef union {
+    struct PeripheralErrState_T {
+        uint32_t imu_init_com : 1;                  // 初始化通讯错误
+        uint32_t imu_init_config : 1;               // 初始化配置错误
+        uint32_t imu_no_data : 1;                   // 没有数据
+        uint32_t collision_x : 1;                   // 碰撞前后异常
+        uint32_t collision_y : 1;                   // 碰撞左右异常
+        uint32_t lift_x : 1;                        // 抬起前后异常
+        uint32_t lift_y : 1;                        // 抬起左右异常
+        uint32_t wirepos_com : 1;                   // 定位通讯异常
+        uint32_t wirepatrol_vol : 1;                // 沿线基准电压异常
+        uint32_t wirepatrol_breakage : 1;           // 沿线检测断线
+        uint32_t station_com : 1;                   // 基站通讯异常(无法连接)
+        uint32_t station_start_charging : 1;        // 基站无法启动充电
+        uint32_t station_start_signal_patrol : 1;   // 基站无法启动沿线信号
+        uint32_t station_start_signal_pos : 1;      // 基站无法启动定位信号
+        uint32_t ui_com : 1;                        // UI板通讯异常
+    } state;
+    uint32_t data;
+} PeripheralErrStateType;
+
+typedef union {
+    struct EventErrState_T {
+	    uint16_t event_lift : 1;            // 抬起事件
+        uint16_t event_collision : 1;       // 碰撞事件(具体哪个方向需要在ModCollisionFb中读取)
+        uint16_t event_roll : 1;            // 翻滚事件(横滚角roll超过一定角度)
+        uint16_t event_dump : 1;            // 倾斜事件(俯仰角pitch超过一定角度)
+        uint16_t event_power_on : 1;        // 开机事件(暂未用上)
+        uint16_t event_stop_key : 1;        // STOP_KEY按下事件
+        uint16_t event_restart : 1;         // 重启事件
+        uint16_t event_charge : 1;          // 充电事件
+        uint16_t event_out_of_bounds : 1;   // 超出工作区域事件
+        uint16_t event_short_recover : 1;	// 短抬起恢复事件
+        uint16_t event_charging_power_off : 1;  // 充电中按键关机
+        uint16_t event_mowarea_detect : 1;  //圈内圈外判断失败
+    } state;
+    uint16_t data;
+} EventStateType;
+
+typedef struct {
+    uint8_t error_flag;                           ///< 错误标记
+    uint8_t safety_trigger_flag;                  ///< 安规触发标志
+    BatErrorStateType bat_error_data;             ///< 电池错误
+    MotorErrorStateType left_error_data;          ///< 左轮电机错误
+    MotorErrorStateType right_error_data;         ///< 右轮电机错误
+    MotorErrorStateType cutter_error_data;        ///< 刀盘电机错误
+    MotorErrorStateType lift_error_data;          ///< 升降电机错误
+    PeripheralErrStateType peripheral_err_data;   ///< 外设错误 (碰撞，通讯等错误)
+    EventStateType event;                         ///< 事件触发
+} ModErrorStateFb;                                ///< 系统报错状态，快包
+
+typedef struct {
+    uint8_t cmdbuf[256];   ///< 每次只上传字符串的长度
+} ModLogFb;                ///< 日志模块
+
+typedef struct {
+    uint8_t cmdbuf[32];   ///< 每次只上传字符串的长度
+} ModMainboardLogFb;      ///< 主板日志模块
+
+typedef struct {
+    float x;         ///< 断点x 地图坐标
+    float y;         ///< 断点y 地图坐标
+    float z;         ///< 断点y 地图坐标
+    float ratio;     ///< 断线值的比例(单位为10000,即给出122，则百分比为0.122%) 0，100为无效值 
+    float precision; ///< 断点值的精度(单位为10000)
+    float radius;    ///< 半径，给不出给0 
+} ModBreakPointDataFb;  // 断点数据
+
+typedef struct
+{
+    uint8_t Hours;    ///< 时
+    uint8_t Minutes;  ///< 分
+    uint8_t Seconds;  ///< 秒
+    uint8_t WeekDay;  ///< 星期
+    uint8_t Month;    ///< 月
+    uint8_t Date;     ///< 日
+    uint8_t Year;     ///< 年
+} ModRtcFb; // RTC模块
+
+typedef ModRtcFb ModRtcCtl;  // RTC设置模块
+
+typedef struct {
+    uint8_t onoff;      ///< 闹钟开关
+    uint8_t Seconds;    ///< 秒
+    uint8_t Minutes;    ///< 分
+    uint8_t Hours;      ///< 时
+    uint8_t WeekDay;    ///< 星期
+} ModRtcAlarmCtl;    // RTC闹钟设置模块
+
+typedef struct {
+    int32_t int32_data1;   ///< 32位整型数据1
+    int32_t int32_data2;   ///< 32位整型数据2
+    int32_t int32_data3;   ///< 32位整型数据3
+    int32_t int32_data4;   ///< 32位整型数据4
+} ModDebugInt32Fb;         ///< 32位整数调试模块，用于上传临时数据到上位机显示
+
+typedef struct {
+    float float_data1;   ///< 浮点型数据1
+    float float_data2;   ///< 浮点型数据2
+    float float_data3;   ///< 浮点型数据3
+    float float_data4;   ///< 浮点型数据4
+} ModDebugFloatFb;       ///< 单精度浮点调试模块，用于上传临时数据到上位机显示
+typedef struct {
+    uint16_t project_ver;                ///< 项目版本号
+    uint16_t hw_board_ver;               ///< 主板硬件版本号
+    uint16_t fw_ver;                     ///< 软件版本号
+    BuildCodeTimeType build_code_time;   ///< 代码编译时间
+    uint8_t host_code;                   ///< 代码编译主机
+} ModSensorBoardInfoFb;                  ///< Sensor板的固件信息
+
+typedef struct {
+    char update_version[32];          ///< 正在升级的版本号
+    int8_t update_step;               ///< 正在进行的升级步骤
+    uint8_t total_progress;           ///< 整体进度
+    uint8_t sub_progress;             ///< 子流程进度
+    int8_t error_code;                ///< 错误码
+} ModOtaProgressFb;
+
+typedef struct {
+    char model[32];                  ///< 型号
+    char version[32];                ///< 版本号
+    uint32_t build_cnt;              ///< 构建计数
+    char git_sha[32];                ///< git sha,取前8位
+    char build_time[32];             ///< 编译时间
+    char sys_version[32];            ///< 系统版本号     
+} ModFirmwareInfoFb;
+
+typedef struct {         ///< 地图数据包头
+    uint8_t map_type;    ///< 地图种类(不同类型的地图区分)
+    uint8_t map_id;   ///< 每次上传地图的包id(一个地图分包的所有map_id是相同的，一个地图的所有分拆包发送完成后，map_id自增加一)
+    uint16_t map_seg_cnt;   ///< 一个地图的分包数量
+    uint16_t map_seg_id;    ///< 分包 id (map_seg_id == 0 表示第一个分包
+                            ///< map_seg_id == map_seg_cnt -1表示是最后一个分包。)
+    int16_t resolution;     ///< 栅格分辨率 [mm]
+    int16_t pixel_height;   ///< 地图高度 [像素]
+    int16_t pixel_width;    ///< 地图宽度 [像素]
+    int32_t x_min;          ///< 地图原点在世界坐标系中X轴的表示 [mm]
+    int32_t y_min;          ///< 地图原点在世界坐标系中Y轴的表示 [mm]
+    int32_t payload_size;   ///< 本次分段携带的地图数据大小
+} GridMapHeader;
+
+
+
+/*
+   地图数据：地图原点右上角，对于4*4的地图，索引分布如下所示
+   3  2  1  0
+   7  6  5  4
+   11 10 9  8
+   15 14 13 12
+*/
+typedef struct {
+    GridMapHeader header;   // 包头
+    uint8_t* data;          // 数据
+} GridMap;
+
+
+typedef struct {
+    /* 时间戳 */
+    double timestamp;   ///< Epoch
+    /* 东北天坐标系 */
+    double x_enu;   ///< X 轴坐标
+    double y_enu;   ///< Y 轴坐标
+    double z_enu;   ///< Z 轴坐标
+    /* 工作信息 */
+    uint8_t gnss_mode;              ///< GNSS 系统的工作模式
+    uint8_t number_of_satellites;   ///< 当前收到的卫星数目
+    /* 置信度 */
+    double cov_trace_sqrt;   ///< 协方差矩阵的迹的平方根
+} ModRTKxyzFb;
+
+typedef struct {
+    uint32_t ms_status;       ///< 割草机状态
+    uint32_t last_event;      ///< 上一个事件
+    uint32_t mower_global_status;      ///< 割草机全局状态
+} ModMsStatusFb;
+/////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * @Brief : carrier & mcu data protocol (carrier 下行)
+ */
+typedef struct                  //
+{
+    uint8_t mode;               ///< 运动控制模式 (0为IDIE模式; 1为机器break模式; 2为speed模式；)
+    int16_t line_velocity;      ///< 线速度 [mm/s]
+    int16_t angular_velocity;   ///< 角速度 [mrad/s]
+    int16_t Vacc;               ///< 线加速度 [mm/s2] (0为默认值(默认轮子PID调节最大加速度)
+    int16_t Wacc;               ///< 角加速度 [mrad/s2] (0为默认值(默认两轮PID调节最大加速度)
+    int16_t current_max;        ///< 最大限制电流[mA] (0表示不限制)
+} ModChassisCtl;
+
+typedef struct   //
+{
+    uint8_t work_mode;   ///< 电机电机工作模式 (0：电机free状态，1：电机break刹车状态， 2：电机速度闭环模式
+                         ///< 3：电机电流闭环模式 4：电机PWM开环模式)
+    int16_t pwm;     ///< 开环模式下的电机PWM[0.01%]
+    int16_t speed;   ///< 速度闭环模式下的电机速度[rpm]
+    int16_t current;   ///< 电机电流[mA](1、电流闭环的目标电流; 2、速度闭环时：0为不限流，非0则为最大电流)
+} ModMotorCtl;
+
+typedef struct {
+    uint8_t wheel_left_protect;   ///< 左轮电机保护控制(置1表示关闭 bit0：开路保护控制开关，bit1:
+                                  ///< 堵转保护控制开关，bit2: 短路保护控制开关, bit3: 过流保护控制开关)
+    uint8_t wheel_right_protect;   ///< 右轮电机保护控制(置1表示关闭 bit0：开路保护控制开关，bit1:
+                                   ///< 堵转保护控制开关，bit2: 短路保护控制开关, bit3: 过流保护控制开关)
+    uint8_t motor_cutter_protect;   ///< 刀盘电机保护功能控制(置1表示关闭 bit0：开路保护控制开关，bit1:
+                                    ///< 堵转保护控制开关，bit2: 短路保护控制开关, bit3: 过流保护控制开关)
+    uint8_t motor_lift_protect;   ///< 升降电机保护功能控制(置1表示关闭 bit0：开路保护控制开关，bit1:
+                                  ///< 堵转保护控制开关，bit2: 短路保护控制开关, bit3: 过流保护控制开关)
+} ModParamCtl;
+
+typedef struct {
+    uint32_t baseSN;         ///<  基站码SN (产品号，生产日期，编号等)
+    uint8_t basetaget_ID;    ///<  基站配置ID
+    uint16_t tagetdata[4];   ///<  基站配置值 (最多支持4个)
+} ModBaseSendtagetCtl;       // 主板对充电板控制
+
+// 基站信息数据包
+typedef struct {
+    char version[14];                ///< 版本号   (字符串)
+    uint16_t version_code;
+    uint32_t baseSN;                 ///<  基站码 (SN  产品号，生产日期，编号等)
+    uint8_t basestate;               ///<  基站状态
+    uint8_t baseGND_state;           ///< 基站接地状态
+    uint16_t wireLenth;              ///< 断线总长   [ns]
+    uint16_t wireCutPos;             ///< 断线数据   [ns]
+    uint16_t taget_backmv;           ///< 配置回波电压
+    uint16_t taget_yanxianpercent;   ///<  沿线占空比
+    uint16_t basepacknum;            ///< 基站的包序号
+    uint16_t bak[3];
+} ModBaseInfoFb;                     ///< 基站模块 信息
+
+typedef struct {
+    int8_t FactorySN[16];
+} ModFactorySNCtl;
+
+
+#define FCT_INFOCTL_CHECKSUM_ERR    (0XFFFF)
+#define FCT_INFOCTL_NVS_SET_ERR     (0XFFFE)
+#define FCT_INFOCTL_NVS_GET_ERR     (0XFFFD)
+
+typedef enum {
+    FCT_MACHINE_SN_WRITE,
+    FCT_MACHINE_SN_READ,
+    FCT_NETWORK_LC_WRITE,
+    FCT_NETWORK_LC_WRITE_DONE,
+    FCT_NETWORK_LC_READ_START,
+    FCT_NETWORK_LC_READ,
+} FctInfoCmdType;
+
+typedef struct {
+    uint8_t cmd;
+    uint16_t offset;
+    uint16_t len;
+    uint8_t data[32];
+} ModFactoryInfoCtl;
+ 
+typedef struct {
+    uint8_t mode;   // 1.修改pin码 2.进入屏保
+    uint8_t Pin[4];   ///< 4位pin码
+    uint8_t upload_success;   ///< 同步机制，等pin码上传成功发送给主板可以重启了，在解锁pin码前修改pin码才会重启
+} ModPinRstCtl;
+
+typedef struct {
+    uint8_t pwroff;
+} ModPowerOffCtl;
+
+typedef struct
+{
+    uint8_t stop_pwr_en;
+    uint8_t collision_pwr_en;
+    uint8_t lift_pwr_en;
+    uint8_t mcu_to_ui_pwr_en;
+    uint8_t ui_to_mcu_pwr_en;
+    uint8_t buzzer_en;
+    uint8_t lcd_bl_en;
+    uint8_t lcd_pw_en;
+    uint8_t ir_tx_en;
+    uint8_t rgb_en;
+} ModFactoryTestCtl;
+
+typedef union {
+    struct MainboardPinState_T {
+        uint32_t lift_motor_det : 1;
+        uint32_t lift_pos_bottom : 1;
+        uint32_t hr_collision_det : 1;
+        uint32_t hl_collision_det : 1;
+        uint32_t lift_ir_l : 1;
+        uint32_t lift_ir_r : 1;
+        uint32_t stop_det : 1;
+        uint32_t home_key_det : 1;
+        uint32_t mow_key_det : 1;
+        uint32_t line_fl_adc : 1;
+        uint32_t line_fr_adc : 1;
+    } state;
+    uint32_t data;
+} MainboardPinStateType;
+
+typedef union {
+    struct UIboardPinState_T {
+        uint32_t mow_key_det : 1;
+        uint32_t home_key_det : 1;
+        uint32_t vbus_det : 1;
+        uint32_t con_stop_det : 1;
+    } state;
+    uint32_t data;
+} UIboardPinStateType;
+
+typedef struct
+{
+    MainboardPinStateType pin;
+    int8_t sn[16];
+} FctMainboardFb;
+
+typedef struct
+{
+    UIboardPinStateType pin;
+    int8_t sn[16];
+    int8_t machine_sn[16];
+} FctUIboardFb;
+
+typedef struct
+{
+    int8_t sn[16];
+} FctBaseboardFb;
+
+typedef struct
+{
+    uint8_t chip_id;
+    union FactoryTestFb_T
+    {
+        FctMainboardFb mainboardFb;
+        FctUIboardFb   uiboardFb;
+        FctBaseboardFb baseboardFb;
+    } fb;
+} ModFactoryTestFb;
+
+typedef ModMotorCtl ModWheelLeftCtl;     // 左轮电机模块
+typedef ModMotorCtl ModWheelRightCtl;    // 右轮电机模块
+typedef ModMotorCtl ModMotorCutterCtl;   // 刀盘电机模块
+typedef ModMotorCtl ModMotorLiftCtl;     // 升价电机模块
+
+//  设备-->UI板
+//  上行 数据  mod里面的数据结构体
+typedef struct {
+    uint8_t ota_back;        // 命令回复
+    uint8_t ota_back_flag;   // 回复标志  成功为0，其余为1
+    uint8_t data[16];        // 固定16字节数据，前4个字节为当前操作地址
+} ModOTAbackdataFb;
+
+// UI板-->设备
+// 下行 数据 mod里面的数据结构体
+typedef struct {
+    uint8_t ota_cmd;
+    uint16_t ota_data_len;
+    // uint8_t ota_data[];  // 最大256 为最小页的约数
+} OTA_cmd_data_head;
+
+typedef struct {
+	int32_t zero_g;					//陀螺仪零飘
+	int32_t zero_a;					//加速度计零飘
+	float k_ccw;						//逆时针旋转因子	
+	float k_cw;							//顺时针旋转因子
+}imu_cali_fac;
+
+typedef struct{
+	uint8_t Static_State;		//静止状态
+	uint8_t Static_Result;	//静止校准结果
+	uint8_t Cw_State;				//顺时针ready标志位
+	uint8_t Ccw_State;			//逆时针ready标志位
+	float k_ccw;						//逆时针旋转因子	
+	float k_cw;							//顺时针旋转因子
+	float base_pitch;				//pitch基准
+	float base_roll;				//roll基准
+	float yaw;						//产测上位机需要读取
+}ModIMUCalibrationTestFb;
+
+typedef struct {
+    int16_t pwm;      ///< 	电机PWM[0.01%]
+    uint8_t height;   ///< 电机高度设置
+} ModCutterLiftCtl;   ///< 刀盘升降模块
+
+typedef struct {
+    int16_t pid1[3];   ///< PID1
+    int16_t pid2[3];   ///< PID2
+    int16_t pid3[3];   ///< PID3
+} ModUIconfigCtl;
+
+// typedef struct {
+//     int16_t pid1[3];   ///< PID1
+//     int32_t mask;//0, 1, 2
+// } ModUIconfigCtl;
+
+typedef struct{
+	uint8_t IMU_Mode;				//imu校准模式
+	uint8_t Static_Start;		//静止校准开始
+	uint8_t Cw_Start;				//顺时针校准开始
+	uint8_t Ccw_Start;			//逆时针校准开始
+	uint8_t	Cw_Result;			//顺时针完成标志位
+	uint8_t Ccw_Result;			//逆时针完成标志位
+	uint8_t Cw_success;			//顺时针校准check成功
+	uint8_t Ccw_success;		//逆时针校准check成功
+	float k_cw;							//顺时针校准因子
+	float k_ccw;						//逆时针校准因子
+	uint32_t Read_Start;		//读取开始
+	uint8_t Clean_all;			//重新开始
+}ModIMUCalibrationTestCtl;
+
+typedef struct {
+    uint8_t MowerStatus;   // 0:停止 1:运行 2:回充 3:暂停
+}ModUIBoardStatusFb;
+
+typedef struct {
+    uint16_t ctrl_type; //  1:开始/暂停割草 2:开始/暂停回充 3:前进 4:后退 5:向右 6:向左
+} ModMowerCtl;
+
+typedef struct {
+    uint8_t ctl_cmd;				///< 0[亮度调节];1[数码管显示];2[亮度、数码管都更新]
+    uint8_t brightness_cmd;         ///< 显示控制命令设置（亮度）
+    uint8_t display_data_[13];      ///< 地址命令设置（数码管）[0xc0 + 12byte]
+    uint8_t beep_cmd;               ///< 蜂鸣器 [第7Bit位: 表示先放长音还是短音(1：先长后短, 0: 先短后长), 4~6Bits位长音次数，0~3Bits位短音次数]
+} ModScreebCtl;
+
+// 割草相关结构体
+enum MowType {
+    MOW_TOTAL,         ///< 全局割草
+    MOW_AREA,          ///< 区域割草
+    MOW_POINT,         ///< 定点割草
+    MOW_CUR_POINT,     ///< 当前定点割草
+};
+typedef struct {
+    MowType mow_type;           ///< 割草类型
+    uint16_t cutter_height;     ///< 刀盘高度
+} MowParam;                     ///< 割草参数
+
+typedef struct {
+    uint16_t mow_time;          ///< 割草时长 [秒]
+    uint16_t mow_area;          ///< 已割草总面积[平方米]
+    uint16_t recharge_times;    ///< 低电回充次数
+    uint16_t end_reason;        ///< 割草结束原因
+    uint64_t start_time;        ///< 开始割草时间 [年-月-日-时-分-秒]
+    uint64_t end_time;          ///< 结束割草时间 [年-月-日-时-分-秒]
+} MowRecordInfo;
+
+// navi规控结构体
+struct MowPath{
+    uint32_t path_len;                 ///< 路径总长度
+    uint64_t path_id;                  ///< 与一次清扫id绑定
+    std::vector<Point2D> path_points;  ///< 路径点坐标
+};
+// navi规控结构体
+
+//  协议命令
+#define OTA_CMD_APPLY 0x01         // 设备OTA申请
+#define OTA_CMD_ERASE 0x02         // 设备OTA擦除命令
+#define OTA_CMD_GET_ERASEWORK 0x03 // 设备OTA查询擦除进度命令
+#define OTA_CMD_WRITE_DATA 0x04    // 设备OTA写文件命令
+#define OTA_CMD_GET_CHECK 0x05     // 设备OTA文件校验命令
+#define OTA_CMD_RESET 0x06         // 设备OTA升级重启命令
+#define OTA_CMD_QUERY_VERSION 0x07 // 设备OTA查询版本号
+    #define OTA_CMD_GET_BOOTVERSION 0x08 // 设备OTA查询boot版本号
+
+#pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
+
+#endif
+
+/**
+ * @}
+ */

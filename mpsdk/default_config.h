@@ -1,0 +1,347 @@
+
+#pragma once
+
+//////////////////////////////////////////////////////////////
+// Hardware Configurations
+//////////////////////////////////////////////////////////////
+#if defined(PLATFORM_ssd222d)
+    #ifndef ADC_RAIN_SENSOR_PATH
+        #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
+    #endif
+    #ifndef ADC_TEMPERATURE_SENSOR_PATH
+        #define ADC_TEMPERATURE_SENSOR_PATH "/dev/sar1"
+    #endif
+    #ifndef LED_SPI_DEVICE_NAME
+        #define LED_SPI_DEVICE_NAME "/dev/spidev0.0"
+    #endif
+    #ifndef LED_POWER_GPIO_NAME
+        #define LED_POWER_GPIO_NAME "/dev/gpiochip0"
+    #endif
+    #ifndef LED_POWER_GPIO_PIN
+        #define LED_POWER_GPIO_PIN 48
+    #endif
+    #ifndef MAIN_BOARD_SERIAL_PORT
+        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyS2"
+    #endif    
+    #ifndef CARRIER_MCU_SERIAL_PORT
+        #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS2"
+    #endif
+    #ifndef SENSOR_SYNC_GPIO_NAME
+        #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip0"
+    #endif
+    #ifndef SENSOR_SYNC_GPIO_PIN
+        #define SENSOR_SYNC_GPIO_PIN
+    #endif
+    #define LORA_SERIAL_RX_PORT ""
+    #define LORA_SERIAL_TX_PORT ""
+    #define LORA_GPIO_PATH ""
+    #define M0_LORA_GPIO_PIN 288
+    #define M1_LORA_GPIO_PIN 289
+#elif defined(PLATFORM_ssu9386)
+    #define ADC_RAIN_SENSOR_PATH ""
+    #define ADC_TEMPERATURE_SENSOR_PATH ""
+    #define LED_SPI_DEVICE_NAME ""
+    #define LED_POWER_GPIO_NAME ""
+    #define LED_POWER_GPIO_PIN 48
+
+// 新板子串口
+// #elif defined(PLATFORM_mr527)
+    // #ifndef ADC_RAIN_SENSOR_PATH
+    //     #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
+    // #endif
+    // #ifndef ADC_TEMPERATURE_SENSOR_PATH
+    //     #define ADC_TEMPERATURE_SENSOR_PATH "/dev/sar1"
+    // #endif
+    // #ifndef LED_SPI_DEVICE_NAME
+    //     #define LED_SPI_DEVICE_NAME "/dev/spidev0.0"
+    // #endif
+    // #ifndef LED_POWER_GPIO_NAME
+    //     #define LED_POWER_GPIO_NAME "/dev/gpiochip0"
+    // #endif
+    // #ifndef LED_POWER_GPIO_PIN
+    //     #define LED_POWER_GPIO_PIN 48
+    // #endif
+    // #ifndef MAIN_BOARD_SERIAL_PORT
+    //     #define MAIN_BOARD_SERIAL_PORT "/dev/ttyAS7"
+    // #endif
+    // #ifndef CARRIER_MCU_SERIAL_PORT
+    //     #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS6"
+    // #endif
+    // #ifndef SENSOR_SYNC_GPIO_NAME
+    //     #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
+    // #endif
+    // #ifndef SENSOR_SYNC_GPIO_PIN
+    //     #define SENSOR_SYNC_GPIO_PIN  224
+    // #endif
+    // #ifndef LORA_SERIAL_RX_PORT
+    //     #define LORA_SERIAL_RX_PORT "/dev/ttyAS3"
+    // #endif
+    // #ifndef LORA_SERIAL_TX_PORT
+    //     #define LORA_SERIAL_TX_PORT "/dev/ttyAS5"
+    // #endif
+    // #ifndef LORA_GPIO_PATH
+    //     #define LORA_GPIO_PATH "/dev/gpiochip1"
+    // #endif
+    // #ifndef M0_LORA_GPIO_PIN
+    //     #define M0_LORA_GPIO_PIN 100
+    // #endif
+    // #ifndef M1_LORA_GPIO_PIN
+    //     #define M1_LORA_GPIO_PIN 101
+    // #endif
+
+老板子串口
+#elif defined(PLATFORM_mr527)
+    #ifndef ADC_RAIN_SENSOR_PATH
+        #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
+    #endif
+    #ifndef ADC_TEMPERATURE_SENSOR_PATH
+        #define ADC_TEMPERATURE_SENSOR_PATH "/dev/sar1"
+    #endif
+    #ifndef LED_SPI_DEVICE_NAME
+        #define LED_SPI_DEVICE_NAME "/dev/spidev0.0"
+    #endif
+    #ifndef LED_POWER_GPIO_NAME
+        #define LED_POWER_GPIO_NAME "/dev/gpiochip0"
+    #endif
+    #ifndef LED_POWER_GPIO_PIN
+        #define LED_POWER_GPIO_PIN 48
+    #endif
+    #ifndef MAIN_BOARD_SERIAL_PORT
+        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyAS7"
+    #endif
+    #ifndef CARRIER_MCU_SERIAL_PORT
+        #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS3"
+    #endif
+    #ifndef SENSOR_SYNC_GPIO_NAME
+        #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef SENSOR_SYNC_GPIO_PIN
+        #define SENSOR_SYNC_GPIO_PIN  290
+    #endif
+    #ifndef LORA_SERIAL_RX_PORT
+        #define LORA_SERIAL_RX_PORT "/dev/ttyAS2"
+    #endif
+    #ifndef LORA_SERIAL_TX_PORT
+        #define LORA_SERIAL_TX_PORT "/dev/ttyAS4"
+    #endif
+    #ifndef LORA_GPIO_PATH
+        #define LORA_GPIO_PATH "/dev/gpiochip1"
+    #endif
+    #ifndef M0_LORA_GPIO_PIN
+        #define M0_LORA_GPIO_PIN 288
+    #endif
+    #ifndef M1_LORA_GPIO_PIN
+        #define M1_LORA_GPIO_PIN 289
+    #endif
+#elif defined(PLATFORM_host)
+    #define ADC_RAIN_SENSOR_PATH ""
+    #define ADC_TEMPERATURE_SENSOR_PATH ""
+    #define LED_SPI_DEVICE_NAME ""
+    #define LED_POWER_GPIO_NAME ""
+    #define LED_POWER_GPIO_PIN 48
+    #define SENSOR_SYNC_GPIO_NAME ""
+    #define SENSOR_SYNC_GPIO_PIN 0
+#else
+    #error "No ADC rain sensor path defined"
+#endif
+
+#ifndef MAIN_BOARD_SERIAL_BAUDRATE
+    #define MAIN_BOARD_SERIAL_BAUDRATE 230400
+#endif
+
+#ifndef MCU_BOARD_SERIAL_BAUDRATE
+    #define MCU_BOARD_SERIAL_BAUDRATE 230400
+#endif
+
+#ifndef LORA_SERIAL_BAUDRATE
+    #define LORA_SERIAL_BAUDRATE 115200
+#endif
+
+
+//////////////////////////////////////////////////////////////
+// ZMQ Default Configurations
+//////////////////////////////////////////////////////////////
+#ifndef ZMQ_EVENT_BUS_PUSH_URL
+    #define ZMQ_EVENT_BUS_PUSH_URL "tcp://127.0.0.1:27788"
+#endif
+
+#ifndef ZMQ_EVENT_BUS_PULL_URL
+    #define ZMQ_EVENT_BUS_PULL_URL "tcp://*:27788"
+#endif
+
+#ifndef ZMQ_EVENT_BUS_SUB_URL
+    #define ZMQ_EVENT_BUS_SUB_URL "tcp://127.0.0.1:27789"
+#endif
+
+#ifndef ZMQ_EVENT_BUS_PUB_URL
+    #define ZMQ_EVENT_BUS_PUB_URL "tcp://*:27789"
+#endif
+
+#ifndef ZMQ_LOG_PUSH_URL
+    #define ZMQ_LOG_PUSH_URL "tcp://127.0.0.1:27790"
+#endif
+
+#ifndef ZMQ_LOG_PULL_URL
+    #define ZMQ_LOG_PULL_URL "tcp://*:27790"
+#endif
+
+#ifndef ZMQ_MONITOR_PUB_URL
+    #define ZMQ_MONITOR_PUB_URL "tcp://*:27791"
+#endif
+
+#ifndef ZMQ_MONITOR_PUSH_URL // for cloud stream
+    #define ZMQ_MONITOR_PUSH_URL "tcp://log.anthbot.com:30011"
+#endif
+
+#ifndef ZMQ_MONITOR_PULL_URL // for control mod from host
+    #define ZMQ_MONITOR_PULL_URL "tcp://*:27793"
+#endif
+
+//////////////////////////////////////////////////////////////
+// File Default Configurations
+//////////////////////////////////////////////////////////////
+
+#ifndef JSON_CONFIG_NVS_FILE
+    #define JSON_CONFIG_NVS_FILE "/data/mowpack/mowpack_config.json"
+#endif
+
+#ifndef SHM_MOD_FILE
+    #define SHM_MOD_FILE "/tmp/shm/mp_mod"
+#endif
+
+#ifndef SHM_PERCEPTIONMAP_FILE
+    #define SHM_PERCEPTIONMAP_FILE "/tmp/shm/perception_mp"
+#endif
+
+#ifndef SHM_PERCEPTION_LOG_FILE
+    #define SHM_PERCEPTION_LOG_FILE "/tmp/shm/perception_log"
+#endif
+
+#ifndef SHM_CFG_FILE
+    #define SHM_CFG_FILE "/tmp/shm/mp_cfg"
+#endif
+
+#ifndef SHM_STA_FILE
+    #define SHM_STA_FILE "/tmp/shm/mp_sta"
+#endif
+
+#ifndef SHM_PATH_FILE
+    #define SHM_PATH_FILE "/tmp/shm/mp_path"
+#endif
+
+#ifndef SHM_AREA_FILE
+    #define SHM_AREA_FILE "/tmp/shm/mp_area"
+#endif
+
+#ifndef SHM_SYSTEM_LOG_FILE
+    #define SHM_SYSTEM_LOG_FILE "/tmp/shm/mp_system_log"
+#endif
+
+#ifndef SHM_SYSTEM_LOG_SIZE
+    #define SHM_SYSTEM_LOG_SIZE 1024*1024
+#endif
+
+#ifndef SHM_DOUBLE_CAMERA_ORIGIN
+    #define SHM_DOUBLE_CAMERA_ORIGIN "/tmp/shm/mp_double_camera_origin"
+#endif
+
+#ifndef SHM_DOUBLE_CAMERA_HALF
+    #define SHM_DOUBLE_CAMERA_HALF  "/tmp/shm/mp_double_camera_half"
+#endif
+
+#ifndef SHM_DOUBLE_CAMERA_QUARTER  
+    #define SHM_DOUBLE_CAMERA_QUARTER "/tmp/shm/mp_double_camera_quarter"
+#endif
+
+#ifndef SHM_FISH_EYE_CAMERA_ORIGIN
+    #define SHM_FISH_EYE_CAMERA_ORIGIN  "/tmp/shm/mp_fish_eye_camera_origin"
+#endif
+
+#ifndef SHM_FISH_EYE_CAMERA_HALF
+    #define SHM_FISH_EYE_CAMERA_HALF  "/tmp/shm/mp_fish_eye_camera_half"
+#endif
+
+#ifndef SHM_FISH_EYE_CAMERA_QUARTER
+    #define SHM_FISH_EYE_CAMERA_QUARTER "/tmp/shm/shm_mp_fish_eye_camera_quarter"
+#endif
+
+#ifndef SHM_RTK_QUEUE
+    #define SHM_RTK_QUEUE  "/tmp/shm/mp_rtk_queue"
+#endif
+
+#ifndef SHM_IMU_QUEUE
+    #define SHM_IMU_QUEUE  "/tmp/shm/mp_imu_queue"
+#endif
+
+#ifndef SHM_ENCODE_QUEUE
+    #define SHM_ENCODE_QUEUE  "/tmp/shm/mp_encode_queue"
+#endif
+
+#ifndef EVENT_STATISTIC_FILE
+    #define EVENT_STATISTIC_FILE "/tmp/event_statistic.txt"
+#endif
+
+#ifndef UPDATE_PACKAGE_DIR
+    #define UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/"
+#endif
+
+#ifndef MCU_UPDATE_FIRMWARE_PATH
+    #define MCU_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/mcu_bins"
+#endif
+
+#ifndef SHM_PERCEIVE_DATA
+    #define SHM_PERCEIVE_DATA "/tmp/shm/mp_perceive_data"
+    #define SHM_PERCEIVE_DATA_SIZE (640 * 544 * 3 * 4 + 128)
+#endif
+
+#ifndef LOG_FILE_DIR
+    #define LOG_FILE_DIR "/userdata/mp_data/logs"
+#endif
+
+#ifndef MOD_FILE_DIR
+    #define MOD_FILE_DIR "/userdata/mp_data/mods"
+#endif
+
+#ifndef STA_FILE_DIR
+    #define STA_FILE_DIR "/userdata/mp_data/statistics"
+#endif
+
+#ifndef MAX_LOG_DIR_SIZE
+    #define MAX_LOG_DIR_SIZE (5 * 1024 * 1024) 
+#endif
+
+#ifndef MAX_MOD_DIR_SIZE
+    #define MAX_MOD_DIR_SIZE (10 * 1024 * 1024)
+#endif
+
+#ifndef MAX_STA_DIR_SIZE
+    #define MAX_STA_DIR_SIZE (5 * 1024 * 1024)
+#endif
+
+#ifndef MAX_PERCEPTION_LOG_SIZE
+    #define MAX_PERCEPTION_LOG_SIZE (640 * 544 * 3 * 4)
+#endif
+
+//markdata校验文件
+#ifndef MARK_DATA_FILE
+    #define MARK_DATA_FILE "/data/bin/sys_data/mark.data"
+#endif
+
+//////////////////////////////////////////////////////////////
+// Network Default Configurations
+//////////////////////////////////////////////////////////////
+#ifndef WIFI_NETWORK_INTERFACE
+    #define WIFI_NETWORK_INTERFACE "wlan0"
+#endif
+
+#ifndef IOT_TYPE
+    #define IOT_TYPE AwsIot
+#endif
+
+#ifndef IOT_AWS_URL
+    #define IOT_AWS_URL "https://mower-ay.s3.amazonaws.com/"
+#endif
+
+#ifndef CLOUD_AES128_KEY
+    #define CLOUD_AES128_KEY "LDROBOTmower9416"
+#endif
