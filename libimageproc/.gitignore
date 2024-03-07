@@ -1,0 +1,8 @@
+bin/
+libhough/
+.vs/
+.vscode/
+Debug/
+build/
+demo/out_result/
+libimageproc/
