@@ -179,6 +179,12 @@ typedef struct {
     int32_t global_roll;    //角度里程计 roll[mrad]
     uint8_t rtk_status;   ///rtk的定位状态，4为固定解cm级精度，5为浮点解dm级精度
     uint8_t chassis_status; ///轮速计的状态， 0:正常, 1：旋转打滑，2：平移打滑，3：旋转+平移打滑
+
+    int32_t odom_x;    ///odom的x轴位置[mm]
+    int32_t odom_y;    ///odom的y轴位置[mm]
+    int16_t odom_yaw;   ///odom的偏航角[-180-180度]
+    int32_t odom_global_yaw; ///角度里程计
+
 }ModFusionPoseFb;
 
 typedef struct {
@@ -218,7 +224,6 @@ typedef struct{
     float lon_std;        ///< 经度精度
     float speed;          ///< 速率
 }ModRTKXPoseFB;
-
 
 typedef enum {
     LOC_STATE_INIT = 0,        // 初始化状态
