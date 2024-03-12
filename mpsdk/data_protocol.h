@@ -67,6 +67,7 @@ typedef struct {
     #define ADDR_ID_RTK_XYZ            0x06   ///< RTK 提供的参考坐标
     #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
+    #define ADDR_ID_LORA_BOARD         0x0A   ///< RTK基站板ID
 
 /*通讯协议中的mod id*/
 typedef struct {
@@ -135,6 +136,9 @@ typedef struct {
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
 
+	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
+    #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
+
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
     #define MOD_ID_WHEEL_LEFT_CTL         0x81   // 左轮控制指令模块 [ModWheelLeftCtl]
@@ -160,6 +164,8 @@ typedef struct {
     #define MOD_ID_MOWER_CTL              0x95   // 上位机控制机器 [ModMowerCtl]
     #define MOD_ID_RESET_SYNC_COUNT_CTL   0x96   // 复位脉冲同步计数(未用，废弃)
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
+    #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
+    #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -749,6 +755,16 @@ typedef struct {
     uint32_t last_event;      ///< 上一个事件
     uint32_t mower_global_status;      ///< 割草机全局状态
 } ModMsStatusFb;
+
+#define RTK_LORA_SENDPACK_MAX 90   // 90个字节最大传输有效文本
+typedef struct {
+    uint8_t packnum;        // 包序号
+    uint8_t sendcmd;        // 命令字
+    uint8_t pagesize;       // 总页数
+    uint8_t pagenum;        // 当前页码
+    uint8_t sendlen;        // 长度
+    uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX];   // 发送内容
+} ModRTKbasesendFb;         // RTK base lora发送协议 一包最大不超过200个
 /////////////////////////////////////////////////////////////////////////////////////////
 
 /**
@@ -1024,6 +1040,13 @@ struct MowPath{
     std::vector<Point2D> path_points;  ///< 路径点坐标
 };
 // navi规控结构体
+
+typedef struct {
+    uint8_t packnum;        // 包序号
+    uint8_t backcmd;        // 命令字
+    uint8_t backlen;        // 长度
+    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX];   // 回传内容
+} ModRTKbasebackCtl;        // RTK base lora接收协议
 
 //  协议命令
 #define OTA_CMD_APPLY 0x01         // 设备OTA申请
