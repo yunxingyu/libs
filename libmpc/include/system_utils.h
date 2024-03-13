@@ -15,6 +15,12 @@
 #include <string>
 #include <vector>
 
+enum WiFiState {
+    WIFI_STATE_NONE = 0,
+    WIFI_STATE_STA,
+    WIFI_STATE_AP,
+};
+
 namespace SystemUtils {
 
 struct SysCpuInfo {
@@ -108,4 +114,10 @@ bool CheckAppSingleton(const char* lock_file);
  * @return false 
  */
 bool CheckMaskId();
+
+/**
+ * @brief Get the Wifi State object
+ * @return WiFiState 
+ */
+WiFiState GetWifiState(void);
 };   // namespace SystemUtils
