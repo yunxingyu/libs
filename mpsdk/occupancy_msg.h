@@ -8,7 +8,7 @@
 #include <string>
 #include "data_protocol.h"
 // #include <math.h>
-#define gridmap_version 1.1
+#define gridmap_version 1.2
 
 namespace perception_map {
 // 定义地图分辨率
@@ -26,7 +26,7 @@ namespace perception_map {
 
 // 定义位掩码
 #define RTK_MASK       0b10000000  // 用于记录RTK信号有无
-#define SOFT_MASK      0b01000000  // 软边界
+#define CONTRAL_PATH_MASK 0b01000000  // 记录遥控路径，导航规划用
 #define AIGRASS_MASK   0b00100000  // 分割的草 与非草互斥
 #define AINOGRASS_MASK 0b00010000  // 分割的非草 与草互斥
 #define HARD_MASK      0b00001000  // 硬边界
@@ -39,7 +39,7 @@ namespace perception_map {
 
 // 定义偏移量
 #define RTK_SHIFT         7
-#define SOFT_SHIFT        6 
+#define CONTRAL_PATH_SHIF 6 
 #define AIGRASS_SHIFT     5
 #define AINOGRASS_SHIFT   4
 #define HARD_SHIFT        3 
@@ -139,11 +139,15 @@ namespace perception_map {
 			obstacles_ = obstacles_ | HARD_MASK;
 			obstacles_ = obstacles_ & (~GROUND_MASK);
 		}
-		inline void setSoft()
+		inline void setControlPath()
 		{
-			obstacles_ = obstacles_ | SOFT_MASK;
-			obstacles_ = obstacles_ & (~AIGRASS_MASK);
+			obstacles_ = obstacles_ | CONTRAL_PATH_MASK;
 		}
+		inline void removeControlPath()
+		{
+			obstacles_ = obstacles_ & (~CONTRAL_PATH_MASK);
+		}
+
 		inline void setAINoGrass()
 		{
 			obstacles_ = obstacles_ | AINOGRASS_MASK;
@@ -189,9 +193,9 @@ namespace perception_map {
 			return (obstacles_ & AIGRASS_MASK) >> AIGRASS_SHIFT;
 		}
 
-		inline bool isSoft() const
+		inline bool isControlPath() const
 		{
-			return (obstacles_ & SOFT_MASK) >> SOFT_SHIFT;
+			return (obstacles_ & CONTRAL_PATH_MASK) >> CONTRAL_PATH_SHIF;
 		}
 		
 		inline float getSlopeAngle() const
