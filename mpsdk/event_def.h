@@ -53,6 +53,7 @@ typedef enum {
     EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
     EV_BT_USER_ID,                             // 蓝牙用户ID
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
+    EVENT_TIMER_NET_TIME_UPDATE,               // 网络时间更新
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -157,6 +158,7 @@ typedef enum {
     EV_REMOTE_CTRL_STOP,                       // 退出遥控
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
+    EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
 
     // task event end
     EV_TASK_EVENT_END,
