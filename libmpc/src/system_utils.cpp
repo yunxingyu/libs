@@ -293,3 +293,24 @@ bool SystemUtils::CheckMaskId() {
     return true;
 #endif
 }
+
+/**
+ * @brief Get the Wifi State object
+ * @return WiFiState 
+ */
+WiFiState SystemUtils::GetWifiState(void) {
+    WiFiState ws = WIFI_STATE_NONE;
+    FILE* fp;
+    char state[32] = {0};
+    fp             = fopen(WIFI_MODE, "r");
+    if (fp != nullptr) {
+        fgets(state, sizeof(state), fp);
+        fclose(fp);
+        if (strncmp(state, "sta", 3) == 0) {
+            ws = WIFI_STATE_STA;
+        } else if (strncmp(state, "ap", 2) == 0) {
+            ws = WIFI_STATE_AP;
+        }
+    }
+    return ws;
+}

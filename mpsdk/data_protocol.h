@@ -1003,10 +1003,6 @@ enum MowType {
     MOW_POINT,         ///< 定点割草
     MOW_CUR_POINT,     ///< 当前定点割草
 };
-typedef struct {
-    MowType mow_type;           ///< 割草类型
-    uint16_t cutter_height;     ///< 刀盘高度
-} MowParam;                     ///< 割草参数
 
 typedef struct {
     uint16_t mow_time;          ///< 割草时长 [秒]
