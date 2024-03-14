@@ -26,6 +26,8 @@ private:
     int m_blockmapSize;
 
 public:
+    bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
+    bool loadMap(std::string ymlfilename);//读取yml文件
     ShmPerceptionMap();
     ~ShmPerceptionMap();
     static ShmPerceptionMap *GetInstance();
@@ -47,9 +49,6 @@ public:
     bool getLocalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::OccupancyGrid>& map);// 0.694 ms
     bool getGlobalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::OccupancyGrid>& map);// 6.535 ms
     bool getBlockMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::BlockGrid>& map);
-
-    // 读取点
-    
 
     // 读取区域
     // 输入导航地图类型MapData，遍历物理位置，得到全局地图的编码字段obstacles_，通过OccupancyGrid里面的函数手动解码
