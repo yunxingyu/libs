@@ -53,7 +53,7 @@ typedef enum {
     EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
     EV_BT_USER_ID,                             // 蓝牙用户ID
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
-    EVENT_TIMER_NET_TIME_UPDATE,               // 网络时间更新
+    EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -205,21 +205,21 @@ typedef enum {
     // ================================ VSLAM EVENTS =======================================
     EV_VSLAM_EVENT_START = 5000,
     // 双目vio：local_pose_provider
-    EVENT_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
-    EVENT_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
-    EVENT_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
-    EVENT_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
-    EVENT_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EV_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
+    EV_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
+    EV_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
+    EV_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
+    EV_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
     // 鱼眼vo：global_pose_provider
-    EVENT_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
-    EVENT_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
-    EVENT_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
-    EVENT_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
-    EVENT_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
-    EVENT_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
-    EVENT_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
-    EVENT_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
-    EVENT_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
+    EV_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
+    EV_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
+    EV_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
+    EV_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
+    EV_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EV_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
+    EV_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
+    EV_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
+    EV_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
 
     // vslam event end
     EV_VSLAM_EVENT_END,
