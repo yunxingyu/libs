@@ -288,6 +288,9 @@ namespace perception_map {
 		{
 			int x_cal = (x - mapLeftTop_.x) / stepLength_;
 			int y_cal = (mapLeftTop_.y - y) / stepLength_;
+			r = y_cal;
+			c = x_cal;
+			
 			if (x_cal < 0 || x_cal >= width_) 
 			{
 				return false;
@@ -296,8 +299,7 @@ namespace perception_map {
 			{
 				return false;
 			}
-			r = y_cal;
-			c = x_cal;
+
 			return true;
 		}
 
@@ -306,6 +308,28 @@ namespace perception_map {
 		{
 			x = mapLeftTop_.x + c * stepLength_;
 			y = mapLeftTop_.y - r * stepLength_;
+		}
+		
+		inline void getPosition(float& x, float& y, int index) const
+		{
+			int r = index / width_;
+            int c = index % width_;
+            getPosition(x, y, r, c);
+		}
+		
+		inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int r, int c) const
+		{
+			leftTop.x = mapLeftTop_.x + (c-0.5) * stepLength_;
+			leftTop.y = mapLeftTop_.y - (r-0.5) * stepLength_;
+			rightDown.x = mapLeftTop_.x + (c+0.5) * stepLength_;
+			rightDown.y = mapLeftTop_.y - (r+0.5) * stepLength_;
+		}
+
+		inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int index) const
+		{
+            int r = index / width_;
+            int c = index % width_;
+            getCornerPosition(leftTop, rightDown, r, c);
 		}
 	};
 
