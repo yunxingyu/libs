@@ -8,7 +8,7 @@
 #include <string>
 #include "data_protocol.h"
 // #include <math.h>
-#define gridmap_version 1.0
+#define gridmap_version 1.2
 
 namespace perception_map {
 // 定义地图分辨率
@@ -25,8 +25,8 @@ namespace perception_map {
 // 更新slope时候每一帧输入斜坡方向和斜率刷新角度。记录最大角度。当方向相等时候更新角度大小为（0～15）斜率大小为（0～15）
 
 // 定义位掩码
-#define CONTAIN_MASK   0b10000000  // 用于记录有无信息
-#define SOFT_MASK      0b01000000  // 软边界
+#define RTK_MASK       0b10000000  // 用于记录RTK信号有无
+#define CONTRAL_PATH_MASK 0b01000000  // 记录遥控路径，导航规划用
 #define AIGRASS_MASK   0b00100000  // 分割的草 与非草互斥
 #define AINOGRASS_MASK 0b00010000  // 分割的非草 与草互斥
 #define HARD_MASK      0b00001000  // 硬边界
@@ -38,8 +38,8 @@ namespace perception_map {
 #define RESET_MASK     0b11110001  // 使用mask清除先前的硬障碍物(hard cliff obstacle)
 
 // 定义偏移量
-#define CONTAIN_SHIFT     7
-#define SOFT_SHIFT        6 
+#define RTK_SHIFT         7
+#define CONTRAL_PATH_SHIF 6 
 #define AIGRASS_SHIFT     5
 #define AINOGRASS_SHIFT   4
 #define HARD_SHIFT        3 
@@ -108,37 +108,55 @@ namespace perception_map {
 		}
 
 		//设置
-		inline void setContain()
+		inline void setRTKgood()
 		{
-			obstacles_ = obstacles_ | CONTAIN_MASK;
+			obstacles_ = obstacles_ | RTK_MASK;
 		}
+		inline void setRTKbad()
+		{
+			obstacles_ = obstacles_ & (~RTK_MASK);
+		}
+
 		inline void setGround()
 		{
-			obstacles_ = obstacles_ | GROUND_MASK;
+			obstacles_ = obstacles_ | GROUND_MASK;//给地面标志位设置为1，给互斥项设为0
+			obstacles_ = obstacles_ & (~CLIFF_MASK);
+			obstacles_ = obstacles_ & (~HARD_MASK);
+			obstacles_ = obstacles_ & (~OBSTACLE_MASK);
 		}
 		inline void setObstacle()
 		{
 			obstacles_ = obstacles_ | OBSTACLE_MASK;
+			obstacles_ = obstacles_ & (~GROUND_MASK);
 		}
 		inline void setCliff()
 		{
 			obstacles_ = obstacles_ | CLIFF_MASK;
+			obstacles_ = obstacles_ & (~GROUND_MASK);
 		}
 		inline void setHard()
 		{
 			obstacles_ = obstacles_ | HARD_MASK;
+			obstacles_ = obstacles_ & (~GROUND_MASK);
 		}
-		inline void setSoft()
+		inline void setControlPath()
 		{
-			obstacles_ = obstacles_ | SOFT_MASK;
+			obstacles_ = obstacles_ | CONTRAL_PATH_MASK;
 		}
+		inline void removeControlPath()
+		{
+			obstacles_ = obstacles_ & (~CONTRAL_PATH_MASK);
+		}
+
 		inline void setAINoGrass()
 		{
 			obstacles_ = obstacles_ | AINOGRASS_MASK;
+			obstacles_ = obstacles_ & (~AIGRASS_MASK);
 		}
 		inline void setAIGrass()
 		{
 			obstacles_ = obstacles_ | AIGRASS_MASK;
+			obstacles_ = obstacles_ & (~AINOGRASS_MASK);
 		}
 		inline void clearHardObstacles()
 		{
@@ -146,9 +164,9 @@ namespace perception_map {
 		}
 
 		// 判断编码值
-		inline bool isContain() const
+		inline bool isRTKgood() const
 		{
-			return (obstacles_ & CONTAIN_MASK) >> CONTAIN_SHIFT;
+			return (obstacles_ & RTK_MASK) >> RTK_SHIFT;
 		}
 		inline bool isGround() const
 		{
@@ -175,9 +193,9 @@ namespace perception_map {
 			return (obstacles_ & AIGRASS_MASK) >> AIGRASS_SHIFT;
 		}
 
-		inline bool isSoft() const
+		inline bool isControlPath() const
 		{
-			return (obstacles_ & SOFT_MASK) >> SOFT_SHIFT;
+			return (obstacles_ & CONTRAL_PATH_MASK) >> CONTRAL_PATH_SHIF;
 		}
 		
 		inline float getSlopeAngle() const
@@ -237,7 +255,7 @@ namespace perception_map {
 	{
 		uint64_t timeStamp_ = 0; // 时间戳
 		int rtkMode_ = 0; // rtk信号模式
-        ChargeMsg chargeMsg_; // 回充位姿信息
+        ChargeMsg chargeMsg_; // 回充位姿信息         
         ModFusionPoseFb poseFusion_;//当前帧对应机器人位姿
 	};
 
@@ -270,6 +288,9 @@ namespace perception_map {
 		{
 			int x_cal = (x - mapLeftTop_.x) / stepLength_;
 			int y_cal = (mapLeftTop_.y - y) / stepLength_;
+			r = y_cal;
+			c = x_cal;
+			
 			if (x_cal < 0 || x_cal >= width_) 
 			{
 				return false;
@@ -278,8 +299,7 @@ namespace perception_map {
 			{
 				return false;
 			}
-			r = y_cal;
-			c = x_cal;
+
 			return true;
 		}
 
@@ -288,6 +308,28 @@ namespace perception_map {
 		{
 			x = mapLeftTop_.x + c * stepLength_;
 			y = mapLeftTop_.y - r * stepLength_;
+		}
+		
+		inline void getPosition(float& x, float& y, int index) const
+		{
+			int r = index / width_;
+            int c = index % width_;
+            getPosition(x, y, r, c);
+		}
+		
+		inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int r, int c) const
+		{
+			leftTop.x = mapLeftTop_.x + (c-0.5) * stepLength_;
+			leftTop.y = mapLeftTop_.y - (r-0.5) * stepLength_;
+			rightDown.x = mapLeftTop_.x + (c+0.5) * stepLength_;
+			rightDown.y = mapLeftTop_.y - (r+0.5) * stepLength_;
+		}
+
+		inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int index) const
+		{
+            int r = index / width_;
+            int c = index % width_;
+            getCornerPosition(leftTop, rightDown, r, c);
 		}
 	};
 

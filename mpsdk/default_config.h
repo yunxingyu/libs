@@ -327,6 +327,11 @@
     #define MARK_DATA_FILE "/data/bin/sys_data/mark.data"
 #endif
 
+//记录wifi模式的文件
+#ifndef WIFI_MODE
+    #define WIFI_MODE "/data/cfg/wifi/wifi_mode"
+#endif
+
 //////////////////////////////////////////////////////////////
 // Network Default Configurations
 //////////////////////////////////////////////////////////////

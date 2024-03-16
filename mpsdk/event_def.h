@@ -53,6 +53,7 @@ typedef enum {
     EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
     EV_BT_USER_ID,                             // 蓝牙用户ID
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
+    EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -157,6 +158,10 @@ typedef enum {
     EV_REMOTE_CTRL_STOP,                       // 退出遥控
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
+    EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
+
+    EV_REQ_SAVE_CLEAN_RECORD,                  // 请求保存清扫记录
+    EV_SAVE_CLEAN_RECORD_DONE,                 // 保存清扫记录成功
 
     // task event end
     EV_TASK_EVENT_END,
@@ -200,21 +205,21 @@ typedef enum {
     // ================================ VSLAM EVENTS =======================================
     EV_VSLAM_EVENT_START = 5000,
     // 双目vio：local_pose_provider
-    EVENT_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
-    EVENT_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
-    EVENT_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
-    EVENT_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
-    EVENT_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EV_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
+    EV_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
+    EV_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
+    EV_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
+    EV_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
     // 鱼眼vo：global_pose_provider
-    EVENT_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
-    EVENT_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
-    EVENT_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
-    EVENT_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
-    EVENT_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
-    EVENT_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
-    EVENT_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
-    EVENT_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
-    EVENT_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
+    EV_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
+    EV_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
+    EV_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
+    EV_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
+    EV_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EV_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
+    EV_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
+    EV_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
+    EV_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
 
     // vslam event end
     EV_VSLAM_EVENT_END,
@@ -297,6 +302,15 @@ typedef enum {
     // error event end
     EV_ERROR_EVENT_END,
 
+      // ================================ FUSION EVENTS ===========================================
+    EV_FUSION_EVENT_START = 7000,                      //融合事件开始
+    EV_FUSION_RTK_INITIALIZATION,                     //RTK初始化请求事件
+    EV_FUSION_RTK_RELOCATION,                         //RTK重定位请求事件
+    EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
+    EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
+    EV_FUSION_EVENT_END,                              //融合事件结束
+    // max event id
+
     // max event id
     EV_MAX
 } EventEnum;
@@ -306,5 +320,6 @@ typedef enum {
 #define EV_CNT_NAVIGATOR (EV_NAVI_EVENT_END - EV_NAVI_EVENT_START)
 #define EV_CNT_VSLAM (EV_VSLAM_EVENT_END - EV_VSLAM_EVENT_START)
 #define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
+#define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION)
