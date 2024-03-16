@@ -189,12 +189,14 @@ typedef enum {
     EV_NAVI_BACK_TO_CHARGER_SUCCESS,           // 回充成功
     EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充失败
     EV_RESET_NAVI_MAP,                         // 重置规控的地图
+    EV_RESET_PATH,                             // 重置路径
     EV_NAVI_MOW_DONE,                          // 割草完成
     EV_NAVI_STEP_DONE,                         // 步进完成
     EV_NAVI_TARGET_SUCCESS,                    // 到点成功
     EV_NAVI_MOW_CANNOT_ARRIVE,                 // 割草区域无法到达
     EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
     EV_RESET_MAP,                              // 重置地图与面积
+    EV_LOCK_MAP,                               // 锁地图大小，不再增加
     //TODO,可能弃用
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
@@ -299,18 +301,19 @@ typedef enum {
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
 
+    EV_CHARGEING_BEGIN,                         //开始回充对位
+    EV_CHARGEING_END,                           //结束回充对位
+
     // error event end
     EV_ERROR_EVENT_END,
 
-      // ================================ FUSION EVENTS ===========================================
+    // ================================ FUSION EVENTS ===========================================
     EV_FUSION_EVENT_START = 7000,                      //融合事件开始
     EV_FUSION_RTK_INITIALIZATION,                     //RTK初始化请求事件
     EV_FUSION_RTK_RELOCATION,                         //RTK重定位请求事件
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
     EV_FUSION_EVENT_END,                              //融合事件结束
-    // max event id
-
     // max event id
     EV_MAX
 } EventEnum;
