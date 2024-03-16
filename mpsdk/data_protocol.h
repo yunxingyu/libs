@@ -225,6 +225,16 @@ typedef struct{
     float speed;          ///< 速率
 }ModRTKXPoseFB;
 
+typedef struct{
+  float rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
+  float rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
+  int16_t rtk_init_yaw;    ///首次初始化，机器在充电桩上的初始位置yaw角
+  bool rtk_init_state;   ///==1初始化成功，==0初始化失败，删除地图后需要将rtk_init_state置为0
+}ModRTKInitPoseFb;
+
+typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化失败
+typedef uint8_t RTKRelocState;      //==1 RTK重定位成功  ==0  RTK初始化失败
+
 typedef enum {
     LOC_STATE_INIT = 0,        // 初始化状态
     LOC_STATE_TRACKING = 1,    // 跟踪状态

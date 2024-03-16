@@ -302,6 +302,15 @@ typedef enum {
     // error event end
     EV_ERROR_EVENT_END,
 
+      // ================================ FUSION EVENTS ===========================================
+    EV_FUSION_EVENT_START = 7000,                      //融合事件开始
+    EV_FUSION_RTK_INITIALIZATION,                     //RTK初始化请求事件
+    EV_FUSION_RTK_RELOCATION,                         //RTK重定位请求事件
+    EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
+    EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
+    EV_FUSION_EVENT_END,                              //融合事件结束
+    // max event id
+
     // max event id
     EV_MAX
 } EventEnum;
@@ -311,5 +320,6 @@ typedef enum {
 #define EV_CNT_NAVIGATOR (EV_NAVI_EVENT_END - EV_NAVI_EVENT_START)
 #define EV_CNT_VSLAM (EV_VSLAM_EVENT_END - EV_VSLAM_EVENT_START)
 #define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
+#define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION)
