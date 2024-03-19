@@ -160,6 +160,7 @@ typedef struct {
     #define MOD_ID_MOWER_CTL              0x95   // 上位机控制机器 [ModMowerCtl]
     #define MOD_ID_RESET_SYNC_COUNT_CTL   0x96   // 复位脉冲同步计数(未用，废弃)
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
+    #define MOD_ID_RTK_INIT_POSE          0X98    //RTK初始化位置
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -226,8 +227,8 @@ typedef struct{
 }ModRTKXPoseFB;
 
 typedef struct{
-  float rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
-  float rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
+  double rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
+  double rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
   int16_t rtk_init_yaw;    ///首次初始化，机器在充电桩上的初始位置yaw角
   bool rtk_init_state;   ///==1初始化成功，==0初始化失败，删除地图后需要将rtk_init_state置为0
 }ModRTKInitPoseFb;
