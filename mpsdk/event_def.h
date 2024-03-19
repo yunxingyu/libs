@@ -163,6 +163,10 @@ typedef enum {
     EV_REQ_SAVE_CLEAN_RECORD,                  // 请求保存清扫记录
     EV_SAVE_CLEAN_RECORD_DONE,                 // 保存清扫记录成功
 
+    EV_START_REMOTE_CTRL_BUILD_MAP,            // 启动遥控建图
+    EV_STOP_REMOTE_CTRL_BUILD_MAP,             // 停止遥控建图
+    EV_REMOTE_CTRL_BUILD_MAP_DONE,             // 遥控建图完成              
+
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -201,6 +205,9 @@ typedef enum {
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
     EV_NAVI_BUILD_MAP_END,
+    EV_START_RECORD_REMOTE_CONTROL_PATH,       // 开始遥控建图标记地图
+    EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
+    
 
     // navigator event end
     EV_NAVI_EVENT_END,
