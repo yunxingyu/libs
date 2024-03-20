@@ -135,6 +135,7 @@ typedef struct {
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
     #define MOD_ID_UI_ERROR_STATE_FB     0x35   // UI板错误状态模块 [ModUiErrorStateFb]
+    #define MOD_ID_RTK_INIT_POSE_FB      0x36    //RTK初始化位置 [ModRTKInitPoseFb]
 
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
@@ -161,7 +162,6 @@ typedef struct {
     #define MOD_ID_MOWER_CTL              0x95   // 上位机控制机器 [ModMowerCtl]
     #define MOD_ID_RESET_SYNC_COUNT_CTL   0x96   // 复位脉冲同步计数(未用，废弃)
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
-    #define MOD_ID_RTK_INIT_POSE          0X98    //RTK初始化位置
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
