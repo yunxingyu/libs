@@ -134,7 +134,7 @@ typedef struct {
     #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
-    #define MOD_ID_RTK_INIT_POSE_FB      0x35    //RTK初始化位置 [ModRTKInitPoseFb]
+    #define MOD_ID_RTK_INIT_POSE_FB      0x36    //RTK初始化位置 [ModRTKInitPoseFb]
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
     #define MOD_ID_WHEEL_LEFT_CTL         0x81   // 左轮控制指令模块 [ModWheelLeftCtl]
