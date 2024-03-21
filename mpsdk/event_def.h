@@ -165,7 +165,10 @@ typedef enum {
 
     EV_START_REMOTE_CTRL_BUILD_MAP,            // 启动遥控建图
     EV_STOP_REMOTE_CTRL_BUILD_MAP,             // 停止遥控建图
-    EV_REMOTE_CTRL_BUILD_MAP_DONE,             // 遥控建图完成              
+    EV_REMOTE_CTRL_BUILD_MAP_DONE,             // 遥控建图完成
+
+    EV_CUTTER_HIGH_CHANGE,                     // 刀盘高度变化
+    EV_CUTTER_SPEED_CHANGE,                    // 刀盘转速变化              
 
     // task event end
     EV_TASK_EVENT_END,
