@@ -241,28 +241,16 @@
     #define SHM_SYSTEM_LOG_SIZE 1024*1024
 #endif
 
-#ifndef SHM_DOUBLE_CAMERA_ORIGIN
-    #define SHM_DOUBLE_CAMERA_ORIGIN "/tmp/shm/mp_double_camera_origin"
+#ifndef SHM_CAMERA_ORIGIN
+    #define SHM_CAMERA_ORIGIN "/tmp/shm/mp_double_camera_origin"
 #endif
 
-#ifndef SHM_DOUBLE_CAMERA_HALF
-    #define SHM_DOUBLE_CAMERA_HALF  "/tmp/shm/mp_double_camera_half"
+#ifndef SHM_CAMERA_HALF
+    #define SHM_CAMERA_HALF  "/tmp/shm/mp_double_camera_half"
 #endif
 
-#ifndef SHM_DOUBLE_CAMERA_QUARTER  
-    #define SHM_DOUBLE_CAMERA_QUARTER "/tmp/shm/mp_double_camera_quarter"
-#endif
-
-#ifndef SHM_FISH_EYE_CAMERA_ORIGIN
-    #define SHM_FISH_EYE_CAMERA_ORIGIN  "/tmp/shm/mp_fish_eye_camera_origin"
-#endif
-
-#ifndef SHM_FISH_EYE_CAMERA_HALF
-    #define SHM_FISH_EYE_CAMERA_HALF  "/tmp/shm/mp_fish_eye_camera_half"
-#endif
-
-#ifndef SHM_FISH_EYE_CAMERA_QUARTER
-    #define SHM_FISH_EYE_CAMERA_QUARTER "/tmp/shm/shm_mp_fish_eye_camera_quarter"
+#ifndef SHM_CAMERA_QUARTER  
+    #define SHM_CAMERA_QUARTER "/tmp/shm/mp_double_camera_quarter"
 #endif
 
 #ifndef SHM_RTK_QUEUE

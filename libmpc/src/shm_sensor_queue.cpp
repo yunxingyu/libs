@@ -13,12 +13,9 @@
 
 ShmSensorQueue::ShmSensorQueue() {
     camera_shm_queues_ = {
-            {DOUBLE_CAMERA_SENSOR,   IMAGE_RESIZE_ORIGIN,    2 * CAMERA_ORIGIN_SHM_SIZE,      SHM_DOUBLE_CAMERA_ORIGIN,      nullptr},
-            {DOUBLE_CAMERA_SENSOR,   IMAGE_RESIZE_HALF,      2 * CAMERA_HALF_SHM_SIZE,        SHM_DOUBLE_CAMERA_HALF,        nullptr},
-            {DOUBLE_CAMERA_SENSOR,   IMAGE_RESIZE_QUARTER,   2 * CAMERA_QUARTER_SHM_SIZE,     SHM_DOUBLE_CAMERA_QUARTER,     nullptr},
-            {FISH_EYE_CAMERA_SENSOR, IMAGE_RESIZE_ORIGIN,    CAMERA_ORIGIN_SHM_SIZE,          SHM_FISH_EYE_CAMERA_ORIGIN,    nullptr},
-            {FISH_EYE_CAMERA_SENSOR, IMAGE_RESIZE_HALF,      CAMERA_HALF_SHM_SIZE,            SHM_FISH_EYE_CAMERA_HALF,      nullptr},
-            {FISH_EYE_CAMERA_SENSOR, IMAGE_RESIZE_QUARTER,   CAMERA_QUARTER_SHM_SIZE,         SHM_FISH_EYE_CAMERA_QUARTER,   nullptr},
+        {CAMERA_SENSOR,   IMAGE_RESIZE_ORIGIN,    4 * CAMERA_ORIGIN_SHM_SIZE,      SHM_CAMERA_ORIGIN,      nullptr},
+        {CAMERA_SENSOR,   IMAGE_RESIZE_HALF,      4 * CAMERA_HALF_SHM_SIZE,        SHM_CAMERA_HALF,        nullptr},
+        {CAMERA_SENSOR,   IMAGE_RESIZE_QUARTER,   4 * CAMERA_QUARTER_SHM_SIZE,     SHM_CAMERA_QUARTER,     nullptr},
     };
     for (uint32_t i = 0; i < camera_shm_queues_.size(); i++) {
         camera_shm_queues_[i].shm = new ShmMpmcFrame(camera_shm_queues_[i].shm_name, camera_shm_queues_[i].shm_size);
@@ -64,10 +61,10 @@ ShmSensorQueue::~ShmSensorQueue() {
     }
 }
 
-int32_t ShmSensorQueue::PushCameraData(SENSOR_TYPE type, uint8_t size, const uint8_t *buf, uint32_t len) {
+int32_t ShmSensorQueue::PushAllCameraData(uint8_t size, const uint8_t *buf, uint32_t len) {
     int32_t ret = -1;
     for (uint32_t i = 0; i < camera_shm_queues_.size(); i++) {
-        if (camera_shm_queues_[i].type == type && camera_shm_queues_[i].resize == size) {
+        if (camera_shm_queues_[i].type == CAMERA_SENSOR && camera_shm_queues_[i].resize == size) {
             ShmMpmcFrame *shm = camera_shm_queues_[i].shm;
             if (shm != nullptr) {
                 ShmMpmcFrame::Frame frame;
@@ -117,32 +114,10 @@ int32_t ShmSensorQueue::PushEncodeData(const ModSyncChassisPosFb *data) {
     return ret;
 }
 
-int32_t ShmSensorQueue::PopFishEyeCameraData(uint8_t resize_type, FishEyeFrame &frame) {
+int32_t ShmSensorQueue::PopAllCameraData(uint8_t resize_type, CameraFrame &frame) {
     int32_t ret = -1;
     for (uint32_t i = 0; i < camera_shm_queues_.size(); i++) {
-        if (camera_shm_queues_[i].type == FISH_EYE_CAMERA_SENSOR && camera_shm_queues_[i].resize == resize_type) {
-            ShmMpmcFrame *shm = camera_shm_queues_[i].shm;
-            if (shm != nullptr) {
-                ShmMpmcFrame::Frame tmp_frame;
-                tmp_frame.buffer     = frame.buf;
-                tmp_frame.buffer_len = frame.max_len;
-                int32_t ret_len      = shm->PopFrame(tmp_frame);
-                if (ret_len < (int32_t)sizeof(CameraFrameHead)) {
-                    //LOGE("Len less than head length, ret len:%d", ret_len);
-                    return -1;
-                }
-                frame.head = *(CameraFrameHead *)(frame.buf);
-            }
-        }
-    }
-    ret = 0;
-    return ret;
-}
-
-int32_t ShmSensorQueue::PopDoubleEyeCameraData(uint8_t resize_type, DoubleEyeFrame &frame) {
-    int32_t ret = -1;
-    for (uint32_t i = 0; i < camera_shm_queues_.size(); i++) {
-        if (camera_shm_queues_[i].type == DOUBLE_CAMERA_SENSOR && camera_shm_queues_[i].resize == resize_type) {
+        if (camera_shm_queues_[i].type == CAMERA_SENSOR && camera_shm_queues_[i].resize == resize_type) {
             ShmMpmcFrame *shm = camera_shm_queues_[i].shm;
             if (shm != nullptr) {
                 ShmMpmcFrame::Frame tmp_frame;
