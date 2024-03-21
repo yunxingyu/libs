@@ -134,7 +134,9 @@ typedef struct {
     #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
+    #define MOD_ID_UI_ERROR_STATE_FB     0x35   // UI板错误状态模块 [ModUiErrorStateFb]
     #define MOD_ID_RTK_INIT_POSE_FB      0x36    //RTK初始化位置 [ModRTKInitPoseFb]
+
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
     #define MOD_ID_WHEEL_LEFT_CTL         0x81   // 左轮控制指令模块 [ModWheelLeftCtl]
@@ -619,6 +621,7 @@ typedef union {
         uint16_t event_short_recover : 1;	// 短抬起恢复事件
         uint16_t event_charging_power_off : 1;  // 充电中按键关机
         uint16_t event_mowarea_detect : 1;  //圈内圈外判断失败
+        uint16_t event_blade_is_faulty : 1; //刀片丢失或损坏
     } state;
     uint16_t data;
 } EventStateType;
@@ -634,6 +637,41 @@ typedef struct {
     PeripheralErrStateType peripheral_err_data;   ///< 外设错误 (碰撞，通讯等错误)
     EventStateType event;                         ///< 事件触发
 } ModErrorStateFb;                                ///< 系统报错状态，快包
+
+typedef union {
+    struct MapErrState_T {
+        uint16_t map_boudarywire_overlong : 1;          ///< 边界线长度超出190m限制
+        uint16_t map_start_withoutguide : 1;            ///< 未在桩上或边界线上启动割草
+        uint16_t map_build_fail : 1;                    ///< 建图失败
+        uint16_t map_build_obstacle : 1;                ///< 建图遇障碍物
+        uint16_t map_build_no_ground_baseget : 1;       ///< 建图完成发现没地钉
+        uint16_t map_build_no_dock_communication : 1;   ///< 建图下桩没检测到近卫信号
+    } state;
+    uint16_t data;
+} MapErrorStateType;
+
+typedef union {
+    struct MowErrState_T {
+        uint16_t back_to_dock_fail : 1;            ///< 回充失败
+        uint16_t breakpoint_getfail_nowire : 1;    ///< 断点获取失败（没有连接围线）
+        uint16_t breakpoint_getfail_timeout : 1;   ///< 断点获取失败（获取断点数据超时）
+        uint16_t physical_trapped : 1;             ///< 机器被困
+        uint16_t breakpoint_get_base604 : 1;       ///< 断点出现,桩上报604
+        uint16_t baseget_no_ground : 1;            ///< 基站获取 没有地钉报错609
+    } state;
+    uint16_t data;
+} MowErrorStateType;
+
+typedef struct {
+    uint8_t error_flag;                 ///< 错误标志
+    MapErrorStateType map_error_data;   ///< 地图错误
+    MowErrorStateType mow_error_data;   ///< 割草错误
+} ModUiErrorStateFb;
+
+typedef struct {
+    ModErrorStateFb main_error_state;   ///< 主板错误
+    ModUiErrorStateFb ui_error_state;   ///< ui板错误
+} ModAllErrorStateFb;
 
 typedef struct {
     uint8_t cmdbuf[256];   ///< 每次只上传字符串的长度
