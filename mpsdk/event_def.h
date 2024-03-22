@@ -53,7 +53,7 @@ typedef enum {
     EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
     EV_BT_USER_ID,                             // 蓝牙用户ID
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
-    EVENT_TIMER_NET_TIME_UPDATE,               // 网络时间更新
+    EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -156,6 +156,7 @@ typedef enum {
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
     EV_REMOTE_CTRL_STOP,                       // 退出遥控
+    EV_REMOTE_CTRL,                            // 遥控控制
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
     EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
@@ -163,6 +164,15 @@ typedef enum {
     EV_REQ_SAVE_CLEAN_RECORD,                  // 请求保存清扫记录
     EV_SAVE_CLEAN_RECORD_DONE,                 // 保存清扫记录成功
 
+    EV_START_REMOTE_CTRL_BUILD_MAP,            // 启动遥控建图
+    EV_STOP_REMOTE_CTRL_BUILD_MAP,             // 停止遥控建图
+    EV_REMOTE_CTRL_BUILD_MAP_DONE,             // 遥控建图完成
+
+    EV_CUTTER_HIGH_CHANGE,                     // 刀盘高度变化
+    EV_CUTTER_SPEED_CHANGE,                    // 刀盘转速变化              
+    EV_RELOCATION_FAIL,                        // 定位失败
+    EV_RTK_INIT_FAIL,                          // RTK初始化失败
+    
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -189,37 +199,42 @@ typedef enum {
     EV_NAVI_BACK_TO_CHARGER_SUCCESS,           // 回充成功
     EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充失败
     EV_RESET_NAVI_MAP,                         // 重置规控的地图
+    EV_RESET_PATH,                             // 重置路径
     EV_NAVI_MOW_DONE,                          // 割草完成
     EV_NAVI_STEP_DONE,                         // 步进完成
     EV_NAVI_TARGET_SUCCESS,                    // 到点成功
     EV_NAVI_MOW_CANNOT_ARRIVE,                 // 割草区域无法到达
     EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
     EV_RESET_MAP,                              // 重置地图与面积
+    EV_LOCK_MAP,                               // 锁地图大小，不再增加
     //TODO,可能弃用
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
     EV_NAVI_BUILD_MAP_END,
+    EV_START_RECORD_REMOTE_CONTROL_PATH,       // 开始遥控建图标记地图
+    EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
+    
 
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
     EV_VSLAM_EVENT_START = 5000,
     // 双目vio：local_pose_provider
-    EVENT_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
-    EVENT_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
-    EVENT_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
-    EVENT_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
-    EVENT_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EV_VSLAM_LPP_INIT,                       // 静止初始化，需要机器停下来静止，同时上位机提示
+    EV_VSLAM_LPP_INIT_SUCCESS,               // 初始化成功，机器可以开始运动，同时上位机提示
+    EV_VSLAM_LPP_INIT_FAILED,                // 初始化失败，机器继续保持静止，同时上位机提示
+    EV_VSLAM_LPP_TRACKING_LOST,              // 跟踪丢失，上位机提示
+    EV_VSLAM_LPP_TRACKING_EXCEPTION,         // 跟踪异常，上位机提示，同时需要机器停下来进行检查
     // 鱼眼vo：global_pose_provider
-    EVENT_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
-    EVENT_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
-    EVENT_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
-    EVENT_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
-    EVENT_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
-    EVENT_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
-    EVENT_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
-    EVENT_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
-    EVENT_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
+    EV_VSLAM_GPP_INIT,                      // 动态初始化, 需要机器进行指定运动，同时上位机提示
+    EV_VSLAM_GPP_INIT_SUCCESS,              // 初始化成功，机器结束指定运动开始工作，同时上位机提示
+    EV_VSLAM_GPP_INIT_FAILED,               // 初始化失败，机器继续保持指定运动，同时上位机提示
+    EV_VSLAM_GPP_TRACKING_LOST,             // 跟踪丢失，上位机提示
+    EV_VSLAM_GPP_TRACKING_EXCEPTION,        // 跟踪异常，上位机提示，同时需要机器停下来进行检查
+    EV_VSLAM_GPP_RELOCALIZATION,            // 重定位，待定
+    EV_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
+    EV_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
+    EV_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
 
     // vslam event end
     EV_VSLAM_EVENT_END,
@@ -305,6 +320,13 @@ typedef enum {
     // error event end
     EV_ERROR_EVENT_END,
 
+    // ================================ FUSION EVENTS ===========================================
+    EV_FUSION_EVENT_START = 7000,                      //融合事件开始
+    EV_FUSION_RTK_INITIALIZATION,                     //RTK初始化请求事件
+    EV_FUSION_RTK_RELOCATION,                         //RTK重定位请求事件
+    EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
+    EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
+    EV_FUSION_EVENT_END,                              //融合事件结束
     // max event id
     EV_MAX
 } EventEnum;
@@ -314,5 +336,6 @@ typedef enum {
 #define EV_CNT_NAVIGATOR (EV_NAVI_EVENT_END - EV_NAVI_EVENT_START)
 #define EV_CNT_VSLAM (EV_VSLAM_EVENT_END - EV_VSLAM_EVENT_START)
 #define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
+#define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION)

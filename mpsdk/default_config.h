@@ -320,6 +320,9 @@
     #define WIFI_MODE "/data/cfg/wifi/wifi_mode"
 #endif
 
+//(读写) /tmp/run/record/:存放需要关机保存的文件
+#define RTK_INIT_POSE_FILE   "/tmp/run/record/rtk_init_pose.json"     // rtk初始化位姿
+
 //////////////////////////////////////////////////////////////
 // Network Default Configurations
 //////////////////////////////////////////////////////////////
