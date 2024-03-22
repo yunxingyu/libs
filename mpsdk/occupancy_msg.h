@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // File: occupancy_msg.h
 // Author: LuoJinHong
 // Date: 2023-11-10

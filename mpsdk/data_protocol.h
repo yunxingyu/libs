@@ -67,6 +67,7 @@ typedef struct {
     #define ADDR_ID_RTK_XYZ            0x06   ///< RTK 提供的参考坐标
     #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
+    #define ADDR_ID_LORA_BOARD         0x0A   ///< RTK基站板ID
 
 /*通讯协议中的mod id*/
 typedef struct {
@@ -134,6 +135,11 @@ typedef struct {
     #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
+    #define MOD_ID_UI_ERROR_STATE_FB     0x35   // UI板错误状态模块 [ModUiErrorStateFb]
+    #define MOD_ID_RTK_INIT_POSE_FB      0x36    //RTK初始化位置 [ModRTKInitPoseFb]
+
+	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
+    #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
 
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
@@ -160,6 +166,8 @@ typedef struct {
     #define MOD_ID_MOWER_CTL              0x95   // 上位机控制机器 [ModMowerCtl]
     #define MOD_ID_RESET_SYNC_COUNT_CTL   0x96   // 复位脉冲同步计数(未用，废弃)
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
+    #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
+    #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -224,6 +232,16 @@ typedef struct{
     float lon_std;        ///< 经度精度
     float speed;          ///< 速率
 }ModRTKXPoseFB;
+
+typedef struct{
+  double rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
+  double rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
+  int16_t rtk_init_yaw;    ///首次初始化，机器在充电桩上的初始位置yaw角
+  bool rtk_init_state;   ///==1初始化成功，==0初始化失败，删除地图后需要将rtk_init_state置为0
+}ModRTKInitPoseFb;
+
+typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化失败
+typedef uint8_t RTKRelocState;      //==1 RTK重定位成功  ==0  RTK初始化失败
 
 typedef enum {
     LOC_STATE_INIT = 0,        // 初始化状态
@@ -609,6 +627,7 @@ typedef union {
         uint16_t event_short_recover : 1;	// 短抬起恢复事件
         uint16_t event_charging_power_off : 1;  // 充电中按键关机
         uint16_t event_mowarea_detect : 1;  //圈内圈外判断失败
+        uint16_t event_blade_is_faulty : 1; //刀片丢失或损坏
     } state;
     uint16_t data;
 } EventStateType;
@@ -624,6 +643,41 @@ typedef struct {
     PeripheralErrStateType peripheral_err_data;   ///< 外设错误 (碰撞，通讯等错误)
     EventStateType event;                         ///< 事件触发
 } ModErrorStateFb;                                ///< 系统报错状态，快包
+
+typedef union {
+    struct MapErrState_T {
+        uint16_t map_boudarywire_overlong : 1;          ///< 边界线长度超出190m限制
+        uint16_t map_start_withoutguide : 1;            ///< 未在桩上或边界线上启动割草
+        uint16_t map_build_fail : 1;                    ///< 建图失败
+        uint16_t map_build_obstacle : 1;                ///< 建图遇障碍物
+        uint16_t map_build_no_ground_baseget : 1;       ///< 建图完成发现没地钉
+        uint16_t map_build_no_dock_communication : 1;   ///< 建图下桩没检测到近卫信号
+    } state;
+    uint16_t data;
+} MapErrorStateType;
+
+typedef union {
+    struct MowErrState_T {
+        uint16_t back_to_dock_fail : 1;            ///< 回充失败
+        uint16_t breakpoint_getfail_nowire : 1;    ///< 断点获取失败（没有连接围线）
+        uint16_t breakpoint_getfail_timeout : 1;   ///< 断点获取失败（获取断点数据超时）
+        uint16_t physical_trapped : 1;             ///< 机器被困
+        uint16_t breakpoint_get_base604 : 1;       ///< 断点出现,桩上报604
+        uint16_t baseget_no_ground : 1;            ///< 基站获取 没有地钉报错609
+    } state;
+    uint16_t data;
+} MowErrorStateType;
+
+typedef struct {
+    uint8_t error_flag;                 ///< 错误标志
+    MapErrorStateType map_error_data;   ///< 地图错误
+    MowErrorStateType mow_error_data;   ///< 割草错误
+} ModUiErrorStateFb;
+
+typedef struct {
+    ModErrorStateFb main_error_state;   ///< 主板错误
+    ModUiErrorStateFb ui_error_state;   ///< ui板错误
+} ModAllErrorStateFb;
 
 typedef struct {
     uint8_t cmdbuf[256];   ///< 每次只上传字符串的长度
@@ -749,6 +803,16 @@ typedef struct {
     uint32_t last_event;      ///< 上一个事件
     uint32_t mower_global_status;      ///< 割草机全局状态
 } ModMsStatusFb;
+
+#define RTK_LORA_SENDPACK_MAX 90   // 90个字节最大传输有效文本
+typedef struct {
+    uint8_t packnum;        // 包序号
+    uint8_t sendcmd;        // 命令字
+    uint8_t pagesize;       // 总页数
+    uint8_t pagenum;        // 当前页码
+    uint8_t sendlen;        // 长度
+    uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX];   // 发送内容
+} ModRTKbasesendFb;         // RTK base lora发送协议 一包最大不超过200个
 /////////////////////////////////////////////////////////////////////////////////////////
 
 /**
@@ -1020,6 +1084,13 @@ struct MowPath{
     std::vector<Point2D> path_points;  ///< 路径点坐标
 };
 // navi规控结构体
+
+typedef struct {
+    uint8_t packnum;        // 包序号
+    uint8_t backcmd;        // 命令字
+    uint8_t backlen;        // 长度
+    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX];   // 回传内容
+} ModRTKbasebackCtl;        // RTK base lora接收协议
 
 //  协议命令
 #define OTA_CMD_APPLY 0x01         // 设备OTA申请
