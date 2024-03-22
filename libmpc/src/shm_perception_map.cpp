@@ -45,7 +45,6 @@ ShmPerceptionMap *ShmPerceptionMap::GetInstance() {
     return &perception_map;
 }
 
-
 ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     calMapSizes(m_Info_local, m_Info_global, m_Info_block, m_localmapSize, m_globalmapSize, m_blockmapSize);
 
@@ -106,15 +105,15 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     std::copy(localmaptemp, localmaptemp + m_localmapSize, m_Map_local_ptr);
     std::copy(globalmaptemp, globalmaptemp + m_globalmapSize, m_Map_global_ptr);
     std::copy(blockmaptemp, blockmaptemp + m_blockmapSize, m_Map_block_ptr);
-    
-    //看是否有临时地图，加载临时地图
-    // std::string pathname = "oem/tmp/";
-    // std::string savename = "tmp_map";
-    // loadMap(pathname + savename + ".yml");
+
+    // 看是否有临时地图，加载临时地图
+    //  std::string pathname = "oem/tmp/";
+    //  std::string savename = "tmp_map";
+    //  loadMap(pathname + savename + ".yml");
 }
 
 ShmPerceptionMap::~ShmPerceptionMap() {
-    //保存临时地图
+    // 保存临时地图
     std::string pathname = "oem/tmp/";
     std::string savename = "tmp_perceptionMap";
     saveMap(pathname, savename);
@@ -172,7 +171,7 @@ ShmPerceptionMap::~ShmPerceptionMap() {
 // }
 
 // 序列化地图
-void serializeOccupancyGrid(OccupancyGrid* map, int width, int height, std::string savename) {
+void serializeOccupancyGrid(OccupancyGrid *map, int width, int height, std::string savename) {
     // 计算数据大小
     size_t dataSize = width * height * sizeof(OccupancyGrid);
 
@@ -184,12 +183,12 @@ void serializeOccupancyGrid(OccupancyGrid* map, int width, int height, std::stri
     }
 
     // 将数据写入文件
-    outFile.write(reinterpret_cast<const char*>(map), dataSize);
+    outFile.write(reinterpret_cast<const char *>(map), dataSize);
     outFile.close();
 }
 
 // 反序列化数据
-bool deserializeOccupancyGrid(OccupancyGrid* map, int width, int height, std::string filename) {
+bool deserializeOccupancyGrid(OccupancyGrid *map, int width, int height, std::string filename) {
     // 打开文件
     std::ifstream inFile(filename, std::ios::binary);
     if (!inFile.is_open()) {
@@ -201,7 +200,7 @@ bool deserializeOccupancyGrid(OccupancyGrid* map, int width, int height, std::st
     size_t dataSize = width * height * sizeof(OccupancyGrid);
 
     // 读取数据
-    inFile.read(reinterpret_cast<char*>(map), dataSize);
+    inFile.read(reinterpret_cast<char *>(map), dataSize);
     inFile.close();
 
     return true;
@@ -214,7 +213,7 @@ bool ShmPerceptionMap::saveMap(std::string pathname, std::string savename) {
         return false;
     }
     spin_lock_->lock();
-    
+
     // 保存地图信息文件yml
     std::string fileyml = pathname + "/" + savename + "_map.yml";
     std::string gobalmapname = pathname + "/" + savename + "_compressed_occupancy_grid_global.bin";
@@ -268,9 +267,8 @@ bool ShmPerceptionMap::loadMap(std::string ymlfilename) {
 
     fs >> version >> globalWidth >> globalHeight >> globalResolution >> globalLeftDownX >> globalLeftDownY >> gobalmapname;
     fs.close();
-    
-    if (fabs(version-gridmap_version)>0.01) 
-    {
+
+    if (fabs(version - gridmap_version) > 0.01) {
         LOGE("luojinhong ShmPerceptionMap Map file version does not match \n");
         return false;
     }
