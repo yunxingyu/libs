@@ -210,6 +210,7 @@ namespace perception_map {
             } else if (typeValue == 3) {
                 return CLIFF;
             } 
+            return UNKONWN;
         }
 
         // 读取点云障碍物值
@@ -241,6 +242,7 @@ namespace perception_map {
             } else if (typeValue == 6) {
                 return ISANIMAL;
             }
+            return UNKONWN;
         }
 
         inline bool isGrass() const {
