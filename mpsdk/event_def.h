@@ -189,6 +189,8 @@ typedef enum {
     EV_PERCEP_MAP_DELETE_MAP_SUCCESS,          // 删除地图成功
     EV_PERCEP_MAP_TRANFORM_MAP,                // 摆正地图
     EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
+    EV_CHARGEING_BEGIN,                        // 开始回充对位
+    EV_CHARGEING_END,                          // 结束回充对位
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -207,6 +209,7 @@ typedef enum {
     EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
     EV_RESET_MAP,                              // 重置地图与面积
     EV_LOCK_MAP,                               // 锁地图大小，不再增加
+
     //TODO,可能弃用
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
@@ -313,9 +316,6 @@ typedef enum {
     EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
-
-    EV_CHARGEING_BEGIN,                        //开始回充对位
-    EV_CHARGEING_END,                           //结束回充对位
 
     // error event end
     EV_ERROR_EVENT_END,
