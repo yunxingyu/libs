@@ -156,6 +156,7 @@ typedef enum {
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
     EV_REMOTE_CTRL_STOP,                       // 退出遥控
+    EV_REMOTE_CTRL,                            // 遥控控制
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
     EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
@@ -169,7 +170,9 @@ typedef enum {
 
     EV_CUTTER_HIGH_CHANGE,                     // 刀盘高度变化
     EV_CUTTER_SPEED_CHANGE,                    // 刀盘转速变化              
-
+    EV_RELOCATION_FAIL,                        // 定位失败
+    EV_RTK_INIT_FAIL,                          // RTK初始化失败
+    
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
