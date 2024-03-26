@@ -217,6 +217,10 @@
     #define SHM_PERCEPTION_LOG_FILE "/tmp/shm/perception_log"
 #endif
 
+#ifndef SHM_NAVIMAP_FILE
+    #define SHM_NAVIMAP_FILE "/tmp/shm/navi_mp"
+#endif
+
 #ifndef SHM_CFG_FILE
     #define SHM_CFG_FILE "/tmp/shm/mp_cfg"
 #endif

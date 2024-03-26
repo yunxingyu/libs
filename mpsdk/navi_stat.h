@@ -12,6 +12,7 @@
 typedef struct {
     int32_t x; ///< x坐标[mm]
     int32_t y; ///< y坐标[mm]
+    uint8_t type;
 } Point2D;
 
 typedef enum : uint8_t {
