@@ -43,6 +43,14 @@ typedef enum : uint8_t {
     X_DIRECTION,        ///< 地图X方向弓子
     AUTO_DIRECTION,     ///< 自动选择方向（正北）
 } DirectionType;
+
+// navi规控结构体
+struct MowPath{
+    uint32_t path_len;                 ///< 路径总长度
+    uint64_t path_id;                  ///< 与一次清扫id绑定
+    std::vector<Point2D> path_points;  ///< 路径点坐标
+};
+
 struct Area{
     AreaType area_type;              ///< 区域类型
     uint16_t area_id;                 ///< 区域id

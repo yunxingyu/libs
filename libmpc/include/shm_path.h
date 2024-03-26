@@ -5,6 +5,7 @@
 #include "default_config.h"
 #include "shared_memory.h"
 #include <vector>
+#include "navi_stat.h"
 
 /*
  共享内存映射文件名 SHM_PATH_FILE "/tmp/shm/mp_path"
