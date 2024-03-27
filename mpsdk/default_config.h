@@ -332,6 +332,10 @@
     #define STA_FILE_DIR "/userdata/mp_data/statistics"
 #endif
 
+#ifndef MAP_FILE_DIR
+    #define MAP_FILE_DIR "/userdata/mp_data/maps"
+#endif
+
 #ifndef MAX_LOG_DIR_SIZE
     #define MAX_LOG_DIR_SIZE (5 * 1024 * 1024) 
 #endif
