@@ -10,7 +10,13 @@ private:
     SharedMemory *shm_;                     ///< 共享内存
     SpinLock *spin_lock_;                   ///< 共享锁
 
-    MapData* remote_map_ptr_;
+    // MapData* remote_map_ptr_;
+
+    MapParam* remote_map_param_ptr_;
+
+    uint8_t* remote_map_data_ptr_;
+
+    int size = 0;
 
 
 public:
