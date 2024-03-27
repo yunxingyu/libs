@@ -3,6 +3,7 @@
 #include "data_protocol.h"
 #include "date_time.h"
 #include "string.h"
+#include "ld_log.h"
 
 #define CRC_16_POLYNOMIALS 0x8005
 // --------------------------------------------------------------

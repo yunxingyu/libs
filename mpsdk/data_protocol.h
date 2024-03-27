@@ -12,8 +12,6 @@
 
     #include <stdbool.h>
     #include <stdint.h>
-    #include <vector>
-    #include "navi_stat.h"
 
 /*
   ====================
@@ -32,6 +30,7 @@
     4.2 注释的规则是：// Mod描述 [结构体名]，如：// IMU模块 [ModImuFb]
   5. 禁止使用类似于bool这种在不同的平台，不同语言，可能存在不同大小的定义，全部使用标准的，能够明确表明类型长度的类型。
 */
+#define SDK_VERSION         "SDKVER:00003" 
 
     #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /*
@@ -66,6 +65,7 @@ typedef struct {
     #define ADDR_ID_HOST               0x05   ///< 上位机ID
     #define ADDR_ID_RTK_XYZ            0x06   ///< RTK 提供的参考坐标
     #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
+    #define ADDR_ID_WIRE_POSBACK       0x08   ///< 后定位板ID
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
     #define ADDR_ID_LORA_BOARD         0x0A   ///< RTK基站板ID
 
@@ -135,11 +135,17 @@ typedef struct {
     #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
-    #define MOD_ID_UI_ERROR_STATE_FB     0x35   // UI板错误状态模块 [ModUiErrorStateFb]
-    #define MOD_ID_RTK_INIT_POSE_FB      0x36    //RTK初始化位置 [ModRTKInitPoseFb]
+	#define MOD_ID_MAG_FB                0x35   // 磁力计数据
+	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据
+    #define MOD_ID_UI_ERROR_STATE_FB     0x37   // UI板错误状态模块 [ModUiErrorStateFb]
+    #define MOD_ID_RTK_INIT_POSE_FB      0x38    //RTK初始化位置 [ModRTKInitPoseFb]
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
+
+    #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
+    #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
+    #define MOD_ID_UIBOARD_INFO_FB       0x62   // UI板信息模块 [ModUiBoardInfoFb]
 
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
@@ -158,7 +164,7 @@ typedef struct {
     #define MOD_ID_FACTORYSN_CTL          0x8D   // 上位机下SN
 	#define MOD_ID_PIN_RST_CTL            0x8E	 // PIN码重置下行
     #define MOD_ID_POWEROFF_CTL           0x8F   // 关机指令
-	#define MOD_ID_FACTORYTEST_CTL        0x90   // 工厂测试控制 [ModFactoryTestCtl]
+    #define MOD_ID_FACTORYTEST_CTL        0x90   // 工厂测试控制 [ModFactoryTestCtl]
     #define MOD_ID_IMUCALIBRATION_CTL     0x91   // IMU标定控制
 	#define MOD_ID_FACTORYINFO_CTL        0x92   // 上位机读写数据
     #define MOD_ID_RTC_CTL                0x93   // RTC数据下行 [ModRtcCtl]
@@ -234,9 +240,9 @@ typedef struct{
 }ModRTKXPoseFB;
 
 typedef struct{
-  double rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
-  double rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
-  int16_t rtk_init_yaw;    ///首次初始化，机器在充电桩上的初始位置yaw角
+  float rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
+  float rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
+  int16_t rtk_init_yaw;  ///首次初始化，机器在充电桩上的初始位置yaw角
   bool rtk_init_state;   ///==1初始化成功，==0初始化失败，删除地图后需要将rtk_init_state置为0
 }ModRTKInitPoseFb;
 
@@ -293,22 +299,25 @@ typedef struct {
 } ModSyncImuFb;
 
 typedef struct {
-    // uint32_t systick_ms;      ///< 	心跳<时间戳> [ms]
-    int32_t left_encoder_pos;    ///< 	左轮积分 [mm]
-    int32_t right_encoder_pos;   ///< 	右轮积分 [mm]
-    int16_t line_velocity;       ///< 	机器线速度 (两轮解算) [mm/s]
-    int16_t angular_velocity;    ///< 	机器角速度 (IMU角速度) [mrad/s]
-    int16_t skid_error;          ///< 	打滑系数 (陀螺仪的角速度和编码器计算的角速度的差值)
-    int16_t final_line_Speed;    ///<   底盘最终执行的线速度
-    int16_t final_angular_Speed; ///<   底盘最终执行的角速度
-    uint8_t mode;                ///< 	底盘状态 (底盘所处的工作状态)
-    uint8_t Causes_of_stress;    ///<   应激原因 (上次产生应激超时的原因) 	
-    uint8_t	Causes_of_static;    ///<   静止原因 (机器停下来的原因)	 
+    uint32_t systick_ms;         	///< 心跳<时间戳> [ms]
+    int32_t left_encoder_pos;    	///< 左轮积分 [mm]
+    int32_t right_encoder_pos;   	///< 右轮积分 [mm]
+    int16_t line_velocity;       	///< 机器线速度 (两轮解算) [mm/s]
+    int16_t angular_velocity;    	///< 机器角速度 (IMU角速度) [mrad/s]
+    int16_t skid_error;          	///< 打滑系数 (陀螺仪的角速度和编码器计算的角速度的差值)
+    int16_t ui_line_speed;    	 	///< 主板收到的线速度
+    int16_t ui_angular_speed;       ///< 主板收到的角速度
+    int16_t chassis_line_Speed;     ///< 底盘最终执行的线速度
+    int16_t chassis_angular_Speed; 	///< 底盘最终执行的角速度
+    uint8_t ui_mode;               	///< 底盘状态 (UI板下发的状态)
+    uint8_t chassis_mode;           ///< 底盘状态 (底盘经过决策后执行的状态)
+    uint8_t Causes_of_stress;    	///< 应激原因 (产生应激的原因)
+    uint8_t	Causes_of_static;    	///< 静止原因 (机器停下来的原因)
 } ModChassisPosFb;
 
 typedef struct {
-    uint64_t time_stamp;  ///<  MCU端时间戳 [us]
-    uint32_t sync_count;   ///<  脉冲计数
+    uint64_t time_stamp;    ///<  MCU端时间戳 [us]
+    uint32_t sync_count;    ///<  脉冲计数
     ModChassisPosFb chassis_pos;
 } ModSyncChassisPosFb;
 
@@ -347,16 +356,16 @@ typedef struct {
     int16_t wire_adc_fl;   ///< 左前ADC值 [mV]
     int16_t wire_adc_fr;   ///< 右前ADC值 [mV]
     int16_t wire_adc_bl;   ///< 左后ADC值 [mV]
-    int16_t wire_adc_br;   ///< 右后ADC值 [mV]
+    int16_t out_bounds_debug;  ///< 出圈分析调试数据	
 	int16_t wire_adc_fl_base;   ///< 左前绕桩ADC值 [mV]
     int16_t wire_adc_fr_base;   ///< 右前绕桩ADC值 [mV]
     int16_t wire_adc_bl_base;   ///< 左后绕桩ADC值 [mV]
-    int16_t wire_adc_br_base;   ///< 右后绕桩ADC值 [mV]
+    int16_t wire_breakage_debug;   ///< 断线分析调试数据
     int8_t winding_status;   	///< 工作状态 (0:还没上桩，没有获取正确的状态;1:圈内的电感为正值;-1：圈内的电感为负值；)
-    int16_t left_posi_max;    ///< 左正最大值
-    int16_t left_nega_max;    ///< 左负最大值
-    int16_t right_posi_max;   ///< 右正最大值
-    int16_t right_nega_max;   ///< 右负最大值
+	int16_t disturb_count;       ///< 每秒受到干扰的个数 80次以上为需要修改配置 
+    int16_t bl_successed_count;   ///< 后电感每秒解算成功次数 调试数据
+    int16_t fl_successed_count;   ///< 左前电感每秒解算成功次数 调试数据
+    int16_t fr_successed_count;   ///< 右前电感每秒解算成功次数 调试数据
 	int8_t charge_current_dir;/// (上桩电流方向,0:还没上桩，没有获取正确的状态; 1:顺电流方向上桩; -1:逆电流方向上桩;)
 	uint8_t normalize_flag;   ///< 是否归一化了的标志位
 } ModWirePatrolFb;            ///< 沿线传感器模块， 同相位为正正，反相位为正负
@@ -441,6 +450,7 @@ typedef struct {
     uint8_t tar_height;        ///< 目标高度
     uint8_t last_tar_height;   ///< 上一次目标高度
     uint8_t damaged_or_not;    ///< 升降电机是否受损
+    uint8_t is_reset;          ///< 升降电机是否处于复位状态
 } ModCutterLiftFb;             // 抬升电机模块
 
 typedef struct {
@@ -459,6 +469,7 @@ typedef struct {
     uint8_t real_battery_level;   ///< 电池电量  显示电量计的电量
     uint8_t charge_IsOnPile;      /// 是否上桩   0 未上桩  1 上桩 
     int8_t battery_temp;          ///< 电池温度
+    uint8_t charge_i_level;       ///< 充电电流控制状态
 } ModBatteryFb;                   ///< 电池模块
 
 typedef struct {                  ///<
@@ -475,6 +486,10 @@ typedef struct {
     BuildCodeTimeType build_code_time;   ///< 代码编译时间
     uint8_t host_code;                   ///< 代码编译主机
 } ModInfoFb;                             ///< 主板信息模块 (超慢包)
+
+typedef struct {
+    char version[16];
+} ModUiBoardInfoFb;
 
 typedef union {
     struct CollisionState_T {
@@ -615,7 +630,7 @@ typedef union {
 
 typedef union {
     struct EventErrState_T {
-	    uint16_t event_lift : 1;            // 抬起事件
+        uint16_t event_lift : 1;            // 抬起事件
         uint16_t event_collision : 1;       // 碰撞事件(具体哪个方向需要在ModCollisionFb中读取)
         uint16_t event_roll : 1;            // 翻滚事件(横滚角roll超过一定角度)
         uint16_t event_dump : 1;            // 倾斜事件(俯仰角pitch超过一定角度)
@@ -696,27 +711,6 @@ typedef struct {
     float radius;    ///< 半径，给不出给0 
 } ModBreakPointDataFb;  // 断点数据
 
-typedef struct
-{
-    uint8_t Hours;    ///< 时
-    uint8_t Minutes;  ///< 分
-    uint8_t Seconds;  ///< 秒
-    uint8_t WeekDay;  ///< 星期
-    uint8_t Month;    ///< 月
-    uint8_t Date;     ///< 日
-    uint8_t Year;     ///< 年
-} ModRtcFb; // RTC模块
-
-typedef ModRtcFb ModRtcCtl;  // RTC设置模块
-
-typedef struct {
-    uint8_t onoff;      ///< 闹钟开关
-    uint8_t Seconds;    ///< 秒
-    uint8_t Minutes;    ///< 分
-    uint8_t Hours;      ///< 时
-    uint8_t WeekDay;    ///< 星期
-} ModRtcAlarmCtl;    // RTC闹钟设置模块
-
 typedef struct {
     int32_t int32_data1;   ///< 32位整型数据1
     int32_t int32_data2;   ///< 32位整型数据2
@@ -769,8 +763,6 @@ typedef struct {         ///< 地图数据包头
     int32_t payload_size;   ///< 本次分段携带的地图数据大小
 } GridMapHeader;
 
-
-
 /*
    地图数据：地图原点右上角，对于4*4的地图，索引分布如下所示
    3  2  1  0
@@ -783,6 +775,10 @@ typedef struct {
     uint8_t* data;          // 数据
 } GridMap;
 
+/*
+  RTK 提供的坐标参考数据
+
+*/
 
 typedef struct {
     /* 时间戳 */
@@ -796,7 +792,7 @@ typedef struct {
     uint8_t number_of_satellites;   ///< 当前收到的卫星数目
     /* 置信度 */
     double cov_trace_sqrt;   ///< 协方差矩阵的迹的平方根
-} ModRTKxyzFb;
+} ModRTKxyzFb;  // 一代工控机RTK程序输出结构体
 
 typedef struct {
     uint32_t ms_status;       ///< 割草机状态
@@ -856,23 +852,32 @@ typedef struct {
 
 // 基站信息数据包
 typedef struct {
-    char version[14];                ///< 版本号   (字符串)
-    uint16_t version_code;
-    uint32_t baseSN;                 ///<  基站码 (SN  产品号，生产日期，编号等)
+    char version[12];                ///< APP版本号   (字符串)
+    uint16_t boot_version;           ///< boot版本号 U16数字
+    uint16_t version_code;           /// 版本号 U16数字
+    uint32_t baseSN;                 ///< 基站MCU tick/100
     uint8_t basestate;               ///<  基站状态
     uint8_t baseGND_state;           ///< 基站接地状态
-    uint16_t wireLenth;              ///< 断线总长   [ns]
-    uint16_t wireCutPos;             ///< 断线数据   [ns]
-    uint16_t taget_backmv;           ///< 配置回波电压
+    uint16_t wireLenth;              ///< 断点测试总长 固定为10000
+    uint16_t wireCutPos;             ///< 断点测试数据
+
+    uint16_t wireCut_precision;      ///<  断点精度 10000为最大
     uint16_t taget_yanxianpercent;   ///<  沿线占空比
-    uint16_t basepacknum;            ///< 基站的包序号
-    uint16_t bak[3];
+    uint16_t basepacknum;            ///< 基站的包序号bak0
+    uint16_t yanxian_Codeband;       ///< 沿线编码bak1
+    uint16_t dingwei_freband;        ///< 定位频道bak2
+    uint16_t bakCode;                ///< 备用数字 bak3
 } ModBaseInfoFb;                     ///< 基站模块 信息
 
 typedef struct {
     int8_t FactorySN[16];
 } ModFactorySNCtl;
 
+#define FACTORY_EXIT      (0)
+#define FACTORY_MODE      (1)
+#define FACTORY_PCBA_MODE (2)
+#define FACTORY_UPGRADE_FCT_BIN   (3)
+#define FACTORY_UPGRADE_USER_BIN  (4)
 
 #define FCT_INFOCTL_CHECKSUM_ERR    (0XFFFF)
 #define FCT_INFOCTL_NVS_SET_ERR     (0XFFFE)
@@ -885,8 +890,22 @@ typedef enum {
     FCT_NETWORK_LC_WRITE_DONE,
     FCT_NETWORK_LC_READ_START,
     FCT_NETWORK_LC_READ,
+    FCT_WIFI_PING,
+    FCT_QUERY_MQTT_CONNECT,
+    FCT_RESTORE_FACTORY,
+    FCT_BLE_DATA,
+    FCT_WIFI_CONNECT,
+    FCT_GET_BLE_ADDR,
 } FctInfoCmdType;
 
+typedef struct {
+  uint16_t timeout_ms;
+  uint8_t  addr[16];
+} FctPingCtlType;
+typedef struct {
+  uint8_t is_success;
+  int32_t rssi;
+} FctPingResultType;
 typedef struct {
     uint8_t cmd;
     uint16_t offset;
@@ -931,6 +950,7 @@ typedef union {
         uint32_t mow_key_det : 1;
         uint32_t line_fl_adc : 1;
         uint32_t line_fr_adc : 1;
+        uint32_t bat_ntc : 1;
     } state;
     uint32_t data;
 } MainboardPinStateType;
@@ -1014,6 +1034,36 @@ typedef struct{
 	float yaw;						//产测上位机需要读取
 }ModIMUCalibrationTestFb;
 
+typedef struct
+{
+    uint8_t Hours;
+    uint8_t Minutes;
+    uint8_t Seconds;
+    uint8_t WeekDay;
+    uint8_t Month;
+    uint8_t Date;
+    uint8_t Year;
+    uint8_t config_times;
+    uint8_t power; //0：RTC掉电；1：RTC未掉电
+} ModRtcFb;
+
+typedef struct {
+    uint8_t r_w_tw;      // 读/写/测试写
+    uint8_t mod_id;      // 操作模块
+    uint16_t param[10];   // 最大支持读写10个参数 固定长度
+} ModparamFb;
+
+
+typedef ModRtcFb ModRtcCtl;  // RTC设置模块
+
+typedef struct {
+    uint8_t onoff;
+    uint8_t Seconds;
+    uint8_t Minutes;
+    uint8_t Hours;
+    uint8_t WeekDay;
+} ModRtcAlarmCtl;
+
 typedef struct {
     int16_t pwm;      ///< 	电机PWM[0.01%]
     uint8_t height;   ///< 电机高度设置
@@ -1023,12 +1073,17 @@ typedef struct {
     int16_t pid1[3];   ///< PID1
     int16_t pid2[3];   ///< PID2
     int16_t pid3[3];   ///< PID3
-} ModUIconfigCtl;
+} ModUIconfigCtlFb;
 
-// typedef struct {
-//     int16_t pid1[3];   ///< PID1
-//     int32_t mask;//0, 1, 2
-// } ModUIconfigCtl;
+typedef struct {
+    uint8_t FactoryCtl;             // ==1 进入生产模式; ==0 退出生产模式
+} ModFactoryCtlFb;
+
+typedef struct {
+    uint8_t r_w_tw;      // 读/写/测试写
+    uint8_t mod_id;      // 操作模块
+    uint16_t param[10];   // 最大支持读写10个参数 固定长度
+} ModparamCtlFb;
 
 typedef struct{
 	uint8_t IMU_Mode;				//imu校准模式
@@ -1054,6 +1109,13 @@ typedef struct {
 } ModMowerCtl;
 
 typedef struct {
+    uint8_t packnum;        // 包序号
+    uint8_t backcmd;        // 命令字
+    uint8_t backlen;        // 长度
+    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX];   // 回传内容
+} ModRTKbasebackCtl;        // RTK base lora接收协议
+
+typedef struct {
     uint8_t ctl_cmd;				///< 0[亮度调节];1[数码管显示];2[亮度、数码管都更新]
     uint8_t brightness_cmd;         ///< 显示控制命令设置（亮度）
     uint8_t display_data_[13];      ///< 地址命令设置（数码管）[0xc0 + 12byte]
@@ -1077,32 +1139,68 @@ typedef struct {
     uint64_t end_time;          ///< 结束割草时间 [年-月-日-时-分-秒]
 } MowRecordInfo;
 
-// navi规控结构体
-struct MowPath{
-    uint32_t path_len;                 ///< 路径总长度
-    uint64_t path_id;                  ///< 与一次清扫id绑定
-    std::vector<Point2D> path_points;  ///< 路径点坐标
-};
-// navi规控结构体
+typedef struct{
+	int16_t msensorData_a[3];	///< 左磁力计数据
+	int16_t msensorData_b[3];   ///< 右磁力计数据
+}ModMagFb;
 
-typedef struct {
-    uint8_t packnum;        // 包序号
-    uint8_t backcmd;        // 命令字
-    uint8_t backlen;        // 长度
-    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX];   // 回传内容
-} ModRTKbasebackCtl;        // RTK base lora接收协议
+typedef struct{
+    uint16_t data_sensor;		///< 雨水传感器数据
+}ModRainSensorFb;
 
-//  协议命令
-#define OTA_CMD_APPLY 0x01         // 设备OTA申请
-#define OTA_CMD_ERASE 0x02         // 设备OTA擦除命令
-#define OTA_CMD_GET_ERASEWORK 0x03 // 设备OTA查询擦除进度命令
-#define OTA_CMD_WRITE_DATA 0x04    // 设备OTA写文件命令
-#define OTA_CMD_GET_CHECK 0x05     // 设备OTA文件校验命令
-#define OTA_CMD_RESET 0x06         // 设备OTA升级重启命令
-#define OTA_CMD_QUERY_VERSION 0x07 // 设备OTA查询版本号
+
+
+    // 协议命令
+    #define OTA_CMD_APPLY         0x01   // 设备OTA申请
+    #define OTA_CMD_ERASE         0x02   // 设备OTA擦除命令
+    #define OTA_CMD_GET_ERASEWORK 0x03   // 设备OTA查询擦除进度命令
+    #define OTA_CMD_WRITE_DATA    0x04   // 设备OTA写文件命令
+    #define OTA_CMD_GET_CHECK     0x05   // 设备OTA文件校验命令
+    #define OTA_CMD_RESET         0x06   // 设备OTA升级重启命令
+    #define OTA_CMD_QUERY_VERSION 0x07   // 设备OTA查询版本号
     #define OTA_CMD_GET_BOOTVERSION 0x08 // 设备OTA查询boot版本号
+                                        
+// MOD_ID_PARAM_CTL  上位机下发参数 定义及解析规则
+/*
+格式  ModparamCtlFb
 
-#pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
+
+*/
+
+
+    #define PARAM_CTL_WR_R  0   // 读取参数列表
+    #define PARAM_CTL_WR_TW 1   // 写参数环境变量 测试用
+    #define PARAM_CTL_WR_W  2   // 写参数配置
+
+    #define PARAM_CTL_MOD_ID_ONOFF      0
+    #define PARAM_CTL_MOD_ID_INPIN      1
+    #define PARAM_CTL_MOD_ID_CHARGE     2
+    #define PARAM_CTL_MOD_ID_RTC        3
+    #define PARAM_CTL_MOD_ID_ERRORCODE  4
+    #define PARAM_CTL_MOD_ID_WIREPATROL 5
+    #define PARAM_CTL_MOD_ID_RAINCONFIG 6
+
+    #define PARAM_CTL_SYS_ID_SN        20   // 获取SN
+    #define PARAM_CTL_SYS_ID_VERSION   21   // 获取版本号
+    #define PARAM_CTL_SYS_ID_EVENTTEST 23   // 发消息测试
+    #define PARAM_CTL_SYS_ID_WIFISEND_PERCNT 24   // WIFI 上传筛选比例 1 全量，10分之一 
+    #define PARAM_CTL_SYS_ID_WATER_MARK 25   // 水线log使能 
+    #define PARAM_CTL_SYS_ID_UIBOARD_SN      26
+    #define PARAM_CTL_SYS_ID_MAINBOARD_SN    27
+    #define PARAM_CTL_SYS_ID_BASEBOARD_SN    28
+    #define PARAM_CTL_SYS_ID_POSBOARD_SN     29
+    #define PARAM_CTL_SYS_ID_POSBACKBOARD_SN 30
+    #define PARAM_CTL_SYS_ID_GETMAINBOARD_BAKDAT 31   // 获取主板BAKDAT 备份寄存器的值 
+    #define PARAM_CTL_SYS_ID_MACHINE_SN      32
+    #define PARAM_CTL_SYS_ID_CHARGE_I_LEVEL  33
+// RTK传输lora协议
+
+    #define RTK_LORA_CMD_SENDCFG       0
+    #define RTK_LORA_CMD_SENDBASE_DATA 1   // 基站发出数据
+
+    #define RTK_LORA_CMD_SENDBASE_LORACFG 3
+    #define RTK_LORA_CMD_SENDBASE_RESET   4
+    #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
 
 #endif
 
