@@ -14,7 +14,8 @@ void calMapSizes(perception_map::GridMapInfo &Info_local, perception_map::GridMa
     Info_local.heightMeter_ = para_local_height; // 3m
     Info_local.width_ = Info_local.widthMeter_ / Info_local.stepLength_;
     Info_local.height_ = Info_local.heightMeter_ / Info_local.stepLength_;
-    Info_local.size_ = Info_local.width_ * Info_local.height_;
+    Info_local.size_ = Info_local.width_ * Info_local.height_;//可变
+    Info_local.maxsize_ = Info_local.size_;//计算一次就固定大小
     Info_local.mapLeftTop_.x = -float(Info_local.widthMeter_) / 2; // X向右
     Info_local.mapLeftTop_.y = float(Info_local.heightMeter_) / 2; // Y向上
     // 全局地图是动态长宽的
@@ -23,7 +24,9 @@ void calMapSizes(perception_map::GridMapInfo &Info_local, perception_map::GridMa
     info_global.heightMeter_ = para_global_height; // 50m
     info_global.width_ = info_global.widthMeter_ / info_global.stepLength_;
     info_global.height_ = info_global.heightMeter_ / info_global.stepLength_;
-    info_global.size_ = info_global.width_ * info_global.height_;
+    info_global.size_ = info_global.width_ * info_global.height_;//可变
+    info_global.maxsize_ = info_global.size_;//计算一次就固定大小
+
     info_global.mapLeftTop_.x = -float(info_global.widthMeter_) / 2; // X向右
     info_global.mapLeftTop_.y = float(info_global.heightMeter_) / 2; // Y向上
     // 分块地图
@@ -32,12 +35,14 @@ void calMapSizes(perception_map::GridMapInfo &Info_local, perception_map::GridMa
     info_block.heightMeter_ = info_global.heightMeter_;
     info_block.width_ = info_block.widthMeter_ / info_block.stepLength_;
     info_block.height_ = info_block.heightMeter_ / info_block.stepLength_;
-    info_block.size_ = info_block.width_ * info_block.height_;
+    info_block.size_ = info_block.width_ * info_block.height_;//可变
+    info_block.maxsize_ = info_block.size_;//计算一次就固定大小
+
     info_block.mapLeftTop_ = info_global.mapLeftTop_;
 
-    local = Info_local.size_;
-    global = info_global.size_;
-    block = info_block.size_;
+    local = Info_local.maxsize_;
+    global = info_global.maxsize_;
+    block = info_block.maxsize_;
 }
 
 ShmPerceptionMap *ShmPerceptionMap::GetInstance() {
@@ -276,7 +281,6 @@ bool ShmPerceptionMap::loadMap(std::string ymlfilename) {
     std::cout << "luojinhong 加载地图yml成功，文件名为：" << ymlfilename << std::endl;
 
     // 反序列化地图
-    int sizeOfmap = m_Info_global_ptr->size_;
     m_Info_global_ptr->widthMeter_ = globalWidth;
     m_Info_global_ptr->heightMeter_ = globalHeight;
     m_Info_global_ptr->stepLength_ = globalResolution;
@@ -286,11 +290,6 @@ bool ShmPerceptionMap::loadMap(std::string ymlfilename) {
     m_Info_global_ptr->width_ = m_Info_global_ptr->widthMeter_ / m_Info_global_ptr->stepLength_;
     m_Info_global_ptr->height_ = m_Info_global_ptr->heightMeter_ / m_Info_global_ptr->stepLength_;
     m_Info_global_ptr->size_ = m_Info_global_ptr->width_ * m_Info_global_ptr->height_;
-
-    if (sizeOfmap != m_Info_global_ptr->size_) {
-        std::cout << "luojinhong map error size of map" << std::endl;
-        return false;
-    }
 
     // deserializeAndDecompressOccupancyGrid(m_Map_global_ptr, m_Info_global_ptr->width_, m_Info_global_ptr->height_, gobalmapname);
     deserializeOccupancyGrid(m_Map_global_ptr, m_Info_global_ptr->width_, m_Info_global_ptr->height_, gobalmapname);
@@ -420,7 +419,7 @@ bool ShmPerceptionMap::getLocalMapFromShm(perception_map::GridMapInfo &info, std
     // std::cout << "luojinhong getLocalMapFromShm  info    chargeAngle_:" << info.chargeMsg_.chargeAngle_ << std::endl;
     // std::cout << "luojinhong getLocalMapFromShm  info        chargeX_:" << info.chargeMsg_.chargeX_ << std::endl;
     // std::cout << "luojinhong getLocalMapFromShm  info        chargeY_:" << info.chargeMsg_.chargeY_ << std::endl;
-    map.resize(info.size_);
+    map.resize(info.maxsize_);
 
     std::copy(m_Map_local_ptr, m_Map_local_ptr + m_localmapSize, map.data());
     // memcpy(m_Map_local_ptr, map.data(), m_localmapSize * sizeof(OccupancyGrid));
@@ -437,7 +436,7 @@ bool ShmPerceptionMap::getGlobalMapFromShm(perception_map::GridMapInfo &info, st
 
     spin_lock_->lock();
     info = *m_Info_global_ptr;
-    map.resize(info.size_);
+    map.resize(info.maxsize_);
 
     std::copy(m_Map_global_ptr, m_Map_global_ptr + m_globalmapSize, map.data());
     // memcpy(m_Map_global_ptr, map.data(), m_globalmapSize * sizeof(OccupancyGrid));
@@ -454,7 +453,7 @@ bool ShmPerceptionMap::getBlockMapFromShm(perception_map::GridMapInfo &info, std
 
     spin_lock_->lock();
     info = *m_Info_block_ptr;
-    map.resize(info.size_);
+    map.resize(info.maxsize_);
 
     std::copy(m_Map_block_ptr, m_Map_block_ptr + m_blockmapSize, map.data());
     // memcpy(m_Map_block_ptr, map.data(), m_blockmapSize * sizeof(BlockGrid));
