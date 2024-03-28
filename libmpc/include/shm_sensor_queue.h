@@ -9,6 +9,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <vector>
 
 #include "data_protocol.h"
 #include "shm_mpmc_frame.h"

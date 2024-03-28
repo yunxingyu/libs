@@ -172,7 +172,8 @@ typedef enum {
     EV_CUTTER_SPEED_CHANGE,                    // 刀盘转速变化              
     EV_RELOCATION_FAIL,                        // 定位失败
     EV_RTK_INIT_FAIL,                          // RTK初始化失败
-    
+    EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
+    EV_ON_OFF_CUTTER,                          // 开关刀盘
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
