@@ -16,7 +16,7 @@ private:
 
     uint8_t* remote_map_data_ptr_;
 
-    int size = 0;
+    uint32_t* size_ = 0;
 
 
 public:
