@@ -200,7 +200,7 @@ namespace perception_map {
 
         // 读取点云分类值
         inline FillObjType getPointCloudType() const {
-            unsigned char typeValue = obstacles_ & AI_MASK >> POINTCLOUD_SHIFT;
+            unsigned char typeValue = (obstacles_ & POINTCLOUD_MASK) >> POINTCLOUD_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
             } else if (typeValue == 1) {
@@ -226,7 +226,7 @@ namespace perception_map {
 
         // 读取AI分类值
         inline FillObjType getAIType() const {
-            unsigned char typeValue = obstacles_ & AI_MASK >> AI_SHIFT;
+            unsigned char typeValue = (obstacles_ & AI_MASK) >> AI_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
             } else if (typeValue == 1) {
