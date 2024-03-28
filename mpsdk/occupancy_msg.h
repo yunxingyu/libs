@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // File: occupancy_msg.h
 // Author: LuoJinHong
 // Date: 2023-11-10
@@ -200,7 +200,7 @@ namespace perception_map {
 
         // 读取点云分类值
         inline FillObjType getPointCloudType() const {
-            unsigned char typeValue = (obstacles_ & POINTCLOUD_MASK) >> POINTCLOUD_SHIFT;
+            unsigned char typeValue = obstacles_ & AI_MASK >> POINTCLOUD_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
             } else if (typeValue == 1) {
@@ -209,8 +209,7 @@ namespace perception_map {
                 return OBSTACLE;
             } else if (typeValue == 3) {
                 return CLIFF;
-            }
-            return UNKONWN;
+            } 
         }
 
         // 读取点云障碍物值
@@ -226,7 +225,7 @@ namespace perception_map {
 
         // 读取AI分类值
         inline FillObjType getAIType() const {
-            unsigned char typeValue = (obstacles_ & AI_MASK) >> AI_SHIFT;
+            unsigned char typeValue = obstacles_ & AI_MASK >> AI_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
             } else if (typeValue == 1) {
@@ -242,7 +241,6 @@ namespace perception_map {
             } else if (typeValue == 6) {
                 return ISANIMAL;
             }
-            return UNKONWN;
         }
 
         inline bool isGrass() const {
@@ -330,6 +328,7 @@ namespace perception_map {
         int width_ = 0;         // 图像宽度
         int height_ = 0;        // 图像高度
         int size_ = 0;          // width_*height_
+        int maxsize_ = 0;       // 一次性申请全部大小，保持地图在内存中的位置
 
         MapPoint2f mapLeftTop_;    // 地图空间的左上角
         MapPoint2f drawLeftTop_;   // 实际地图的左上角
