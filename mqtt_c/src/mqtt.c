@@ -40,6 +40,8 @@ enum MQTTErrors mqtt_sync(struct mqtt_client *client) {
     if (client->error != MQTT_ERROR_RECONNECTING && client->error != MQTT_OK && client->reconnect_callback != NULL) {
         client->reconnect_callback(client, &client->reconnect_state);
         /* unlocked during CONNECT */
+        MQTT_PAL_MUTEX_UNLOCK(&client->mutex);
+        return;
     } else {
         /* mqtt_reconnect will have queued the disconnect packet - that needs to be sent and then call reconnect */
         if (client->error == MQTT_ERROR_RECONNECTING) {
@@ -48,16 +50,17 @@ enum MQTTErrors mqtt_sync(struct mqtt_client *client) {
         }
         MQTT_PAL_MUTEX_UNLOCK(&client->mutex);
     }
-
+    if (reconnecting && client->reconnect_callback != NULL) {
+        MQTT_PAL_MUTEX_LOCK(&client->mutex);
+        client->reconnect_callback(client, &client->reconnect_state);
+    }
     /* Call inspector callback if necessary */
-    
     if (client->inspector_callback != NULL) {
         MQTT_PAL_MUTEX_LOCK(&client->mutex);
         err = client->inspector_callback(client);
         MQTT_PAL_MUTEX_UNLOCK(&client->mutex);
         if (err != MQTT_OK) return err;
     }
-
     /* Call receive */
     err = (enum MQTTErrors)__mqtt_recv(client);
     if (err != MQTT_OK) return err;
@@ -66,10 +69,7 @@ enum MQTTErrors mqtt_sync(struct mqtt_client *client) {
     err = (enum MQTTErrors)__mqtt_send(client);
 
     /* mqtt_reconnect will essentially be a disconnect if there is no callback */
-    if (reconnecting && client->reconnect_callback != NULL) {
-        MQTT_PAL_MUTEX_LOCK(&client->mutex);
-        client->reconnect_callback(client, &client->reconnect_state);
-    }
+    
 
     return err;
 }
