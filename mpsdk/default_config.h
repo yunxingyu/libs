@@ -88,6 +88,12 @@
     #ifndef M1_LORA_GPIO_PIN
         #define M1_LORA_GPIO_PIN 101
     #endif
+    #ifndef FILL_LIGHT_GPIO_NAME
+        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef FILL_LIGHT_GPIO_PIN
+        #define FILL_LIGHT_GPIO_PIN 265
+    #endif
 
 // 老板子串口
 // #elif defined(PLATFORM_mr527)

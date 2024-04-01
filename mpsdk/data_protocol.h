@@ -174,6 +174,7 @@ typedef struct {
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
     #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
     #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
+    #define MOD_ID_FILL_LIGHT_CTL         0x9C   // 补光灯控制数据ID [ModFillLightCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -1121,6 +1122,10 @@ typedef struct {
     uint8_t display_data_[13];      ///< 地址命令设置（数码管）[0xc0 + 12byte]
     uint8_t beep_cmd;               ///< 蜂鸣器 [第7Bit位: 表示先放长音还是短音(1：先长后短, 0: 先短后长), 4~6Bits位长音次数，0~3Bits位短音次数]
 } ModScreebCtl;
+
+typedef struct {
+    bool enable;    // 使能
+} ModFillLightCtl;  // 补光灯控制
 
 // 割草相关结构体
 enum MowType {
