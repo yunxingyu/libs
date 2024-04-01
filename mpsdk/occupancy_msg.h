@@ -323,16 +323,6 @@ namespace perception_map {
         float x, y;
     };
     // 全局地图以及局部地图的地图信息
-    struct MapInfoMeta{
-        float version_ = 0;
-        float stepLength_;      // 地图分辨率
-        float width_ = 0;  // 地图物理宽度
-        float height_ = 0; // 地图物体高度
-        int size_ = 0;          // width_*height_
-        int maxsize_ = 0;       // 一次性申请全部大小，保持地图在内存中的位置
-        MapPoint2f mapLeftTop_; // 地图空间的左上角
-    };
-
     struct GridMapInfo {
         float widthMeter_ = 0;  // 地图物理宽度
         float heightMeter_ = 0; // 地图物体高度
