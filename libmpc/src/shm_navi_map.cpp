@@ -81,10 +81,10 @@ bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
 
     spin_lock_->lock();
 
-    LOGD("remote map size = %d", *size_);
+    // LOGD("remote map size = %d", *size_);
 
     if (*size_ == 0) {
-        LOGE("ERROR, no data");
+        // LOGE("ERROR, no data");
         return false;
     } else {
 
