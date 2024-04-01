@@ -15,6 +15,7 @@ public:
         int8_t frame_type{NO_SPECIFY_TYPE};
         int32_t len{0};
         int64_t index{0};
+        uint8_t check_sum{0};
     } FrameHeader;
 
     typedef struct {
@@ -141,7 +142,7 @@ private:
      * @return int32_t 返回弹出数据的长度
      */
     int32_t UnsafePop(uint8_t *buffer, int32_t buffer_len);
-
+    uint8_t CalculateHeadCheckSum(FrameHeader head);
 private:
     FrameHeader frame_head_;
     const uint8_t frame_head_len_{sizeof(FrameHeader)};
