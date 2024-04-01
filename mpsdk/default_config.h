@@ -197,6 +197,13 @@
     #define ZMQ_MONITOR_PULL_URL "tcp://*:27793"
 #endif
 
+#ifndef ZMQ_APP_PULL_URL // for control mod from host
+#define ZMQ_APP_PULL_URL "tcp://*:27795"
+#endif
+
+#ifndef ZMQ_APP_PUB_URL
+#define ZMQ_APP_PUB_URL "tcp://*:27796"
+#endif
 //////////////////////////////////////////////////////////////
 // File Default Configurations
 //////////////////////////////////////////////////////////////
