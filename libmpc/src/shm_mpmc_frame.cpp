@@ -17,6 +17,7 @@ ShmMpmcFrame::ShmMpmcFrame(const char *name, int32_t size) {
         queue_info_->loss_ = 0;
         queue_info_->error_ = 0;
         queue_info_->lock_cnt_ = 0;
+        queue_info_->last_write_completed = true;
         queue_info_->locker.store(false);
     }
 
@@ -37,6 +38,10 @@ ShmMpmcFrame::~ShmMpmcFrame() {
         delete spin_locker_;
         spin_locker_ = nullptr;
     }
+}
+
+uint8_t ShmMpmcFrame::CalculateHeadCheckSum(FrameHeader head) {
+    return (head.frame_type + head.len + head.index);
 }
 
 void ShmMpmcFrame::ClearAll(void) {
@@ -78,6 +83,17 @@ int32_t ShmMpmcFrame::PushFrame(Frame &frame, int32_t over_write) {
     }
 
     Lock();
+    // 上一次写入是否正常完成
+    if(queue_info_->last_write_completed) {
+        queue_info_->last_write_completed = false;
+    } else {
+        LOGE("Last write not complete, rest shm queue!!!");
+        queue_info_->header_   = 0;
+        queue_info_->tail_     = 0;
+        queue_info_->tx_index_ = 0;
+        queue_info_->rx_index_ = 0;
+        queue_info_->count_    = 0;
+    }
     int32_t push_len = 0;
     int32_t free_size = queue_info_->max_size_ - queue_info_->count_;
     int32_t frame_len = frame.head.len + frame_head_len_;
@@ -96,6 +112,17 @@ int32_t ShmMpmcFrame::PushFrame(Frame &frame, int32_t over_write) {
                     LOGE("pop head failed pop_len:%d frame_head_len_:%d", pop_len, frame_head_len_);
                     Unlock();
                     return 0;
+                }
+                uint8_t cal_check_sum = CalculateHeadCheckSum(top_frame);
+                if(cal_check_sum != top_frame.check_sum) {
+                    LOGE("pop frame head check sum error, calculate:%d, real:%d, reset", cal_check_sum, top_frame.check_sum);
+                    queue_info_->header_   = 0;
+                    queue_info_->tail_     = 0;
+                    queue_info_->tx_index_ = 0;
+                    queue_info_->rx_index_ = 0;
+                    queue_info_->count_    = 0;
+                    Unlock();
+                    return -3;
                 }
                 // LOGE("queue_info_->header_: %d read_pos_:%d", queue_info_->header_, read_pos_);
                 // LOGE("frame_type:%d index:%lld len:%d", top_frame.frame_type, top_frame.index, top_frame.len);
@@ -116,6 +143,7 @@ int32_t ShmMpmcFrame::PushFrame(Frame &frame, int32_t over_write) {
     // copy head + frame buffer data
     int32_t left = queue_info_->max_size_ - queue_info_->tail_;
     frame.head.index = ++queue_info_->tx_index_;
+    frame.head.check_sum = CalculateHeadCheckSum(frame.head);
     // LOGD("frame_type:%d index:%lld len:%d", frame.head.frame_type, frame.head.index, frame.head.len);
     // LOGD("queue_info_->max_size_ :%d queue_info_->tail_:%d left:%d frame_len:%d ", queue_info_->max_size_, queue_info_->tail_, left, frame_len);
     if (left >= frame_len) { // do not need wrap
@@ -148,6 +176,7 @@ int32_t ShmMpmcFrame::PushFrame(Frame &frame, int32_t over_write) {
     }
     queue_info_->count_ += frame_len;
     push_len = frame.head.len;
+    queue_info_->last_write_completed = true;
     Unlock();
     return push_len;
 }
@@ -161,6 +190,12 @@ int32_t ShmMpmcFrame::PopFrame(Frame &frame) {
     if (TryLock() != 0) {
         //LOGE("try lock failed read_pos_:%d ", read_pos_);
         return -2;
+    }
+
+    if (!queue_info_->last_write_completed) {
+        LOGE("Write data is not completed!!!");
+        Unlock();
+        return -3;
     }
 
     if (queue_info_->tx_index_ == read_index_) { // don`t have data
@@ -197,6 +232,15 @@ int32_t ShmMpmcFrame::PopFrame(Frame &frame) {
         return 0;
     }
 
+    uint8_t cal_check_sum = CalculateHeadCheckSum(read_frame_head);
+    if(cal_check_sum != read_frame_head.check_sum) {
+        LOGE("Pop frame head check sum error, calculate:%d, real:%d, reset", cal_check_sum, read_frame_head.check_sum);
+        read_index_ = top_frame.index;
+        read_pos_ = queue_info_->header_;
+        Unlock();
+        return -4;
+    }
+
     frame.head.frame_type = read_frame_head.frame_type;
     frame.head.index = read_frame_head.index;
     frame.head.len = read_frame_head.len;
@@ -219,6 +263,7 @@ int32_t ShmMpmcFrame::PopFrame(Frame &frame) {
             LOGE("pop head failed pop_len:%d read_frame_head.len:%d", pop_len, read_frame_head.len);
         }
     }
+    queue_info_->last_write_completed = true;
     Unlock();
 
     return pop_len;
