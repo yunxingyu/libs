@@ -175,6 +175,7 @@ typedef struct {
     #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
     #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
     #define MOD_ID_FILL_LIGHT_CTL         0x9C   // 补光灯控制数据ID [ModFillLightCtl]
+    #define MOD_ID_WIPER_CTL              0x9D   // 雨刮控制数据ID [ModWiperCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -1126,6 +1127,18 @@ typedef struct {
 typedef struct {
     bool enable;    // 使能
 } ModFillLightCtl;  // 补光灯控制
+
+enum WiperID {
+    WIPER_FRONT_LEFT,
+    WIPER_LEFT,
+    WIPER_RIGHT,
+    WIPER_FRONT_RIGHT
+};
+
+typedef struct {
+    WiperID id;         // 雨刮id，范围0~3（前左，左侧，右侧，前右）
+    bool enable;        // 使能
+} ModWiperCtl;          // 雨刮控制
 
 // 割草相关结构体
 enum MowType {
