@@ -87,6 +87,8 @@ typedef enum {
     EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
     EV_RAIN,                                   // 感应到开始下雨
     EV_RAIN_END,                               // 感应到雨停了
+    EV_FILL_LIGHT_CTRL,                        // 补光灯控制
+    EV_WIPERS_CTRL,                            // 雨刮控制
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -156,6 +158,7 @@ typedef enum {
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
     EV_REMOTE_CTRL_STOP,                       // 退出遥控
+    EV_REMOTE_CTRL,                            // 遥控控制
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
     EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
@@ -165,8 +168,14 @@ typedef enum {
 
     EV_START_REMOTE_CTRL_BUILD_MAP,            // 启动遥控建图
     EV_STOP_REMOTE_CTRL_BUILD_MAP,             // 停止遥控建图
-    EV_REMOTE_CTRL_BUILD_MAP_DONE,             // 遥控建图完成              
+    EV_REMOTE_CTRL_BUILD_MAP_DONE,             // 遥控建图完成
 
+    EV_CUTTER_HIGH_CHANGE,                     // 刀盘高度变化
+    EV_CUTTER_SPEED_CHANGE,                    // 刀盘转速变化              
+    EV_RELOCATION_FAIL,                        // 定位失败
+    EV_RTK_INIT_FAIL,                          // RTK初始化失败
+    EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
+    EV_ON_OFF_CUTTER,                          // 开关刀盘
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -183,6 +192,8 @@ typedef enum {
     EV_PERCEP_MAP_DELETE_MAP_SUCCESS,          // 删除地图成功
     EV_PERCEP_MAP_TRANFORM_MAP,                // 摆正地图
     EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
+    EV_CHARGEING_BEGIN,                        // 开始回充对位
+    EV_CHARGEING_END,                          // 结束回充对位
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -201,6 +212,7 @@ typedef enum {
     EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
     EV_RESET_MAP,                              // 重置地图与面积
     EV_LOCK_MAP,                               // 锁地图大小，不再增加
+
     //TODO,可能弃用
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
@@ -307,9 +319,6 @@ typedef enum {
     EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
-
-    EV_CHARGEING_BEGIN,                         //开始回充对位
-    EV_CHARGEING_END,                           //结束回充对位
 
     // error event end
     EV_ERROR_EVENT_END,

@@ -88,6 +88,33 @@
     #ifndef M1_LORA_GPIO_PIN
         #define M1_LORA_GPIO_PIN 101
     #endif
+    #ifndef FILL_LIGHT_GPIO_NAME
+        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef FILL_LIGHT_GPIO_PIN
+        #define FILL_LIGHT_GPIO_PIN 265
+    #endif
+    #ifndef PWM_MOTOR_POWER_GPIO_NAME
+        #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef PWM_MOTOR_POWER_GPIO_PIN
+        #define PWM_MOTOR_POWER_GPIO_PIN 102
+    #endif
+    #ifndef PWM_MOTOR_CHIP_ID
+        #define PWM_MOTOR_CHIP_ID 0
+    #endif
+    #ifndef PWM_MOTOR1_CHANNEL
+        #define PWM_MOTOR1_CHANNEL 7
+    #endif
+    #ifndef PWM_MOTOR2_CHANNEL
+        #define PWM_MOTOR2_CHANNEL 11
+    #endif
+    #ifndef PWM_MOTOR3_CHANNEL
+        #define PWM_MOTOR3_CHANNEL 10
+    #endif
+    #ifndef PWM_MOTOR4_CHANNEL
+        #define PWM_MOTOR4_CHANNEL 13
+    #endif
 
 // 老板子串口
 // #elif defined(PLATFORM_mr527)
@@ -197,6 +224,13 @@
     #define ZMQ_MONITOR_PULL_URL "tcp://*:27793"
 #endif
 
+#ifndef ZMQ_APP_PULL_URL // for control mod from host
+#define ZMQ_APP_PULL_URL "tcp://*:27795"
+#endif
+
+#ifndef ZMQ_APP_PUB_URL
+#define ZMQ_APP_PUB_URL "tcp://*:27796"
+#endif
 //////////////////////////////////////////////////////////////
 // File Default Configurations
 //////////////////////////////////////////////////////////////
@@ -215,6 +249,10 @@
 
 #ifndef SHM_PERCEPTION_LOG_FILE
     #define SHM_PERCEPTION_LOG_FILE "/tmp/shm/perception_log"
+#endif
+
+#ifndef SHM_NAVIMAP_FILE
+    #define SHM_NAVIMAP_FILE "/tmp/shm/navi_mp"
 #endif
 
 #ifndef SHM_CFG_FILE
@@ -241,28 +279,16 @@
     #define SHM_SYSTEM_LOG_SIZE 1024*1024
 #endif
 
-#ifndef SHM_DOUBLE_CAMERA_ORIGIN
-    #define SHM_DOUBLE_CAMERA_ORIGIN "/tmp/shm/mp_double_camera_origin"
+#ifndef SHM_CAMERA_ORIGIN
+    #define SHM_CAMERA_ORIGIN "/tmp/shm/mp_double_camera_origin"
 #endif
 
-#ifndef SHM_DOUBLE_CAMERA_HALF
-    #define SHM_DOUBLE_CAMERA_HALF  "/tmp/shm/mp_double_camera_half"
+#ifndef SHM_CAMERA_HALF
+    #define SHM_CAMERA_HALF  "/tmp/shm/mp_double_camera_half"
 #endif
 
-#ifndef SHM_DOUBLE_CAMERA_QUARTER  
-    #define SHM_DOUBLE_CAMERA_QUARTER "/tmp/shm/mp_double_camera_quarter"
-#endif
-
-#ifndef SHM_FISH_EYE_CAMERA_ORIGIN
-    #define SHM_FISH_EYE_CAMERA_ORIGIN  "/tmp/shm/mp_fish_eye_camera_origin"
-#endif
-
-#ifndef SHM_FISH_EYE_CAMERA_HALF
-    #define SHM_FISH_EYE_CAMERA_HALF  "/tmp/shm/mp_fish_eye_camera_half"
-#endif
-
-#ifndef SHM_FISH_EYE_CAMERA_QUARTER
-    #define SHM_FISH_EYE_CAMERA_QUARTER "/tmp/shm/shm_mp_fish_eye_camera_quarter"
+#ifndef SHM_CAMERA_QUARTER  
+    #define SHM_CAMERA_QUARTER "/tmp/shm/mp_double_camera_quarter"
 #endif
 
 #ifndef SHM_RTK_QUEUE
@@ -331,6 +357,9 @@
 #ifndef WIFI_MODE
     #define WIFI_MODE "/data/cfg/wifi/wifi_mode"
 #endif
+
+//(读写) /tmp/run/record/:存放需要关机保存的文件
+#define RTK_INIT_POSE_FILE   "/tmp/run/record/rtk_init_pose.json"     // rtk初始化位姿
 
 //////////////////////////////////////////////////////////////
 // Network Default Configurations

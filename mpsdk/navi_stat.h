@@ -12,6 +12,7 @@
 typedef struct {
     int32_t x; ///< x坐标[mm]
     int32_t y; ///< y坐标[mm]
+    uint8_t type;
 } Point2D;
 
 typedef enum : uint8_t {
@@ -43,13 +44,21 @@ typedef enum : uint8_t {
     X_DIRECTION,        ///< 地图X方向弓子
     AUTO_DIRECTION,     ///< 自动选择方向（正北）
 } DirectionType;
+
+// navi规控结构体
+struct MowPath{
+    uint32_t path_len;                 ///< 路径总长度
+    uint64_t path_id;                  ///< 与一次清扫id绑定
+    std::vector<Point2D> path_points;  ///< 路径点坐标
+};
+
 struct Area{
     AreaType area_type;              ///< 区域类型
     uint16_t area_id;                 ///< 区域id
     uint8_t clean_times;             ///< 该区域第几次清扫
     DirectionType mow_direction;     ///< 割草时需要得方向，具体值对应待定
-    uint8_t zigzag_gap;              ///< 弓子间距 [cm]
-    uint16_t zigzag_max_line_speed;  ///< 弓子最大线速度 [cm/s] 最大350cm/s
+    uint16_t zigzag_gap;              ///< 弓子间距 [mm]
+    uint16_t zigzag_max_line_speed;  ///< 弓子最大线速度 [mm/s] 最大350mm/s
     uint16_t zigzag_max_angle_speed; ///< 弓子最大角速度 [毫弧度/s]
     std::vector<std::pair<int32_t, int32_t>> points; ///< 区域点坐标，一般为矩形4个点[mm]
 
@@ -147,7 +156,7 @@ struct NavigatorParamCtl{
 
     //NaviStepParam 步进信息
     uint32_t step_dis;   ///< 步进允许得最大移动距离 [mm]
-    int16_t step_v;      ///< 步进时使用得线速度 [cm/s]
+    int16_t step_v;      ///< 步进时使用得线速度 [mm/s]
     uint32_t step_angle; ///< 步进允许得最大角度变化 [角度]
     int16_t step_w;      ///< 步进时使用得线速度 [毫弧度/s]
 

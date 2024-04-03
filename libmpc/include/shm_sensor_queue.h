@@ -9,6 +9,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <vector>
 
 #include "data_protocol.h"
 #include "shm_mpmc_frame.h"
@@ -16,8 +17,7 @@ typedef enum {
     IMU_SENSOR = 0,
     RTK_SENSOR,
     ENCODER_SENSOR,
-    FISH_EYE_CAMERA_SENSOR,
-    DOUBLE_CAMERA_SENSOR
+    CAMERA_SENSOR,
 } SENSOR_TYPE;
 
 #define IMAGE_RESIZE_ORIGIN  0
@@ -28,15 +28,14 @@ typedef enum {
 struct CameraFrameHead {
     uint64_t time_stamp{0};
     uint32_t sys_count{0};
+    uint16_t width{0};
+    uint16_t height{0};
+    uint8_t capture_flag; //bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 1：采集成功， 2：采集不成功
+    uint8_t rotate_flag;  //bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 1：旋转， 2：未旋转
     uint32_t len{0};
 };
-struct FishEyeFrame {
-    CameraFrameHead head;
-    uint32_t max_len{0};
-    uint8_t *buf{nullptr};
-};
 
-struct DoubleEyeFrame {
+struct CameraFrame {
     CameraFrameHead head;
     uint32_t max_len{0};
     uint8_t *buf{nullptr};
@@ -48,13 +47,12 @@ class ShmSensorQueue {
     ~ShmSensorQueue();
     /**
      * @brief Push camera data
-     * @param type camera type
      * @param size resize size
      * @param buf camera data
      * @param len camera data length
      * @return int32_t >0 :success  <=0 fail
      */
-    int32_t PushCameraData(SENSOR_TYPE type, uint8_t size, const uint8_t *buf, uint32_t len);
+    int32_t PushAllCameraData(uint8_t size, const uint8_t *buf, uint32_t len);
 
     int32_t PushRtkData(const ModRTKFB *data);
 
@@ -62,9 +60,7 @@ class ShmSensorQueue {
 
     int32_t PushEncodeData(const ModSyncChassisPosFb *data);
 
-    int32_t PopFishEyeCameraData(uint8_t resize_type, FishEyeFrame &frame);
-
-    int32_t PopDoubleEyeCameraData(uint8_t resize_type, DoubleEyeFrame &frame);
+    int32_t PopAllCameraData(uint8_t resize_type, CameraFrame &frame);
     /**
      * @brief 读取RTK数据
      * @param data

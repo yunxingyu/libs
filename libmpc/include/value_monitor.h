@@ -21,6 +21,7 @@ public:
     }
 
     bool HasChanged() { return has_changed_; }
+    T GetValue() { return value_; }
 
 private:
     T value_;

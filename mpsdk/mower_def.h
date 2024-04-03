@@ -69,6 +69,7 @@ typedef struct {
     int64_t loss_ = 0;      ///< 统计由于消息消费速度低于消息生产速度时出现队列尾部数据被覆盖消息的累计数量,现象为丢包,用于评估该FIFO的消息处理质量
     int32_t error_ = 0;     ///< 统计由于锁超时导致的强制重置锁的累计次数,用于评估FIFO锁的稳定性,正常应为0,数值越大代表越不稳定
     int32_t lock_cnt_ = 0;  ///< 统计锁冲突的累积次数
+    bool last_write_completed  = false;   ///< 上一次写入是否完成
     std::atomic_bool locker{false};
 } QueueInfo;
 
