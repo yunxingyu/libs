@@ -88,6 +88,33 @@
     #ifndef M1_LORA_GPIO_PIN
         #define M1_LORA_GPIO_PIN 101
     #endif
+    #ifndef FILL_LIGHT_GPIO_NAME
+        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef FILL_LIGHT_GPIO_PIN
+        #define FILL_LIGHT_GPIO_PIN 265
+    #endif
+    #ifndef PWM_MOTOR_POWER_GPIO_NAME
+        #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef PWM_MOTOR_POWER_GPIO_PIN
+        #define PWM_MOTOR_POWER_GPIO_PIN 102
+    #endif
+    #ifndef PWM_MOTOR_CHIP_ID
+        #define PWM_MOTOR_CHIP_ID 0
+    #endif
+    #ifndef PWM_MOTOR1_CHANNEL
+        #define PWM_MOTOR1_CHANNEL 7
+    #endif
+    #ifndef PWM_MOTOR2_CHANNEL
+        #define PWM_MOTOR2_CHANNEL 11
+    #endif
+    #ifndef PWM_MOTOR3_CHANNEL
+        #define PWM_MOTOR3_CHANNEL 10
+    #endif
+    #ifndef PWM_MOTOR4_CHANNEL
+        #define PWM_MOTOR4_CHANNEL 13
+    #endif
 
 // 老板子串口
 // #elif defined(PLATFORM_mr527)

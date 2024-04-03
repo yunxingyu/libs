@@ -87,6 +87,8 @@ typedef enum {
     EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
     EV_RAIN,                                   // 感应到开始下雨
     EV_RAIN_END,                               // 感应到雨停了
+    EV_FILL_LIGHT_CTRL,                        // 补光灯控制
+    EV_WIPERS_CTRL,                            // 雨刮控制
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
