@@ -361,6 +361,9 @@
 //(读写) /tmp/run/record/:存放需要关机保存的文件
 #define RTK_INIT_POSE_FILE   "/tmp/run/record/rtk_init_pose.json"     // rtk初始化位姿
 
+//（读）/oem/bin/sys_data/:记录多个传感器坐标与车体坐标系的结构外参
+#define SENSOR_EXTRINSICS_FILE "/oem/bin/sys_data/sensor_extrinsics.json"
+
 //////////////////////////////////////////////////////////////
 // Network Default Configurations
 //////////////////////////////////////////////////////////////
