@@ -263,7 +263,6 @@ int32_t ShmMpmcFrame::PopFrame(Frame &frame) {
             LOGE("pop head failed pop_len:%d read_frame_head.len:%d", pop_len, read_frame_head.len);
         }
     }
-    queue_info_->last_write_completed = true;
     Unlock();
 
     return pop_len;
