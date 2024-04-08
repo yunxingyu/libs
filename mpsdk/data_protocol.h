@@ -142,6 +142,7 @@ typedef struct {
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
+    #define MOD_ID_CAMERA_STATUS_FB      0x43   // 摄像头状态
 
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
@@ -1166,7 +1167,9 @@ typedef struct{
     uint16_t data_sensor;		///< 雨水传感器数据
 }ModRainSensorFb;
 
-
+typedef struct{
+    uint8_t camera_status;      ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功， 1：采集不成功
+} ModCameraStatusFb;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请

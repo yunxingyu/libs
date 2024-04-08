@@ -84,6 +84,12 @@ public:
      */
     static uint8_t GetBatteryLevel();
 
+    /**
+     * @brief Get the Camera Status object
+     * @return uint8_t 
+     */
+    static uint8_t GetCameraStatus();
+
  private:
     static ShmMod *shm_mod_;
 };
