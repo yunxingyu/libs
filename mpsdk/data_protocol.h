@@ -174,8 +174,6 @@ typedef struct {
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
     #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
     #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
-    #define MOD_ID_FILL_LIGHT_CTL         0x9C   // 补光灯控制数据ID [ModFillLightCtl]
-    #define MOD_ID_WIPER_CTL              0x9D   // 雨刮控制数据ID [ModWiperCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
