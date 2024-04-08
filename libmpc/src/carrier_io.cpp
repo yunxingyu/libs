@@ -92,3 +92,9 @@ uint8_t CarrierIo::GetBatteryLevel() {
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
     return bat.real_battery_level; 
 }
+
+uint8_t CarrierIo::GetCameraStatus() {
+    ModCameraStatusFb camera_status;
+    mods.GetModByID(MOD_ID_CAMERA_STATUS_FB, &camera_status);
+    return camera_status.camera_status;
+}

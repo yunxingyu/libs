@@ -365,6 +365,9 @@
 //(读写) /tmp/run/record/:存放需要关机保存的文件
 #define RTK_INIT_POSE_FILE   "/tmp/run/record/rtk_init_pose.json"     // rtk初始化位姿
 
+//保存内存中的文件到falsh中的脚本文件
+#define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/save_all_to_flash.sh"  
+
 //////////////////////////////////////////////////////////////
 // Network Default Configurations
 //////////////////////////////////////////////////////////////

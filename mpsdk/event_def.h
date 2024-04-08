@@ -319,7 +319,7 @@ typedef enum {
     EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
-
+    EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
     // error event end
     EV_ERROR_EVENT_END,
 
