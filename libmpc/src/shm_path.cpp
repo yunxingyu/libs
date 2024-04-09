@@ -242,14 +242,21 @@ bool ShmPath::AddPathPoint(const std::vector<Point2D> &path_points, bool all_res
     return true;
 }
 
-bool ShmPath::GetPathPoint(uint32_t path_offset, MowPath &mow_path) {
+bool ShmPath::GetPathPoint(uint32_t path_num, MowPath &mow_path) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;
     }
 
     spin_lock_->lock();
-    uint32_t path_len = 0;
+
+    if (path_num == 0 || path_num > mow_path_ptr_->path_len) {
+        path_num = mow_path_ptr_->path_len;
+    }
+
+    uint32_t path_offset = mow_path_ptr_->path_len - path_num;
+
+
     if (mow_path.path_id == mow_path_ptr_->path_id) {
         if (path_offset >= mow_path_ptr_->path_len) {
             spin_lock_->unlock();
@@ -257,16 +264,16 @@ bool ShmPath::GetPathPoint(uint32_t path_offset, MowPath &mow_path) {
             return false;
         }
 
-        path_len = mow_path_ptr_->path_len - path_offset;
-        mow_path.path_points.resize(path_len);
-        memcpy(mow_path.path_points.data(), (path_point_ptr_ + path_offset), path_len * sizeof(Point2D));
+        mow_path.path_points.resize(path_num);
+        memcpy(mow_path.path_points.data(), (path_point_ptr_ + path_offset), path_num * sizeof(Point2D));
     } else { // path id change
-        path_len = mow_path_ptr_->path_len;
-        mow_path.path_points.resize(path_len);
-        memcpy(mow_path.path_points.data(), path_point_ptr_, path_len * sizeof(Point2D));
+        path_num = mow_path_ptr_->path_len;
+        mow_path.path_points.resize(path_num);
+        memcpy(mow_path.path_points.data(), path_point_ptr_, path_num * sizeof(Point2D));
         mow_path.path_id = mow_path_ptr_->path_id;
     }
-    mow_path.path_len = path_len;
+    mow_path.path_len = path_num;
+
 
     spin_lock_->unlock();
     return true;

@@ -12,6 +12,7 @@
 typedef struct {
     int32_t x; ///< x坐标[mm]
     int32_t y; ///< y坐标[mm]
+    int16_t phi; /// -3140 - 3140 
     uint8_t type;
 } Point2D;
 
