@@ -922,6 +922,7 @@ typedef struct {
 
 typedef struct {
     uint8_t pwroff;
+    uint16_t delay_ms;  ///<延时时间，告诉MCU延时（delay_ms)后关机
 } ModPowerOffCtl;
 
 typedef struct
