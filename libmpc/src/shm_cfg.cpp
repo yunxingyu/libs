@@ -117,6 +117,7 @@ int32_t ShmCfg::ShmCfgToJsonFile() {
         return -2;
     }
     int32_t write_flag = *write_flag_ptr_;
+    char *key_ptr = key_ptr_;
     if(write_flag == 0) {
         LOGD("ShmCfg not updated");
         return -3;
@@ -129,18 +130,18 @@ int32_t ShmCfg::ShmCfgToJsonFile() {
     }
     fprintf(fp, "{\n");
     for(int32_t i = 0; i < key_count_; i++) {
-        fprintf(fp, "    \"%s\": ", key_ptr_);
-        key_ptr_ += 64;
-        int8_t type = *(int8_t *)key_ptr_++;
-        key_ptr_ += 3;
+        fprintf(fp, "    \"%s\": ", key_ptr);
+        key_ptr += 64;
+        int8_t type = *(int8_t *)key_ptr++;
+        key_ptr += 3;
         if(type == 0) {
-            fprintf(fp, "%d,\n", *(int32_t *)key_ptr_);
+            fprintf(fp, "%d,\n", *(int32_t *)key_ptr);
         }else if(type == 1) {
-            fprintf(fp, "\"%s\",\n", key_ptr_);
+            fprintf(fp, "\"%s\",\n", key_ptr);
         }else if(type == 2) {
-            fprintf(fp, "%s,\n", (*(int32_t *)key_ptr_) ? "true" : "false");
+            fprintf(fp, "%s,\n", (*(int32_t *)key_ptr) ? "true" : "false");
         }
-        key_ptr_ += 128;
+        key_ptr += 128;
     }
     fprintf(fp, "}\n");
     fclose(fp);
