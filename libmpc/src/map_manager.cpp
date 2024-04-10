@@ -166,7 +166,7 @@ bool modifyOrCreatConfigFile(const std::string &map_file_name, const perception_
  * @param {vector<perception_map::OccupancyGrid>} map 地图数据
  * @return {bool} 是否成功
  */
-bool writeMapToFile(const std::string &map_file_name, const std::vector<perception_map::OccupancyGrid> map) {
+bool writeMapToFile(const std::string &map_file_name, const std::vector<perception_map::OccupancyGrid>& map) {
     // 检测目录是否存在
     if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
         if (FileUtils::CreateDir(MAP_FILE_DIR) == false) {
