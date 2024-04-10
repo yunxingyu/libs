@@ -139,7 +139,7 @@ typedef struct {
 	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据
     #define MOD_ID_UI_ERROR_STATE_FB     0x37   // UI板错误状态模块 [ModUiErrorStateFb]
     #define MOD_ID_RTK_INIT_POSE_FB      0x38    //RTK初始化位置 [ModRTKInitPoseFb]
-
+    #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
     #define MOD_ID_CAMERA_STATUS_FB      0x43   // 摄像头状态
