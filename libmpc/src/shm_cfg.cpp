@@ -106,3 +106,43 @@ int32_t ShmCfg::SetString(const char *key, const char *value) {
     *write_flag_ptr_ = 1;
     return 0;
 }
+
+int32_t ShmCfg::ShmCfgToJsonFile() {
+    if (FileUtils::FileExist(SHM_CFG_FILE) == false) {
+        LOGE("Shm mod file not exist");
+        return -1;
+    }
+    if(shm_ == NULL) {
+        LOGE("Open ShmCfg failed");
+        return -2;
+    }
+    int32_t write_flag = *write_flag_ptr_;
+    if(write_flag == 0) {
+        LOGD("ShmCfg not updated");
+        return -3;
+    }
+    // do not use cJSON, write to stream directly
+    FILE *fp = fopen(JSON_CONFIG_NVS_FILE, "wb");
+    if(fp == NULL) {
+        LOGE("Open nvs config file failed");
+        return -4;
+    }
+    fprintf(fp, "{\n");
+    for(int32_t i = 0; i < key_count_; i++) {
+        fprintf(fp, "    \"%s\": ", key_ptr_);
+        key_ptr_ += 64;
+        int8_t type = *(int8_t *)key_ptr_++;
+        key_ptr_ += 3;
+        if(type == 0) {
+            fprintf(fp, "%d,\n", *(int32_t *)key_ptr_);
+        }else if(type == 1) {
+            fprintf(fp, "\"%s\",\n", key_ptr_);
+        }else if(type == 2) {
+            fprintf(fp, "%s,\n", (*(int32_t *)key_ptr_) ? "true" : "false");
+        }
+        key_ptr_ += 128;
+    }
+    fprintf(fp, "}\n");
+    fclose(fp);
+    return 0;
+}
