@@ -19,6 +19,7 @@ enum class LogType : int8_t {
     RGB,               ///> rgb流
     H264,              ///> h264编码流
     MJPEG,             ///> mjpeg编码流
+    Version,           ///> 软件版本
 };
 
 typedef struct {
@@ -37,6 +38,14 @@ typedef struct {       ///> 感知结果内容描述
     uint32_t len;        ///> 感知结果长度
     uint64_t time_stamp; ///> 得到感知结果时间戳
 } PerceiveHead;
+
+typedef struct {
+    char system_version[64];    ///< 算法板软件版本号
+    uint16_t main_board_ver;     ///< 主板软件版本号
+    uint16_t exten_board_ver;    ///< 扩展板软件版本号
+    uint16_t base_board_ver;     ///< 基站板软件版本号
+} VersionInfoFb;
+
 typedef struct {
     uint8_t channel_id;  ///> 0:双目左，1:双目右，2:鱼眼，3:视差图
     uint8_t pixel_size;  ///> 图像的点大小
