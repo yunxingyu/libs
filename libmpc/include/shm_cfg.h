@@ -16,6 +16,7 @@ public:
     int32_t SetInt(const char *key, int32_t value);
     const char *GetString(const char *key, const char *default_value);
     int32_t SetString(const char *key, const char *value);
+    int32_t ShmCfgToJsonFile();
 
 private:
     SharedMemory *shm_;
