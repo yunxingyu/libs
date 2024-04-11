@@ -152,7 +152,7 @@ int32_t SharedMemory::MemSet(void *dst, int32_t size) {
     if ((*data_use_len_ = MemSet((uint8_t *)dst, 0, size)) == 0) {
         return 0;
     }
-    *data_write_time_ = GetCurrentTick();
+    *data_write_time_ = NowMs();
     return *data_use_len_;
 }
 
