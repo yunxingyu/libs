@@ -5,9 +5,11 @@
 // updateDate: 2023-11-10
 // Description: This file contains the implementation of perception map define
 
+// #include "../pointcloudfunctions/config_and_common.h"
 #include "data_protocol.h"
+
 #include <string>
-// #include <math.h>
+#include <math.h>
 #define gridmap_version 1.3
 
 enum FillObjType {
@@ -23,21 +25,23 @@ enum FillObjType {
     GROUND,
     OBSTACLE,
     CLIFF,
+    SLOPE,
     UNKONWN
 };
 
 namespace perception_map {
-// 定义地图分辨率
-#define para_local_width 3.0f    // 3.0m
-#define para_local_height 3.0f   // 3.0m
-#define para_local_step 0.01f    // 0.01m
-#define para_global_width 100.0f // 100.0m
-#define para_global_height 50.0f // 50.0m
-#define para_global_step 0.05f   // 0.05m
-#define para_block_step 0.5f     // 0.5m
+    // 定义地图分辨率
+//单位改称mm，精度不会丢失
+#define para_local_width 3000.0f    // 3.0m
+#define para_local_height 3000.0f   // 3.0m
+#define para_local_step 10.0f    // 0.01m
+#define para_global_width 100000.0f // 100.0m
+#define para_global_height 50000.0f // 50.0m
+#define para_global_step 50.0f   // 0.05m
+#define para_block_step 500.0f     // 0.5m
 
 // 更新slope时候每一帧输入斜坡方向和斜率刷新角度。记录最大角度。当方向相等时候更新角度大小为（0～15）斜率大小为（0～15）
-// 定义位掩码
+// 定义 障碍物mask
 #define RTK_MASK 0b10000000           // 用于记录RTK信号有无
 #define CONTRAL_PATH_MASK 0b01000000  // 记录遥控路径，导航规划用
 #define AI_MASK 0b00111000            // 分割的类别 可以表示7类 目前使用了6类 还能增加1类
@@ -47,20 +51,22 @@ namespace perception_map {
 #define AI_WATER_MASK 0b00100000      // 4.水面
 #define AI_SOIL_MASK 0b00101000       // 5.泥土
 #define AI_ANIMAL_MASK 0b00110000     // 6.动物
-#define POINTCLOUD_MASK 0b00000111    // 点云的类别 可以表示7类 目前使用了3类 还能增加4类
+#define POINTCLOUD_MASK 0b00000111    // 点云的类别 可以表示7类 目前使用了4类 还能增加3类
 #define GROUND_MASK 0b00000001        // 1.可行驶地面
 #define OBSTACLE_MASK 0b00000010      // 2.点云障碍物
 #define CLIFF_MASK 0b00000011         // 3.悬崖
-#define ANGLE_MASK 0b00001111         // 用于记录slope angle的值
-#define DIRECTION_MASK 0b11110000     // 用于记录slope direction的值
+// 斜坡法线值 mask
+#define ANGLE_MASK 0b00000111         // 用于记录slope angle的值 大小
+#define DIRECTION_MASK 0b11111000     // 用于记录slope direction的值 方位角
 
 // 定义偏移量
 #define RTK_SHIFT 7
 #define CONTRAL_PATH_SHIFT 6
 #define AI_SHIFT 3
 #define POINTCLOUD_SHIFT 0
+
 #define ANGLE_SHIFT 0     // angle位的偏移量
-#define DIRECTION_SHIFT 4 // direction位的偏移量
+#define DIRECTION_SHIFT 3 // direction位的偏移量
 
 #ifndef NAN
 #define NAN (0.0f / 0.0f)
@@ -70,29 +76,71 @@ namespace perception_map {
 #define M_PI 3.14159265358979323846 /* pi */
 #endif
 
-    // 斜坡的角度和方向 还没有用上
-    //  解码角度 角度范围 -49～49，编码值为0时候认为是未知 解码值为NAN
-    inline float angleDecode(int angleEncode) {
-        return angleEncode == 0 ? NAN : ((float)angleEncode - 8) * 7;
+    // 输入归一化的斜坡法线，计算编码，返回斜坡编码值
+    // 编码大小 大小范围 0 ,18~30度，分辨率2度，3个位表示, 输入角度小于18度时，编码值为0
+    // 编码方向（方位角，yaw） 方向范围 -180～180度, 分辨率11.25度，5个位表示
+    inline unsigned char slopeEncode(float normal_x, float normal_y, float normal_z) {
+        float value = std::acos(normal_z); // 计算夹角 0 ~ pi
+        value = value * 180 / M_PI;
+        float phi = std::atan2(normal_y, normal_x); // 计算夹角 -pi ~ pi
+        phi = phi * 180 / M_PI;
+
+        // 编码
+        int  value_en = (value - 16.0) / 2.0;
+        value_en = value_en <= 0 ? 0 : value_en;
+        value_en = value_en >= 7 ? 7 : value_en;
+
+        int phi_en = (phi * 180 / M_PI + 180.0) / 11.25;
+
+        unsigned char slope = 0;
+        //合并
+        slope |= (static_cast<unsigned char>(value_en) << ANGLE_SHIFT);
+        slope |= (static_cast<unsigned char>(phi_en) << DIRECTION_SHIFT);
+
+        return slope;
     }
 
-    // 解码方向 directionEncode:0 ~ 15 directionDecode:-PI~PI
-    inline float directionDecode(int directionEncode) {
-        return M_PI * (float(directionEncode) - 7.5) / 7.5;
+    //返回的是degree角度单位
+    //返回大小范围：0 18 ～ 30
+    //返回方向范围：-180 ～ 180
+    inline void getSlopeValue(unsigned char slope_en, float& value, float& phi)
+    {
+        unsigned char value_en = (slope_en & ANGLE_MASK) >> ANGLE_SHIFT;
+        unsigned char phi_en = (slope_en & DIRECTION_MASK) >> DIRECTION_SHIFT;
+        if (value_en == 0) {
+            value = 0;
+        }
+        else {
+            value = static_cast<float>(value_en) * 2.0 + 16.0 + 1.0;//加上半个步长，表示区间中间
+        }
+
+        phi = static_cast<float>(phi_en) * 11.25 - 180.0 + 5.625;//加上半个步长，表示区间中间
+        return;
     }
 
-    // 编码角度
-    inline int angleEncode(float angleDecode) {
-        int angle = (angleDecode / 7 + 8);
-        angle = angle <= 0 ? 1 : angle;
-        angle = angle >= 15 ? 15 : angle;
-        return angle;
-    }
+    // //旋转斜坡
+    // //输入斜坡位置编码斜坡值slopeIn;二维旋转矩阵
+    // //输出更新斜坡方向角后的斜坡值slopeOut
+    // inline void rotateSlope(unsigned char slopeIn, unsigned char& slopeOut, const Eigen::Matrix2f& yawRotate) {
+    //     // 解码原始方位角
+    //     float value, phi;
+    //     getSlopeValue(slopeIn, value, phi);
+    //     // 将方位角转换为弧度
+    //     float phi_rad = phi * M_PI / 180.0;
+    //     // 构建斜坡的原始方向向量（在XY平面上），以斜坡的中心为原点
+    //     Eigen::Vector2f originalDirection(cos(phi_rad), sin(phi_rad));
 
-    // 编码方向
-    inline int directionEncode(float directionDecode) {
-        return (directionDecode * 7.5 / M_PI + 7.5);
-    }
+    //     // 应用旋转矩阵到斜坡方向向量
+    //     Eigen::Vector2f rotatedDirection = yawRotate * originalDirection;
+
+    //     // 计算新的方位角
+    //     float rotatedPhi = std::atan2(rotatedDirection.y(), rotatedDirection.x());
+    //     rotatedPhi = rotatedPhi * 180 / M_PI;
+    //     int phi_en = (rotatedPhi * 180 / M_PI + 180.0) / 11.25;
+    //     // 清除旧的方向编码，并设置新的编码值
+    //     slopeOut = slopeIn;//赋值大小
+    //     slopeOut = (slopeIn & ~DIRECTION_MASK) | (static_cast<unsigned char>(phi_en) << DIRECTION_SHIFT);//赋值方向
+    // }
 
     // 局部/全局地图里面的栅格元素，有两个成员分别是障碍物和斜坡。均被编码
     struct OccupancyGrid {
@@ -101,10 +149,10 @@ namespace perception_map {
 
         OccupancyGrid() : obstacles_(0), slop_(0) {}
 
-        OccupancyGrid(const OccupancyGrid &other)
+        OccupancyGrid(const OccupancyGrid& other)
             : obstacles_(other.obstacles_), slop_(other.slop_) {}
 
-        OccupancyGrid &operator=(const OccupancyGrid &other) {
+        OccupancyGrid& operator=(const OccupancyGrid& other) {
             if (this != &other) {
                 obstacles_ = other.obstacles_;
                 slop_ = other.slop_;
@@ -139,14 +187,16 @@ namespace perception_map {
             obstacles_ = obstacles_ & (~POINTCLOUD_MASK);
             obstacles_ = obstacles_ | CLIFF_MASK;
         }
-		inline void setPointCloudType(FillObjType type) {
+        inline void setPointCloudType(FillObjType type) {
             if (type == GROUND) {
                 setGround();
-            } else if (type == OBSTACLE) {
+            }
+            else if (type == OBSTACLE) {
                 setObstacle();
-            } else if (type == CLIFF) {
+            }
+            else if (type == CLIFF) {
                 setCliff();
-            } 
+            }
         }
 
         // AI
@@ -177,17 +227,31 @@ namespace perception_map {
         inline void setAIType(FillObjType type) {
             if (type == ISGRASS) {
                 setAIGrass();
-            } else if (type == ISBACKGROUND) {
+            }
+            else if (type == ISBACKGROUND) {
                 setAIBackground();
-            } else if (type == ISROAD) {
+            }
+            else if (type == ISROAD) {
                 setAIRoad();
-            } else if (type == ISWATER) {
+            }
+            else if (type == ISWATER) {
                 setAIWater();
-            } else if (type == ISSOIL) {
+            }
+            else if (type == ISSOIL) {
                 setAISoil();
-            } else if (type == ISANIMAL) {
+            }
+            else if (type == ISANIMAL) {
                 setAIAnimal();
             }
+        }
+
+        //slope 输入斜坡法线赋值斜坡slop_
+        inline void setSlope(float normal_x, float normal_y, float normal_z) {
+            slop_ = slopeEncode(normal_x, normal_y, normal_z);
+        }
+        //返回斜坡大小 和 方向角 degree
+        inline void getSlope(float& angle, float& phi) {
+            getSlopeValue(slop_, angle, phi);
         }
 
         // 判断编码值
@@ -203,13 +267,16 @@ namespace perception_map {
             unsigned char typeValue = (obstacles_ & POINTCLOUD_MASK) >> POINTCLOUD_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
-            } else if (typeValue == 1) {
+            }
+            else if (typeValue == 1) {
                 return GROUND;
-            } else if (typeValue == 2) {
+            }
+            else if (typeValue == 2) {
                 return OBSTACLE;
-            } else if (typeValue == 3) {
+            }
+            else if (typeValue == 3) {
                 return CLIFF;
-            } 
+            }
             return UNKONWN;
         }
 
@@ -229,17 +296,23 @@ namespace perception_map {
             unsigned char typeValue = (obstacles_ & AI_MASK) >> AI_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
-            } else if (typeValue == 1) {
+            }
+            else if (typeValue == 1) {
                 return ISGRASS;
-            } else if (typeValue == 2) {
+            }
+            else if (typeValue == 2) {
                 return ISBACKGROUND;
-            } else if (typeValue == 3) {
+            }
+            else if (typeValue == 3) {
                 return ISROAD;
-            } else if (typeValue == 4) {
+            }
+            else if (typeValue == 4) {
                 return ISWATER;
-            } else if (typeValue == 5) {
+            }
+            else if (typeValue == 5) {
                 return ISSOIL;
-            } else if (typeValue == 6) {
+            }
+            else if (typeValue == 6) {
                 return ISANIMAL;
             }
             return UNKONWN;
@@ -264,14 +337,6 @@ namespace perception_map {
             return getAIType() == ISANIMAL;
         }
 
-        inline float getSlopeAngle() const {
-            float angle = (slop_ & ANGLE_MASK) >> ANGLE_SHIFT;
-            return angleDecode(angle);
-        }
-        inline float getSlopeDirection() const {
-            float direction = (slop_ & DIRECTION_MASK) >> DIRECTION_SHIFT;
-            return directionDecode(direction);
-        }
     };
 
     // update In the process of update globalmap
@@ -283,10 +348,10 @@ namespace perception_map {
         // 使用memcpy不可以有下面构造、赋值函数
         BlockGrid() : contain_(false), timeStamp_(0) {}
 
-        BlockGrid(const BlockGrid &other)
+        BlockGrid(const BlockGrid& other)
             : contain_(other.contain_), timeStamp_(other.timeStamp_) {}
 
-        BlockGrid &operator=(const BlockGrid &other) {
+        BlockGrid& operator=(const BlockGrid& other) {
             contain_ = other.contain_;
             timeStamp_ = other.timeStamp_;
             return *this;
@@ -323,16 +388,26 @@ namespace perception_map {
         float x, y;
     };
     // 全局地图以及局部地图的地图信息
-    struct GridMapInfo {
-        float widthMeter_ = 0;  // 地图物理宽度
-        float heightMeter_ = 0; // 地图物体高度
+    struct MapInfoMeta {
+        float version_ = 0;
         float stepLength_;      // 地图分辨率
+        float width_ = 0;  // 地图物理宽度
+        float height_ = 0; // 地图物体高度
+        int size_ = 0;          // width_*height_
+        int maxsize_ = 0;       // 一次性申请全部大小，保持地图在内存中的位置
+        MapPoint2f mapLeftTop_; // 地图空间的左上角
+    };
+
+    struct GridMapInfo {
+        float widthMeter_ = 0;  // 地图物理宽度 单位mm
+        float heightMeter_ = 0; // 地图物体高度 单位mm
+        float stepLength_;      // 地图分辨率 单位mm
         int width_ = 0;         // 图像宽度
         int height_ = 0;        // 图像高度
         int size_ = 0;          // width_*height_
         int maxsize_ = 0;       // 一次性申请全部大小，保持地图在内存中的位置
 
-        MapPoint2f mapLeftTop_;    // 地图空间的左上角
+        MapPoint2f mapLeftTop_;    // 地图空间的左上角,所有地图信息都是基于左上角，单位mm
         MapPoint2f drawLeftTop_;   // 实际地图的左上角
         MapPoint2f drawRightDown_; // 实际地图的右上角
 
@@ -343,7 +418,7 @@ namespace perception_map {
         }
 
         // 输入物理位置获得像素位置
-        inline bool getIndex(float x, float y, int &r, int &c) const {
+        inline bool getIndex(float x, float y, int& r, int& c) const {
             int x_cal = (x - mapLeftTop_.x) / stepLength_;
             int y_cal = (mapLeftTop_.y - y) / stepLength_;
             r = y_cal;
@@ -360,25 +435,25 @@ namespace perception_map {
         }
 
         // 输入像素位置获得物理位置
-        inline void getPosition(float &x, float &y, int r, int c) const {
-            x = mapLeftTop_.x + c * stepLength_;
-            y = mapLeftTop_.y - r * stepLength_;
+        inline void getPosition(float& x, float& y, int r, int c) const {
+            x = mapLeftTop_.x + (c + 0.5) * stepLength_;
+            y = mapLeftTop_.y - (r + 0.5) * stepLength_;
         }
 
-        inline void getPosition(float &x, float &y, int index) const {
+        inline void getPosition(float& x, float& y, int index) const {
             int r = index / width_;
             int c = index % width_;
             getPosition(x, y, r, c);
         }
 
-        inline void getCornerPosition(MapPoint2f &leftTop, MapPoint2f &rightDown, int r, int c) const {
-            leftTop.x = mapLeftTop_.x + (c - 0.5) * stepLength_;
-            leftTop.y = mapLeftTop_.y - (r - 0.5) * stepLength_;
-            rightDown.x = mapLeftTop_.x + (c + 0.5) * stepLength_;
-            rightDown.y = mapLeftTop_.y - (r + 0.5) * stepLength_;
+        inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int r, int c) const {
+            leftTop.x = mapLeftTop_.x + (c)*stepLength_;
+            leftTop.y = mapLeftTop_.y - (r)*stepLength_;
+            rightDown.x = mapLeftTop_.x + (c + 1.0) * stepLength_;
+            rightDown.y = mapLeftTop_.y - (r + 1.0) * stepLength_;
         }
 
-        inline void getCornerPosition(MapPoint2f &leftTop, MapPoint2f &rightDown, int index) const {
+        inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int index) const {
             int r = index / width_;
             int c = index % width_;
             getCornerPosition(leftTop, rightDown, r, c);
