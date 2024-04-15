@@ -142,6 +142,7 @@ typedef struct {
     #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
+    #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x43   //局坐标系变换（地图与融合位姿坐标系同步用）
 
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
@@ -179,6 +180,18 @@ typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
 typedef uint8_t ModHeartCtl;
 
+//transmap
+typedef struct {
+    uint64_t timestamp;
+    enum{
+        FUSION_NODE_USED, //融合节点已经接受了变换，之后的位姿都会基于新的坐标系
+        PERCEPTION_MAP_POST,//感知地图发布了新的变换矩阵
+    }transFromStatus;
+    int16_t yaw;    // m_rad
+    int32_t trans_x;//mm
+    int32_t trans_y;//mm
+} ModGlobalCoordinationTransFromFb;
+
 typedef struct {
     uint64_t time_stamp;
     uint32_t sync_count;   ///<  脉冲计数
@@ -199,7 +212,7 @@ typedef struct {
     int16_t odom_yaw;   ///odom的偏航角[-180-180度]
     int32_t odom_global_yaw; ///角度里程计
 
-}ModFusionPoseFb;
+} ModFusionPoseFb;
 
 typedef struct {
     uint64_t timestamp;
