@@ -142,7 +142,7 @@ typedef struct {
     #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
-    #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x43   //局坐标系变换（地图与融合位姿坐标系同步用）
+    #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x43   // 全局坐标系变换（地图与融合位姿坐标系同步用）
 
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
@@ -180,7 +180,7 @@ typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
 typedef uint8_t ModHeartCtl;
 
-//transmap
+//transmap luojinhong
 typedef struct {
     uint64_t timestamp;
     //0. 默认标志位状态FUSION_NODE_USED
