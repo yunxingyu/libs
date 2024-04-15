@@ -183,15 +183,23 @@ typedef uint8_t ModHeartCtl;
 //transmap
 typedef struct {
     uint64_t timestamp;
+    //0. 默认标志位状态FUSION_NODE_USED
+    //1. 感知地图只能修改FUSION_NODE_USED->PERCEPTION_MAP_POST
+    //2. 导航只能修改PERCEPTION_MAP_POST->NAVGATE_NODE_WAIT
+    //3. 融合定位只能修改NAVGATE_NODE_WAIT->FUSION_NODE_USED
+    //感知地图调整全局位姿后修改标志位FUSION_NODE_USED为PERCEPTION_MAP_POST，
+    //导航接受到全局坐标发生了变化(检测到标志位为PERCEPTION_MAP_POST)，暂时不使用感知的全局地图，修改标志位为NAVGATE_NODE_WAIT 同时更新timestamp
+    //待融合定位节点检测到NAVGATE_NODE_WAIT，修改全局坐标系，修改了坐标系为FUSION_NODE_USED，同时更新timestamp
+    //感知检测到FUSION_NODE_USED才会去更新全局地图。
     enum{
         FUSION_NODE_USED, //融合节点已经接受了变换，之后的位姿都会基于新的坐标系
         PERCEPTION_MAP_POST,//感知地图发布了新的变换矩阵
-    }transFromStatus;
+        NAVGATE_NODE_WAIT,
+    }nodeStatus;
     int16_t yaw;    // m_rad
     int32_t trans_x;//mm
     int32_t trans_y;//mm
 } ModGlobalCoordinationTransFromFb;
-
 typedef struct {
     uint64_t time_stamp;
     uint32_t sync_count;   ///<  脉冲计数
