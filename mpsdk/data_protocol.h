@@ -1123,7 +1123,7 @@ typedef struct{
 }ModIMUCalibrationTestCtl;
 
 typedef struct {
-    uint8_t MowerStatus;   // 0:停止 1:运行 2:回充 3:暂停
+    uint8_t MowerStatus;   // MowStatus枚举定义值
 }ModUIBoardStatusFb;
 
 typedef struct {
