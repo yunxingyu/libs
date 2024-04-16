@@ -263,6 +263,10 @@
     #define SHM_PATH_FILE "/tmp/shm/mp_path"
 #endif
 
+#ifndef SHM_PATH_STATIC_FILE
+    #define SHM_PATH_STATIC_FILE "/tmp/shm/mp_path_static"
+#endif
+
 #ifndef SHM_AREA_FILE
     #define SHM_AREA_FILE "/tmp/shm/mp_area"
 #endif
