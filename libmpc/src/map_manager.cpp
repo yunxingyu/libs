@@ -9,21 +9,22 @@
 #include <functional>
 #include <stdio.h>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace map_manager {
 
 /**
- * @brief 加载地图配置
- * @param {string} &config_file_name 配置文件名
- * @param {GridMapInfo} &map_info 地图信息
+ * @brief 读取json文件
+ * @param {string} &file_name 文件名
+ * @param {Value} &des_json 目标json
  * @return {bool} 是否成功
  */
-bool loadMapConfig(const std::string &config_file_name, perception_map::GridMapInfo &map_info) {
-    std::ifstream fin(config_file_name, std::ios::binary);
+bool readFileToJson(const std::string &file_name, Json::Value &des_json) {
+    std::ifstream fin(file_name, std::ios::binary);
 
     if (!fin.is_open()) {
-        LOGE("Failed to open file: %s", config_file_name.c_str());
+        LOGE("Failed to open file: %s", file_name.c_str());
         return false;
     }
 
@@ -33,9 +34,67 @@ bool loadMapConfig(const std::string &config_file_name, perception_map::GridMapI
     fin.close();
 
     Json::Reader reader;
-    Json::Value config_json;
-    if (!reader.parse(json_str, config_json)) {
+    if (!reader.parse(json_str, des_json)) {
         LOGE("Failed to parse json: %s", reader.getFormatedErrorMessages());
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 获取地图列表
+ * @param {vector<std::string>} &map_files_list 地图列表
+ * @return {bool} 是否成功
+ */
+bool getMapList(std::vector<std::string> &map_files_list) {
+    // 检测目录是否存在
+    if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
+        LOGE("Failed to find directory: %s\n", MAP_FILE_DIR);
+        return false;
+    }
+
+    std::vector<std::string> files_list;
+    if (FileUtils::GetRegFileList(MAP_FILE_DIR, files_list) < 0) {
+        LOGE("Failed to open directory: %s\n", MAP_FILE_DIR);
+        return false;
+    }
+
+    std::unordered_set<std::string> mapFiles, jsonFiles;
+    for (const auto &filename : files_list) {
+        size_t dotPos = filename.rfind('.');
+        if (dotPos != std::string::npos) {
+            std::string extension = filename.substr(dotPos + 1);
+            std::string baseName = filename.substr(0, dotPos);
+            if (extension == "map") {
+                mapFiles.insert(baseName);
+            } else if (extension == "json") {
+                jsonFiles.insert(baseName);
+            }
+        }
+    }
+
+    std::vector<std::string>().swap(map_files_list);
+    for (const auto &baseName : mapFiles) {
+        if (jsonFiles.count(baseName)) {
+            map_files_list.push_back(baseName);
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief 加载地图配置
+ * @param {string} &config_file_name 配置文件名
+ * @param {GridMapInfo} &map_info 地图信息
+ * @return {bool} 是否成功
+ */
+bool loadMapConfig(const std::string &config_file_name, perception_map::GridMapInfo &map_info) {
+    Json::Value config_json;
+
+    if (!readFileToJson(config_file_name, config_json)) {
+        LOGE("Failed to read file to json!");
         return false;
     }
 
@@ -73,6 +132,7 @@ bool loadMap(const std::string &map_file_name, std::vector<perception_map::Occup
         return false;
     }
 
+    std::vector<perception_map::OccupancyGrid>().swap(map);
     perception_map::OccupancyGrid grid;
     while (!fin.eof()) {
         fin.read((char *)&grid.obstacles_, sizeof(grid.obstacles_));
@@ -94,7 +154,7 @@ bool loadMap(const std::string &map_file_name, std::vector<perception_map::Occup
  */
 bool loadMapFromFile(const std::string &map_file_name, perception_map::GridMapInfo &map_info, std::vector<perception_map::OccupancyGrid> &map) {
     if (map_file_name.empty()) {
-        LOGE("Config file name is empty, can't load!");
+        LOGE("Map file name is empty, can't load!");
         return false;
     }
 
@@ -104,13 +164,13 @@ bool loadMapFromFile(const std::string &map_file_name, perception_map::GridMapIn
     if (map_file_name_loc[0] != '/') {
         map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
     }
-    
-    // 加载地图配置
-    std::string map_meta_data_file = map_file_name_loc + ".json";
-    LOGD("Loading map config: %s", map_meta_data_file.c_str());
 
-    if (!loadMapConfig(map_meta_data_file, map_info)) {
-        LOGE("Failed to parse map config loaded from file: %s", map_meta_data_file.c_str());
+    // 加载地图配置
+    std::string map_config_file = map_file_name_loc + ".json";
+    LOGD("Loading map config: %s", map_config_file.c_str());
+
+    if (!loadMapConfig(map_config_file, map_info)) {
+        LOGE("Failed to parse map config loaded from file: %s", map_config_file.c_str());
         return false;
     }
 
@@ -127,17 +187,18 @@ bool loadMapFromFile(const std::string &map_file_name, perception_map::GridMapIn
 }
 
 /**
- * @brief 修改或者创建配置文件
+ * @brief 保存配置文件
  * @param {string} &map_file_name 地图文件名
  * @param {GridMapInfo} &map_info 地图信息
  * @return {bool} 是否成功
  */
-bool modifyOrCreatConfigFile(const std::string &map_file_name, const perception_map::GridMapInfo &map_info) {
+bool writeConfigToFile(const std::string &map_file_name, const perception_map::GridMapInfo &map_info) {
     Json::Value config_json;
-    std::string map_meta_data_file = map_file_name + ".json";
-    LOGD("Saving map config: %s", map_meta_data_file.c_str());
+    std::string map_config_file = map_file_name + ".json";
+    LOGD("Saving map config: %s", map_config_file.c_str());
 
-    JsoncppParseRead::ReadFileToJson(map_meta_data_file, config_json); // 先读取当前配置
+    readFileToJson(map_config_file, config_json); // 先读取当前配置
+
     config_json["stepLength"] = map_info.stepLength_;
     config_json["width"] = map_info.width_;
     config_json["height"] = map_info.height_;
@@ -148,13 +209,15 @@ bool modifyOrCreatConfigFile(const std::string &map_file_name, const perception_
     config_json["mapLeftTop"] = map_left_top_json;
 
     std::ofstream fout;
-    fout.open(map_meta_data_file, std::ios::binary);
+    fout.open(map_config_file, std::ios::binary);
     if (!fout.is_open()) {
-        LOGE("Failed to open file: %s", map_meta_data_file.c_str());
+        LOGE("Failed to open file: %s", map_config_file.c_str());
         return false;
     }
     std::string config_str;
     JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("save size: %d", config_str.size());
+    LOGD("save config: %s", config_str.c_str());
     fout.write(config_str.c_str(), config_str.size());
 
     return true;
@@ -166,7 +229,7 @@ bool modifyOrCreatConfigFile(const std::string &map_file_name, const perception_
  * @param {vector<perception_map::OccupancyGrid>} map 地图数据
  * @return {bool} 是否成功
  */
-bool writeMapToFile(const std::string &map_file_name, const std::vector<perception_map::OccupancyGrid>& map) {
+bool writeMapToFile(const std::string &map_file_name, const std::vector<perception_map::OccupancyGrid> &map) {
     // 检测目录是否存在
     if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
         if (FileUtils::CreateDir(MAP_FILE_DIR) == false) {
@@ -183,7 +246,7 @@ bool writeMapToFile(const std::string &map_file_name, const std::vector<percepti
         return false;
     }
 
-    for (auto iter: map)  {
+    for (auto iter : map) {
         fout.write((char *)&iter.obstacles_, sizeof(iter.obstacles_));
         fout.write((char *)&iter.slop_, sizeof(iter.obstacles_));
     }
@@ -220,8 +283,17 @@ bool saveMapToFile(const std::string &map_file_name, const perception_map::GridM
         map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
     }
 
-    writeMapToFile(map_file_name_loc, map);
-    modifyOrCreatConfigFile(map_file_name_loc, map_info);
+    // 写地图文件
+    if (!writeMapToFile(map_file_name_loc, map)) {
+        LOGE("Failed to write map to file!");
+        return false;
+    }
+
+    // 写地图配置文件
+    if (!writeConfigToFile(map_file_name_loc, map_info)) {
+        LOGE("Failed to write config file!");
+        return false;
+    }
 
     return true;
 }
@@ -246,9 +318,9 @@ bool deleteMapFromFile(const std::string &map_file_name) {
         map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
     }
 
-    std::string map_meta_data_file = map_file_name_loc + ".json";
-    if (std::filesystem::exists(map_meta_data_file)) {
-        if (!std::filesystem::remove_all(map_meta_data_file)) {
+    std::string map_config_file = map_file_name_loc + ".json";
+    if (std::filesystem::exists(map_config_file)) {
+        if (!std::filesystem::remove_all(map_config_file)) {
             LOGE("Delete map config failed!");
             return false;
         }
@@ -260,6 +332,184 @@ bool deleteMapFromFile(const std::string &map_file_name) {
             LOGE("Delete map failed!");
             return false;
         }
+    }
+
+    return true;
+}
+
+/**
+ * @brief 加载区域配置
+ * @param {string} &config_file_name 配置文件名
+ * @param {vector<Area>} &area_info 区域信息
+ * @return {bool} 是否成功
+ */
+bool loadAreaConfig(const std::string &config_file_name, std::vector<Area> &area_info) {
+    Json::Value config_json;
+    if (!readFileToJson(config_file_name, config_json)) {
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("Map config: %s", config_str.c_str());
+
+    // 加载保存参数
+    Json::Value areas_obj = config_json["areas"];
+    std::vector<Area>().swap(area_info);
+    for (const auto &area_obj : areas_obj) {
+        Area area;
+        area.area_type = (AreaType)area_obj["area_type"].asInt();
+        area.area_id = area_obj["area_id"].asInt();
+        area.clean_times = area_obj["clean_times"].asInt();
+        area.mow_direction = (DirectionType)area_obj["mow_direction"].asInt();
+        area.zigzag_gap = area_obj["zigzag_gap"].asInt();
+        area.zigzag_max_line_speed = area_obj["zigzag_max_line_speed"].asInt();
+        area.zigzag_max_angle_speed = area_obj["zigzag_max_angle_speed"].asInt();
+
+        Json::Value pionts_obj = area_obj["points"];
+        for (const auto &piont_obj : pionts_obj) {
+            area.points.push_back(std::pair<int32_t, int32_t>(piont_obj[0].asInt(), piont_obj[1].asInt()));
+        }
+        area_info.push_back(area);
+    }
+
+    return true;
+}
+
+/**
+ * @brief 加载区域信息
+ * @param {string} &map_file_name 地图文件名
+ * @param {vector<Area>} &area_info 区域信息
+ * @return {bool} 是否成功
+ */
+bool loadAreaFromFile(const std::string &map_file_name, std::vector<Area> &area_info) {
+    if (map_file_name.empty()) {
+        LOGE("Map file name is empty, can't load!");
+        return false;
+    }
+
+    std::string map_file_name_loc = map_file_name;
+
+    // 检查路径
+    if (map_file_name_loc[0] != '/') {
+        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    }
+
+    // 加载区域信息
+    std::string map_config_file = map_file_name_loc + ".json";
+    LOGD("Loading area config: %s", map_config_file.c_str());
+
+    if (!loadAreaConfig(map_config_file, area_info)) {
+        LOGE("Failed to parse area config loaded from file: %s", map_config_file.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 保存区域配置到配置文件
+ * @param {string} &map_file_name 地图文件名
+ * @param {vector<Area>} &area_info 区域信息
+ * @return {bool} 是否成功
+ */
+bool writeAreaToFile(const std::string &map_file_name, const std::vector<Area> &area_info) {
+    Json::Value config_json;
+    std::string map_config_file = map_file_name + ".json";
+    LOGD("Saving area config: %s", map_config_file.c_str());
+
+    if (!readFileToJson(map_config_file, config_json)) { // 先读取当前配置
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    Json::Value areas_obj;
+    for (unsigned int i = 0; i < area_info.size(); i++) {
+        areas_obj[i]["area_type"] = area_info[i].area_type;
+        areas_obj[i]["area_id"] = area_info[i].area_id;
+        areas_obj[i]["clean_times"] = area_info[i].clean_times;
+        areas_obj[i]["mow_direction"] = area_info[i].mow_direction;
+        areas_obj[i]["zigzag_gap"] = area_info[i].zigzag_gap;
+        areas_obj[i]["zigzag_max_line_speed"] = area_info[i].zigzag_max_line_speed;
+        areas_obj[i]["zigzag_max_angle_speed"] = area_info[i].zigzag_max_angle_speed;
+
+        Json::Value pionts_obj;
+        for (unsigned int j = 0; j < area_info[i].points.size(); j++) {
+            pionts_obj[j][0] = area_info[i].points[j].first;
+            pionts_obj[j][1] = area_info[i].points[j].second;
+        }
+        areas_obj[i]["points"] = pionts_obj;
+    }
+    config_json["areas"] = areas_obj;
+
+    std::ofstream fout;
+    fout.open(map_config_file, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", map_config_file.c_str());
+        return false;
+    }
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("save size: %d", config_str.size());
+    LOGD("save config: %s", config_str.c_str());
+    fout.write(config_str.c_str(), config_str.size());
+
+    return true;
+}
+
+/**
+ * @brief 保存区域信息到配置文件
+ * @param {string} &map_file_name 地图文件名
+ * @param {vector<Area>} &area_info 区域信息
+ * @return {bool} 是否成功
+ */
+bool saveAreaToFile(const std::string &map_file_name, const std::vector<Area> &area_info) {
+    std::string map_file_name_loc = map_file_name;
+
+    // 检查地图名称
+    if (map_file_name.empty()) {
+        LOGE("Map file name is empty, can't save!");
+        return false;
+    }
+
+    // 检查路径
+    if (map_file_name_loc[0] != '/') {
+        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    }
+
+    if (!writeAreaToFile(map_file_name_loc, area_info)) {
+        LOGE("Failed to Write area!");
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 删除区域信息
+ * @param {string} &map_file_name 地图文件名
+ * @return {bool} 是否成功
+ */
+bool deleteAreaFromFile(const std::string &map_file_name) {
+    LOGD("Delete area: %s", map_file_name.c_str());
+
+    if (map_file_name == "") {
+        LOGE("File name is empty, can't delete!");
+        return false;
+    }
+
+    std::string map_file_name_loc = map_file_name;
+
+    // 检查路径
+    if (map_file_name_loc[0] != '/') {
+        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    }
+
+    // 删除区域信息
+    std::vector<Area> area_info;
+    if (!writeAreaToFile(map_file_name_loc, area_info)) {
+        LOGE("Delete area failed!");
     }
 
     return true;
