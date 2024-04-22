@@ -142,10 +142,9 @@ void ShmPathStatic::__updateElectronicBridgeLength(ElectronicBridge* cur_id_elec
     if (cur_id_elec_bridge_ptr->path_len > 0) {
         int end_x = (cur_id_path_ptr + cur_id_elec_bridge_ptr->path_len - 1)->x;
         int end_y = (cur_id_path_ptr + cur_id_elec_bridge_ptr->path_len - 1)->y;
-        // LOGD("endxy(%d,%d)",end_x,end_y);
         float tmp = std::hypot(path_points[0].x - end_x, path_points[0].y - end_y) / 1000;
         if (tmp > 0.15) {
-            LOGE("Something Wrong! update Electronic Bridge Length Failed!");
+            LOGE("store an abnormal points in shm_path_static");
         }
         cur_id_elec_bridge_ptr->length += tmp;
     }
@@ -155,16 +154,13 @@ void ShmPathStatic::__updateElectronicBridgeLength(ElectronicBridge* cur_id_elec
     spin_lock_->unlock();
 }
 
-bool ShmPathStatic::GetAllPathStaticPoint(std::vector<ElectronicBridge>* elec_bridge_list) {
+bool ShmPathStatic::GetAllPathStaticPoint(std::vector<ElectronicBridge> *elec_bridge_list) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;
     }
     spin_lock_->lock();
-    if (*len_count_ptr_ == 0) {
-        LOGD("0 electronic bridge in path_static sharememory!");
-        return false;
-    }
+
     for (uint32_t i = 0; i < *len_count_ptr_; ++i) {
         ElectronicBridge* cur_elec_bridge_ptr = path_static_list_ptr_ + i;
         Point2D* cur_path_ptr = path_static_point_ptr_ + i * PATH_STATIC_MAX_SIZE;
@@ -172,20 +168,18 @@ bool ShmPathStatic::GetAllPathStaticPoint(std::vector<ElectronicBridge>* elec_br
         // 这里的 (*cur_elec_bridge_ptr).path 为空，还需要对path赋值
         std::vector<Point2D> cur_path;
         for (uint32_t j = 0; j < cur_elec_bridge_ptr->path_len; ++j) {
-            cur_path.emplace_back(*(cur_path_ptr + j));
+            Point2D* cur_point_ptr = cur_path_ptr + j;
+            cur_path.push_back(*cur_point_ptr);
         }
         // 注意这里获取电子桥，会创建临时path，不会改变共享内存中 ElectronicBridge:path
         tmp_elec_bridge.path = cur_path;
-        tmp_elec_bridge.endpoint[0] = cur_path.front();
-        tmp_elec_bridge.endpoint[1] = cur_path.back();
-        if (tmp_elec_bridge.path.size() != 0 && cur_path_ptr != nullptr) {
-            elec_bridge_list->push_back(tmp_elec_bridge);
+        if (tmp_elec_bridge.path.size() == tmp_elec_bridge.path_len && cur_path_ptr != nullptr) {
+            elec_bridge_list->emplace_back(tmp_elec_bridge);
         } else {
             LOGD("GetAllPathStaticPoint(): Get no.%d electronic bridge failed!",i);
             return false;
         }
     }
-
     spin_lock_->unlock();
     return true;
 }
