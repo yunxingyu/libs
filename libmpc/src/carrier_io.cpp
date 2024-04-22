@@ -14,13 +14,16 @@ CarrierIo::~CarrierIo() {
 }
 
 bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc) {
-    ModChassisCtl speed_ctrl;
-    speed_ctrl.mode                = 2;
-    speed_ctrl.line_velocity       = lineSpeed;
-    speed_ctrl.angular_velocity    = angularSpeed;
-    speed_ctrl.Vacc                = lineAcc;
-    speed_ctrl.Wacc                = angularAcc;
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)];
+    event_buf[0] = MOD_ID_CHASSIS_CTL;
+    ModChassisCtl *speed_ctrl = (ModChassisCtl *)(event_buf + sizeof(uint8_t));
+    speed_ctrl->mode                = 2;
+    speed_ctrl->line_velocity       = lineSpeed;
+    speed_ctrl->angular_velocity    = angularSpeed;
+    speed_ctrl->Vacc                = lineAcc;
+    speed_ctrl->Wacc                = angularAcc;
     mods.SetModByID(MOD_ID_CHASSIS_CTL, &speed_ctrl);
+    evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModChassisCtl));
     return 0;
 }
 
