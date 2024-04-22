@@ -59,8 +59,8 @@ typedef enum {
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
     EV_BATTERY_FULL,                           // 电池充满
     EV_BATTERY_MORE_80P,                       // 电池电量大于80%
-    EV_BATTERY_LESS_10P,                       // 电池电量小于10%
-    EV_BATTERY_LESS_3P,                        // 电池电量小于3%
+    EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
+    EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
 
     // ui
     EV_ENTER_PIN,                              // 输入PIN码
