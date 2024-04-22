@@ -5,12 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "date_time.h"
 #include "default_config.h"
 #include "file_utils.h"
-#include <unistd.h>
-
 #include "zmq.h"
 
 #define COLOR_NONE "\e[0m"
@@ -39,6 +38,7 @@ int32_t LdLog::last_send_time_ms_ = 0;
 int32_t LdLog::last_send_len_ = 0;
 LdLog::LogLevel LdLog::global_level_ = (LdLog::LogLevel)LOG_LEVEL_DEF;
 LdLog::ZmqLog LdLog::zmq_log_;
+std::atomic_bool LdLog::locker_;
 
 void LdLog::EnableSendToBus(int32_t enable) {
     enable_send_to_bus_ = enable;
@@ -85,11 +85,9 @@ int32_t LdLog::TerminalFormatPrint(LogLevel level, const char *full_file_name, i
 }
 
 int32_t LdLog::FormatPrint(LogLevel level, const char *full_file_name, int32_t line, const char *format, ...) {
-
     if (level < global_level_) return 0;
 
     char log_buffer[512];
-
     // get filename
     const char *ptr = full_file_name;
     const char *filename = ptr;
@@ -122,14 +120,31 @@ int32_t LdLog::FormatPrint(LogLevel level, const char *full_file_name, int32_t l
     if (enable_send_to_bus_) {
         int32_t current_time_ms = NowMs();
         // 对于长度相同，并且时间间隔小于0.2秒的日志，将进行丢弃
-        if ((last_send_len_ == last_pos) && (current_time_ms - last_send_time_ms_ < 500))
+        if ((last_send_len_ == last_pos) && (current_time_ms - last_send_time_ms_ < 500)) {
             return last_pos;
+        }
 
         last_send_len_ = last_pos;
         last_pos += snprintf(log_string + last_pos, log_str_buf_len - pre_pos, "\n");
         // 计算字符串长度，需要考虑截断的情况。
         last_pos = (last_pos < log_str_buf_len) ? last_pos + 1 : log_str_buf_len;
-        zmq_log_.SendLog(log_string, last_pos);
+
+        // spin_locker_.lock();
+        int32_t time_out = 10;
+        while (locker_.exchange(true)) {
+            if (time_out-- <= 0) {
+                printf("lock time_out:%d xxxxxxxxxxxxxxxxxx\n",time_out);
+                return -1;
+            } else{
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+        }
+        
+        int ret = zmq_log_.SendLog(log_string, last_pos);
+        if (ret != last_pos) {
+            printf("log send fail ret:%d last_pos:%d XXXXXXXXXXXXXXXXX \n", ret, last_pos);
+        }
+        locker_.store(false);
         last_send_time_ms_ = current_time_ms;
     }
 
@@ -197,12 +212,15 @@ LdLog::ZmqLog::ZmqLog() {
     if (ret != 0) {
         printf("connect to %s failed\n", ZMQ_LOG_PUSH_URL);
     }
-    int linger = 100;
+    int linger = 10;
     zmq_setsockopt(zmq_push_socket_, ZMQ_LINGER, &linger, sizeof(linger));
 }
 
 LdLog::ZmqLog::~ZmqLog() {
-    if (zmq_push_socket_ != NULL) zmq_close(zmq_push_socket_);
+    if (zmq_push_socket_ != NULL) {
+        zmq_close(zmq_push_socket_);
+        zmq_push_socket_ = NULL;
+    }
     zmq_ctx_destroy(zmq_context_);
 }
 
