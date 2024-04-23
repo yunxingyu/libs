@@ -41,7 +41,7 @@ enum MQTTErrors mqtt_sync(struct mqtt_client *client) {
         client->reconnect_callback(client, &client->reconnect_state);
         /* unlocked during CONNECT */
         MQTT_PAL_MUTEX_UNLOCK(&client->mutex);
-        return;
+        return MQTT_ERROR_RECONNECTING;
     } else {
         /* mqtt_reconnect will have queued the disconnect packet - that needs to be sent and then call reconnect */
         if (client->error == MQTT_ERROR_RECONNECTING) {

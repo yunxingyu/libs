@@ -139,6 +139,9 @@ typedef struct {
 	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据
     #define MOD_ID_UI_ERROR_STATE_FB     0x37   // UI板错误状态模块 [ModUiErrorStateFb]
     #define MOD_ID_RTK_INIT_POSE_FB      0x38    //RTK初始化位置 [ModRTKInitPoseFb]
+    #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态
+    #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）
+
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
@@ -174,13 +177,31 @@ typedef struct {
     #define MOD_ID_SCREEN_CTL             0x97   // SPI屏控制指令模块 [ModScreebCtl]
     #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
     #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
-    #define MOD_ID_FILL_LIGHT_CTL         0x9C   // 补光灯控制数据ID [ModFillLightCtl]
-    #define MOD_ID_WIPER_CTL              0x9D   // 雨刮控制数据ID [ModWiperCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
 typedef uint8_t ModHeartCtl;
 
+//transmap luojinhong
+typedef struct {
+    uint64_t timestamp;
+    //0. 默认标志位状态FUSION_NODE_USED
+    //1. 感知地图只能修改FUSION_NODE_USED->PERCEPTION_MAP_POST
+    //2. 导航只能修改PERCEPTION_MAP_POST->NAVGATE_NODE_WAIT
+    //3. 融合定位只能修改NAVGATE_NODE_WAIT->FUSION_NODE_USED
+    //感知地图调整全局位姿后修改标志位FUSION_NODE_USED为PERCEPTION_MAP_POST，
+    //导航接受到全局坐标发生了变化(检测到标志位为PERCEPTION_MAP_POST)，暂时不使用感知的全局地图，修改标志位为NAVGATE_NODE_WAIT 同时更新timestamp
+    //待融合定位节点检测到NAVGATE_NODE_WAIT，修改全局坐标系，修改了坐标系为FUSION_NODE_USED，同时更新timestamp
+    //感知检测到FUSION_NODE_USED才会去更新全局地图。
+    enum{
+        FUSION_NODE_USED, //融合节点已经接受了变换，之后的位姿都会基于新的坐标系
+        PERCEPTION_MAP_POST,//感知地图发布了新的变换矩阵
+        NAVGATE_NODE_WAIT,
+    }nodeStatus;
+    int16_t yaw;    // m_rad
+    int32_t trans_x;//mm
+    int32_t trans_y;//mm
+} ModGlobalCoordinationTransFromFb;
 typedef struct {
     uint64_t time_stamp;
     uint32_t sync_count;   ///<  脉冲计数
@@ -202,7 +223,7 @@ typedef struct {
     int32_t odom_global_yaw; ///角度里程计
     bool rtk_flag;     ///定位节点检测RTK的定位质量1：此时RTK信号良好，0:此时RTK信号不可用
 
-}ModFusionPoseFb;
+} ModFusionPoseFb;
 
 typedef struct {
     uint64_t timestamp;
@@ -924,6 +945,7 @@ typedef struct {
 
 typedef struct {
     uint8_t pwroff;
+    uint16_t delay_ms;  ///<延时时间，告诉MCU延时（delay_ms)后关机
 } ModPowerOffCtl;
 
 typedef struct
@@ -1104,7 +1126,7 @@ typedef struct{
 }ModIMUCalibrationTestCtl;
 
 typedef struct {
-    uint8_t MowerStatus;   // 0:停止 1:运行 2:回充 3:暂停
+    uint8_t MowerStatus;   // 机器状态，见MowStatus枚举定义值
 }ModUIBoardStatusFb;
 
 typedef struct {
@@ -1167,7 +1189,9 @@ typedef struct{
     uint16_t data_sensor;		///< 雨水传感器数据
 }ModRainSensorFb;
 
-
+typedef struct{
+    uint8_t camera_status;      ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功， 1：采集不成功
+} ModCameraStatusFb;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请

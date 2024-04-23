@@ -176,6 +176,7 @@ typedef enum {
     EV_RTK_INIT_FAIL,                          // RTK初始化失败
     EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
     EV_ON_OFF_CUTTER,                          // 开关刀盘
+    EV_LOST_CHARGE_ON_CHARGER,                 // 充电桩上掉桩
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -219,8 +220,10 @@ typedef enum {
     EV_NAVI_BUILD_MAP_END,
     EV_START_RECORD_REMOTE_CONTROL_PATH,       // 开始遥控建图标记地图
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
-    
-
+    EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
+    EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
+    EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
+    EV_NAVI_NODE_EXIT,                         // 导航节点退出
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
@@ -319,7 +322,7 @@ typedef enum {
     EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
-
+    EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
     // error event end
     EV_ERROR_EVENT_END,
 
