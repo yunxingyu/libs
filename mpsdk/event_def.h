@@ -54,6 +54,10 @@ typedef enum {
     EV_BT_USER_ID,                             // 蓝牙用户ID
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
     EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
+    EV_4G_CONNECTED,                           // 4G已连接
+    EV_4G_DISCONNECTED,                        // 4G已断开
+    EV_GPS_CONNECTED,                          // GPS已连接
+    EV_GPS_DISCONNECTED,                       // GPS已断开
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
