@@ -177,6 +177,8 @@ typedef enum {
     EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
     EV_ON_OFF_CUTTER,                          // 开关刀盘
     EV_LOST_CHARGE_ON_CHARGER,                 // 充电桩上掉桩
+    EV_TOO_LOW_BATTERY_TO_DO_TASK,             // 低电不能启动
+    EV_CAN_NOT_DO_TASK_ON_SLOPE,               // 斜坡不能启动
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
