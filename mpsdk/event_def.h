@@ -177,8 +177,7 @@ typedef enum {
     EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
     EV_ON_OFF_CUTTER,                          // 开关刀盘
     EV_LOST_CHARGE_ON_CHARGER,                 // 充电桩上掉桩
-    EV_TOO_LOW_BATTERY_TO_DO_TASK,             // 低电不能启动
-    EV_CAN_NOT_DO_TASK_ON_SLOPE,               // 斜坡不能启动
+   
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -251,11 +250,6 @@ typedef enum {
     EV_VSLAM_EVENT_END,
     // ================================ ERROR EVENTS ===========================================
     EV_ERROR_EVENT_START = 6000,
-    EV_PIN_ERROR,                              // PIN码输入错误
-    EV_WIFI_CONFIG_PASSWD_ERROR,               // 配网密码错误
-    EV_WIFI_CONFIG_ERROR,                      // 配网失败
-    EV_WIFI_LINK_ERROR,                        // wifi连接错误
-    EV_BT_LINK_ERROR,                          // 蓝牙连接错误
     EV_ERROR_LINE_SENSOR,                      // 线激光传感器异常
     EV_ERROR_COLLISION_STUCK,                  // 碰撞传感器卡住
     EV_ERROR_IMU_BIAS,                         // IMU偏置错误
@@ -321,10 +315,20 @@ typedef enum {
     EV_ERROR_RMOTOR_BASEVOLTAGE,               // 右轮电机基准电压异常
     EV_ERROR_RMOTOR_HALL,                      // 右轮电机霍尔异常
     EV_ERROR_RMOTOR_TEMP,                      // 右轮电机温度异常
+    EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
+    // ============================== 以上是硬件错误 =============================================
+    EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
+    // ============================== 功能错误 ===================================================
+    EV_PIN_ERROR,                              // PIN码输入错误
+    EV_WIFI_CONFIG_PASSWD_ERROR,               // 配网密码错误
+    EV_WIFI_CONFIG_ERROR,                      // 配网失败
+    EV_WIFI_LINK_ERROR,                        // wifi连接错误
+    EV_BT_LINK_ERROR,                          // 蓝牙连接错误
     EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
-    EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
+    EV_ERROR_LOW_BATTERY_TO_DO_TASK,           // 低电不能启动
+    EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
     // error event end
     EV_ERROR_EVENT_END,
 
