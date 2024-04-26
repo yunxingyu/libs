@@ -204,6 +204,7 @@ typedef enum {
     EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
     EV_CHARGEING_BEGIN,                        // 开始回充对位
     EV_CHARGEING_END,                          // 结束回充对位
+    EV_PERCEP_LIGHT_LOW,                       // 检测到暗光
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
