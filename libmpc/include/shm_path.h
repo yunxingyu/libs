@@ -122,7 +122,7 @@ public:
      * @param mow_path.path_points 输出存放历史路径数据队列
      * @return true:操作成功；false:操作失败 表示路径没有更新或没有共享内存
      */
-    bool GetPathPoint(uint32_t path_offset, MowPath &mow_path);
+    bool GetPathPoint(uint32_t path_num, MowPath &mow_path);
 
     /**
      * @brief 获取所有历史路径

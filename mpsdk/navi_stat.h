@@ -12,6 +12,7 @@
 typedef struct {
     int32_t x; ///< x坐标[mm]
     int32_t y; ///< y坐标[mm]
+    int16_t phi; /// -3140 - 3140 
     uint8_t type;
 } Point2D;
 
@@ -50,6 +51,22 @@ struct MowPath{
     uint32_t path_len;                 ///< 路径总长度
     uint64_t path_id;                  ///< 与一次清扫id绑定
     std::vector<Point2D> path_points;  ///< 路径点坐标
+};
+
+// 电子桥
+struct ElectronicBridge {
+    bool is_closed = false;         ///< 电子桥开闭状态
+    uint32_t path_len = 0;          ///< 路径总长度 (点个数)
+    float length = 0;               ///< 电子桥总长度 (距离) [m]
+    std::vector<Point2D> path;      ///< 路径点坐标
+
+    ElectronicBridge() {}
+    ElectronicBridge(const ElectronicBridge& tmp) {
+        is_closed = tmp.is_closed;
+        length = tmp.length;
+        path_len = tmp.path_len;
+        path = tmp.path;
+    }
 };
 
 struct Area{

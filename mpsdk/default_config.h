@@ -235,10 +235,6 @@
 // File Default Configurations
 //////////////////////////////////////////////////////////////
 
-#ifndef JSON_CONFIG_NVS_FILE
-    #define JSON_CONFIG_NVS_FILE "/data/mowpack/mowpack_config.json"
-#endif
-
 #ifndef SHM_MOD_FILE
     #define SHM_MOD_FILE "/tmp/shm/mp_mod"
 #endif
@@ -265,6 +261,10 @@
 
 #ifndef SHM_PATH_FILE
     #define SHM_PATH_FILE "/tmp/shm/mp_path"
+#endif
+
+#ifndef SHM_PATH_STATIC_FILE
+    #define SHM_PATH_STATIC_FILE "/tmp/shm/mp_path_static"
 #endif
 
 #ifndef SHM_AREA_FILE
@@ -320,6 +320,11 @@
     #define SHM_PERCEIVE_DATA_SIZE (640 * 544 * 3 * 4 + 128)
 #endif
 
+//配置文件
+#ifndef JSON_CONFIG_NVS_FILE
+    #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
+#endif
+
 #ifndef LOG_FILE_DIR
     #define LOG_FILE_DIR "/userdata/mp_data/logs"
 #endif
@@ -368,7 +373,10 @@
 #define RTK_INIT_POSE_FILE   "/tmp/run/last_record/rtk_init_pose.json"     // rtk初始化位姿
 
 //保存内存中的文件到falsh中的脚本文件
-#define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/save_all_to_flash.sh"  
+#define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/scripts/save_all_to_flash.sh"
+
+//恢复出厂设置的脚本文件
+#define FACTORY_RESET_FILE        "/data/mowpack/scripts/factory_reset.sh"
 
 //////////////////////////////////////////////////////////////
 // Network Default Configurations

@@ -59,8 +59,8 @@ typedef enum {
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
     EV_BATTERY_FULL,                           // 电池充满
     EV_BATTERY_MORE_80P,                       // 电池电量大于80%
-    EV_BATTERY_LESS_10P,                       // 电池电量小于10%
-    EV_BATTERY_LESS_3P,                        // 电池电量小于3%
+    EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
+    EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
 
     // ui
     EV_ENTER_PIN,                              // 输入PIN码
@@ -176,6 +176,8 @@ typedef enum {
     EV_RTK_INIT_FAIL,                          // RTK初始化失败
     EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
     EV_ON_OFF_CUTTER,                          // 开关刀盘
+    EV_LOST_CHARGE_ON_CHARGER,                 // 充电桩上掉桩
+   
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -194,6 +196,7 @@ typedef enum {
     EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
     EV_CHARGEING_BEGIN,                        // 开始回充对位
     EV_CHARGEING_END,                          // 结束回充对位
+    EV_PERCEP_LIGHT_LOW,                       // 检测到暗光
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -220,6 +223,10 @@ typedef enum {
     EV_START_RECORD_REMOTE_CONTROL_PATH,       // 开始遥控建图标记地图
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
     EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
+    EV_START_ACC_MAPPING,                      // 开始自动沿边建图
+    EV_STOP_ACC_MAPPING,                       // 结束自动沿边建图
+    EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
+    EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
     // navigator event end
     EV_NAVI_EVENT_END,
@@ -246,11 +253,6 @@ typedef enum {
     EV_VSLAM_EVENT_END,
     // ================================ ERROR EVENTS ===========================================
     EV_ERROR_EVENT_START = 6000,
-    EV_PIN_ERROR,                              // PIN码输入错误
-    EV_WIFI_CONFIG_PASSWD_ERROR,               // 配网密码错误
-    EV_WIFI_CONFIG_ERROR,                      // 配网失败
-    EV_WIFI_LINK_ERROR,                        // wifi连接错误
-    EV_BT_LINK_ERROR,                          // 蓝牙连接错误
     EV_ERROR_LINE_SENSOR,                      // 线激光传感器异常
     EV_ERROR_COLLISION_STUCK,                  // 碰撞传感器卡住
     EV_ERROR_IMU_BIAS,                         // IMU偏置错误
@@ -316,10 +318,20 @@ typedef enum {
     EV_ERROR_RMOTOR_BASEVOLTAGE,               // 右轮电机基准电压异常
     EV_ERROR_RMOTOR_HALL,                      // 右轮电机霍尔异常
     EV_ERROR_RMOTOR_TEMP,                      // 右轮电机温度异常
+    EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
+    // ============================== 以上是硬件错误 =============================================
+    EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
+    // ============================== 功能错误 ===================================================
+    EV_PIN_ERROR,                              // PIN码输入错误
+    EV_WIFI_CONFIG_PASSWD_ERROR,               // 配网密码错误
+    EV_WIFI_CONFIG_ERROR,                      // 配网失败
+    EV_WIFI_LINK_ERROR,                        // wifi连接错误
+    EV_BT_LINK_ERROR,                          // 蓝牙连接错误
     EV_ERROR_MAP_BUILD_FAIL,                   // 建图失败
     EV_ERROR_MAP_BUILD_OBSTACLE,               // 首次建图时遇到障碍物
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
-    EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
+    EV_ERROR_LOW_BATTERY_TO_DO_TASK,           // 低电不能启动
+    EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
     // error event end
     EV_ERROR_EVENT_END,
 

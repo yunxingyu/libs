@@ -149,6 +149,7 @@ int32_t EventBus::SendEvent(EV_ID event_id, const void *data, int32_t data_len) 
     ret = ret > 0 ? ret : 0;
     if (ret < (data_len + event_head_len_)) {
         lost_tx_data_ += (data_len + sizeof(event_id) - ret);
+        LOGE("event bus send event fail event_id:%d lost_tx_data_:%d event_head_len_:%d ret:%d ",event_id,lost_tx_data_,event_head_len_,ret);
     }
     return ret;
 }
@@ -161,6 +162,7 @@ int32_t EventBus::SendEvent(EV_ID event_id) {
     ret = ret > 0 ? ret : 0;
     if (ret < event_head_len_) {
         lost_tx_data_ += (event_head_len_ - ret);
+        LOGE("event bus send event fail event_id:%d lost_tx_data_:%d event_head_len_:%d ret:%d ",event_id,lost_tx_data_,event_head_len_,ret);
     }
     return ret;
 }
