@@ -65,6 +65,13 @@ public:
     static bool SetCutterLift(int16_t pwm, uint8_t height);
 
     /**
+     * @brief 抬起刀盘
+     * @return true 
+     * @return false 
+     */
+    static bool SetCutterLiftMax();
+
+    /**
      * @brief 设置空闲模式，复位所有电机
      * @return true 
      * @return false 
