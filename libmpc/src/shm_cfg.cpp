@@ -134,14 +134,27 @@ int32_t ShmCfg::ShmCfgToJsonFile() {
         key_ptr += 64;
         int8_t type = *(int8_t *)key_ptr++;
         key_ptr += 3;
-        if(type == 0) {
-            fprintf(fp, "%d,\n", *(int32_t *)key_ptr);
-        }else if(type == 1) {
-            fprintf(fp, "\"%s\",\n", key_ptr);
-        }else if(type == 2) {
-            fprintf(fp, "%s,\n", (*(int32_t *)key_ptr) ? "true" : "false");
+        // Write the value based on its type
+        if (type == 0) {
+            // Integer value
+            fprintf(fp, "%d", *(int32_t *)key_ptr);
+        } else if (type == 1) {
+            // String value
+            fprintf(fp, "\"%s\"", key_ptr);
+        } else if (type == 2) {
+            // Boolean value
+            fprintf(fp, "%s", (*(int32_t *)key_ptr) ? "true" : "false");
         }
+
+        // Move key_ptr to the next key
         key_ptr += 128;
+
+        // Check if it's the last element
+        if (i < key_count_ - 1) {
+            fprintf(fp, ",\n"); // Add a comma if it's not the last element
+        } else {
+            fprintf(fp, "\n"); // Otherwise, end the line without a comma
+        }
     }
     fprintf(fp, "}\n");
     fclose(fp);
