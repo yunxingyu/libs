@@ -15,5 +15,5 @@
 #define EXTEND_MAX_AREA 5000.0   // 平方米
 #define MAX_MAP_SIZE   (5000 * 100)
 
-#define DEFAULT_RESOLUTION 0.1f
+#define DEFAULT_RESOLUTION 0.05f
 
