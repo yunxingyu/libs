@@ -112,6 +112,7 @@ typedef enum {
     EV_GPS_CONNECTED,                          // GPS已连接
     EV_GPS_DISCONNECTED,                       // GPS已断开
     
+    EV_FACTORY_RESET_CMD,                      // 恢复出厂设置指令下发
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
