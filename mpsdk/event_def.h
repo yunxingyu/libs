@@ -186,6 +186,9 @@ typedef enum {
     EV_CAMERA_WIPER_DONE,                      // 相机清洁完成
     EV_CAMERA_NAVI_CIRCLE,                     // 相机清洁完成通知规控转圈
 
+    EV_APP_START_ACC_MAP,                      // 开始自动建图
+    EV_BUILD_MAP_DONE,                         // 建图完成
+    EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
