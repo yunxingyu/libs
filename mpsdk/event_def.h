@@ -137,6 +137,7 @@ typedef enum {
     EV_BACK_TO_CHARGER_RESUME,                 // 继续回充
     EV_BACK_TO_CHARGER_FAIL,                   // 回充失败
     EV_BACK_TO_CHARGER_END,                    // 结束回充
+    EV_BACK_TO_CHARGER_NEARNESS,               // 回充到充电桩附近，任务结束
     EV_TRY_POWEROFF_ON_CHARGER,                // 充电中关机
     EV_CHARGER_LOCATION,                       // 在充电桩上摆好位姿
 
@@ -177,6 +178,14 @@ typedef enum {
     EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
     EV_ON_OFF_CUTTER,                          // 开关刀盘
     EV_LOST_CHARGE_ON_CHARGER,                 // 充电桩上掉桩
+    
+    // camera_clean_task
+    EV_CAMERA_OCCLUSION,                       // 相机遮挡事件
+    EV_CAMERA_OCCLUSION_ERROR,                 // 相机因遮挡异常（故障报错事件）
+    EV_CAMERA_WIPER_START,                     // 相机开始清洁
+    EV_CAMERA_WIPER_DONE,                      // 相机清洁完成
+    EV_CAMERA_NAVI_CIRCLE,                     // 相机清洁完成通知规控转圈
+
     EV_APP_START_ACC_MAP,                      // 开始自动建图
     EV_BUILD_MAP_DONE,                         // 建图完成
     EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
@@ -207,6 +216,7 @@ typedef enum {
     EV_NAVI_FORBID_AREA_UPDATE,                // 更新禁止区域
     EV_CHECK_CAN_START_MOW,                    // 检测是否能开启割草
     EV_NAVI_BACK_TO_CHARGER_SUCCESS,           // 回充成功
+    EV_NAVI_BACK_TO_CHARGER_NEARNESS,          // 回充到充电桩附近，下桩点
     EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充失败
     EV_RESET_NAVI_MAP,                         // 重置规控的地图
     EV_RESET_PATH,                             // 重置路径
