@@ -135,8 +135,8 @@ typedef struct {
     #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
-	#define MOD_ID_MAG_FB                0x35   // 磁力计数据
-	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据
+	#define MOD_ID_MAG_FB                0x35   // 磁力计数据 [ModMagFb]
+	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据 [ModRaindetFb]
     #define MOD_ID_UI_ERROR_STATE_FB     0x37   // UI板错误状态模块 [ModUiErrorStateFb]
     #define MOD_ID_RTK_INIT_POSE_FB      0x38    //RTK初始化位置 [ModRTKInitPoseFb]
     #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态 [ModCameraStatusFb]

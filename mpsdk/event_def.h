@@ -54,10 +54,6 @@ typedef enum {
     EV_BT_USER_ID,                             // 蓝牙用户ID
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
     EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
-    EV_4G_CONNECTED,                           // 4G已连接
-    EV_4G_DISCONNECTED,                        // 4G已断开
-    EV_GPS_CONNECTED,                          // GPS已连接
-    EV_GPS_DISCONNECTED,                       // GPS已断开
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -110,7 +106,12 @@ typedef enum {
     EV_BREAKPOINT_POS_DATA_UPLOAD,             // 断点数据更新（断点坐标）
     EV_SEND_ERRORSTR,                          // 发送错误码字符串
     EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
-
+    
+    EV_4G_CONNECTED,                           // 4G已连接
+    EV_4G_DISCONNECTED,                        // 4G已断开
+    EV_GPS_CONNECTED,                          // GPS已连接
+    EV_GPS_DISCONNECTED,                       // GPS已断开
+    
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
