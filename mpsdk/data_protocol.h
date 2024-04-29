@@ -142,6 +142,7 @@ typedef struct {
     #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态 [ModCameraStatusFb]
     #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）[ModGlobalCoordinationTransFromFb]
     #define MOD_ID_ALL_ERROR_STATE_FB    0x3B   // 总错误状态模块 [ModAllErrorStateFb]
+    #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
 
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
@@ -1193,6 +1194,19 @@ typedef struct{
 typedef struct{
     uint8_t camera_status;      ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功， 1：采集不成功
 } ModCameraStatusFb;
+
+typedef struct {
+    uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
+    uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
+    char RTK_version[10];           // RTK模块版本号，初始化后获取
+    uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
+    uint8_t lora_channel;           // 当前lora通信信道 未配置为0XFF，或者初始化默认信道
+    uint16_t lora_packover_age;     // lora传输系统认为的差分龄期，用来对比RTK 移动站的差分龄期
+    uint16_t lora_getper10s;        // 最近的10s收到的数据包个数，通过包序号计算 不管任何协议
+    uint16_t lora_lostper10s;       // 最近的10s丢失数据包个数，通过包序号计算 不管任何协议
+    uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
+    uint8_t avg20getRSSI;           // 最近20个数据包获取的平均RSS  (信号强度)
+} ModRtkDebugFb;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
