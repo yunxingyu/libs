@@ -248,8 +248,7 @@ typedef enum {
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
     // todo: 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,        // 请求机器是否在遥控地图外
-    EV_NAVI_RESPOND_IN_REMOTE_REGION,            // 应答机器在遥控地图内
-    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,        // 应答机器在遥控地图外
+    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,        // 应答机器是否在遥控地图外（true：外，false：内）
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
