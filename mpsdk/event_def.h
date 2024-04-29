@@ -106,7 +106,13 @@ typedef enum {
     EV_BREAKPOINT_POS_DATA_UPLOAD,             // 断点数据更新（断点坐标）
     EV_SEND_ERRORSTR,                          // 发送错误码字符串
     EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
-
+    
+    EV_4G_CONNECTED,                           // 4G已连接
+    EV_4G_DISCONNECTED,                        // 4G已断开
+    EV_GPS_CONNECTED,                          // GPS已连接
+    EV_GPS_DISCONNECTED,                       // GPS已断开
+    
+    EV_FACTORY_RESET_CMD,                      // 恢复出厂设置指令下发
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -137,6 +143,7 @@ typedef enum {
     EV_BACK_TO_CHARGER_RESUME,                 // 继续回充
     EV_BACK_TO_CHARGER_FAIL,                   // 回充失败
     EV_BACK_TO_CHARGER_END,                    // 结束回充
+    EV_BACK_TO_CHARGER_NEARNESS,               // 回充到充电桩附近，任务结束
     EV_TRY_POWEROFF_ON_CHARGER,                // 充电中关机
     EV_CHARGER_LOCATION,                       // 在充电桩上摆好位姿
 
@@ -177,7 +184,17 @@ typedef enum {
     EV_LONG_TIME_NO_REMOTE_CTRL,               // 建图中长时间未遥控
     EV_ON_OFF_CUTTER,                          // 开关刀盘
     EV_LOST_CHARGE_ON_CHARGER,                 // 充电桩上掉桩
-   
+    
+    // camera_clean_task
+    EV_CAMERA_OCCLUSION,                       // 相机遮挡事件
+    EV_CAMERA_OCCLUSION_ERROR,                 // 相机因遮挡异常（故障报错事件）
+    EV_CAMERA_WIPER_START,                     // 相机开始清洁
+    EV_CAMERA_WIPER_DONE,                      // 相机清洁完成
+    EV_CAMERA_NAVI_CIRCLE,                     // 相机清洁完成通知规控转圈
+
+    EV_APP_START_ACC_MAP,                      // 开始自动建图
+    EV_BUILD_MAP_DONE,                         // 建图完成
+    EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -205,6 +222,7 @@ typedef enum {
     EV_NAVI_FORBID_AREA_UPDATE,                // 更新禁止区域
     EV_CHECK_CAN_START_MOW,                    // 检测是否能开启割草
     EV_NAVI_BACK_TO_CHARGER_SUCCESS,           // 回充成功
+    EV_NAVI_BACK_TO_CHARGER_NEARNESS,          // 回充到充电桩附近，下桩点
     EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充失败
     EV_RESET_NAVI_MAP,                         // 重置规控的地图
     EV_RESET_PATH,                             // 重置路径
@@ -228,6 +246,9 @@ typedef enum {
     EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
+    // todo: 请求回应
+    EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,        // 请求机器是否在遥控地图外
+    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,        // 应答机器是否在遥控地图外（true：外，false：内）
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================

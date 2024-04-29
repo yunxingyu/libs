@@ -7,6 +7,9 @@
 static ShmMod mods;
 static EventBus evb;
 
+#define CUTTER_MAX_HEIGHT  70
+
+
 CarrierIo::CarrierIo() {
 }
 
@@ -74,10 +77,15 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     return 0;
 }
 
+bool CarrierIo::SetCutterLiftMax() { 
+    SetCutterLift(0, CUTTER_MAX_HEIGHT);
+    return true;
+}
+
 bool CarrierIo::SetIdleMode() {
     SetChassis(0, 0, 0);
     SetCutter(0, 0);
-    SetCutterLift(0, 70);
+    SetCutterLift(0, CUTTER_MAX_HEIGHT);
     return 0;
 }
 
