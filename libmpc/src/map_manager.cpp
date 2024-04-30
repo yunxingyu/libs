@@ -86,14 +86,14 @@ bool getMapList(std::vector<std::string> &map_files_list) {
 
 /**
  * @brief 加载地图配置
- * @param {string} &config_file_name 配置文件名
+ * @param {string} &map_config_file 配置文件名
  * @param {GridMapInfo} &map_info 地图信息
  * @return {bool} 是否成功
  */
-bool loadMapConfig(const std::string &config_file_name, perception_map::GridMapInfo &map_info) {
+bool loadMapConfig(const std::string &map_config_file, perception_map::GridMapInfo &map_info) {
     Json::Value config_json;
 
-    if (!readFileToJson(config_file_name, config_json)) {
+    if (!readFileToJson(map_config_file, config_json)) {
         LOGE("Failed to read file to json!");
         return false;
     }
@@ -120,24 +120,34 @@ bool loadMapConfig(const std::string &config_file_name, perception_map::GridMapI
 
 /**
  * @brief 加载地图数据
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_data_file 地图文件名
  * @param {vector<perception_map::OccupancyGrid>} &map 地图数据
  * @return {bool} 是否成功
  */
-bool loadMap(const std::string &map_file_name, std::vector<perception_map::OccupancyGrid> &map) {
-    std::ifstream fin(map_file_name, std::ios::binary);
+bool loadMap(const std::string &map_data_file, std::vector<perception_map::OccupancyGrid> &map) {
+    std::ifstream fin(map_data_file, std::ios::binary);
 
     if (!fin.is_open()) {
-        LOGE("Failed to open file: %s", map_file_name.c_str());
+        LOGE("Failed to open file: %s", map_data_file.c_str());
         return false;
     }
 
     std::vector<perception_map::OccupancyGrid>().swap(map);
     perception_map::OccupancyGrid grid;
-    while (!fin.eof()) {
-        fin.read((char *)&grid.obstacles_, sizeof(grid.obstacles_));
-        fin.read((char *)&grid.slop_, sizeof(grid.slop_));
+    while (1) {
+        if (!fin.read((char *)&grid.obstacles_, sizeof(grid.obstacles_))) {
+            break;
+        }
+        if (!fin.read((char *)&grid.slop_, sizeof(grid.slop_))) {
+            break;
+        }
         map.push_back(grid);
+    }
+
+    // 检查是否有读取错误
+    if (!fin.eof()) {
+        LOGI("Error reading file");
+        return false;
     }
 
     fin.close();
@@ -147,26 +157,26 @@ bool loadMap(const std::string &map_file_name, std::vector<perception_map::Occup
 
 /**
  * @brief 加载地图配置和地图数据
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_name 地图名
  * @param {GridMapInfo} &map_info 地图信息
  * @param {vector<perception_map::OccupancyGrid>} &map 地图数据
  * @return {bool} 是否成功
  */
-bool loadMapFromFile(const std::string &map_file_name, perception_map::GridMapInfo &map_info, std::vector<perception_map::OccupancyGrid> &map) {
-    if (map_file_name.empty()) {
+bool loadMapFromFile(const std::string &map_name, perception_map::GridMapInfo &map_info, std::vector<perception_map::OccupancyGrid> &map) {
+    if (map_name.empty()) {
         LOGE("Map file name is empty, can't load!");
         return false;
     }
 
-    std::string map_file_name_loc = map_file_name;
+    std::string map_name_loc = map_name;
 
     // 检查路径
-    if (map_file_name_loc[0] != '/') {
-        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
     }
 
     // 加载地图配置
-    std::string map_config_file = map_file_name_loc + ".json";
+    std::string map_config_file = map_name_loc + ".json";
     LOGD("Loading map config: %s", map_config_file.c_str());
 
     if (!loadMapConfig(map_config_file, map_info)) {
@@ -175,7 +185,7 @@ bool loadMapFromFile(const std::string &map_file_name, perception_map::GridMapIn
     }
 
     // 加载地图
-    std::string map_data_file = map_file_name_loc + ".map";
+    std::string map_data_file = map_name_loc + ".map";
     LOGD("Loading map: %s", map_data_file.c_str());
 
     if (!loadMap(map_data_file, map)) {
@@ -188,15 +198,14 @@ bool loadMapFromFile(const std::string &map_file_name, perception_map::GridMapIn
 
 /**
  * @brief 保存配置文件
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_config_file 配置文件名
  * @param {GridMapInfo} &map_info 地图信息
  * @return {bool} 是否成功
  */
-bool writeConfigToFile(const std::string &map_file_name, const perception_map::GridMapInfo &map_info) {
-    Json::Value config_json;
-    std::string map_config_file = map_file_name + ".json";
+bool writeConfigToFile(const std::string &map_config_file, const perception_map::GridMapInfo &map_info) {
     LOGD("Saving map config: %s", map_config_file.c_str());
 
+    Json::Value config_json;
     readFileToJson(map_config_file, config_json); // 先读取当前配置
 
     config_json["stepLength"] = map_info.stepLength_;
@@ -225,11 +234,13 @@ bool writeConfigToFile(const std::string &map_file_name, const perception_map::G
 
 /**
  * @brief 保存地图数据到地图文件
- * @param {string} &map_file_name 地图信息
+ * @param {string} &map_data_file 地图文件名
  * @param {vector<perception_map::OccupancyGrid>} map 地图数据
  * @return {bool} 是否成功
  */
-bool writeMapToFile(const std::string &map_file_name, const std::vector<perception_map::OccupancyGrid> &map) {
+bool writeMapToFile(const std::string &map_data_file, const std::vector<perception_map::OccupancyGrid> &map) {
+    LOGD("Saving map: %s", map_data_file.c_str());
+
     // 检测目录是否存在
     if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
         if (FileUtils::CreateDir(MAP_FILE_DIR) == false) {
@@ -237,16 +248,13 @@ bool writeMapToFile(const std::string &map_file_name, const std::vector<percepti
         }
     }
 
-    std::string map_data_file = map_file_name + ".map";
-    LOGD("Saving map: %s", map_data_file.c_str());
-
     std::ofstream fout(map_data_file, std::ios::binary);
     if (!fout.is_open()) {
         LOGE("Failed to open file: %s", map_data_file.c_str());
         return false;
     }
 
-    for (auto iter : map) {
+    for (const auto &iter : map) {
         fout.write((char *)&iter.obstacles_, sizeof(iter.obstacles_));
         fout.write((char *)&iter.slop_, sizeof(iter.obstacles_));
     }
@@ -262,35 +270,37 @@ bool writeMapToFile(const std::string &map_file_name, const std::vector<percepti
 
 /**
  * @brief 保存地图到地图文件和配置文件
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_name 地图名
  * @param {GridMapInfo} &map_info 地图信息
  * @param {vector<perception_map::OccupancyGrid>} &map 地图数据
  * @return {bool} 是否成功
  */
-bool saveMapToFile(const std::string &map_file_name, const perception_map::GridMapInfo &map_info, const std::vector<perception_map::OccupancyGrid> &map) {
-    std::string map_file_name_loc = map_file_name;
+bool saveMapToFile(const std::string &map_name, const perception_map::GridMapInfo &map_info, const std::vector<perception_map::OccupancyGrid> &map) {
+    std::string map_name_loc = map_name;
 
     // 检查地图名称
-    if (map_file_name_loc == "") {
+    if (map_name_loc == "") {
         struct tm *local_time = GetSystemLocalTime();
         std::stringstream ss;
         ss << std::put_time(local_time, "%Y-%m-%d_%H-%M-%S"); // 格式为 "年-月-日_时-分-秒"
-        map_file_name_loc = "map_" + ss.str();
+        map_name_loc = ss.str();
     }
 
     // 检查路径
-    if (map_file_name_loc[0] != '/') {
-        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
     }
 
     // 写地图文件
-    if (!writeMapToFile(map_file_name_loc, map)) {
+    std::string map_data_file = map_name_loc + ".map";
+    if (!writeMapToFile(map_data_file, map)) {
         LOGE("Failed to write map to file!");
         return false;
     }
 
     // 写地图配置文件
-    if (!writeConfigToFile(map_file_name_loc, map_info)) {
+    std::string map_config_file = map_name_loc + ".json";
+    if (!writeConfigToFile(map_config_file, map_info)) {
         LOGE("Failed to write config file!");
         return false;
     }
@@ -300,25 +310,52 @@ bool saveMapToFile(const std::string &map_file_name, const perception_map::GridM
 
 /**
  * @brief 删除地图文件和配置文件
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_name 地图名
  * @return {bool} 是否成功
  */
-bool deleteMapFromFile(const std::string &map_file_name) {
-    LOGD("Delete map: %s", map_file_name.c_str());
+bool deleteMapFromFile(const std::string &map_name) {
+    LOGD("Deleting map: %s", map_name.c_str());
 
-    if (map_file_name == "") {
+    if (map_name == "") {
         LOGE("File name is empty, can't delete!");
         return false;
     }
 
-    std::string map_file_name_loc = map_file_name;
+    std::string map_name_loc = map_name;
 
     // 检查路径
-    if (map_file_name_loc[0] != '/') {
-        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
     }
 
-    std::string map_config_file = map_file_name_loc + ".json";
+    // 删除导航地图
+    std::string map_config_file = map_name_loc + ".json";
+    Json::Value config_json;
+    readFileToJson(map_config_file, config_json);
+    std::string navi_map_data_file = config_json["navi_map"]["map"].asString();
+    LOGD("Deleting navi map: %s", navi_map_data_file.c_str());
+
+    if (std::filesystem::exists(navi_map_data_file)) {
+        if (!std::filesystem::remove_all(navi_map_data_file)) {
+            LOGE("Delete navi map failed!");
+            return false;
+        }
+    }
+
+    // 删除地图
+    std::string map_data_file = map_name_loc + ".map";
+    LOGD("Deleting map: %s", map_data_file.c_str());
+
+    if (std::filesystem::exists(map_data_file)) {
+        if (!std::filesystem::remove_all(map_data_file)) {
+            LOGE("Delete map failed!");
+            return false;
+        }
+    }
+
+    // 删除地图配置文件
+    LOGD("Deleting map config: %s", map_config_file.c_str());
+
     if (std::filesystem::exists(map_config_file)) {
         if (!std::filesystem::remove_all(map_config_file)) {
             LOGE("Delete map config failed!");
@@ -326,12 +363,290 @@ bool deleteMapFromFile(const std::string &map_file_name) {
         }
     }
 
-    std::string map_data_file = map_file_name_loc + ".map";
-    if (std::filesystem::exists(map_data_file)) {
-        if (!std::filesystem::remove_all(map_data_file)) {
-            LOGE("Delete map failed!");
+    return true;
+}
+
+/**
+ * @brief 从配置文件中删除配置
+ * @param {string} &map_config_file 配置
+ * @param {MapParam} &obj_name 对象名
+ * @return {bool} 是否成功
+ */
+bool deleteConfigFromFile(const std::string &map_config_file, const std::string &obj_name) {
+    LOGD("deleting config: %s", obj_name.c_str());
+
+    Json::Value config_json;
+    readFileToJson(map_config_file, config_json); // 先读取当前配置
+
+    Json::Value empty_obj;
+    config_json[obj_name] = empty_obj;
+
+    std::ofstream fout;
+    fout.open(map_config_file, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", map_config_file.c_str());
+        return false;
+    }
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("save size: %d", config_str.size());
+    LOGD("save config: %s", config_str.c_str());
+    fout.write(config_str.c_str(), config_str.size());
+
+    return true;
+}
+
+/**
+ * @brief 加载导航地图配置
+ * @param {string} &config_file_name 配置文件名
+ * @param {string} &navi_map_file 导航地图文件名
+ * @param {MapParam} &navi_map_info 导航地图信息
+ * @return {bool} 是否成功
+ */
+bool loadNaviMapConfig(const std::string &config_file_name, std::string &navi_map_file, MapParam &navi_map_info) {
+    Json::Value config_json;
+
+    if (!readFileToJson(config_file_name, config_json)) {
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("Map config: %s", config_str.c_str());
+
+    // 加载保存参数
+    Json::Value navi_map_obj = config_json["navi_map"];
+    navi_map_file = navi_map_obj["map"].asString();
+    navi_map_info.width_ = navi_map_obj["width"].asInt();
+    navi_map_info.height_ = navi_map_obj["height"].asInt();
+    navi_map_info.resolution_ = navi_map_obj["resolution"].asFloat();
+    navi_map_info.x_min_ = navi_map_obj["x_min"].asFloat();
+    navi_map_info.y_min_ = navi_map_obj["y_min"].asFloat();
+
+    return true;
+}
+
+/**
+ * @brief 加载导航地图数据
+ * @param {string} &navi_map_file 导航地图文件名
+ * @param {std::vector<uint8_t>} &navi map 导航地图数据
+ * @return {bool} 是否成功
+ */
+bool loadNaviMap(const std::string &navi_map_file, std::vector<uint8_t> &navi_map) {
+    std::ifstream fin(navi_map_file, std::ios::binary);
+
+    if (!fin.is_open()) {
+        LOGE("Failed to open file: %s", navi_map_file.c_str());
+        return false;
+    }
+
+    std::vector<uint8_t>().swap(navi_map);
+    uint8_t data;
+    while (fin.read((char *)&data, sizeof(data))) {
+        navi_map.push_back(data);
+    }
+
+    // 检查是否有读取错误
+    if (!fin.eof()) {
+        LOGI("Error reading file");
+        return false;
+    }
+
+    fin.close();
+
+    return true;
+}
+
+/**
+ * @brief 加载导航地图配置和导航地图数据
+ * @param {string} &map_name 地图名
+ * @param {MapParam} &navi_map_info 导航地图信息
+ * @param {std::vector<uint8_t>} &navi map 导航地图数据
+ * @return {bool} 是否成功
+ */
+bool loadNaviMapFromFile(const std::string &map_name, MapParam &navi_map_info, std::vector<uint8_t> &navi_map) {
+    if (map_name.empty()) {
+        LOGE("Map file name is empty, can't load!");
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 加载导航地图配置
+    std::string map_config_file = map_name_loc + ".json";
+    LOGD("Loading navi map config: %s", map_config_file.c_str());
+
+    std::string navi_map_file;
+    if (!loadNaviMapConfig(map_config_file, navi_map_file, navi_map_info)) {
+        LOGE("Failed to parse navi map config loaded from file: %s", map_config_file.c_str());
+        return false;
+    }
+
+    // 加载导航地图
+    LOGD("Loading navi map: %s", navi_map_file.c_str());
+
+    if (!loadNaviMap(navi_map_file, navi_map)) {
+        LOGE("Failed to load navi map file: %s", navi_map_file.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 保存配置文件
+ * @param {string} &map_config_file 配置文件名
+ * @param {string} &navi_map_file 导航地图文件名
+ * @param {MapParam} &navi_map_info 导航地图信息
+ * @return {bool} 是否成功
+ */
+bool writeNaviMapConfigToFile(const std::string &map_config_file, const std::string &navi_map_file, const MapParam &navi_map_info) {
+    LOGD("Saving navi map config: %s", map_config_file.c_str());
+
+    Json::Value config_json;
+    readFileToJson(map_config_file, config_json); // 先读取当前配置
+
+    config_json["navi_map"]["map"] = navi_map_file;
+    config_json["navi_map"]["width"] = navi_map_info.width_;
+    config_json["navi_map"]["height"] = navi_map_info.height_;
+    config_json["navi_map"]["resolution"] = navi_map_info.resolution_;
+    config_json["navi_map"]["x_min"] = navi_map_info.x_min_;
+    config_json["navi_map"]["y_min"] = navi_map_info.y_min_;
+
+    std::ofstream fout;
+    fout.open(map_config_file, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", map_config_file.c_str());
+        return false;
+    }
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("save size: %d", config_str.size());
+    LOGD("save config: %s", config_str.c_str());
+    fout.write(config_str.c_str(), config_str.size());
+
+    return true;
+}
+
+/**
+ * @brief 保存导航地图数据到导航地图文件
+ * @param {string} &navi_map_file 导航地图文件名
+ * @param {std::vector<uint8_t>} navi map 导航地图数据
+ * @return {bool} 是否成功
+ */
+bool writeNaviMapToFile(const std::string &navi_map_file, const std::vector<uint8_t> &navi_map) {
+    LOGD("Saving navi map: %s", navi_map_file.c_str());
+
+    // 检测目录是否存在
+    if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
+        if (FileUtils::CreateDir(MAP_FILE_DIR) == false) {
+            LOGE("%s mkdir fail!\n", MAP_FILE_DIR);
+        }
+    }
+
+    std::ofstream fout(navi_map_file, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", navi_map_file.c_str());
+        return false;
+    }
+
+    for (const auto &iter : navi_map) {
+        fout.write((char *)&iter, sizeof(iter));
+    }
+
+    if (!fout) {
+        LOGE("Failed to write navi map data to file!");
+        return false;
+    }
+
+    fout.close();
+    return true;
+}
+
+/**
+ * @brief 保存导航地图到导航地图文件和配置文件
+ * @param {string} &map_name 地图名
+ * @param {MapParam} &navi_map_info 导航地图信息
+ * @param {std::vector<uint8_t>} &navi_map 导航地图数据
+ * @return {bool} 是否成功
+ */
+bool SaveNaviMapToFile(const std::string &map_name, const MapParam &navi_map_info, const std::vector<uint8_t> &navi_map) {
+    std::string map_name_loc = map_name;
+
+    // 检查导航地图名称
+    if (map_name_loc == "") {
+        struct tm *local_time = GetSystemLocalTime();
+        std::stringstream ss;
+        ss << std::put_time(local_time, "%Y-%m-%d_%H-%M-%S"); // 格式为 "年-月-日_时-分-秒"
+        map_name_loc = ss.str();
+    }
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 写导航地图文件
+    std::string navi_map_data_file = map_name_loc + "_navi.map";
+    if (!writeNaviMapToFile(navi_map_data_file, navi_map)) {
+        LOGE("Failed to write navi map to file!");
+        return false;
+    }
+
+    // 写导航地图配置文件
+    Json::Value config_json;
+    std::string map_config_file = map_name_loc + ".json";
+    if (!writeNaviMapConfigToFile(map_config_file, navi_map_data_file, navi_map_info)) {
+        LOGE("Failed to write config file!");
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 删除导航地图文件和配置文件
+ * @param {string} &map_name 地图名
+ * @return {bool} 是否成功
+ */
+bool deleteNaviMapFromFile(const std::string &map_name) {
+    LOGD("Deleting navi map config: %s", map_name.c_str());
+
+    if (map_name == "") {
+        LOGE("File name is empty, can't delete!");
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 删除导航地图
+    std::string map_config_file = map_name_loc + ".json";
+    Json::Value config_json;
+    readFileToJson(map_config_file, config_json); // 先读取当前配置
+    std::string navi_map_data_file = config_json["navi_map"]["map"].asString();
+    LOGD("Deleting navi map: %s", navi_map_data_file.c_str());
+
+    if (std::filesystem::exists(navi_map_data_file)) {
+        if (!std::filesystem::remove_all(navi_map_data_file)) {
+            LOGE("Delete navi map failed!");
             return false;
         }
+    }
+
+    // 删除导航地图配置
+    if (!deleteConfigFromFile(map_config_file, "navi_map")) {
+        LOGE("Delete navi map config failed!");
     }
 
     return true;
@@ -379,25 +694,25 @@ bool loadAreaConfig(const std::string &config_file_name, std::vector<Area> &area
 
 /**
  * @brief 加载区域信息
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_name 地图名
  * @param {vector<Area>} &area_info 区域信息
  * @return {bool} 是否成功
  */
-bool loadAreaFromFile(const std::string &map_file_name, std::vector<Area> &area_info) {
-    if (map_file_name.empty()) {
+bool loadAreaFromFile(const std::string &map_name, std::vector<Area> &area_info) {
+    if (map_name.empty()) {
         LOGE("Map file name is empty, can't load!");
         return false;
     }
 
-    std::string map_file_name_loc = map_file_name;
+    std::string map_name_loc = map_name;
 
     // 检查路径
-    if (map_file_name_loc[0] != '/') {
-        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
     }
 
     // 加载区域信息
-    std::string map_config_file = map_file_name_loc + ".json";
+    std::string map_config_file = map_name_loc + ".json";
     LOGD("Loading area config: %s", map_config_file.c_str());
 
     if (!loadAreaConfig(map_config_file, area_info)) {
@@ -410,15 +725,14 @@ bool loadAreaFromFile(const std::string &map_file_name, std::vector<Area> &area_
 
 /**
  * @brief 保存区域配置到配置文件
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_config_file 配置文件名
  * @param {vector<Area>} &area_info 区域信息
  * @return {bool} 是否成功
  */
-bool writeAreaToFile(const std::string &map_file_name, const std::vector<Area> &area_info) {
-    Json::Value config_json;
-    std::string map_config_file = map_file_name + ".json";
+bool writeAreaToFile(const std::string &map_config_file, const std::vector<Area> &area_info) {
     LOGD("Saving area config: %s", map_config_file.c_str());
 
+    Json::Value config_json;
     if (!readFileToJson(map_config_file, config_json)) { // 先读取当前配置
         LOGE("Failed to read file to json!");
         return false;
@@ -460,25 +774,26 @@ bool writeAreaToFile(const std::string &map_file_name, const std::vector<Area> &
 
 /**
  * @brief 保存区域信息到配置文件
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_name 地图名
  * @param {vector<Area>} &area_info 区域信息
  * @return {bool} 是否成功
  */
-bool saveAreaToFile(const std::string &map_file_name, const std::vector<Area> &area_info) {
-    std::string map_file_name_loc = map_file_name;
+bool saveAreaToFile(const std::string &map_name, const std::vector<Area> &area_info) {
+    std::string map_name_loc = map_name;
 
     // 检查地图名称
-    if (map_file_name.empty()) {
+    if (map_name.empty()) {
         LOGE("Map file name is empty, can't save!");
         return false;
     }
 
     // 检查路径
-    if (map_file_name_loc[0] != '/') {
-        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
     }
 
-    if (!writeAreaToFile(map_file_name_loc, area_info)) {
+    std::string map_config_file = map_name_loc + ".json";
+    if (!writeAreaToFile(map_config_file, area_info)) {
         LOGE("Failed to Write area!");
         return false;
     }
@@ -488,31 +803,31 @@ bool saveAreaToFile(const std::string &map_file_name, const std::vector<Area> &a
 
 /**
  * @brief 删除区域信息
- * @param {string} &map_file_name 地图文件名
+ * @param {string} &map_name 地图名
  * @return {bool} 是否成功
  */
-bool deleteAreaFromFile(const std::string &map_file_name) {
-    LOGD("Delete area: %s", map_file_name.c_str());
+bool deleteAreaFromFile(const std::string &map_name) {
+    LOGD("Deleting area: %s", map_name.c_str());
 
-    if (map_file_name == "") {
+    if (map_name == "") {
         LOGE("File name is empty, can't delete!");
         return false;
     }
 
-    std::string map_file_name_loc = map_file_name;
+    std::string map_name_loc = map_name;
 
     // 检查路径
-    if (map_file_name_loc[0] != '/') {
-        map_file_name_loc = std::string(MAP_FILE_DIR) + '/' + map_file_name_loc;
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
     }
 
     // 删除区域信息
-    std::vector<Area> area_info;
-    if (!writeAreaToFile(map_file_name_loc, area_info)) {
+    std::string map_config_file = map_name_loc + ".json";
+    if (!deleteConfigFromFile(map_config_file, "areas")) {
         LOGE("Delete area failed!");
     }
 
     return true;
 }
 
-} // namespace map_manager
+} // namespace NaviNaviNaviNaviNavinavi_map_manager
