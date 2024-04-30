@@ -830,4 +830,181 @@ bool deleteAreaFromFile(const std::string &map_name) {
     return true;
 }
 
+/**
+ * @brief 加载电子桥配置
+ * @param {string} &config_file_name 配置文件名
+ * @param {vector<ElectronicBridge>} &elec_bridge_info 电子桥信息
+ * @return {bool} 是否成功
+ */
+bool loadElecBridgeConfig(const std::string &config_file_name, std::vector<ElectronicBridge> &elec_bridge_info) {
+    Json::Value config_json;
+    if (!readFileToJson(config_file_name, config_json)) {
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("Map config: %s", config_str.c_str());
+
+    // 加载保存参数
+    Json::Value ElecBridges_obj = config_json["elec_bridges"];
+    std::vector<ElectronicBridge>().swap(elec_bridge_info);
+    for (const auto &ElecBridge_obj : ElecBridges_obj) {
+        ElectronicBridge elec_bridge;
+        elec_bridge.is_closed = ElecBridge_obj["is_closed"].asBool();
+        elec_bridge.path_len = ElecBridge_obj["path_len"].asInt();
+        elec_bridge.length = ElecBridge_obj["length"].asFloat();
+
+        Json::Value paths_obj = ElecBridge_obj["path"];
+        Point2D point;
+        for (const auto &path_obj : paths_obj) {
+            point.x = path_obj["x"].asInt();
+            point.y = path_obj["y"].asInt();
+            point.phi = path_obj["phi"].asInt();
+            point.type = path_obj["type"].asInt();
+            elec_bridge.path.push_back(point);
+        }
+        elec_bridge_info.push_back(elec_bridge);
+    }
+
+    return true;
+}
+
+/**
+ * @brief 加载电子桥信息
+ * @param {string} &map_name 地图名
+ * @param {vector<ElectronicBridge>} &elec_bridge_info 电子桥信息
+ * @return {bool} 是否成功
+ */
+bool loadElecBridgeFromFile(const std::string &map_name, std::vector<ElectronicBridge> &elec_bridge_info) {
+    if (map_name.empty()) {
+        LOGE("Map file name is empty, can't load!");
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 加载电子桥信息
+    std::string map_config_file = map_name_loc + ".json";
+    LOGD("Loading ElectronicBridge config: %s", map_config_file.c_str());
+
+    if (!loadElecBridgeConfig(map_config_file, elec_bridge_info)) {
+        LOGE("Failed to parse ElectronicBridge config loaded from file: %s", map_config_file.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 保存电子桥配置到配置文件
+ * @param {string} &map_config_file 配置文件名
+ * @param {vector<ElectronicBridge>} &elec_bridge_info 电子桥信息
+ * @return {bool} 是否成功
+ */
+bool writeElecBridgeToFile(const std::string &map_config_file, const std::vector<ElectronicBridge> &elec_bridge_info) {
+    LOGD("Saving ElectronicBridge config: %s", map_config_file.c_str());
+
+    Json::Value config_json;
+    if (!readFileToJson(map_config_file, config_json)) { // 先读取当前配置
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    Json::Value ElecBridges_obj;
+    for (unsigned int i = 0; i < elec_bridge_info.size(); i++) {
+        ElecBridges_obj[i]["is_closed"] = elec_bridge_info[i].is_closed;
+        ElecBridges_obj[i]["path_len"] = elec_bridge_info[i].path_len;
+        ElecBridges_obj[i]["length"] = elec_bridge_info[i].length;
+
+        Json::Value paths_obj;
+        for (unsigned int j = 0; j < elec_bridge_info[i].path.size(); j++) {
+            paths_obj[j]["x"] = elec_bridge_info[i].path[j].x;
+            paths_obj[j]["y"] = elec_bridge_info[i].path[j].y;
+            paths_obj[j]["phi"] = elec_bridge_info[i].path[j].phi;
+            paths_obj[j]["type"] = elec_bridge_info[i].path[j].type;
+        }
+        ElecBridges_obj[i]["path"] = paths_obj;
+    }
+    config_json["elec_bridges"] = ElecBridges_obj;
+
+    std::ofstream fout;
+    fout.open(map_config_file, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", map_config_file.c_str());
+        return false;
+    }
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("save size: %d", config_str.size());
+    LOGD("save config: %s", config_str.c_str());
+    fout.write(config_str.c_str(), config_str.size());
+
+    return true;
+}
+
+/**
+ * @brief 保存电子桥信息到配置文件
+ * @param {string} &map_name 地图名
+ * @param {vector<ElectronicBridge>} &elec_bridge_info 电子桥信息
+ * @return {bool} 是否成功
+ */
+bool saveElecBridgeToFile(const std::string &map_name, const std::vector<ElectronicBridge> &elec_bridge_info) {
+    std::string map_name_loc = map_name;
+
+    // 检查地图名称
+    if (map_name.empty()) {
+        LOGE("Map file name is empty, can't save!");
+        return false;
+    }
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    std::string map_config_file = map_name_loc + ".json";
+    if (!writeElecBridgeToFile(map_config_file, elec_bridge_info)) {
+        LOGE("Failed to Write ElectronicBridge!");
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 删除电子桥信息
+ * @param {string} &map_name 地图名
+ * @return {bool} 是否成功
+ */
+bool deleteElecBridgeFromFile(const std::string &map_name) {
+    LOGD("Deleting ElectronicBridge: %s", map_name.c_str());
+
+    if (map_name == "") {
+        LOGE("File name is empty, can't delete!");
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 删除电子桥信息
+    std::string map_config_file = map_name_loc + ".json";
+    if (!deleteConfigFromFile(map_config_file, "elec_bridges")) {
+        LOGE("Delete ElectronicBridge failed!");
+    }
+
+    return true;
+}
+
 } // namespace NaviNaviNaviNaviNavinavi_map_manager

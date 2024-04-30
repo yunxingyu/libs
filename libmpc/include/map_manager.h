@@ -20,5 +20,8 @@ bool deleteNaviMapFromFile(const std::string &map_file_name);
 bool loadAreaFromFile(const std::string &map_file_name, std::vector<Area> &area_info);
 bool saveAreaToFile(const std::string &map_file_name, const std::vector<Area> &area_info);
 bool deleteAreaFromFile(const std::string &map_file_name);
+bool loadElecBridgeFromFile(const std::string &map_file_name, std::vector<ElectronicBridge> &elec_bridge_info);
+bool saveElecBridgeToFile(const std::string &map_file_name, const std::vector<ElectronicBridge> &elec_bridge_info);
+bool deleteElecBridgeFromFile(const std::string &map_file_name);
 
 } // namespace map_manager
