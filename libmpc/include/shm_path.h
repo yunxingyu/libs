@@ -53,6 +53,20 @@ public:
     bool GetMowTime(uint32_t &mow_time);
 
     /**
+     * @brief 更新单次定点割草累计时间
+     * @param mow_time 输入割草时间
+     * @return true:操作成功；false:操作失败
+     */
+    bool UpdatePointMowTime(uint32_t mow_time);
+
+    /**
+     * @brief 获取单次定点割草累计时间
+     * @param mow_time 输出割草时间
+     * @return true:操作成功；false:操作失败
+     */
+    bool GetPointMowTime(uint32_t &mow_time);
+
+    /**
      * @brief 更新单次割草累计回充次数
      * @param recharge_times 输入割草回充次数
      * @return true:操作成功；false:操作失败

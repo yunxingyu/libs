@@ -1169,11 +1169,11 @@ enum MowType {
     MOW_TOTAL,         ///< 全局割草
     MOW_AREA,          ///< 区域割草
     MOW_POINT,         ///< 定点割草
-    MOW_CUR_POINT,     ///< 当前定点割草
 };
 
 typedef struct {
     uint16_t mow_time;          ///< 割草时长 [秒]
+    uint16_t point_mow_time;    ///< 定点割草时长 [秒]
     uint16_t mow_area;          ///< 已割草总面积[平方米]
     uint16_t recharge_times;    ///< 低电回充次数
     uint16_t end_reason;        ///< 割草结束原因

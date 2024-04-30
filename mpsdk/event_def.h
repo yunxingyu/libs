@@ -194,6 +194,7 @@ typedef enum {
     EV_APP_START_ACC_MAP,                      // 开始自动建图
     EV_BUILD_MAP_DONE,                         // 建图完成
     EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
+    EV_MOW_FINISH_NO_NEED_GO_CHARGER,          // 割草完成不回充
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -349,6 +350,9 @@ typedef enum {
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
     EV_ERROR_LOW_BATTERY_TO_DO_TASK,           // 低电不能启动
     EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
+    EV_ERROR_START_POINT_ON_CHARGER,           // 桩上不能启动定点割草
+    EV_ERROR_NO_MAP_START_GLOBAL_MOW,          // 无地图不能启动全局割草
+    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草           
     // error event end
     EV_ERROR_EVENT_END,
 
