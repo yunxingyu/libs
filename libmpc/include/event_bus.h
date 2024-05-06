@@ -80,7 +80,7 @@ public:
     #pragma pack(pop) 
 
 private:
-    // std::mutex mtx_; // 创建一个互斥锁
+    std::mutex mtx_; // 创建一个互斥锁
     
     int32_t lost_tx_data_;
 
