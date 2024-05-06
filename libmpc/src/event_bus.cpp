@@ -140,7 +140,7 @@ EventBus::~EventBus() {
 }
 
 int32_t EventBus::SendEvent(EV_ID event_id, const void *data, int32_t data_len) {
-    // std::lock_guard<std::mutex> lock(mtx_);
+    std::lock_guard<std::mutex> lock(mtx_);
     event_head_.id = event_id;
     event_head_.data_len = data_len;
     int ret = zmq_send(zmq_push_socket_, &event_head_, event_head_len_, ZMQ_SNDMORE | ZMQ_DONTWAIT);
@@ -155,7 +155,7 @@ int32_t EventBus::SendEvent(EV_ID event_id, const void *data, int32_t data_len) 
 }
 
 int32_t EventBus::SendEvent(EV_ID event_id) {
-    // std::lock_guard<std::mutex> lock(mtx_);
+    std::lock_guard<std::mutex> lock(mtx_);
     event_head_.id = event_id;
     event_head_.data_len = 0;
     int ret = zmq_send(zmq_push_socket_, &event_head_, event_head_len_, ZMQ_DONTWAIT);
