@@ -67,7 +67,7 @@ typedef struct {
     #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
     #define ADDR_ID_WIRE_POSBACK       0x08   ///< 后定位板ID
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
-    #define ADDR_ID_LORA_BOARD         0x0A   ///< RTK基站板ID
+    #define ADDR_ID_RTK_BOARD          0x0A   ///< RTK基站板ID
 
 /*通讯协议中的mod id*/
 typedef struct {

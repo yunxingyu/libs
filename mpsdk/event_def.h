@@ -160,6 +160,7 @@ typedef enum {
     EV_FIRMWARE_UPGRADE_OPT,                   // 升级中进行其他操作
     EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘MCU固件
     EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级传感器板MCU固件
+    EV_UPDATE_RTK_BOARD_FIRMWARE,              // 升级基站板MCU固件
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
 
     // remote_task
