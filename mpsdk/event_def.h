@@ -196,6 +196,7 @@ typedef enum {
     EV_BUILD_MAP_DONE,                         // 建图完成
     EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
     EV_MOW_FINISH_NO_NEED_GO_CHARGER,          // 割草完成不回充
+    EV_NO_BOUNDARY_MAP_DO_TOTAL_MOW,           // 无边界启动全局割草提示
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
