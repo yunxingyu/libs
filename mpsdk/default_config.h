@@ -341,6 +341,10 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef MUSIC_FILE_DIR
+#define MUSIC_FILE_DIR "/userdata/music"
+#endif
+
 #ifndef MAX_LOG_DIR_SIZE
     #define MAX_LOG_DIR_SIZE (5 * 1024 * 1024) 
 #endif

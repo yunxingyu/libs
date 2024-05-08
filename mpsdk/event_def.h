@@ -89,6 +89,9 @@ typedef enum {
     EV_RAIN_END,                               // 感应到雨停了
     EV_FILL_LIGHT_CTRL,                        // 补光灯控制
     EV_WIPERS_CTRL,                            // 雨刮控制
+    EV_MUSIC_ON,                               // 打开语音
+    EV_MUSIC_OFF,                              // 关闭语音
+    EV_VOLUME_CTRL,                            // 音量控制
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
