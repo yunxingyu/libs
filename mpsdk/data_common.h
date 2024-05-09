@@ -15,3 +15,10 @@ typedef enum {
 typedef struct {
     bool occlusion_camera[4];   ///< 相机是否遮挡，0[双目左];1[侧面左];2[侧面右];3[双目右]
 } CameraOcclusion;
+
+// 图像闭环
+typedef struct {
+    uint8_t type;           // 图像类型
+    uint32_t len;           // 图像长度
+    uint64_t time_stamp;    // 时间戳
+} DataCloseLoopObject;
