@@ -21,4 +21,5 @@ typedef struct {
     uint8_t type;           // 图像类型
     uint32_t len;           // 图像长度
     uint64_t time_stamp;    // 时间戳
+    bool isSide;            // 是否为沿边相机
 } DataCloseLoopObject;
