@@ -25,7 +25,7 @@ bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAc
     speed_ctrl->angular_velocity    = angularSpeed;
     speed_ctrl->Vacc                = lineAcc;
     speed_ctrl->Wacc                = angularAcc;
-    mods.SetModByID(MOD_ID_CHASSIS_CTL, &speed_ctrl);
+    mods.SetModByID(MOD_ID_CHASSIS_CTL, speed_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModChassisCtl));
     return 0;
 }
@@ -39,7 +39,7 @@ bool CarrierIo::SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed
     speed_ctrl->angular_velocity    = angularSpeed;
     speed_ctrl->Vacc                = lineAcc;
     speed_ctrl->Wacc                = angularAcc;
-    mods.SetModByID(MOD_ID_CHASSIS_CTL, &speed_ctrl);
+    mods.SetModByID(MOD_ID_CHASSIS_CTL, speed_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModChassisCtl));
     return 0;
 }
@@ -50,7 +50,7 @@ bool CarrierIo::SetCutter(int16_t speed) {
     ModMotorCutterCtl *cutter_ctrl = (ModMotorCutterCtl *)(event_buf + sizeof(uint8_t));
     cutter_ctrl->work_mode = 2;
     cutter_ctrl->speed     = speed;
-    mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, &cutter_ctrl);
+    mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
     return 0;
 }
@@ -61,7 +61,7 @@ bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
     ModMotorCutterCtl *cutter_ctrl = (ModMotorCutterCtl *)(event_buf + sizeof(uint8_t));
     cutter_ctrl->work_mode = work_mode;
     cutter_ctrl->speed     = speed;
-    mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, &cutter_ctrl);
+    mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
     return 0;
 }
@@ -72,7 +72,7 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     ModCutterLiftCtl *cutter_lift_ctrl = (ModCutterLiftCtl *)(event_buf + sizeof(uint8_t));
     cutter_lift_ctrl->pwm    = pwm;
     cutter_lift_ctrl->height = height;
-    mods.SetModByID(MOD_ID_CUTTER_LIFT_CTL, &cutter_lift_ctrl);
+    mods.SetModByID(MOD_ID_CUTTER_LIFT_CTL, cutter_lift_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModCutterLiftCtl));
     return 0;
 }
