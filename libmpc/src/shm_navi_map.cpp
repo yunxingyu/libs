@@ -6,9 +6,15 @@
 #include <fstream>
 
 #define MAP_MAX_SIZE 5000 * 100 // 5000平，一个栅格10cm
+#define ELEC_BRIDGE_PATH_MAX_SIZE 20 * 200 // 5cm一个点，一米20个点，总电子桥长暂定200m
 
-static const uint32_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(MapParam) + sizeof(uint32_t) +
-                                        MAP_MAX_SIZE * sizeof(uint8_t);
+static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
+                                      + sizeof(MapParam)                // remote_map_param_ptr_
+                                      + sizeof(uint32_t)                // size_
+                                      + sizeof(bool)                 // has_remote_map_
+                                      + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_param_ptr_
+                                      + sizeof(uint32_t)                // elec_bridge_path_len_
+                                      + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D);  //elec_bridge_path_point_ptr_
 
 NaviMap::NaviMap() {
     shm_ = new SharedMemory(SHM_NAVIMAP_FILE, share_mem_size_);
@@ -34,11 +40,22 @@ NaviMap::NaviMap() {
     size_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
+    has_remote_map_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
     remote_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
     offset += sizeof(MapParam);
 
     remote_map_data_ptr_ = shm_->Ptr<uint8_t>(offset);
+    offset += MAP_MAX_SIZE * sizeof(uint8_t);
 
+    elec_bridge_path_len_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
+    offset += sizeof(Point2D);
+
+    *has_remote_map_ = false;
 }
 
 NaviMap::~NaviMap() {
@@ -53,24 +70,24 @@ NaviMap *NaviMap::GetInstance() {
     return &navi_map;
 }
 
-bool NaviMap::updateRemoteMapToShm(const MapData &remote_map) {
+bool NaviMap::updateRemoteMapToShm(const MapData &remote_map, bool is_remote) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
     }
-
     spin_lock_->lock();
 
+    if (is_remote) {
+        *has_remote_map_ = true;
+    }
     *remote_map_param_ptr_ = remote_map.GetMapParam();
-
     *size_ = remote_map.MapSize();
-
     LOGD("remote map size = %d", *size_);
 
     std::copy(remote_map.GetMapDataPtr(), remote_map.GetMapDataPtr() + *size_, remote_map_data_ptr_);
 
     spin_lock_->unlock();
-    return true;
+    return *has_remote_map_;
 }
 
 bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
@@ -78,23 +95,66 @@ bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
         LOGE("NaviMap memory does not exist \n");
         return false;
     }
-
     spin_lock_->lock();
 
-    // LOGD("remote map size = %d", *size_);
-
     if (*size_ == 0) {
-        // LOGE("ERROR, no data");
+        spin_lock_->unlock();
         return false;
     } else {
-
         remote_map = MapData(*remote_map_param_ptr_, remote_map_data_ptr_);
-
     }
+    spin_lock_->unlock();
 
+    // return *has_remote_map_;
+    return true;
+}
 
-
+bool NaviMap::UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    uint32_t input_path_len = path_points.size();
+    if (all_reset) {
+        if (input_path_len > ELEC_BRIDGE_PATH_MAX_SIZE) {
+            LOGE("Input electronic bridge path exceeds the limit!");
+            spin_lock_->unlock();
+            return false;
+        } else {
+            memcpy((elec_bridge_path_point_ptr_), path_points.data(), input_path_len * sizeof(Point2D));
+            *elec_bridge_path_len_ = input_path_len;
+        }
+    } else {
+        if (*elec_bridge_path_len_ + input_path_len > ELEC_BRIDGE_PATH_MAX_SIZE) {
+            LOGE("Input electronic bridge path exceeds the limit!");
+            spin_lock_->unlock();
+            return false;
+        } else {
+            memcpy((elec_bridge_path_point_ptr_ + *elec_bridge_path_len_), path_points.data(), input_path_len * sizeof(Point2D));
+            *elec_bridge_path_len_ += input_path_len;
+        }
+    }
     spin_lock_->unlock();
     return true;
 }
 
+bool NaviMap::GetElecBridgePathFromShm(std::vector<Point2D> &path_points) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (*elec_bridge_path_len_ == 0) {
+        LOGD("No electronic bridge stored in Shm!");
+        spin_lock_->unlock();
+        return false;
+    }
+
+    path_points.resize(*elec_bridge_path_len_);
+    memcpy(path_points.data(), elec_bridge_path_point_ptr_, *elec_bridge_path_len_ * sizeof(Point2D));
+
+    spin_lock_->unlock();
+    return true;
+}
