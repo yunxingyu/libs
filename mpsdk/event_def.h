@@ -85,6 +85,8 @@ typedef enum {
     EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
     EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
     EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
+    EV_LORA_PAIR_SUCCESS,                      // lora 配对成功
+    EV_LORA_PAIR_FAIL,                         // lora 配对失败
     EV_RAIN,                                   // 感应到开始下雨
     EV_RAIN_END,                               // 感应到雨停了
     EV_FILL_LIGHT_CTRL,                        // 补光灯控制
