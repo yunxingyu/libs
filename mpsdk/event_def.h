@@ -90,6 +90,7 @@ typedef enum {
     EV_FILL_LIGHT_CTRL,                        // 补光灯控制
     EV_WIPERS_CTRL,                            // 雨刮控制
 
+
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
     EV_MAP_DATA_UPLOAD,                        // 上传地图数据
@@ -369,6 +370,13 @@ typedef enum {
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
     EV_FUSION_EVENT_END,                              //融合事件结束
+    // ================================ FACTORY EVENTS ===========================================
+    EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
+    EV_IR_CONTROL,                             // 红外遥控数据
+    EV_MAIN_BOARD_SN,                          // 主板SN
+    EV_BOARD_VERSION,                          // 版本号
+    EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
+    EV_FACTORY_EVENT_END,                      //工厂事件结束
     // max event id
     EV_MAX
 } EventEnum;
@@ -379,5 +387,6 @@ typedef enum {
 #define EV_CNT_VSLAM (EV_VSLAM_EVENT_END - EV_VSLAM_EVENT_START)
 #define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
 #define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
+#define EV_CNT_FACTORY (EV_FACTORY_EVENT_END - EV_FACTORY_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY)
