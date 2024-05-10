@@ -920,6 +920,19 @@ typedef enum {
     FCT_BLE_DATA,
     FCT_WIFI_CONNECT,
     FCT_GET_BLE_ADDR,
+    FCT_LORA_TEST,
+    FCT_LORA_TEST_STOP,
+    FCT_TEST_SPEAKER,
+    FCT_TEST_SCREEN,
+    FCT_TEST_IR,
+    FCT_TEST_CAMERA,
+    FCT_IMU_CEMARA_CALIBRATION,
+    FCT_GET_VERSION,
+    FCT_CHECK_CAMERA,
+    FCT_CHECK_WIFI,
+    FCT_CHECK_BLE,
+    FCT_CHECK_MAINBOARD_UART,
+    FCT_CHECK_LORA,
 } FctInfoCmdType;
 
 typedef struct {
@@ -931,10 +944,16 @@ typedef struct {
   int32_t rssi;
 } FctPingResultType;
 typedef struct {
+    uint8_t is_success;
+    int16_t rssi;
+    int16_t snr;
+    int16_t avg_rssi;
+} FctLoraTestResult;
+typedef struct {
     uint8_t cmd;
     uint16_t offset;
     uint16_t len;
-    uint8_t data[32];
+    uint8_t data[128];
 } ModFactoryInfoCtl;
  
 typedef struct {
@@ -960,6 +979,7 @@ typedef struct
     uint8_t lcd_pw_en;
     uint8_t ir_tx_en;
     uint8_t rgb_en;
+    uint8_t sensor_sync_en;
 } ModFactoryTestCtl;
 
 typedef union {
