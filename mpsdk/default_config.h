@@ -247,6 +247,10 @@
     #define SHM_PERCEPTION_LOG_FILE "/tmp/shm/perception_log"
 #endif
 
+#ifndef SHM_PERCEPTION_CLOSE_LOOP_FILE
+    #define SHM_PERCEPTION_CLOSE_LOOP_FILE "/tmp/shm/perception_close_loop"
+#endif
+
 #ifndef SHM_NAVIMAP_FILE
     #define SHM_NAVIMAP_FILE "/tmp/shm/navi_mp"
 #endif
@@ -315,11 +319,6 @@
     #define MCU_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/mcu_bins"
 #endif
 
-#ifndef SHM_PERCEIVE_DATA
-    #define SHM_PERCEIVE_DATA "/tmp/shm/mp_perceive_data"
-    #define SHM_PERCEIVE_DATA_SIZE (640 * 544 * 3 * 4 + 128)
-#endif
-
 //配置文件
 #ifndef JSON_CONFIG_NVS_FILE
     #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
@@ -355,6 +354,10 @@
 
 #ifndef MAX_PERCEPTION_LOG_SIZE
     #define MAX_PERCEPTION_LOG_SIZE (640 * 544 * 3 * 4)
+#endif
+
+#ifndef MAX_PERCEPTION_CLOSE_LOOP_SIZE
+    #define MAX_PERCEPTION_CLOSE_LOOP_SIZE (640 * 544 * 3 * 2)
 #endif
 
 //markdata校验文件
