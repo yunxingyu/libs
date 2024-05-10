@@ -2,7 +2,6 @@
 #include "default_config.h"
 #include <cstring>
 #include <iostream>
-// #include <zlib.h>
 #include <fstream>
 
 #define MAP_MAX_SIZE 5000 * 100 // 5000平，一个栅格10cm
@@ -12,7 +11,7 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
                                       + sizeof(uint32_t)                // size_
                                       + sizeof(bool)                 // has_remote_map_
-                                      + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_param_ptr_
+                                      + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D);  //elec_bridge_path_point_ptr_
 
@@ -87,7 +86,7 @@ bool NaviMap::updateRemoteMapToShm(const MapData &remote_map, bool is_remote) {
     std::copy(remote_map.GetMapDataPtr(), remote_map.GetMapDataPtr() + *size_, remote_map_data_ptr_);
 
     spin_lock_->unlock();
-    return *has_remote_map_;
+    return true;
 }
 
 bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
@@ -104,8 +103,6 @@ bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
         remote_map = MapData(*remote_map_param_ptr_, remote_map_data_ptr_);
     }
     spin_lock_->unlock();
-
-    // return *has_remote_map_;
     return true;
 }
 

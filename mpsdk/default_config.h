@@ -251,6 +251,10 @@
     #define SHM_NAVIMAP_FILE "/tmp/shm/navi_mp"
 #endif
 
+#ifndef SHM_NAVIMAP_SHOW_FILE
+    #define SHM_NAVIMAP_SHOW_FILE "/tmp/shm/navi_mp_show"
+#endif
+
 #ifndef SHM_CFG_FILE
     #define SHM_CFG_FILE "/tmp/shm/mp_cfg"
 #endif
@@ -261,10 +265,6 @@
 
 #ifndef SHM_PATH_FILE
     #define SHM_PATH_FILE "/tmp/shm/mp_path"
-#endif
-
-#ifndef SHM_PATH_STATIC_FILE
-    #define SHM_PATH_STATIC_FILE "/tmp/shm/mp_path_static"
 #endif
 
 #ifndef SHM_AREA_FILE
