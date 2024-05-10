@@ -311,8 +311,16 @@
     #define UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/"
 #endif
 
-#ifndef MCU_UPDATE_FIRMWARE_PATH
-    #define MCU_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/mcu_bins"
+#ifndef MAIN_BOARD_UPDATE_FIRMWARE_PATH
+    #define MAIN_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/main_board_bins/"
+#endif
+
+#ifndef EXTENSION_BOARD_UPDATE_FIRMWARE_PATH
+    #define EXTENSION_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/exten_board_bins/"
+#endif
+
+#ifndef RTK_BOARD_UPDATE_FIRMWARE_PATH
+    #define RTK_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_board_bins/"
 #endif
 
 #ifndef SHM_PERCEIVE_DATA
