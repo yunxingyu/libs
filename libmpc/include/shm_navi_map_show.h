@@ -1,0 +1,101 @@
+#pragma once
+#include "shared_memory.h"
+#include "occupancy_msg.h"
+#include "map_data.h"
+#include <vector>
+#include "navi_stat.h"
+
+// navi_map各个图层表示：
+#define NAVIMAP_FORBID 0                 // 禁区
+#define NAVIMAP_NEED_MOW 1               // 需要清扫
+#define NAVIMAP_MAPZ_OBSTACLE 2          // MAP_Z上各类障碍物
+#define NAVIMAP_CHARGER 4                // 充电桩
+#define NAVIMAP_ELEC_BRIDGE 8            // 电子桥
+
+// local_map 在 【robot_perception.h】 中定义了:
+// #define OBSTACLE   0b01111111
+// #define CLIFF      0b10111111
+// #define BACKGROUND 0b11011111
+// #define ROAD       0b11101111
+// #define WATER      0b11110111
+// #define SOIL       0b11111011
+// #define ANIMAL     0b11111101
+
+
+
+class NaviMapShow
+{
+private:
+    SharedMemory *shm_;                     ///< 共享内存
+    SpinLock *spin_lock_;                   ///< 共享锁
+    
+    uint32_t* navi_map_all_size_ = 0;
+    MapParam* navi_map_all_param_ptr_;
+    uint8_t* navi_map_all_data_ptr_;
+
+    MapParam* navi_map_part_param_ptr_;
+    uint8_t* navi_map_part_data_ptr_;
+
+    MapParam* localmap_param_ptr_;
+    uint8_t* localmap_data_ptr_;
+
+    uint64_t* last_update_navimap_all_time_;
+    uint64_t* last_update_navimap_part_time_;
+    uint64_t* last_update_localmap_time_;
+
+public:
+    NaviMapShow();
+    ~NaviMapShow();
+    static NaviMapShow *GetInstance();
+    NaviMapShow(const NaviMapShow &in) = delete;
+    NaviMapShow &operator=(const NaviMapShow &in) = delete;
+    
+    /**
+     * @brief 更新整个导航地图； when: 开机初始化NAVIMAP_MANAGER时、遥控地图和电子桥更新时、导航地图扩展时、
+     */
+    bool UpdateNaviMapAllToShm(const MapData &navi_map); // 更新整个导航地图
+
+    /**
+     * @brief 更新整个导航地图中改变的部分：以机器人为中心2m*2m的方块； when: 障碍物地图MapZ改动时
+     */
+    bool UpdateNaviMapPartToShm(const MapData &navi_map_part);
+
+    /**
+     * @brief 更新局部地图；when: 导航启动时，1s一次
+     */
+    bool UpdateLocalMapToShm(const MapData &local_map); // 更新局部障碍物地图
+
+
+    /**
+     * @brief 获取整个导航地图
+     */
+    bool GetNaviMapAllFromShm(MapData &navi_map);
+
+    /**
+     * @brief 获取整个导航地图中改变的部分的地图
+     */
+    bool GetNaviMapPartFromShm(MapData &navi_map_part);
+
+    /**
+     * @brief 获取局部地图
+     */
+    bool GetLocalMapFromShm(MapData &local_map);
+
+    /**
+     * @brief 获取上次更新整张导航地图的时间戳
+     */
+    bool GetLastUpdateNavimapAllTime(uint64_t &time);
+
+    /**
+     * @brief 获取上次更新导航地图中改变的部分的时间戳
+     */
+    bool GetLastUpdateNavimapPartTime(uint64_t &time);
+
+    /**
+     * @brief 获取上次更新局部地图的时间戳
+     */
+    bool GetLastUpdateLocalmapTime(uint64_t &time);
+    
+};
+
+#define SHM_NAVIMAP_SHOW NaviMapShow::GetInstance()
