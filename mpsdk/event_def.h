@@ -158,10 +158,12 @@ typedef enum {
     EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,         // 固件下载失败
     EV_FIRMWARE_UPGRADE_NO_CONDITION,          // 不满足升级条件
     EV_FIRMWARE_UPGRADE_OPT,                   // 升级中进行其他操作
-    EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘MCU固件
-    EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级传感器板MCU固件
+    EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘板MCU固件
+    EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级扩展板MCU固件
     EV_UPDATE_RTK_BOARD_FIRMWARE,              // 升级基站板MCU固件
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
+    EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
+    EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
