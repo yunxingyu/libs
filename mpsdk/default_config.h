@@ -115,7 +115,18 @@
     #ifndef PWM_MOTOR4_CHANNEL
         #define PWM_MOTOR4_CHANNEL 13
     #endif
-
+    #ifndef WIPER1_GPIO_NAME
+        #define WIPER1_GPIO_NAME 32
+    #endif
+    #ifndef WIPER2_GPIO_NAME
+        #define WIPER2_GPIO_NAME 33
+    #endif
+    #ifndef WIPER3_GPIO_NAME
+        #define WIPER3_GPIO_NAME 357
+    #endif
+    #ifndef WIPER4_GPIO_NAME
+        #define WIPER4_GPIO_NAME 358
+    #endif
 // 老板子串口
 // #elif defined(PLATFORM_mr527)
 //     #ifndef ADC_RAIN_SENSOR_PATH
