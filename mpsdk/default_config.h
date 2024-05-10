@@ -342,7 +342,7 @@
 #endif
 
 #ifndef MUSIC_FILE_DIR
-#define MUSIC_FILE_DIR "/userdata/music"
+#define MUSIC_FILE_DIR "/tmp/music"
 #endif
 
 #ifndef MAX_LOG_DIR_SIZE
