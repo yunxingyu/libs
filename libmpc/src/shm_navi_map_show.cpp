@@ -82,6 +82,8 @@ NaviMapShow::NaviMapShow() {
 
     plan_path_data_ptr_ = shm_->Ptr<Point2D>(offset);
     offset += PLAN_PATH_SIZE * sizeof(Point2D);
+    plan_path_data_len_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
     
     last_update_navimap_all_time_ = shm_->Ptr<uint64_t>(offset);
     offset += sizeof(uint64_t);
@@ -201,7 +203,7 @@ bool NaviMapShow::UpdatePlanPathToShm(const std::vector<Point2D> &plan_path) {
         spin_lock_->unlock();
         return false;
     } else {
-        memcpy((plan_path_data_ptr_), plan_path.data(), input_path_len * sizeof(Point2D));
+        memcpy(plan_path_data_ptr_, plan_path.data(), input_path_len * sizeof(Point2D));
         *plan_path_data_len_ = input_path_len;
         *last_update_plan_path_time_ = Now();
     }
