@@ -10,6 +10,8 @@ typedef enum {
     DEBUGERCMD_HOME_ONOFF,                  // 回充启停
     DEBUGERCMD_VERSION_REQUEST,             // 版本信息请求
     DEBUGERCMD_LORA_CONFIGURE_REQUEST,      // LORA配对请求
+    DEBUGERCMD_REMOTE_MAP,                  // 遥控建图
+    DEBUGERCMD_GET_GLOBAL_MAP_REQUEST,      // 获取全局地图请求
 } MowerDebugerCmd;
 
 typedef struct {
