@@ -3,6 +3,7 @@
 #include "occupancy_msg.h"
 #include "map_data.h"
 #include <vector>
+#include "navi_stat.h"
 
 class NaviMap
 {
@@ -10,29 +11,37 @@ private:
     SharedMemory *shm_;                     ///< 共享内存
     SpinLock *spin_lock_;                   ///< 共享锁
 
-    // MapData* remote_map_ptr_;
-
+    // 遥控地图
+    uint32_t* size_ = 0;
+    bool* has_remote_map_;
     MapParam* remote_map_param_ptr_;
-
     uint8_t* remote_map_data_ptr_;
 
-    uint32_t* size_ = 0;
+    // 电子桥
+    uint32_t* elec_bridge_path_len_ = 0;
+    Point2D *elec_bridge_path_point_ptr_;
 
 
 public:
-    bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
-    bool loadMap(std::string ymlfilename);//读取yml文件
+    // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
+    // bool loadMap(std::string ymlfilename); //读取yml文件
     NaviMap();
     ~NaviMap();
     static NaviMap *GetInstance();
     NaviMap(const NaviMap &in) = delete;
     NaviMap &operator=(const NaviMap &in) = delete;
 
-    // update whole
-    bool updateRemoteMapToShm(const MapData &remote_map);
+    // update whole;  is_remote: Y-通过遥控和acc建的图。N-融合Z图
+    bool updateRemoteMapToShm(const MapData &remote_map, bool is_remote = true);
 
     // get 0为非清扫区域，255为清扫区域
     bool getRemoteMapFromShm(MapData &remote_map);
+
+    bool ExistRemoteMap() {return *has_remote_map_;}
+
+    bool UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset = false);
+
+    bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
 
 };
 

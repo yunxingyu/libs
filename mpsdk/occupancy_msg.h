@@ -372,6 +372,8 @@ namespace perception_map {
         int chargeheadPixelOffsetX_ = -1000;
         int chargeheadPixelOffsetY_ = -1000;
         float chargeAngle_ = -1000;
+        float chargeXByHead_ = -1000;
+        float chargeYByHead_ = -1000;
         float chargeX_ = -1000;
         float chargeY_ = -1000;
     };

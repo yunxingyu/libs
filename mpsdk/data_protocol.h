@@ -67,7 +67,7 @@ typedef struct {
     #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
     #define ADDR_ID_WIRE_POSBACK       0x08   ///< 后定位板ID
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
-    #define ADDR_ID_LORA_BOARD         0x0A   ///< RTK基站板ID
+    #define ADDR_ID_RTK_BOARD          0x0A   ///< RTK基站板ID
 
 /*通讯协议中的mod id*/
 typedef struct {
@@ -275,26 +275,24 @@ typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化�
 typedef uint8_t RTKRelocState;      //==1 RTK重定位成功  ==0  RTK初始化失败
 
 typedef enum {
-    LOC_STATE_INIT = 0,        // 初始化状态
-    LOC_STATE_TRACKING = 1,    // 跟踪状态
-    LOC_STATE_LOST = 2,        // 丢失状态
+    LOC_STATE_LOST = 0,        // 丢失状态
+    LOC_STATE_INIT = 1,        // 初始化状态
+    LOC_STATE_TRACKING = 2,    // 跟踪状态
 } LocPoseState;
+//
 typedef struct {
-    uint64_t base_timestamp;                 // 相对于这个时间戳
     uint64_t timestamp;                      // 时间戳
-    double delta_x;                          // 位置(imu坐标)
-    double delta_y;
-    double delta_z;
-    double delta_qx;                         // 姿态四元数
-    double delta_qy;
-    double delta_qz;
-    double delta_qw;
-    double cov_pos[6];                       // 位置协方差矩阵,p11,p12,p13,p22,p23,p33
-    double cov_rot[6];                       // 姿态协方差矩阵，对称矩阵，只要6个元素，r11,r12,r13,r22,r23,r33
+    double x;                             // 位置(imu坐标)
+    double y;
+    double z;
+    double qx;                         // 姿态四元数
+    double qy;
+    double qz;
+    double qw;
     uint8_t confidence;                      // 置信度
     uint8_t state;                           // 定位状态,LocPoseState
 }ModLocPoseFb;
-
+//
 typedef struct {
     uint8_t data_type;  ///< 数据类型: 0 - log, 1 - mods, 2 - path, 3 - map
     int32_t real_len;   ///< 实际数据长度
@@ -922,6 +920,19 @@ typedef enum {
     FCT_BLE_DATA,
     FCT_WIFI_CONNECT,
     FCT_GET_BLE_ADDR,
+    FCT_LORA_TEST,
+    FCT_LORA_TEST_STOP,
+    FCT_TEST_SPEAKER,
+    FCT_TEST_SCREEN,
+    FCT_TEST_IR,
+    FCT_TEST_CAMERA,
+    FCT_IMU_CEMARA_CALIBRATION,
+    FCT_GET_VERSION,
+    FCT_CHECK_CAMERA,
+    FCT_CHECK_WIFI,
+    FCT_CHECK_BLE,
+    FCT_CHECK_MAINBOARD_UART,
+    FCT_CHECK_LORA,
 } FctInfoCmdType;
 
 typedef struct {
@@ -933,10 +944,16 @@ typedef struct {
   int32_t rssi;
 } FctPingResultType;
 typedef struct {
+    uint8_t is_success;
+    int16_t rssi;
+    int16_t snr;
+    int16_t avg_rssi;
+} FctLoraTestResult;
+typedef struct {
     uint8_t cmd;
     uint16_t offset;
     uint16_t len;
-    uint8_t data[32];
+    uint8_t data[128];
 } ModFactoryInfoCtl;
  
 typedef struct {
@@ -962,6 +979,7 @@ typedef struct
     uint8_t lcd_pw_en;
     uint8_t ir_tx_en;
     uint8_t rgb_en;
+    uint8_t sensor_sync_en;
 } ModFactoryTestCtl;
 
 typedef union {
@@ -1170,11 +1188,11 @@ enum MowType {
     MOW_TOTAL,         ///< 全局割草
     MOW_AREA,          ///< 区域割草
     MOW_POINT,         ///< 定点割草
-    MOW_CUR_POINT,     ///< 当前定点割草
 };
 
 typedef struct {
     uint16_t mow_time;          ///< 割草时长 [秒]
+    uint16_t point_mow_time;    ///< 定点割草时长 [秒]
     uint16_t mow_area;          ///< 已割草总面积[平方米]
     uint16_t recharge_times;    ///< 低电回充次数
     uint16_t end_reason;        ///< 割草结束原因

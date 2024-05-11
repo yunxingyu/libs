@@ -85,10 +85,16 @@ typedef enum {
     EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
     EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
     EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
+    EV_LORA_PAIR_SUCCESS,                      // lora 配对成功
+    EV_LORA_PAIR_FAIL,                         // lora 配对失败
     EV_RAIN,                                   // 感应到开始下雨
     EV_RAIN_END,                               // 感应到雨停了
     EV_FILL_LIGHT_CTRL,                        // 补光灯控制
     EV_WIPERS_CTRL,                            // 雨刮控制
+    EV_MUSIC_ON,                               // 打开语音
+    EV_MUSIC_OFF,                              // 关闭语音
+    EV_VOLUME_CTRL,                            // 音量控制
+
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -158,9 +164,12 @@ typedef enum {
     EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,         // 固件下载失败
     EV_FIRMWARE_UPGRADE_NO_CONDITION,          // 不满足升级条件
     EV_FIRMWARE_UPGRADE_OPT,                   // 升级中进行其他操作
-    EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘MCU固件
-    EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级传感器板MCU固件
+    EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘板MCU固件
+    EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级扩展板MCU固件
+    EV_UPDATE_RTK_BOARD_FIRMWARE,              // 升级基站板MCU固件
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
+    EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
+    EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
@@ -195,6 +204,8 @@ typedef enum {
     EV_APP_START_ACC_MAP,                      // 开始自动建图
     EV_BUILD_MAP_DONE,                         // 建图完成
     EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
+    EV_MOW_FINISH_NO_NEED_GO_CHARGER,          // 割草完成不回充
+    EV_NO_BOUNDARY_MAP_DO_TOTAL_MOW,           // 无边界启动全局割草提示
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -213,6 +224,8 @@ typedef enum {
     EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
     EV_CHARGEING_BEGIN,                        // 开始回充对位
     EV_CHARGEING_END,                          // 结束回充对位
+    EV_PERCEP_OPEN_RIGHT_SIDE_CAMERA,          // 开启右侧相机数据
+    EV_PERCEP_CLOSE_RIGHT_SIDE_CAMERA,         // 关闭右侧相机数据
     EV_PERCEP_LIGHT_LOW,                       // 检测到暗光
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
@@ -340,6 +353,8 @@ typedef enum {
     EV_ERROR_RMOTOR_HALL,                      // 右轮电机霍尔异常
     EV_ERROR_RMOTOR_TEMP,                      // 右轮电机温度异常
     EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
+    EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
+    EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -353,6 +368,9 @@ typedef enum {
     EV_ERROR_SHUTDOWN_IN_CHARGING,             // 充电中按键关机
     EV_ERROR_LOW_BATTERY_TO_DO_TASK,           // 低电不能启动
     EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
+    EV_ERROR_START_POINT_ON_CHARGER,           // 桩上不能启动定点割草
+    EV_ERROR_NO_MAP_START_GLOBAL_MOW,          // 无地图不能启动全局割草
+    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草           
     // error event end
     EV_ERROR_EVENT_END,
 
@@ -363,6 +381,13 @@ typedef enum {
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
     EV_FUSION_EVENT_END,                              //融合事件结束
+    // ================================ FACTORY EVENTS ===========================================
+    EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
+    EV_IR_CONTROL,                             // 红外遥控数据
+    EV_MAIN_BOARD_SN,                          // 主板SN
+    EV_BOARD_VERSION,                          // 版本号
+    EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
+    EV_FACTORY_EVENT_END,                      //工厂事件结束
     // max event id
     EV_MAX
 } EventEnum;
@@ -373,5 +398,6 @@ typedef enum {
 #define EV_CNT_VSLAM (EV_VSLAM_EVENT_END - EV_VSLAM_EVENT_START)
 #define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
 #define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
+#define EV_CNT_FACTORY (EV_FACTORY_EVENT_END - EV_FACTORY_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY)

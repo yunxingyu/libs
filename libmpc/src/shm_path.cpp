@@ -111,6 +111,28 @@ bool ShmPath::GetMowTime(uint32_t &mow_time) {
     return true;
 }
 
+bool ShmPath::UpdatePointMowTime(uint32_t mow_time) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+    spin_lock_->lock();
+    mow_record_info_ptr_->point_mow_time = mow_time;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool ShmPath::GetPointMowTime(uint32_t &mow_time) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+    spin_lock_->lock();
+    mow_time = mow_record_info_ptr_->point_mow_time;
+    spin_lock_->unlock();
+    return true;
+}
+
 bool ShmPath::UpdateRechargeTime(uint16_t recharge_times) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
