@@ -282,6 +282,7 @@ typedef enum {
 //
 typedef struct {
     uint64_t timestamp;                      // 时间戳
+    uint64_t imu_timestamp;
     double x;                             // 位置(imu坐标)
     double y;
     double z;
