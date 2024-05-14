@@ -119,6 +119,11 @@ typedef enum {
     EV_GPS_DISCONNECTED,                       // GPS已断开
     
     EV_FACTORY_RESET_CMD,                      // 恢复出厂设置指令下发
+    EV_START_MOW_CMD,                          // 开始割草的指令下发
+    EV_PAUSE_MOW_CMD,                          // 暂停割草的指令下发
+    EV_STOP_MOW_CMD,                           // 停止割草的指令下发
+    EV_START_FIND_CHARGE_CMD,                  // 开始回充的指令下发
+    EV_STOP_FIND_CHARGE_CMD,                   // 停止回充的指令下发
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -206,6 +211,7 @@ typedef enum {
     EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
     EV_MOW_FINISH_NO_NEED_GO_CHARGER,          // 割草完成不回充
     EV_NO_BOUNDARY_MAP_DO_TOTAL_MOW,           // 无边界启动全局割草提示
+    EV_BUILD_MAP_START,                        // 开始建图
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
