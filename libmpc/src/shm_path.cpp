@@ -204,6 +204,30 @@ bool ShmPath::GetEndMowTime(uint64_t &end_time) {
     return true;
 }
 
+bool ShmPath::SetStartMowTime(uint64_t start_time) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+
+    spin_lock_->lock();
+    mow_record_info_ptr_->start_time = start_time;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool ShmPath::GetStartMowTime(uint64_t &start_time) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+
+    spin_lock_->lock();
+    start_time = mow_record_info_ptr_->start_time;
+    spin_lock_->unlock();
+    return true;
+}
+
 bool ShmPath::UpdateMowArea(uint16_t mow_area) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
