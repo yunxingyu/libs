@@ -350,7 +350,7 @@ namespace perception_map {
             height_ = height_ > heightTmp ? height_ : heightTmp;
         }
         //输出单位mm
-        inline float getHeight(float height){
+        inline float getHeight(){
             return float(height_);
         }
     };
