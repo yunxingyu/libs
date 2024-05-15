@@ -339,6 +339,22 @@ namespace perception_map {
 
     };
 
+    // 用于局部地图避障逻辑
+    struct GridWithHeight: public OccupancyGrid{
+        unsigned char height_;//表示范围0~255mm
+        //输入单位mm
+        inline void setHeight(float height){
+            int heightTmp = height;
+            heightTmp = heightTmp > 255 ? heightTmp : 255;
+            heightTmp = heightTmp < 0 ? 0 : heightTmp;
+            height_ = height_ > heightTmp ? height_ : heightTmp;
+        }
+        //输出单位mm
+        inline float getHeight(float height){
+            return float(height_);
+        }
+    };
+
     // update In the process of update globalmap
     // 分块地图里面的元素
     struct BlockGrid {
