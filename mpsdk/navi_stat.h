@@ -27,6 +27,7 @@ typedef enum : uint8_t {
     NAVI_FIND_CHAGER,       ///< 回充任务
     NAVI_FREE_CONTROL_MODE, ///< 外部控速（遥控等）
     NAVI_FIND_CHAGER_NEARNESS,  ///< 回充到下桩点任务
+    NAVI_FIND_CHARGER_ORIGINAL, ///<原路返回
     NAVI_MOW_MAX,
 } NaviSubMode;
 

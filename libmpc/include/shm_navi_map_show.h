@@ -6,11 +6,13 @@
 #include "navi_stat.h"
 
 // navi_map各个图层表示：
-#define NAVIMAP_FORBID 0                 // 禁区
+#define NAVIMAP_UNKNOWN 0                // 未探索区域
 #define NAVIMAP_NEED_MOW 1               // 需要清扫
 #define NAVIMAP_MAPZ_OBSTACLE 2          // MAP_Z上各类障碍物
 #define NAVIMAP_CHARGER 4                // 充电桩
 #define NAVIMAP_ELEC_BRIDGE 8            // 电子桥
+#define NAVIMAP_PLAN_PATH 16             // 导航中的规划路径
+#define NAVIMAP_FORBID 128               // 禁区
 
 // local_map 在 【robot_perception.h】 中定义了:
 // #define OBSTACLE   0b01111111
@@ -39,9 +41,13 @@ private:
     MapParam* localmap_param_ptr_;
     uint8_t* localmap_data_ptr_;
 
+    Point2D* plan_path_data_ptr_;
+    uint32_t* plan_path_data_len_ = 0;
+
     uint64_t* last_update_navimap_all_time_;
     uint64_t* last_update_navimap_part_time_;
     uint64_t* last_update_localmap_time_;
+    uint64_t* last_update_plan_path_time_;
 
 public:
     NaviMapShow();
@@ -63,7 +69,13 @@ public:
     /**
      * @brief 更新局部地图；when: 导航启动时，1s一次
      */
-    bool UpdateLocalMapToShm(const MapData &local_map); // 更新局部障碍物地图
+    bool UpdateLocalMapToShm(const MapData &local_map);
+
+    /**
+     * @brief 更新导航中的规划路径; 上位机每次拿到更新的规划路径都要先清除上次的规划路径。若拿到空列表，也清除上次的路径
+     */
+    bool UpdatePlanPathToShm(const std::vector<Point2D> &plan_path);
+
 
 
     /**
@@ -82,6 +94,13 @@ public:
     bool GetLocalMapFromShm(MapData &local_map);
 
     /**
+     * @brief 获取导航规划路径
+     */
+    bool GetPlanPathFromShm(std::vector<Point2D> &plan_path);
+
+
+
+    /**
      * @brief 获取上次更新整张导航地图的时间戳
      */
     bool GetLastUpdateNavimapAllTime(uint64_t &time);
@@ -95,6 +114,11 @@ public:
      * @brief 获取上次更新局部地图的时间戳
      */
     bool GetLastUpdateLocalmapTime(uint64_t &time);
+
+    /**
+     * @brief 获取上次更新规划轨迹的时间戳
+     */
+    bool GetLastUpdatePlanPathTime(uint64_t &time);
     
 };
 
