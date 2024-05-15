@@ -17,8 +17,11 @@ private:
     perception_map::GridMapInfo *m_Info_local_ptr;
     perception_map::GridMapInfo *m_Info_global_ptr;
     perception_map::GridMapInfo *m_Info_block_ptr;
-    perception_map::OccupancyGrid *m_Map_local_ptr;
+    // perception_map::OccupancyGrid *m_Map_local_ptr;
+    // perception_map::OccupancyGrid *m_Map_global_ptr;
+    perception_map::GridWithHeight *m_Map_local_ptr;// GridWithHeight
     perception_map::OccupancyGrid *m_Map_global_ptr;
+
     perception_map::BlockGrid *m_Map_block_ptr;
     int m_localmapSize;
     int m_globalmapSize;
@@ -34,7 +37,8 @@ public:
     ShmPerceptionMap &operator=(const ShmPerceptionMap &in) = delete;
 
     // update whole
-    bool updateLocalMapToShm(const perception_map::GridMapInfo &info, const perception_map::OccupancyGrid *map);
+    // bool updateLocalMapToShm(const perception_map::GridMapInfo &info, const perception_map::OccupancyGrid *map);
+    bool updateLocalMapToShm(const perception_map::GridMapInfo &info, const perception_map::GridWithHeight *map);// GridWithHeight
     bool updateGlobalMapToShm(const perception_map::GridMapInfo &info, const perception_map::OccupancyGrid *map);
     bool updateBlockMapToShm(const perception_map::GridMapInfo &info, const perception_map::BlockGrid *map);
     // update part
@@ -44,7 +48,8 @@ public:
     bool getLocalInfoFromShm(perception_map::GridMapInfo &info);
     bool getGlobalInfoFromShm(perception_map::GridMapInfo &info);
     bool getBlockInfoFromShm(perception_map::GridMapInfo &info);
-    bool getLocalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::OccupancyGrid> &map);  // 0.694 ms
+    // bool getLocalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::OccupancyGrid> &map);  // 0.694 ms
+    bool getLocalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::GridWithHeight> &map);  // 0.694 ms
     bool getGlobalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::OccupancyGrid> &map); // 6.535 ms
     bool getBlockMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::BlockGrid> &map);
 

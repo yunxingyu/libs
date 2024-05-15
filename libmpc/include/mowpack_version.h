@@ -14,6 +14,6 @@
 #define GIT_CNT			553
 
 #define GIT_BRANCH              "master"
-#define MOWER_PACK_BUILD_TIME   "20240511-160714"
+#define MOWER_PACK_BUILD_TIME   "20240515-111628"
 
 #endif // !_MOWER_PACK_VERSION_H_

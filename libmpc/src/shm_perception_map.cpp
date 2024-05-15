@@ -56,7 +56,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     static const uint32_t share_mem_size_ =
         sizeof(std::atomic_bool) +
         3 * sizeof(GridMapInfo) +
-        m_localmapSize * sizeof(OccupancyGrid) +
+        m_localmapSize * sizeof(GridWithHeight) +
         m_globalmapSize * sizeof(OccupancyGrid) +
         m_blockmapSize * sizeof(BlockGrid);
 
@@ -94,8 +94,8 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     offset += sizeof(GridMapInfo);
     m_Info_block_ptr = shm_->Ptr<GridMapInfo>(offset);
     offset += sizeof(GridMapInfo);
-    m_Map_local_ptr = shm_->Ptr<OccupancyGrid>(offset);
-    offset += sizeof(OccupancyGrid) * m_localmapSize;
+    m_Map_local_ptr = shm_->Ptr<GridWithHeight>(offset);
+    offset += sizeof(GridWithHeight) * m_localmapSize;
     m_Map_global_ptr = shm_->Ptr<OccupancyGrid>(offset);
     offset += sizeof(OccupancyGrid) * m_globalmapSize;
     m_Map_block_ptr = shm_->Ptr<BlockGrid>(offset);
@@ -104,7 +104,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     *m_Info_local_ptr = m_Info_local;
     *m_Info_global_ptr = m_Info_global;
     *m_Info_block_ptr = m_Info_block;
-    perception_map::OccupancyGrid localmaptemp[m_localmapSize];
+    perception_map::GridWithHeight localmaptemp[m_localmapSize];
     perception_map::OccupancyGrid globalmaptemp[m_globalmapSize];
     perception_map::BlockGrid blockmaptemp[m_blockmapSize];
     std::copy(localmaptemp, localmaptemp + m_localmapSize, m_Map_local_ptr);
@@ -297,7 +297,7 @@ bool ShmPerceptionMap::loadMap(std::string ymlfilename) {
     return true;
 }
 
-bool ShmPerceptionMap::updateLocalMapToShm(const perception_map::GridMapInfo &info, const perception_map::OccupancyGrid *map) {
+bool ShmPerceptionMap::updateLocalMapToShm(const perception_map::GridMapInfo &info, const perception_map::GridWithHeight *map) {
 
     if (nullptr == shm_) {
         LOGE("ShmPerceptionMap memory does not exist \n");
@@ -399,7 +399,7 @@ bool ShmPerceptionMap::getBlockInfoFromShm(perception_map::GridMapInfo &info) {
     return true;
 }
 
-bool ShmPerceptionMap::getLocalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::OccupancyGrid> &map) {
+bool ShmPerceptionMap::getLocalMapFromShm(perception_map::GridMapInfo &info, std::vector<perception_map::GridWithHeight> &map) {
 
     // std::cout << "luojinhong getLocalMapFromShm  info        chargeY_:" << info.chargeMsg_.chargeY_ << std::endl;
     if (nullptr == shm_) {
