@@ -376,7 +376,10 @@ typedef enum {
     EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
     EV_ERROR_START_POINT_ON_CHARGER,           // 桩上不能启动定点割草
     EV_ERROR_NO_MAP_START_GLOBAL_MOW,          // 无地图不能启动全局割草
-    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草           
+    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草   
+    EV_ERROR_NAVI_PLAN_TRAPPED,                // 机器无法规划离开困境
+    EV_ERROR_NAVI_INTO_FORBID_AREA,            // 机器无法规划离开禁区
+    EV_ERROR_PHYSICAL_OUT_OF_MAP,              // 机器出工作区域
     // error event end
     EV_ERROR_EVENT_END,
 
