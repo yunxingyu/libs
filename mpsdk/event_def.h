@@ -57,6 +57,7 @@ typedef enum {
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
+    EV_BATTERY_CHARGING,                       // 电池充电中
     EV_BATTERY_FULL,                           // 电池充满
     EV_BATTERY_MORE_80P,                       // 电池电量大于80%
     EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
