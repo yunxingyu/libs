@@ -1,5 +1,5 @@
 #pragma once
-
+#pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
  * 除去MOD相关定义，其余公共定义部分放在此文件，便于管理
 */
@@ -25,3 +25,5 @@ typedef struct {
     uint64_t time_stamp;    // 时间戳
     bool isSide;            // 是否为沿边相机
 } DataCloseLoopObject;
+
+#pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
