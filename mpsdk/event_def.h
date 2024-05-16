@@ -124,6 +124,7 @@ typedef enum {
     EV_STOP_MOW_CMD,                           // 停止割草的指令下发
     EV_START_FIND_CHARGE_CMD,                  // 开始回充的指令下发
     EV_STOP_FIND_CHARGE_CMD,                   // 停止回充的指令下发
+    EV_START_GO_TARGET_POINT_CMD,              // 到点运动的指令下发
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -212,6 +213,8 @@ typedef enum {
     EV_MOW_FINISH_NO_NEED_GO_CHARGER,          // 割草完成不回充
     EV_NO_BOUNDARY_MAP_DO_TOTAL_MOW,           // 无边界启动全局割草提示
     EV_BUILD_MAP_START,                        // 开始建图
+    EV_GO_TARGET_POINT_START,                  // 到点运动开始
+    EV_GO_TARGET_POINT_DONE,                   // 到点运动结束
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -376,7 +379,8 @@ typedef enum {
     EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
     EV_ERROR_START_POINT_ON_CHARGER,           // 桩上不能启动定点割草
     EV_ERROR_NO_MAP_START_GLOBAL_MOW,          // 无地图不能启动全局割草
-    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草           
+    EV_ERROR_START_TASK_OUT_BOUNDARY_MAP,      // 界外不能启动任务
+    EV_ERRO_RAIN_CAN_NOT_DO_TASK,              // 下雨不能启动任务           
     // error event end
     EV_ERROR_EVENT_END,
 
