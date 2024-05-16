@@ -143,6 +143,7 @@ typedef struct {
     #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）[ModGlobalCoordinationTransFromFb]
     #define MOD_ID_ALL_ERROR_STATE_FB    0x3B   // 总错误状态模块 [ModAllErrorStateFb]
     #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
+    #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
 
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
@@ -1225,6 +1226,24 @@ typedef struct {
     uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
     uint8_t avg20getRSSI;           // 最近20个数据包获取的平均RSS  (信号强度)
 } ModRtkDebugFb;
+
+typedef union {
+    struct IrState_T {
+        uint8_t reserved_0 : 1;   // 预留位0
+        uint8_t right_mid : 1;    // 充电桩右中发射信号
+        uint8_t left_mid : 1;     // 充电桩右中发射信号
+        uint8_t right : 1;        // 充电桩右发射信号
+        uint8_t left : 1;         // 充电桩左发射信号
+        uint8_t near : 1;         // 充电桩近卫广角发射信号
+        uint8_t far : 1;          // 充电桩远卫广角发射信号
+    } state;                      // 状态
+    uint8_t data;                 // 数据
+} IrStateType;
+
+typedef struct {
+    IrStateType rec_left;    // 左接收头接收数据
+    IrStateType rec_right;   // 右接收头接收数据
+} ModIrFb;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
