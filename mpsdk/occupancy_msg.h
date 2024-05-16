@@ -8,8 +8,8 @@
 // #include "../pointcloudfunctions/config_and_common.h"
 #include "data_protocol.h"
 
-#include <string>
 #include <math.h>
+#include <string>
 #define gridmap_version 1.3
 
 enum FillObjType {
@@ -31,14 +31,14 @@ enum FillObjType {
 
 namespace perception_map {
     // 定义地图分辨率
-//单位改称mm，精度不会丢失
+// 单位改称mm，精度不会丢失
 #define para_local_width 3000.0f    // 3.0m
 #define para_local_height 3000.0f   // 3.0m
-#define para_local_step 10.0f    // 0.01m
+#define para_local_step 10.0f       // 0.01m
 #define para_global_width 100000.0f // 100.0m
 #define para_global_height 50000.0f // 50.0m
-#define para_global_step 50.0f   // 0.05m
-#define para_block_step 500.0f     // 0.5m
+#define para_global_step 50.0f      // 0.05m
+#define para_block_step 500.0f      // 0.5m
 
 // 更新slope时候每一帧输入斜坡方向和斜率刷新角度。记录最大角度。当方向相等时候更新角度大小为（0～15）斜率大小为（0～15）
 // 定义 障碍物mask
@@ -56,8 +56,8 @@ namespace perception_map {
 #define OBSTACLE_MASK 0b00000010      // 2.点云障碍物
 #define CLIFF_MASK 0b00000011         // 3.悬崖
 // 斜坡法线值 mask
-#define ANGLE_MASK 0b00000111         // 用于记录slope angle的值 大小
-#define DIRECTION_MASK 0b11111000     // 用于记录slope direction的值 方位角
+#define ANGLE_MASK 0b00000111     // 用于记录slope angle的值 大小
+#define DIRECTION_MASK 0b11111000 // 用于记录slope direction的值 方位角
 
 // 定义偏移量
 #define RTK_SHIFT 7
@@ -86,35 +86,33 @@ namespace perception_map {
         phi = phi * 180 / M_PI;
 
         // 编码
-        int  value_en = (value - 16.0) / 2.0;
+        int value_en = (value - 16.0) / 2.0;
         value_en = value_en <= 0 ? 0 : value_en;
         value_en = value_en >= 7 ? 7 : value_en;
 
         int phi_en = (phi * 180 / M_PI + 180.0) / 11.25;
 
         unsigned char slope = 0;
-        //合并
+        // 合并
         slope |= (static_cast<unsigned char>(value_en) << ANGLE_SHIFT);
         slope |= (static_cast<unsigned char>(phi_en) << DIRECTION_SHIFT);
 
         return slope;
     }
 
-    //返回的是degree角度单位
-    //返回大小范围：0 18 ～ 30
-    //返回方向范围：-180 ～ 180
-    inline void getSlopeValue(unsigned char slope_en, float& value, float& phi)
-    {
+    // 返回的是degree角度单位
+    // 返回大小范围：0 18 ～ 30
+    // 返回方向范围：-180 ～ 180
+    inline void getSlopeValue(unsigned char slope_en, float &value, float &phi) {
         unsigned char value_en = (slope_en & ANGLE_MASK) >> ANGLE_SHIFT;
         unsigned char phi_en = (slope_en & DIRECTION_MASK) >> DIRECTION_SHIFT;
         if (value_en == 0) {
             value = 0;
-        }
-        else {
-            value = static_cast<float>(value_en) * 2.0 + 16.0 + 1.0;//加上半个步长，表示区间中间
+        } else {
+            value = static_cast<float>(value_en) * 2.0 + 16.0 + 1.0; // 加上半个步长，表示区间中间
         }
 
-        phi = static_cast<float>(phi_en) * 11.25 - 180.0 + 5.625;//加上半个步长，表示区间中间
+        phi = static_cast<float>(phi_en) * 11.25 - 180.0 + 5.625; // 加上半个步长，表示区间中间
         return;
     }
 
@@ -145,14 +143,14 @@ namespace perception_map {
     // 局部/全局地图里面的栅格元素，有两个成员分别是障碍物和斜坡。均被编码
     struct OccupancyGrid {
         unsigned char obstacles_;
-        unsigned char slop_; //> 目前没有使用
+        unsigned char slop_; //
 
         OccupancyGrid() : obstacles_(0), slop_(0) {}
 
-        OccupancyGrid(const OccupancyGrid& other)
+        OccupancyGrid(const OccupancyGrid &other)
             : obstacles_(other.obstacles_), slop_(other.slop_) {}
 
-        OccupancyGrid& operator=(const OccupancyGrid& other) {
+        OccupancyGrid &operator=(const OccupancyGrid &other) {
             if (this != &other) {
                 obstacles_ = other.obstacles_;
                 slop_ = other.slop_;
@@ -190,11 +188,9 @@ namespace perception_map {
         inline void setPointCloudType(FillObjType type) {
             if (type == GROUND) {
                 setGround();
-            }
-            else if (type == OBSTACLE) {
+            } else if (type == OBSTACLE) {
                 setObstacle();
-            }
-            else if (type == CLIFF) {
+            } else if (type == CLIFF) {
                 setCliff();
             }
         }
@@ -227,30 +223,25 @@ namespace perception_map {
         inline void setAIType(FillObjType type) {
             if (type == ISGRASS) {
                 setAIGrass();
-            }
-            else if (type == ISBACKGROUND) {
+            } else if (type == ISBACKGROUND) {
                 setAIBackground();
-            }
-            else if (type == ISROAD) {
+            } else if (type == ISROAD) {
                 setAIRoad();
-            }
-            else if (type == ISWATER) {
+            } else if (type == ISWATER) {
                 setAIWater();
-            }
-            else if (type == ISSOIL) {
+            } else if (type == ISSOIL) {
                 setAISoil();
-            }
-            else if (type == ISANIMAL) {
+            } else if (type == ISANIMAL) {
                 setAIAnimal();
             }
         }
 
-        //slope 输入斜坡法线赋值斜坡slop_
+        // slope 输入斜坡法线赋值斜坡slop_
         inline void setSlope(float normal_x, float normal_y, float normal_z) {
             slop_ = slopeEncode(normal_x, normal_y, normal_z);
         }
-        //返回斜坡大小 和 方向角 degree
-        inline void getSlope(float& angle, float& phi) {
+        // 返回斜坡大小 和 方向角 degree
+        inline void getSlope(float &angle, float &phi) {
             getSlopeValue(slop_, angle, phi);
         }
 
@@ -267,14 +258,11 @@ namespace perception_map {
             unsigned char typeValue = (obstacles_ & POINTCLOUD_MASK) >> POINTCLOUD_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
-            }
-            else if (typeValue == 1) {
+            } else if (typeValue == 1) {
                 return GROUND;
-            }
-            else if (typeValue == 2) {
+            } else if (typeValue == 2) {
                 return OBSTACLE;
-            }
-            else if (typeValue == 3) {
+            } else if (typeValue == 3) {
                 return CLIFF;
             }
             return UNKONWN;
@@ -296,23 +284,17 @@ namespace perception_map {
             unsigned char typeValue = (obstacles_ & AI_MASK) >> AI_SHIFT;
             if (typeValue == 0) {
                 return UNKONWN;
-            }
-            else if (typeValue == 1) {
+            } else if (typeValue == 1) {
                 return ISGRASS;
-            }
-            else if (typeValue == 2) {
+            } else if (typeValue == 2) {
                 return ISBACKGROUND;
-            }
-            else if (typeValue == 3) {
+            } else if (typeValue == 3) {
                 return ISROAD;
-            }
-            else if (typeValue == 4) {
+            } else if (typeValue == 4) {
                 return ISWATER;
-            }
-            else if (typeValue == 5) {
+            } else if (typeValue == 5) {
                 return ISSOIL;
-            }
-            else if (typeValue == 6) {
+            } else if (typeValue == 6) {
                 return ISANIMAL;
             }
             return UNKONWN;
@@ -336,7 +318,27 @@ namespace perception_map {
         inline bool isAnimal() const {
             return getAIType() == ISANIMAL;
         }
+    };
 
+    // 用于局部地图避障逻辑
+    struct GridWithHeight : public OccupancyGrid {
+        unsigned char height_; // 表示范围0~255mm
+
+        // 输入单位mm
+        inline void setHeight(float height) {
+            int heightTmp = static_cast<int>(height);
+            if (heightTmp > 255) {
+                heightTmp = 255;
+            } else if (heightTmp < 0) {
+                heightTmp = 0;
+            }
+            height_ = static_cast<unsigned char>(heightTmp);
+        }
+
+        // 输出单位mm
+        inline float getHeight() const {
+            return static_cast<float>(height_);
+        }
     };
 
     // update In the process of update globalmap
@@ -348,10 +350,10 @@ namespace perception_map {
         // 使用memcpy不可以有下面构造、赋值函数
         BlockGrid() : contain_(false), timeStamp_(0) {}
 
-        BlockGrid(const BlockGrid& other)
+        BlockGrid(const BlockGrid &other)
             : contain_(other.contain_), timeStamp_(other.timeStamp_) {}
 
-        BlockGrid& operator=(const BlockGrid& other) {
+        BlockGrid &operator=(const BlockGrid &other) {
             contain_ = other.contain_;
             timeStamp_ = other.timeStamp_;
             return *this;
@@ -372,6 +374,8 @@ namespace perception_map {
         int chargeheadPixelOffsetX_ = -1000;
         int chargeheadPixelOffsetY_ = -1000;
         float chargeAngle_ = -1000;
+        float chargeXByHead_ = -1000;
+        float chargeYByHead_ = -1000;
         float chargeX_ = -1000;
         float chargeY_ = -1000;
     };
@@ -391,8 +395,8 @@ namespace perception_map {
     struct MapInfoMeta {
         float version_ = 0;
         float stepLength_;      // 地图分辨率
-        float width_ = 0;  // 地图物理宽度
-        float height_ = 0; // 地图物体高度
+        float width_ = 0;       // 地图物理宽度
+        float height_ = 0;      // 地图物体高度
         int size_ = 0;          // width_*height_
         int maxsize_ = 0;       // 一次性申请全部大小，保持地图在内存中的位置
         MapPoint2f mapLeftTop_; // 地图空间的左上角
@@ -418,7 +422,7 @@ namespace perception_map {
         }
 
         // 输入物理位置获得像素位置
-        inline bool getIndex(float x, float y, int& r, int& c) const {
+        inline bool getIndex(float x, float y, int &r, int &c) const {
             int x_cal = (x - mapLeftTop_.x) / stepLength_;
             int y_cal = (mapLeftTop_.y - y) / stepLength_;
             r = y_cal;
@@ -435,25 +439,25 @@ namespace perception_map {
         }
 
         // 输入像素位置获得物理位置
-        inline void getPosition(float& x, float& y, int r, int c) const {
+        inline void getPosition(float &x, float &y, int r, int c) const {
             x = mapLeftTop_.x + (c + 0.5) * stepLength_;
             y = mapLeftTop_.y - (r + 0.5) * stepLength_;
         }
 
-        inline void getPosition(float& x, float& y, int index) const {
+        inline void getPosition(float &x, float &y, int index) const {
             int r = index / width_;
             int c = index % width_;
             getPosition(x, y, r, c);
         }
 
-        inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int r, int c) const {
+        inline void getCornerPosition(MapPoint2f &leftTop, MapPoint2f &rightDown, int r, int c) const {
             leftTop.x = mapLeftTop_.x + (c)*stepLength_;
             leftTop.y = mapLeftTop_.y - (r)*stepLength_;
             rightDown.x = mapLeftTop_.x + (c + 1.0) * stepLength_;
             rightDown.y = mapLeftTop_.y - (r + 1.0) * stepLength_;
         }
 
-        inline void getCornerPosition(MapPoint2f& leftTop, MapPoint2f& rightDown, int index) const {
+        inline void getCornerPosition(MapPoint2f &leftTop, MapPoint2f &rightDown, int index) const {
             int r = index / width_;
             int c = index % width_;
             getCornerPosition(leftTop, rightDown, r, c);

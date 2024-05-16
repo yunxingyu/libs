@@ -93,6 +93,22 @@ public:
      * @return true:操作成功；false:操作失败
      */
     bool GetEndReason(uint16_t &end_reason);
+
+    /**
+     * @brief Set the Start Mow Time object
+     * @param start_time 
+     * @return true 
+     * @return false 
+     */
+    bool SetStartMowTime(uint64_t start_time);
+
+    /**
+     * @brief Get the Start Mow Time object
+     * @param start_time 
+     * @return true 
+     * @return false 
+     */
+    bool GetStartMowTime(uint64_t &start_time);
     /**
      * @brief 设置单次割草结束时刻的时间
      * @param end_time 输入割草结束时刻的时间

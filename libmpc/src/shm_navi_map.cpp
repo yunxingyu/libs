@@ -144,7 +144,7 @@ bool NaviMap::GetElecBridgePathFromShm(std::vector<Point2D> &path_points) {
     spin_lock_->lock();
 
     if (*elec_bridge_path_len_ == 0) {
-        LOGD("No electronic bridge stored in Shm!");
+        // LOGD("No electronic bridge stored in Shm!");
         spin_lock_->unlock();
         return false;
     }
