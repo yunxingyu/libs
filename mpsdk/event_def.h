@@ -125,6 +125,7 @@ typedef enum {
     EV_START_FIND_CHARGE_CMD,                  // 开始回充的指令下发
     EV_STOP_FIND_CHARGE_CMD,                   // 停止回充的指令下发
     EV_START_GO_TARGET_POINT_CMD,              // 到点运动的指令下发
+    EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================

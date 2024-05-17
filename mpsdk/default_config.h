@@ -395,6 +395,9 @@
 
 #define TIMING_CONFIG      "/tmp/run/config/time_setting.json" //时间设置的文件
 
+// APP对时成功的标志
+#define APP_ADJUST_TIME_FLAG "/tmp/run/config/app_adjust_time_flag"
+
 //(读写) /tmp/run/record/:存放需要关机保存的文件
 #define RTK_INIT_POSE_FILE   "/tmp/run/last_record/rtk_init_pose.json"     // rtk初始化位姿
 
