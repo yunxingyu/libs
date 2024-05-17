@@ -19,6 +19,7 @@ typedef enum {
     MS_FACTORY,
     MS_DORMANT,
     MS_CAMERA_CLEAN,
+    MS_GO_TARGET_POINT,
     MS_CNT
 } MowStatus;
 

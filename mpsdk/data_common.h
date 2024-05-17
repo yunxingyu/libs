@@ -1,5 +1,5 @@
 #pragma once
-
+#pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
  * 除去MOD相关定义，其余公共定义部分放在此文件，便于管理
 */
@@ -43,3 +43,4 @@ typedef struct {
     IrStateType rec_left;    // 左接收头接收数据
     IrStateType rec_right;   // 右接收头接收数据
 } ModIrFb;
+#pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
