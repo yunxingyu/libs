@@ -25,3 +25,21 @@ typedef struct {
     uint64_t time_stamp;    // 时间戳
     bool isSide;            // 是否为沿边相机
 } DataCloseLoopObject;
+
+typedef union {
+    struct IrState_T {
+        uint8_t reserved_0 : 1;   // 预留位0
+        uint8_t right_mid : 1;    // 充电桩右中发射信号
+        uint8_t left_mid : 1;     // 充电桩右中发射信号
+        uint8_t right : 1;        // 充电桩右发射信号
+        uint8_t left : 1;         // 充电桩左发射信号
+        uint8_t near : 1;         // 充电桩近卫广角发射信号
+        uint8_t far : 1;          // 充电桩远卫广角发射信号
+    } state;                      // 状态
+    uint8_t data;                 // 数据
+} IrStateType;
+
+typedef struct {
+    IrStateType rec_left;    // 左接收头接收数据
+    IrStateType rec_right;   // 右接收头接收数据
+} ModIrFb;
