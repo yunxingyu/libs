@@ -20,6 +20,8 @@ enum class LogType : int8_t {
     H264,              ///> h264编码流
     MJPEG,             ///> mjpeg编码流
     Version,           ///> 软件版本
+    NAVI_GLOBAL_MAP,   ///> 导航全局地图
+    NAVI_SUB_MAP,      ///> 导航局部地图
 };
 
 typedef struct {
@@ -53,6 +55,16 @@ typedef struct {
     uint16_t height;     ///> 图像高
     uint32_t stream_len; ///> 流长度
 } ImageHead;             ///> 图像相关
+
+typedef struct {        ///> 导航地图头
+    uint64_t id;
+    int width;
+    int height;
+    float resolution;
+    float x_min;
+    float y_min;
+    uint32_t data_len;
+} NaviMapHead;
 
 #pragma pack(pop)
 

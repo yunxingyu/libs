@@ -115,7 +115,18 @@
     #ifndef PWM_MOTOR4_CHANNEL
         #define PWM_MOTOR4_CHANNEL 13
     #endif
-
+    #ifndef WIPER1_GPIO_NAME
+        #define WIPER1_GPIO_NAME 32
+    #endif
+    #ifndef WIPER2_GPIO_NAME
+        #define WIPER2_GPIO_NAME 33
+    #endif
+    #ifndef WIPER3_GPIO_NAME
+        #define WIPER3_GPIO_NAME 357
+    #endif
+    #ifndef WIPER4_GPIO_NAME
+        #define WIPER4_GPIO_NAME 358
+    #endif
 // 老板子串口
 // #elif defined(PLATFORM_mr527)
 //     #ifndef ADC_RAIN_SENSOR_PATH
@@ -247,8 +258,16 @@
     #define SHM_PERCEPTION_LOG_FILE "/tmp/shm/perception_log"
 #endif
 
+#ifndef SHM_PERCEPTION_CLOSE_LOOP_FILE
+    #define SHM_PERCEPTION_CLOSE_LOOP_FILE "/tmp/shm/perception_close_loop"
+#endif
+
 #ifndef SHM_NAVIMAP_FILE
     #define SHM_NAVIMAP_FILE "/tmp/shm/navi_mp"
+#endif
+
+#ifndef SHM_NAVIMAP_SHOW_FILE
+    #define SHM_NAVIMAP_SHOW_FILE "/tmp/shm/navi_mp_show"
 #endif
 
 #ifndef SHM_CFG_FILE
@@ -261,10 +280,6 @@
 
 #ifndef SHM_PATH_FILE
     #define SHM_PATH_FILE "/tmp/shm/mp_path"
-#endif
-
-#ifndef SHM_PATH_STATIC_FILE
-    #define SHM_PATH_STATIC_FILE "/tmp/shm/mp_path_static"
 #endif
 
 #ifndef SHM_AREA_FILE
@@ -311,13 +326,16 @@
     #define UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/"
 #endif
 
-#ifndef MCU_UPDATE_FIRMWARE_PATH
-    #define MCU_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/mcu_bins"
+#ifndef MAIN_BOARD_UPDATE_FIRMWARE_PATH
+    #define MAIN_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/main_board_bins/"
 #endif
 
-#ifndef SHM_PERCEIVE_DATA
-    #define SHM_PERCEIVE_DATA "/tmp/shm/mp_perceive_data"
-    #define SHM_PERCEIVE_DATA_SIZE (640 * 544 * 3 * 4 + 128)
+#ifndef EXTENSION_BOARD_UPDATE_FIRMWARE_PATH
+    #define EXTENSION_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/exten_board_bins/"
+#endif
+
+#ifndef RTK_BOARD_UPDATE_FIRMWARE_PATH
+    #define RTK_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_board_bins/"
 #endif
 
 //配置文件
@@ -341,6 +359,10 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef MUSIC_FILE_DIR
+#define MUSIC_FILE_DIR "/tmp/music"
+#endif
+
 #ifndef MAX_LOG_DIR_SIZE
     #define MAX_LOG_DIR_SIZE (5 * 1024 * 1024) 
 #endif
@@ -355,6 +377,10 @@
 
 #ifndef MAX_PERCEPTION_LOG_SIZE
     #define MAX_PERCEPTION_LOG_SIZE (640 * 544 * 3 * 4)
+#endif
+
+#ifndef MAX_PERCEPTION_CLOSE_LOOP_SIZE
+    #define MAX_PERCEPTION_CLOSE_LOOP_SIZE (640 * 544 * 3 * 2)
 #endif
 
 //markdata校验文件

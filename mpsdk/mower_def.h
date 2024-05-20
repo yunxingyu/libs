@@ -18,6 +18,7 @@ typedef enum {
     MS_REMOTE_CTRL,
     MS_FACTORY,
     MS_DORMANT,
+    MS_CAMERA_CLEAN,
     MS_CNT
 } MowStatus;
 

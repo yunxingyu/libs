@@ -12,6 +12,7 @@
 typedef struct {
     int32_t x; ///< x坐标[mm]
     int32_t y; ///< y坐标[mm]
+    int16_t phi; /// -3140 - 3140 
     uint8_t type;
 } Point2D;
 
@@ -25,6 +26,8 @@ typedef enum : uint8_t {
     NAVI_TARGET_MODE,       ///< 到点任务
     NAVI_FIND_CHAGER,       ///< 回充任务
     NAVI_FREE_CONTROL_MODE, ///< 外部控速（遥控等）
+    NAVI_FIND_CHAGER_NEARNESS,  ///< 回充到下桩点任务
+    NAVI_FIND_CHARGER_ORIGINAL, ///<原路返回
     NAVI_MOW_MAX,
 } NaviSubMode;
 

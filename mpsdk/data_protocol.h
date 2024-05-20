@@ -67,7 +67,7 @@ typedef struct {
     #define ADDR_ID_MULTILINELIDAR_XYZ 0x07   ///< 多线雷达提供的参考坐标
     #define ADDR_ID_WIRE_POSBACK       0x08   ///< 后定位板ID
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
-    #define ADDR_ID_LORA_BOARD         0x0A   ///< RTK基站板ID
+    #define ADDR_ID_RTK_BOARD          0x0A   ///< RTK基站板ID
 
 /*通讯协议中的mod id*/
 typedef struct {
@@ -135,12 +135,14 @@ typedef struct {
     #define MOD_ID_OTA_PROGRESS_FB       0x32   // 固件OTA的进度信息
     #define MOD_ID_FIRMWARE_INFO_FB      0x33   // 固件信息
     #define MOD_ID_MCU_UPGRADE_PROGRESS  0x34   // mcu升级进度 [ModMcuUpgradeProgress]
-	#define MOD_ID_MAG_FB                0x35   // 磁力计数据
-	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据
+	#define MOD_ID_MAG_FB                0x35   // 磁力计数据 [ModMagFb]
+	#define MOD_RAIN_SENSOR_FB           0x36   // 雨水传感器数据 [ModRaindetFb]
     #define MOD_ID_UI_ERROR_STATE_FB     0x37   // UI板错误状态模块 [ModUiErrorStateFb]
     #define MOD_ID_RTK_INIT_POSE_FB      0x38    //RTK初始化位置 [ModRTKInitPoseFb]
-    #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态
-    #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）
+    #define MOD_ID_CAMERA_STATUS_FB      0x39   // 摄像头状态 [ModCameraStatusFb]
+    #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）[ModGlobalCoordinationTransFromFb]
+    #define MOD_ID_ALL_ERROR_STATE_FB    0x3B   // 总错误状态模块 [ModAllErrorStateFb]
+    #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
 
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
@@ -193,11 +195,11 @@ typedef struct {
     //导航接受到全局坐标发生了变化(检测到标志位为PERCEPTION_MAP_POST)，暂时不使用感知的全局地图，修改标志位为NAVGATE_NODE_WAIT 同时更新timestamp
     //待融合定位节点检测到NAVGATE_NODE_WAIT，修改全局坐标系，修改了坐标系为FUSION_NODE_USED，同时更新timestamp
     //感知检测到FUSION_NODE_USED才会去更新全局地图。
-    enum{
-        FUSION_NODE_USED, //融合节点已经接受了变换，之后的位姿都会基于新的坐标系
-        PERCEPTION_MAP_POST,//感知地图发布了新的变换矩阵
+    enum {
+        FUSION_NODE_USED,    // 融合节点已经接受了变换，之后的位姿都会基于新的坐标系
+        PERCEPTION_MAP_POST, // 感知地图发布了新的变换矩阵
         NAVGATE_NODE_WAIT,
-    }nodeStatus;
+    } nodeStatus = FUSION_NODE_USED;
     int16_t yaw;    // m_rad
     int32_t trans_x;//mm
     int32_t trans_y;//mm
@@ -274,26 +276,24 @@ typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化�
 typedef uint8_t RTKRelocState;      //==1 RTK重定位成功  ==0  RTK初始化失败
 
 typedef enum {
-    LOC_STATE_INIT = 0,        // 初始化状态
-    LOC_STATE_TRACKING = 1,    // 跟踪状态
-    LOC_STATE_LOST = 2,        // 丢失状态
+    LOC_STATE_LOST = 0,        // 丢失状态
+    LOC_STATE_INIT = 1,        // 初始化状态
+    LOC_STATE_TRACKING = 2,    // 跟踪状态
 } LocPoseState;
+//
 typedef struct {
-    uint64_t base_timestamp;                 // 相对于这个时间戳
     uint64_t timestamp;                      // 时间戳
-    double delta_x;                          // 位置(imu坐标)
-    double delta_y;
-    double delta_z;
-    double delta_qx;                         // 姿态四元数
-    double delta_qy;
-    double delta_qz;
-    double delta_qw;
-    double cov_pos[6];                       // 位置协方差矩阵,p11,p12,p13,p22,p23,p33
-    double cov_rot[6];                       // 姿态协方差矩阵，对称矩阵，只要6个元素，r11,r12,r13,r22,r23,r33
+    double x;                             // 位置(imu坐标)
+    double y;
+    double z;
+    double qx;                         // 姿态四元数
+    double qy;
+    double qz;
+    double qw;
     uint8_t confidence;                      // 置信度
     uint8_t state;                           // 定位状态,LocPoseState
 }ModLocPoseFb;
-
+//
 typedef struct {
     uint8_t data_type;  ///< 数据类型: 0 - log, 1 - mods, 2 - path, 3 - map
     int32_t real_len;   ///< 实际数据长度
@@ -714,6 +714,7 @@ typedef struct {
 } ModUiErrorStateFb;
 
 typedef struct {
+    uint8_t error_flag;                 ///< 错误标志
     ModErrorStateFb main_error_state;   ///< 主板错误
     ModUiErrorStateFb ui_error_state;   ///< ui板错误
 } ModAllErrorStateFb;
@@ -920,6 +921,19 @@ typedef enum {
     FCT_BLE_DATA,
     FCT_WIFI_CONNECT,
     FCT_GET_BLE_ADDR,
+    FCT_LORA_TEST,
+    FCT_LORA_TEST_STOP,
+    FCT_TEST_SPEAKER,
+    FCT_TEST_SCREEN,
+    FCT_TEST_IR,
+    FCT_TEST_CAMERA,
+    FCT_IMU_CEMARA_CALIBRATION,
+    FCT_GET_VERSION,
+    FCT_CHECK_CAMERA,
+    FCT_CHECK_WIFI,
+    FCT_CHECK_BLE,
+    FCT_CHECK_MAINBOARD_UART,
+    FCT_CHECK_LORA,
 } FctInfoCmdType;
 
 typedef struct {
@@ -931,10 +945,16 @@ typedef struct {
   int32_t rssi;
 } FctPingResultType;
 typedef struct {
+    uint8_t is_success;
+    int16_t rssi;
+    int16_t snr;
+    int16_t avg_rssi;
+} FctLoraTestResult;
+typedef struct {
     uint8_t cmd;
     uint16_t offset;
     uint16_t len;
-    uint8_t data[32];
+    uint8_t data[128];
 } ModFactoryInfoCtl;
  
 typedef struct {
@@ -960,6 +980,7 @@ typedef struct
     uint8_t lcd_pw_en;
     uint8_t ir_tx_en;
     uint8_t rgb_en;
+    uint8_t sensor_sync_en;
 } ModFactoryTestCtl;
 
 typedef union {
@@ -1168,11 +1189,11 @@ enum MowType {
     MOW_TOTAL,         ///< 全局割草
     MOW_AREA,          ///< 区域割草
     MOW_POINT,         ///< 定点割草
-    MOW_CUR_POINT,     ///< 当前定点割草
 };
 
 typedef struct {
     uint16_t mow_time;          ///< 割草时长 [秒]
+    uint16_t point_mow_time;    ///< 定点割草时长 [秒]
     uint16_t mow_area;          ///< 已割草总面积[平方米]
     uint16_t recharge_times;    ///< 低电回充次数
     uint16_t end_reason;        ///< 割草结束原因
@@ -1192,6 +1213,19 @@ typedef struct{
 typedef struct{
     uint8_t camera_status;      ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功， 1：采集不成功
 } ModCameraStatusFb;
+
+typedef struct {
+    uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
+    uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
+    char RTK_version[10];           // RTK模块版本号，初始化后获取
+    uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
+    uint8_t lora_channel;           // 当前lora通信信道 未配置为0XFF，或者初始化默认信道
+    uint16_t lora_packover_age;     // lora传输系统认为的差分龄期，用来对比RTK 移动站的差分龄期
+    uint16_t lora_getper10s;        // 最近的10s收到的数据包个数，通过包序号计算 不管任何协议
+    uint16_t lora_lostper10s;       // 最近的10s丢失数据包个数，通过包序号计算 不管任何协议
+    uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
+    uint8_t avg20getRSSI;           // 最近20个数据包获取的平均RSS  (信号强度)
+} ModRtkDebugFb;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请

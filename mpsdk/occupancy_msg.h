@@ -145,7 +145,7 @@ namespace perception_map {
     // 局部/全局地图里面的栅格元素，有两个成员分别是障碍物和斜坡。均被编码
     struct OccupancyGrid {
         unsigned char obstacles_;
-        unsigned char slop_; //> 目前没有使用
+        unsigned char slop_; //
 
         OccupancyGrid() : obstacles_(0), slop_(0) {}
 
@@ -372,6 +372,8 @@ namespace perception_map {
         int chargeheadPixelOffsetX_ = -1000;
         int chargeheadPixelOffsetY_ = -1000;
         float chargeAngle_ = -1000;
+        float chargeXByHead_ = -1000;
+        float chargeYByHead_ = -1000;
         float chargeX_ = -1000;
         float chargeY_ = -1000;
     };

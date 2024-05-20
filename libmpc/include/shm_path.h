@@ -53,6 +53,20 @@ public:
     bool GetMowTime(uint32_t &mow_time);
 
     /**
+     * @brief 更新单次定点割草累计时间
+     * @param mow_time 输入割草时间
+     * @return true:操作成功；false:操作失败
+     */
+    bool UpdatePointMowTime(uint32_t mow_time);
+
+    /**
+     * @brief 获取单次定点割草累计时间
+     * @param mow_time 输出割草时间
+     * @return true:操作成功；false:操作失败
+     */
+    bool GetPointMowTime(uint32_t &mow_time);
+
+    /**
      * @brief 更新单次割草累计回充次数
      * @param recharge_times 输入割草回充次数
      * @return true:操作成功；false:操作失败
@@ -79,6 +93,22 @@ public:
      * @return true:操作成功；false:操作失败
      */
     bool GetEndReason(uint16_t &end_reason);
+
+    /**
+     * @brief Set the Start Mow Time object
+     * @param start_time 
+     * @return true 
+     * @return false 
+     */
+    bool SetStartMowTime(uint64_t start_time);
+
+    /**
+     * @brief Get the Start Mow Time object
+     * @param start_time 
+     * @return true 
+     * @return false 
+     */
+    bool GetStartMowTime(uint64_t &start_time);
     /**
      * @brief 设置单次割草结束时刻的时间
      * @param end_time 输入割草结束时刻的时间
@@ -122,7 +152,7 @@ public:
      * @param mow_path.path_points 输出存放历史路径数据队列
      * @return true:操作成功；false:操作失败 表示路径没有更新或没有共享内存
      */
-    bool GetPathPoint(uint32_t path_offset, MowPath &mow_path);
+    bool GetPathPoint(uint32_t path_num, MowPath &mow_path);
 
     /**
      * @brief 获取所有历史路径
