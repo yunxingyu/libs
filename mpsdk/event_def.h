@@ -385,6 +385,14 @@ typedef enum {
     EV_ERROR_NAVI_PLAN_TRAPPED,                // 机器无法规划离开困境
     EV_ERROR_NAVI_INTO_FORBID_AREA,            // 机器无法规划离开禁区
     EV_ERROR_PHYSICAL_OUT_OF_MAP,              // 机器出工作区域
+
+    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草 
+
+    //传感器数据读取失败错误事件
+    EV_ERROR_FAIL_READ_RTK_DATA,                //读取RTK数据失败
+    EV_ERROR_FAIL_READ_IMU_DATA,                //读取IMU数据失败
+    EV_ERROR_FAIL_READ_ODO_DATA,                //读取odo数据失败
+    EV_ERROR_FAIL_READ_VIO_DATA,     
     // error event end
     EV_ERROR_EVENT_END,
 

@@ -404,6 +404,9 @@
 //恢复出厂设置的脚本文件
 #define FACTORY_RESET_FILE        "/data/mowpack/scripts/factory_reset.sh"
 
+//（读）/oem/bin/sys_data/:记录多个传感器坐标与车体坐标系的结构外参
+#define SENSOR_EXTRINSICS_FILE "/oem/bin/sys_data/sensor_extrinsics.json"
+
 //////////////////////////////////////////////////////////////
 // Network Default Configurations
 //////////////////////////////////////////////////////////////

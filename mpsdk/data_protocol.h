@@ -224,6 +224,7 @@ typedef struct {
     int32_t odom_y;    ///odom的y轴位置[mm]
     int16_t odom_yaw;   ///odom的偏航角[-180-180度]
     int32_t odom_global_yaw; ///角度里程计
+    bool rtk_flag;     ///定位节点检测RTK的定位质量1：此时RTK信号良好，0:此时RTK信号不可用
 
 } ModFusionPoseFb;
 
