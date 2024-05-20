@@ -143,6 +143,7 @@ typedef struct {
     #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）[ModGlobalCoordinationTransFromFb]
     #define MOD_ID_ALL_ERROR_STATE_FB    0x3B   // 总错误状态模块 [ModAllErrorStateFb]
     #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
+    #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
 
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
@@ -283,6 +284,7 @@ typedef enum {
 //
 typedef struct {
     uint64_t timestamp;                      // 时间戳
+    uint64_t imu_timestamp;
     double x;                             // 位置(imu坐标)
     double y;
     double z;
