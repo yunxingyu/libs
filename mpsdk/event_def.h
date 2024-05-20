@@ -376,7 +376,14 @@ typedef enum {
     EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,         // 斜坡不能启动
     EV_ERROR_START_POINT_ON_CHARGER,           // 桩上不能启动定点割草
     EV_ERROR_NO_MAP_START_GLOBAL_MOW,          // 无地图不能启动全局割草
-    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草           
+    EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草 
+
+    //传感器数据读取失败错误事件
+    EV_ERROR_FAIL_READ_RTK_DATA,                //读取RTK数据失败
+    EV_ERROR_FAIL_READ_IMU_DATA,                //读取IMU数据失败
+    EV_ERROR_FAIL_READ_ODO_DATA,                //读取odo数据失败
+    EV_ERROR_FAIL_READ_VIO_DATA,                //读取vio数据失败
+
     // error event end
     EV_ERROR_EVENT_END,
 
