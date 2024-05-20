@@ -144,7 +144,7 @@ typedef struct {
     #define MOD_ID_ALL_ERROR_STATE_FB    0x3B   // 总错误状态模块 [ModAllErrorStateFb]
     #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
     #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
-
+    #define MOD_ID_RTK_HEARTBEAT_FB      0x3E   // RTK心跳数据模块 [ModRTKbase_heartbeat_data_st]
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
@@ -1229,6 +1229,52 @@ typedef struct {
     uint8_t avg20getRSSI;           // 最近20个数据包获取的平均RSS  (信号强度)
 } ModRtkDebugFb;
 
+typedef struct {
+    uint8_t LORAcfg[10];       // RTK配置信息
+    uint32_t code_uid_crc;     /**< 代码校验码 */
+    uint32_t version;          /**< 软件版本号 */
+    uint32_t hardware_version; /**< 硬件版本号 */
+    uint32_t manufacture_date;
+    uint32_t manufacture_time;
+    int8_t sn[16]; // SN信息
+} lorapair_data_st;
+
+typedef struct {
+    int16_t temp;
+
+    int16_t acc_x;
+    int16_t acc_y;
+    int16_t acc_z;
+} RTKbaseimuRawData_t;
+
+typedef struct {
+    RTKbaseimuRawData_t rawdata;
+    float pitch;
+    float roll;
+} RTKbaseimu_SensorData;
+
+typedef union {
+    struct RTKbaseErrState_T {
+        uint16_t RTKbaseErr_noRTK : 1;     ///< 基站错误， 无RTK模块
+        uint16_t RTKbaseErr_noIMU : 1;     ///< 基站错误 无IMU 模块
+        uint16_t RTKbaseErr_findmove : 1;  ///<  基站提醒 发现移动
+        uint16_t RTKbaseErr_findslope : 1; ///<   基站提醒发现倾斜
+    } state;
+    uint16_t data;
+} RTKbaseErrorStateType;
+
+typedef struct {
+    RTKbaseErrorStateType curErrorState; // 当前错误码 及IMU 数据
+    RTKbaseimu_SensorData imudata;
+    uint8_t LORAcfg[10];      // RTK配置信息
+    uint32_t code_uid_crc;    /**< 代码校验码 */
+    uint16_t version;         /**< 软件版本号 */
+    uint8_t hardware_version; /**< 硬件版本号 */
+    uint32_t manufacture_date;
+    uint32_t manufacture_time;
+    int8_t sn[16];              // SN信息
+} ModRTKbase_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
+
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
     #define OTA_CMD_ERASE         0x02   // 设备OTA擦除命令
@@ -1274,11 +1320,13 @@ typedef struct {
     #define PARAM_CTL_SYS_ID_CHARGE_I_LEVEL  33
 // RTK传输lora协议
 
-    #define RTK_LORA_CMD_SENDCFG       0
-    #define RTK_LORA_CMD_SENDBASE_DATA 1   // 基站发出数据
+    #define RTK_LORA_CMD_SENDCFG       0   // 无
+    #define RTK_LORA_CMD_SENDBASE_DATA 1   // 基站发出RTK数据
+    #define RTK_LORA_CMD_RESET         2   //  复位系统		
+    #define RTK_LORA_CMD_SENDLORAPAIR  3   // 基站发起配对命令
+    #define RTK_LORA_CMD_SENDHEARTBEAT 4   // 基站发出的心跳数据
+    #define RTK_LORA_CMD_SENDIMUSLOPEDATA   5  // 发现IMU 数据异常
 
-    #define RTK_LORA_CMD_SENDBASE_LORACFG 3
-    #define RTK_LORA_CMD_SENDBASE_RESET   4
     #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
 
 #endif
