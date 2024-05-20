@@ -255,6 +255,7 @@ typedef enum {
     EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
     EV_RESET_MAP,                              // 重置地图与面积
     EV_LOCK_MAP,                               // 锁地图大小，不再增加
+    EV_GET_COMPLETE_NAVIMAP,                   // 上位机获取完整地图
 
     //TODO,可能弃用
     EV_NAVI_BUILD_MAP,                          
