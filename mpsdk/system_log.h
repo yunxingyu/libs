@@ -22,6 +22,7 @@ enum class LogType : int8_t {
     Version,           ///> 软件版本
     NAVI_GLOBAL_MAP,   ///> 导航全局地图
     NAVI_SUB_MAP,      ///> 导航局部地图
+    NAVI_PLAN_PATH,    ///> 导航规划路径
 };
 
 typedef struct {
