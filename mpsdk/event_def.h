@@ -207,6 +207,7 @@ typedef enum {
     EV_CAMERA_WIPER_START,                     // 相机开始清洁
     EV_CAMERA_WIPER_DONE,                      // 相机清洁完成
     EV_CAMERA_NAVI_CIRCLE,                     // 相机清洁完成通知规控转圈
+    EV_CAMERA_NAVI_CIRCLE_DONE,                // 转圈完成
 
     EV_APP_START_ACC_MAP,                      // 开始自动建图
     EV_BUILD_MAP_DONE,                         // 建图完成
