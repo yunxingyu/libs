@@ -110,7 +110,10 @@ int32_t LdLog::FormatPrint(LogLevel level, const char *full_file_name, int32_t l
 
     va_list args;
     va_start(args, format);
-    int32_t last_pos = vsnprintf(log_string + pre_pos, log_str_buf_len - pre_pos, format, args) + pre_pos;
+    //此处超大小会返回原字符大小
+    int32_t last_pos = vsnprintf(log_string + pre_pos, log_str_buf_len - pre_pos, format, args);
+    last_pos         = last_pos > (log_str_buf_len - pre_pos) ? log_str_buf_len - pre_pos : last_pos;
+    last_pos += pre_pos;
     va_end(args);
 
     printf("%s", LOG_COLOR[level]);
@@ -125,7 +128,13 @@ int32_t LdLog::FormatPrint(LogLevel level, const char *full_file_name, int32_t l
         }
 
         last_send_len_ = last_pos;
-        last_pos += snprintf(log_string + last_pos, log_str_buf_len - pre_pos, "\n");
+        //加换行符
+        if(last_pos < log_str_buf_len) {
+            last_pos += snprintf(log_string + last_pos, log_str_buf_len - last_pos, "\n");
+        } else {
+            log_string[log_str_buf_len - 1] = '\n';
+        }
+        
         // 计算字符串长度，需要考虑截断的情况。
         last_pos = (last_pos < log_str_buf_len) ? last_pos + 1 : log_str_buf_len;
 
