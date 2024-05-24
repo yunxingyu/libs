@@ -272,8 +272,10 @@ typedef enum {
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
     // todo: 请求回应
-    EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,        // 请求机器是否在遥控地图外
-    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,        // 应答机器是否在遥控地图外（true：外，false：内）
+    EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
+    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
+    EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
+    EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
