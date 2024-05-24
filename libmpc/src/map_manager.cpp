@@ -60,25 +60,42 @@ bool getMapList(std::vector<std::string> &map_files_list) {
         return false;
     }
 
-    std::unordered_set<std::string> mapFiles, jsonFiles;
+    std::vector<std::string>().swap(map_files_list);
     for (const auto &filename : files_list) {
         size_t dotPos = filename.rfind('.');
         if (dotPos != std::string::npos) {
             std::string extension = filename.substr(dotPos + 1);
             std::string baseName = filename.substr(0, dotPos);
-            if (extension == "map") {
-                mapFiles.insert(baseName);
-            } else if (extension == "json") {
-                jsonFiles.insert(baseName);
+            if (extension == "json") {
+                map_files_list.push_back(baseName);
             }
         }
     }
 
-    std::vector<std::string>().swap(map_files_list);
-    for (const auto &baseName : mapFiles) {
-        if (jsonFiles.count(baseName)) {
-            map_files_list.push_back(baseName);
-        }
+    return true;
+}
+
+/**
+ * @brief 是否存在地图
+ * @param {string} &map_name 地图名
+ * @return {*}
+ */
+bool isMapExist(const std::string &map_name) {
+    // 检测目录是否存在
+    if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    std::string map_config_file = map_name_loc + ".json";
+    if (!std::filesystem::exists(map_config_file)) {
+        return false;
     }
 
     return true;
