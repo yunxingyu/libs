@@ -392,6 +392,7 @@ typedef enum {
     EV_ERROR_NAVI_PLAN_TRAPPED,                // 机器无法规划离开困境
     EV_ERROR_NAVI_INTO_FORBID_AREA,            // 机器无法规划离开禁区
     EV_ERROR_PHYSICAL_OUT_OF_MAP,              // 机器出工作区域
+    EV_ERROR_PHYSICAL_OUT_OF_SAFETY_FENCE,     // 机器出安全栅栏
 
     EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草 
 
