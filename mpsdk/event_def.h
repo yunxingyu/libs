@@ -186,6 +186,7 @@ typedef enum {
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
     EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
+    EV_SET_TIMETACTICS_DONE,
 
     EV_REQ_SAVE_CLEAN_RECORD,                  // 请求保存清扫记录
     EV_SAVE_CLEAN_RECORD_DONE,                 // 保存清扫记录成功
