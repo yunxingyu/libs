@@ -1293,6 +1293,11 @@ typedef struct {
     int8_t sn[16];              // SN信息
 } ModRTKbase_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
 
+typedef struct {
+    uint8_t pose_type;  // 1.地图坐标 2.GPS经纬度坐标
+    float pose[2];      // 地图坐标单位：m, 经纬度单位：°
+} ModAntiLossPose;
+
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
     #define OTA_CMD_ERASE         0x02   // 设备OTA擦除命令
