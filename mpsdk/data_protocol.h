@@ -205,25 +205,47 @@ typedef struct {
     int32_t trans_x;//mm
     int32_t trans_y;//mm
 } ModGlobalCoordinationTransFromFb;
+// typedef struct {
+//     uint64_t time_stamp;
+//     uint32_t sync_count;   ///<  脉冲计数
+//     int32_t trans_x;      ///x轴位置[mm]
+//     int32_t trans_y;      ///y轴位置[mm]
+//     int32_t trans_z;      ///z轴位置[mm]
+//     int16_t yaw;          ///yaw角度  [mrad]
+//     int16_t pitch;        ///pitch角度[mrad]
+//     int16_t roll;         ///roll角度 [mrad]
+//     int32_t global_yaw;   //角度里程计 yaw[mrad]
+//     int32_t global_pitch;  //角度里程计 pitch[mrad]
+//     int32_t global_roll;    //角度里程计 roll[mrad]
+//     uint8_t rtk_status;   ///rtk的定位状态，4为固定解cm级精度，5为浮点解dm级精度
+//     uint8_t chassis_status; ///轮速计的状态， 0:正常, 1：旋转打滑，2：平移打滑，3：旋转+平移打滑
+
+//     int32_t odom_x;    ///odom的x轴位置[mm]
+//     int32_t odom_y;    ///odom的y轴位置[mm]
+//     int16_t odom_yaw;   ///odom的偏航角[-180-180度]
+//     int32_t odom_global_yaw; ///角度里程计
+//     bool rtk_flag;     ///定位节点检测RTK的定位质量1：此时RTK信号良好，0:此时RTK信号不可用
+
+// } ModFusionPoseFb;
 typedef struct {
     uint64_t time_stamp;
     uint32_t sync_count;   ///<  脉冲计数
-    int32_t trans_x;      ///x轴位置[mm]
-    int32_t trans_y;      ///y轴位置[mm]
-    int32_t trans_z;      ///z轴位置[mm]
-    int16_t yaw;          ///yaw角度  [mrad]
-    int16_t pitch;        ///pitch角度[mrad]
-    int16_t roll;         ///roll角度 [mrad]
-    int32_t global_yaw;   //角度里程计 yaw[mrad]
-    int32_t global_pitch;  //角度里程计 pitch[mrad]
-    int32_t global_roll;    //角度里程计 roll[mrad]
+    double trans_x;      ///x轴位置[mm]
+    double trans_y;      ///y轴位置[mm]
+    double trans_z;      ///z轴位置[mm]
+    double yaw;          ///yaw角度  [mrad]
+    double pitch;        ///pitch角度[mrad]
+    double roll;         ///roll角度 [mrad]
+    double global_yaw;   //角度里程计 yaw[mrad]
+    double global_pitch;  //角度里程计 pitch[mrad]
+    double global_roll;    //角度里程计 roll[mrad]
     uint8_t rtk_status;   ///rtk的定位状态，4为固定解cm级精度，5为浮点解dm级精度
     uint8_t chassis_status; ///轮速计的状态， 0:正常, 1：旋转打滑，2：平移打滑，3：旋转+平移打滑
 
-    int32_t odom_x;    ///odom的x轴位置[mm]
-    int32_t odom_y;    ///odom的y轴位置[mm]
-    int16_t odom_yaw;   ///odom的偏航角[-180-180度]
-    int32_t odom_global_yaw; ///角度里程计
+    double odom_x;    ///odom的x轴位置[mm]
+    double odom_y;    ///odom的y轴位置[mm]
+    double odom_yaw;   ///odom的偏航角[-180-180度]
+    double odom_global_yaw; ///角度里程计
     bool rtk_flag;     ///定位节点检测RTK的定位质量1：此时RTK信号良好，0:此时RTK信号不可用
 
 } ModFusionPoseFb;
