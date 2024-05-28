@@ -43,4 +43,10 @@ typedef struct {
     IrStateType rec_left;    // 左接收头接收数据
     IrStateType rec_right;   // 右接收头接收数据
 } ModIrFb;
+
+typedef struct {
+    uint8_t pose_type;  // 1.地图坐标 2.GPS经纬度坐标
+    float pose[2];      // 地图坐标单位：m, 经纬度单位：°
+} ModAntiLossPose;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

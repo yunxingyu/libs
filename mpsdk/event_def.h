@@ -94,7 +94,8 @@ typedef enum {
     EV_MUSIC_ON,                               // 打开语音
     EV_MUSIC_OFF,                              // 关闭语音
     EV_VOLUME_CTRL,                            // 音量控制
-
+    EV_ANTI_LOSS_MODE_ON,                      // 打开防丢模式
+    EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -219,6 +220,9 @@ typedef enum {
     EV_BUILD_MAP_START,                        // 开始建图
     EV_GO_TARGET_POINT_START,                  // 到点运动开始
     EV_GO_TARGET_POINT_DONE,                   // 到点运动结束
+    EV_ANTI_LOSS_POSE_REQUEST,                 // 防丢坐标请求
+    EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
+    EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -391,6 +395,7 @@ typedef enum {
     EV_ERROR_NAVI_PLAN_TRAPPED,                // 机器无法规划离开困境
     EV_ERROR_NAVI_INTO_FORBID_AREA,            // 机器无法规划离开禁区
     EV_ERROR_PHYSICAL_OUT_OF_MAP,              // 机器出工作区域
+    EV_ERROR_PHYSICAL_OUT_OF_SAFETY_FENCE,     // 机器出安全栅栏
 
     EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草 
 
