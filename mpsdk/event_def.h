@@ -125,6 +125,7 @@ typedef enum {
     EV_START_FIND_CHARGE_CMD,                  // 开始回充的指令下发
     EV_STOP_FIND_CHARGE_CMD,                   // 停止回充的指令下发
     EV_START_GO_TARGET_POINT_CMD,              // 到点运动的指令下发
+    EV_START_CUSTOM_AREA_MOW_CMD,              // 划区割草的指令下发
     EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
     // info event end
     EV_INFO_EVENT_END,    
@@ -185,6 +186,7 @@ typedef enum {
 
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
     EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
+    EV_SET_TIMETACTICS_DONE,
 
     EV_REQ_SAVE_CLEAN_RECORD,                  // 请求保存清扫记录
     EV_SAVE_CLEAN_RECORD_DONE,                 // 保存清扫记录成功
@@ -272,8 +274,10 @@ typedef enum {
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
     // todo: 请求回应
-    EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,        // 请求机器是否在遥控地图外
-    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,        // 应答机器是否在遥控地图外（true：外，false：内）
+    EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
+    EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
+    EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
+    EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
