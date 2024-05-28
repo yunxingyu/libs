@@ -4,6 +4,7 @@
 #include "file_utils.h"
 #include "jsoncpp/jsonparse.h"
 #include "ld_log.h"
+#include "shm_cfg.h"
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -50,7 +51,7 @@ bool readFileToJson(const std::string &file_name, Json::Value &des_json) {
 bool getMapList(std::vector<std::string> &map_files_list) {
     // 检测目录是否存在
     if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
-        LOGE("Failed to find directory: %s\n", MAP_FILE_DIR);
+        LOGW("Failed to find directory: %s\n", MAP_FILE_DIR);
         return false;
     }
 
@@ -75,14 +76,52 @@ bool getMapList(std::vector<std::string> &map_files_list) {
     return true;
 }
 
+
+/**
+ * @brief 读取默认地图名字
+ * @param {string} &map_name 地图名
+ * @return {bool} 是否成功
+ */
+bool getDefaultMapName(std::string &map_name) {
+    ShmCfg mp_config;
+    map_name = mp_config.GetString("map_name", "");
+    return true;
+}
+
+/**
+ * @brief 设置默认地图
+ * @param {string} &map_name 地图名
+ * @return {bool} 是否成功
+ */
+bool setDefaultMapName(const std::string &map_name) {
+    ShmCfg mp_config;
+    std::string default_map_name;
+    default_map_name = mp_config.GetString("map_name", "");
+    if (map_name == default_map_name) {
+        return true;
+    } else {
+        if (mp_config.SetString("map_name", map_name.c_str()) == 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /**
  * @brief 是否存在地图
  * @param {string} &map_name 地图名
- * @return {*}
+ * @return {bool} 是否成功
  */
 bool isMapExist(const std::string &map_name) {
+    if (map_name.empty()) {
+        LOGD("Map file name is empty!");
+        return false;
+    }
+
     // 检测目录是否存在
     if (FileUtils::FileDirExists(MAP_FILE_DIR) == false) {
+        LOGW("Failed to find directory: %s\n", MAP_FILE_DIR);
         return false;
     }
 
@@ -593,7 +632,7 @@ bool writeNaviMapToFile(const std::string &navi_map_file, const std::vector<uint
  * @param {std::vector<uint8_t>} &navi_map 导航地图数据
  * @return {bool} 是否成功
  */
-bool SaveNaviMapToFile(const std::string &map_name, const MapParam &navi_map_info, const std::vector<uint8_t> &navi_map) {
+bool saveNaviMapToFile(const std::string &map_name, const MapParam &navi_map_info, const std::vector<uint8_t> &navi_map) {
     std::string map_name_loc = map_name;
 
     // 检查导航地图名称
