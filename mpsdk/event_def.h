@@ -399,11 +399,13 @@ typedef enum {
     EV_ERROR_EVENT_END,
 
     // ================================ FUSION EVENTS ===========================================
-    EV_FUSION_EVENT_START = 7000,                      //融合事件开始
+    EV_FUSION_EVENT_START = 7000,                     //融合事件开始
     EV_FUSION_RTK_INITIALIZATION,                     //RTK初始化请求事件
     EV_FUSION_RTK_RELOCATION,                         //RTK重定位请求事件
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
+    EV_FUSION_ROBOT_START_MOVE,                       //机器开始直线运动事件(重定位功能)
+    EV_FUSION_ROBOT_END_MOVE,                         //机器停止直线运动事件（重定位功能）
     EV_FUSION_EVENT_END,                              //融合事件结束
     // ================================ FACTORY EVENTS ===========================================
     EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
