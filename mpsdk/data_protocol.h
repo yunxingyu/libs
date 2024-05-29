@@ -152,6 +152,7 @@ typedef struct {
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
     #define MOD_ID_UIBOARD_INFO_FB       0x62   // UI板信息模块 [ModUiBoardInfoFb]
+    #define MOD_ID_VSLAM_INFO_FB         0x63   //VSLAM状态信息[ModVslamInfoFb]
 
     // 0x80 ~ 0xFF 下行 控制和反馈
     #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]

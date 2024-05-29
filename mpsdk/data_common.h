@@ -49,4 +49,25 @@ typedef struct {
     float pose[2];      // 地图坐标单位：m, 经纬度单位：°
 } ModAntiLossPose;
 
+typedef enum
+{
+    VSLAM_LOST = 0,      //跟踪失败
+    VSLAM_SUCCESS,       //跟踪成功
+    VSLAM_NOIMU,         //无IMU
+    VSLAM_NOIMG,         //无图像
+    VSLAM_INITIALIZING,  //正在初始化
+    VSLAM_RELOCALIZING   //正在重定位
+}VSlamStatus;
+
+typedef struct
+{
+    VSlamStatus status; //状态
+    int trackPtNum;     //跟踪的特征点数量
+    int frameId;        //帧数量
+    int keyFrameNum;    //关键帧数量
+    int mapPointNum;    //路标点数量
+    int trajNum;        //轨迹数量
+    double frameTime;   //耗时
+}ModVslamInfoFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
