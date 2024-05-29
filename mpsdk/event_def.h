@@ -141,6 +141,7 @@ typedef enum {
     EV_POINT_MOW_START,                        // 开始定点割草
     EV_AREA_MOW_START,                         // 开始区域割草
     EV_SCHEDULE_MOW_START,                     // 开始预约全局割草
+    EV_SCHEDULE_MOW_END,                       // 结束预约全局割草
     EV_SCHEDULE_AREA_MOW_START,                // 开始预约区域割草
     EV_CHARGE_OK_RESUME_MOW,                   // 充电时断点续割
     EV_LOW_BATTERY_FIND_CHARGER,               // 割草中电量不足
@@ -188,6 +189,7 @@ typedef enum {
     EV_SET_TIMETACTICS,                        // 预约勿扰时间设置
     EV_CAN_NOT_DO_TIME_WORK_IN_SLIENT_MODE,    // 勿扰模式不能执行预约
     EV_SET_TIMETACTICS_DONE,
+    EV_SET_TIMETACTICS_CHANGE,                 // 预约设置改变
 
     EV_REQ_SAVE_CLEAN_RECORD,                  // 请求保存清扫记录
     EV_SAVE_CLEAN_RECORD_DONE,                 // 保存清扫记录成功
