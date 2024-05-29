@@ -330,15 +330,15 @@ typedef struct {
 
 typedef struct {
     uint8_t work_state;   ///< 	IMU工作状态
-    int16_t gyro_x;       ///< 	x轴角速度 [mrad/s]
-    int16_t gyro_y;       ///< 	y轴角速度 [mrad/s]
-    int16_t gyro_z;       ///< 	z轴角速度 [mrad/s]
-    int16_t accel_x;      ///< 	x轴加速度 [1/2048 g]
-    int16_t accel_y;      ///< 	y轴加速度 [1/2048 g]
-    int16_t accel_z;      ///< 	z轴加速度 [1/2048 g]
-    int16_t yaw;          ///<  yaw角度 [mrad]
-    int16_t pitch;        ///<  pitch角度 [mrad]
-    int16_t roll;         ///<  roll角度 [mrad]
+    float gyro_x;       ///< 	x轴角速度 [mrad/s]
+    float gyro_y;       ///< 	y轴角速度 [mrad/s]
+    float gyro_z;       ///< 	z轴角速度 [mrad/s]
+    float accel_x;      ///< 	x轴加速度 [1/2048 g]
+    float accel_y;      ///< 	y轴加速度 [1/2048 g]
+    float accel_z;      ///< 	z轴加速度 [1/2048 g]
+    float yaw;          ///<  yaw角度 [mrad]
+    float pitch;        ///<  pitch角度 [mrad]
+    float roll;         ///<  roll角度 [mrad]
 } ModImuFb;
 
 typedef struct {
