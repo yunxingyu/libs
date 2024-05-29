@@ -265,7 +265,7 @@ typedef enum {
     EV_LOCK_MAP,                               // 锁地图大小，不再增加
     EV_GET_COMPLETE_NAVIMAP,                   // 上位机获取完整地图
 
-    //TODO,可能弃用
+    // 规控过程
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
     EV_NAVI_BUILD_MAP_END,
@@ -277,7 +277,11 @@ typedef enum {
     EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
-    // todo: 请求回应
+    EV_NAVI_RELOCALIZATION_START,              // 机器开始重定位事件(机器开始运动)
+    EV_NAVI_RELOCALIZATION_SUCCESS,            // 机器重定位成功事件（机器运动结束）
+    EV_NAVI_RELOCALIZATION_FAILED,             // 机器重定位失败事件（机器运动失败）
+    EV_NAVI_RELOCALIZATION_RESET_END,          // 机器重定位复位结束事件
+    // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
@@ -413,8 +417,6 @@ typedef enum {
     EV_FUSION_RTK_RELOCATION,                         //RTK重定位请求事件
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
-    EV_FUSION_ROBOT_START_MOVE,                       //机器开始直线运动事件(重定位功能)
-    EV_FUSION_ROBOT_END_MOVE,                         //机器停止直线运动事件（重定位功能）
     EV_FUSION_EVENT_END,                              //融合事件结束
     // ================================ FACTORY EVENTS ===========================================
     EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
