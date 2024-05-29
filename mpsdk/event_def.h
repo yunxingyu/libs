@@ -409,7 +409,7 @@ typedef enum {
     EV_ERROR_FAIL_READ_ODO_DATA,                //读取odo数据失败
     EV_ERROR_FAIL_READ_VIO_DATA,     
     // error event end
-    EV_ERROR_EVENT_END,scp /mnt/d/MowerPackImg.scv root@192.168.78.1:/tmp/
+    EV_ERROR_EVENT_END,
 
     // ================================ FUSION EVENTS ===========================================
     EV_FUSION_EVENT_START = 7000,                     //融合事件开始
