@@ -20,7 +20,7 @@ public:
     bool Set(const char *key_path, int32_t value);
     bool Set(const char *key_path, double value);
     bool Set(const char *key_path, bool value);
-    bool Set(const char *key_path, cJSON* value);
+    bool Set(const char *key_path, const char *key, cJSON* value);
 
 protected:
     cJSON *json_root_;

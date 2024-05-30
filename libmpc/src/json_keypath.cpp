@@ -2,6 +2,7 @@
 #include "json_keypath.h"
 #include <string.h>
 #include <stdlib.h>
+#include "stdio.h"
 
 JsonKeyPath::JsonKeyPath() {
     json_root_ = NULL;
@@ -210,11 +211,15 @@ bool JsonKeyPath::Set(const char *key_path, bool value) {
     return false;
 }
 
-bool JsonKeyPath::Set(const char *key_path, cJSON *value) {
+bool JsonKeyPath::Set(const char *key_path, const char *key, cJSON *value) {
     cJSON *parent_node = NULL;
     cJSON *node = GetJsonNodeFromKeyPath(key_path, &parent_node);
+    // char * str = cJSON_Print(node);
+    // printf("%s\n",str);
+    // str = cJSON_Print(parent_node);
+    // printf("p:%s\n",str);
     if (node) {
-        cJSON_ReplaceItemInObject(parent_node, key_path, value);
+        cJSON_ReplaceItemInObject(node, key, value);
     } else if (parent_node) {
         if (key_path[0] != '/') return false;
         const char *last_key = GetLastKey(key_path);
