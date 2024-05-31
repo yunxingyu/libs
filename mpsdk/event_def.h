@@ -76,6 +76,7 @@ typedef enum {
     EV_HOME_MOW_KEY_LONG_PRESS,                // HOME与MOW键同时长按
     EV_HOME_ONOFF_KEY_PRESS,                   // HOME+ONOFF键按下
     EV_MOW_ONOFF_KEY_PRESS,                    // MOW+ONOFF键按下
+    EV_HOME_KEY_LONG_PRESS,                    // HOME键长按5秒
     EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
@@ -218,7 +219,7 @@ typedef enum {
     EV_BUILD_MAP_DONE,                         // 建图完成
     EV_LOW_BATTERY_TO_DO_WORK,                 // 低电无法继续工作
     EV_MOW_FINISH_NO_NEED_GO_CHARGER,          // 割草完成不回充
-    EV_NO_BOUNDARY_MAP_DO_TOTAL_MOW,           // 无边界启动全局割草提示
+    EV_START_AUTO_BUILD_MAP_WARNNING,          // 启动自动建图提醒
     EV_BUILD_MAP_START,                        // 开始建图
     EV_GO_TARGET_POINT_START,                  // 到点运动开始
     EV_GO_TARGET_POINT_DONE,                   // 到点运动结束
