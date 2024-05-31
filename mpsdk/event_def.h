@@ -97,6 +97,8 @@ typedef enum {
     EV_VOLUME_CTRL,                            // 音量控制
     EV_ANTI_LOSS_MODE_ON,                      // 打开防丢模式
     EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
+    EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
+    EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -402,7 +404,6 @@ typedef enum {
     EV_ERROR_NAVI_INTO_FORBID_AREA,            // 机器无法规划离开禁区
     EV_ERROR_PHYSICAL_OUT_OF_MAP,              // 机器出工作区域
     EV_ERROR_PHYSICAL_OUT_OF_SAFETY_FENCE,     // 机器出安全栅栏
-
     EV_ERROR_START_GLOBAL_MOW_BEYOND_MAP,      // 地图外不能进行全局割草 
 
     //传感器数据读取失败错误事件
@@ -410,6 +411,22 @@ typedef enum {
     EV_ERROR_FAIL_READ_IMU_DATA,                //读取IMU数据失败
     EV_ERROR_FAIL_READ_ODO_DATA,                //读取odo数据失败
     EV_ERROR_FAIL_READ_VIO_DATA,     
+
+    // RTK异常检测事件
+    EV_ERROR_RTK_BASE_RTK_COMM,                // RTK基站RTK模块通讯异常
+    EV_ERROR_RTK_BASE_IMU_COMM,                // RTK基站IMU通讯异常
+    EV_ERROR_RTK_BASE_MOVE,                    // RTK基站异常移动
+    EV_ERROR_RTK_BASE_SLOPE,                   // RTK基站异常倾斜
+    EV_ERROR_LORA_MOBILE_LORA_COMM,            // RTK移动站LORA通讯异常
+    EV_ERROR_LORA_MOBILE_NOT_PAIR,             // LORA移动站未配对
+    EV_ERROR_RTK_MOBILE_BASE_COMM,             // RTK移动站基站通讯异常
+    EV_ERROR_LORA_MOBILE_PACKAGE_TIMEOUT,      // LORA移动站数据整包超时
+    EV_ERROR_RTK_MOBILE_RTK_COMM,              // RTK移动站通讯异常
+    EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,           // RTK移动站通讯超时
+    EV_ERROR_RTK_MOBILE_POSE_QUAL,             // RTK移动站无差分数据
+    EV_ERROR_RTK_HARDWARE,                     // RTK移动站硬件异常
+    EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
+    
     // error event end
     EV_ERROR_EVENT_END,
 
