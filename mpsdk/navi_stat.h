@@ -23,6 +23,7 @@ typedef enum : uint8_t {
     NAVI_MOW_AREA,          ///< 区域割草
     NAVI_MOW_ALONG_AREA,    ///< 区域沿墙
     NAVI_STEP_MODE,         ///< 步进任务
+    NAVI_RESOLUTION_MODE,   ///< 重定位任务
     NAVI_TARGET_MODE,       ///< 到点任务
     NAVI_FIND_CHAGER,       ///< 回充任务
     NAVI_FREE_CONTROL_MODE, ///< 外部控速（遥控等）
