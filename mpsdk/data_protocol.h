@@ -145,6 +145,7 @@ typedef struct {
     #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
     #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
     #define MOD_ID_RTK_HEARTBEAT_FB      0x3E   // RTK心跳数据模块 [ModRTKbase_heartbeat_data_st]
+    #define MOD_ID_RTK_ERROR_STATE_FB    0x3F   // RTK错误状态模块 [ModRtkErrorStateFb]
 
 	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID

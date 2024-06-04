@@ -1,4 +1,7 @@
 #pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
 #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
  * 除去MOD相关定义，其余公共定义部分放在此文件，便于管理
@@ -69,5 +72,25 @@ typedef struct
     int trajNum;        //轨迹数量
     double frameTime;   //耗时
 }ModVslamInfoFb;
+
+typedef union {
+    struct RtkErrState_T {
+        uint16_t rtk_base_rtk_comm : 1;           // RTK基站RTK模块通讯异常
+        uint16_t rtk_base_imu_comm : 1;           // RTK基站IMU通讯异常
+        uint16_t rtk_base_move : 1;               // RTK基站异常移动
+        uint16_t rtk_base_slope : 1;              // RTK基站异常倾斜
+        uint16_t lora_mobile_lora_comm : 1;       // LORA移动站LORA通讯异常
+        uint16_t lora_mobile_not_pair : 1;        // LORA移动站未配对
+        uint16_t lora_mobile_base_comm : 1;       // LORA移动站基站通讯异常
+        uint16_t lora_mobile_page_timeout : 1;    // LORA移动站基站数据分包超时
+        uint16_t lora_mobile_package_timeout : 1; // LORA移动站基站数据整包超时
+        uint16_t rtk_mobile_rtk_comm : 1;         // RTK移动站RTK模块通讯异常
+        uint16_t rtk_mobile_rtk_timeout : 1;      // RTK移动站RTK模块通讯超时
+        uint16_t rtk_mobile_sats_comm : 1;        // RTK移动站搜星异常
+        uint16_t rtk_mobile_sats_week : 1;        // RTK移动站卫星信号弱
+        uint16_t rtk_mobile_pose_qual : 1;        // RTK移动站无差分数据
+    } state;
+    uint16_t data;
+} ModRtkErrorStateFb;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
