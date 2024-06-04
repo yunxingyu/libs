@@ -262,6 +262,7 @@ typedef enum {
     EV_NAVI_MOW_DONE,                          // 割草完成
     EV_NAVI_STEP_DONE,                         // 步进完成
     EV_NAVI_TARGET_SUCCESS,                    // 到点成功
+    EV_NAVI_RELOCALIZATION_END,                // 重定位结束
     EV_NAVI_MOW_CANNOT_ARRIVE,                 // 割草区域无法到达
     EV_CHECK_CAN_START_MOW_RESULT,             // 启动割草前检测结果
     EV_RESET_MAP,                              // 重置地图与面积
@@ -280,10 +281,8 @@ typedef enum {
     EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
-    EV_NAVI_RELOCALIZATION_START,              // 机器开始重定位事件(机器开始运动)
-    EV_NAVI_RELOCALIZATION_SUCCESS,            // 机器重定位成功事件（机器运动结束）
-    EV_NAVI_RELOCALIZATION_FAILED,             // 机器重定位失败事件（机器运动失败）
-    EV_NAVI_RELOCALIZATION_RESET_END,          // 机器重定位复位结束事件
+    EV_NAVI_RELOCALIZATION_START,              // 机器开始重定位运动事件
+    EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
