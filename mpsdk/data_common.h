@@ -15,6 +15,9 @@ typedef enum {
     DEBUGERCMD_LORA_CONFIGURE_REQUEST,      // LORA配对请求
     DEBUGERCMD_REMOTE_MAP,                  // 遥控建图
     DEBUGERCMD_GET_GLOBAL_MAP_REQUEST,      // 获取全局地图请求
+    DEBUGERCMD_DELETE_GLOBAL_MAP_REQUEST,   // 删除全局地图请求
+    DEBUGERCMD_ENTER_INDOOR_MODE,           // 进入室内测试模式
+    DEBUGERCMD_EXIT_INDOOR_MODE,            // 退出室内测试模式
 } MowerDebugerCmd;
 
 typedef struct {
