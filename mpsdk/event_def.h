@@ -270,6 +270,7 @@ typedef enum {
     EV_RESET_MAP,                              // 重置地图与面积
     EV_LOCK_MAP,                               // 锁地图大小，不再增加
     EV_GET_COMPLETE_NAVIMAP,                   // 上位机获取完整地图
+    EV_CLEAN_NAVIMAP,                   	   // 上位机清除shm和flash中的导航地图
 
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
