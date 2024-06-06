@@ -80,6 +80,7 @@ typedef enum {
     EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
+    EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
     
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -417,7 +418,7 @@ typedef enum {
     EV_ERROR_RTK_BASE_IMU_COMM,                // RTK基站IMU通讯异常
     EV_ERROR_RTK_BASE_MOVE,                    // RTK基站异常移动
     EV_ERROR_RTK_BASE_SLOPE,                   // RTK基站异常倾斜
-    EV_ERROR_LORA_MOBILE_LORA_COMM,            // RTK移动站LORA通讯异常
+    EV_ERROR_LORA_MOBILE_LORA_COMM,            // RTK移动站LORA模块通讯异常
     EV_ERROR_LORA_MOBILE_NOT_PAIR,             // LORA移动站未配对
     EV_ERROR_RTK_MOBILE_BASE_COMM,             // RTK移动站基站通讯异常
     EV_ERROR_LORA_MOBILE_PACKAGE_TIMEOUT,      // LORA移动站数据整包超时

@@ -79,7 +79,7 @@ typedef union {
         uint16_t rtk_base_imu_comm : 1;           // RTK基站IMU通讯异常
         uint16_t rtk_base_move : 1;               // RTK基站异常移动
         uint16_t rtk_base_slope : 1;              // RTK基站异常倾斜
-        uint16_t lora_mobile_lora_comm : 1;       // LORA移动站LORA通讯异常
+        uint16_t lora_mobile_lora_comm : 1;       // LORA移动站LORA模块通讯异常
         uint16_t lora_mobile_not_pair : 1;        // LORA移动站未配对
         uint16_t lora_mobile_base_comm : 1;       // LORA移动站基站通讯异常
         uint16_t lora_mobile_page_timeout : 1;    // LORA移动站基站数据分包超时
