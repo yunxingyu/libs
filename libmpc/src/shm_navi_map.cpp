@@ -155,3 +155,20 @@ bool NaviMap::GetElecBridgePathFromShm(std::vector<Point2D> &path_points) {
     spin_lock_->unlock();
     return true;
 }
+
+bool NaviMap::DeleteRemoteMapAndElecBridgeFromShm() {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    memset(remote_map_data_ptr_, 0, MAP_MAX_SIZE * sizeof(uint8_t));
+    memset(elec_bridge_path_point_ptr_, 0, ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D));
+    *size_ = 0;
+    *elec_bridge_path_len_ = 0;
+    *has_remote_map_ = false;
+
+    spin_lock_->unlock();
+    return true;
+}
