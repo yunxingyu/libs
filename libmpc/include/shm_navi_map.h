@@ -43,6 +43,8 @@ public:
 
     bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
 
+    bool DeleteRemoteMapAndElecBridgeFromShm();
+
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
