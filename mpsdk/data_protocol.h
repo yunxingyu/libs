@@ -146,10 +146,10 @@ typedef struct {
     #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
     #define MOD_ID_RTK_HEARTBEAT_FB      0x3E   // RTK心跳数据模块 [ModRTKbase_heartbeat_data_st]
     #define MOD_ID_RTK_ERROR_STATE_FB    0x3F   // RTK错误状态模块 [ModRtkErrorStateFb]
-    #define MOD_ID_SYSTEM_RESOURCE_INFO  0x40   // 系统cpu、内存、网络使用情况 [SystemResInfo]
-
-	//#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
+    #define MOD_ID_EXTENSION_FB          0x40   // 扩展板状态模块 [ModExtensionFb]
+    #define MOD_ID_SYSTEM_RESOURCE_INFO  0x41   // 系统cpu、内存、网络使用情况 [SystemResInfo_S]
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
+    #define MOD_ID_POWER_ON_FB           0x43   // 电源启动状态模块 [ModPowerOnFb]
 
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
@@ -1226,12 +1226,6 @@ typedef struct {
 } ModWiperCtl;          // 雨刮控制
 
 typedef struct {
-    uint8_t self_power;   // 1.电源自锁 2.自锁释放
-    uint8_t mode;         // 1.正常模式 2.低功耗模式
-    uint32_t wakeup_time; // 唤醒时间，单位：s
-} ModExtensionCtl;
-
-typedef struct {
     uint8_t cec_mode;     // 1.低功耗，2.CEC
     uint16_t param;       // 备用
 } ModCecCtl;
@@ -1324,6 +1318,13 @@ typedef struct {
     uint32_t manufacture_time;
     int8_t sn[16];              // SN信息
 } ModRTKbase_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
+
+typedef struct {
+    uint8_t self_power;   // 1.电源自锁 2.自锁释放
+    uint8_t mode;         // 1.正常模式 2.低功耗模式
+    int32_t wakeup_time;  // 唤醒时间，单位：s, -1表示不定时唤醒
+} ModExtensionFb;
+typedef ModExtensionFb ModExtensionCtl;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
