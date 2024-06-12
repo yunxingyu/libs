@@ -77,6 +77,7 @@ typedef enum {
     EV_HOME_ONOFF_KEY_PRESS,                   // HOME+ONOFF键按下
     EV_MOW_ONOFF_KEY_PRESS,                    // MOW+ONOFF键按下
     EV_HOME_KEY_LONG_PRESS,                    // HOME键长按5秒
+    EV_ENTER_CEC_MODE,                         // 进入CEC模式
     EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
@@ -85,6 +86,7 @@ typedef enum {
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
     EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
+    EV_EXTENSION_BOARD_CTRL,                   // 拓展板控制事件(mod数据)
     EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
     EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
     EV_LORA_PAIR_SUCCESS,                      // lora 配对成功
