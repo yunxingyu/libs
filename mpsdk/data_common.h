@@ -7,6 +7,73 @@
  * 除去MOD相关定义，其余公共定义部分放在此文件，便于管理
 */
 
+typedef struct {
+    uint32_t rss; // 常驻内存大小，进程实际占用的物理内存大小
+    uint32_t rss_min;
+    uint32_t rss_max;
+    uint32_t uss; //  唯一集内存大小，进程独有的内存使用量，不包括任何共享内存
+    uint32_t uss_min;
+    uint32_t uss_max;
+} NodeMemInfo;
+typedef struct {
+    uint8_t cpu_percent;     // cpu 占用率
+    uint8_t cpu_percent_max; // cpu 最大占用率
+} NodeCpuInfo;
+
+typedef struct {
+    int node_pid;
+    char node_name[16];
+    NodeCpuInfo cpu_info;
+    NodeMemInfo mem_info;
+} NodeResInfo;
+
+#define NODE_COUNT 11
+#define SYS_RES_COLLECTOR_CYCLE 10 // 系统资源采集周期10s
+typedef struct {
+    uint8_t node_conut = 0; // 节点个数
+    NodeResInfo node_res_info[NODE_COUNT];
+} MowNodeResInfo;
+
+typedef struct {
+    char net_name[8];    // 网络设备名
+    uint32_t rx;         // 总共接收数据量
+    uint32_t average_rx; // 10s 平均接收值
+    uint32_t tx;         // 总共发送数据量
+    uint32_t average_tx; // 10s 平均发送值
+    uint64_t count_time; // 上次统计时间
+} NetInfo;
+
+#define NET_COUNT 2
+typedef struct {
+    uint8_t net_conut = NET_COUNT;  //  网络设备个数
+    NetInfo net_info[NET_COUNT];
+} MowNetInfo;
+
+typedef struct {
+    uint8_t usr_cpu;
+    uint8_t sys_cpu;
+    uint8_t nic_cpu;
+    uint8_t io_cpu;
+    uint8_t idle_cpu;
+    uint8_t irq_cpu;
+    uint8_t sirq_cpu;
+} SystemCpuInfo;
+
+typedef struct {
+    uint32_t total;
+    uint32_t free;
+    uint32_t buffers;
+    uint32_t cached;
+    uint32_t shmem;
+    uint32_t slab;
+} SystemMemInfo;
+
+typedef struct {
+    MowNodeResInfo mow_node_res_info;
+    MowNetInfo mow_net_info;
+    SystemMemInfo sys_mem_info;
+    SystemCpuInfo sys_cpu_info;
+} SystemResInfo_S;
 // 上位机 下行 指令
 typedef enum {
     DEBUGERCMD_MOW_ONOFF = 0,               // 割草启停

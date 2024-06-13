@@ -52,7 +52,7 @@ int32_t LdLog::TerminalFormatPrint(LogLevel level, const char *full_file_name, i
 
     if (level < global_level_) return 0;
 
-    char log_buffer[512];
+    char log_buffer[2048];
 
     // get filename
     const char *ptr = full_file_name;
@@ -87,7 +87,7 @@ int32_t LdLog::TerminalFormatPrint(LogLevel level, const char *full_file_name, i
 int32_t LdLog::FormatPrint(LogLevel level, const char *full_file_name, int32_t line, const char *format, ...) {
     if (level < global_level_) return 0;
 
-    char log_buffer[512];
+    char log_buffer[2048];
     // get filename
     const char *ptr = full_file_name;
     const char *filename = ptr;
