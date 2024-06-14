@@ -163,4 +163,8 @@ typedef union {
     uint16_t data;
 } ModRtkErrorStateFb;
 
+typedef struct {
+    uint8_t power_on;     // 1.正常启动 2.防丢启动
+} ModPowerOnFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
