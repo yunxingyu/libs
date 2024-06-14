@@ -13,6 +13,7 @@ private:
 
     // 遥控地图
     uint32_t* size_ = 0;
+    uint32_t* total_area_ = 0;
     bool* has_remote_map_;
     MapParam* remote_map_param_ptr_;
     uint8_t* remote_map_data_ptr_;
@@ -45,6 +46,9 @@ public:
 
     bool DeleteRemoteMapAndElecBridgeFromShm();
 
+    bool UpdateRemoteMapAreaToShm(uint32_t area);
+
+    bool GetRemoteMapArea(uint32_t &area);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
