@@ -9,7 +9,7 @@
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
-                                      + sizeof(uint32_t)                // size_
+                                      + sizeof(uint32_t) * 2                // size_+ total_area_
                                       + sizeof(bool)                 // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
@@ -37,6 +37,9 @@ NaviMap::NaviMap() {
     size_t offset = sizeof(std::atomic_bool);
 
     size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    total_area_= shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
     has_remote_map_ = shm_->Ptr<bool>(offset);
@@ -169,6 +172,37 @@ bool NaviMap::DeleteRemoteMapAndElecBridgeFromShm() {
     *elec_bridge_path_len_ = 0;
     *has_remote_map_ = false;
 
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateRemoteMapAreaToShm(uint32_t area) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    *total_area_ = area;
+    LOGD("remote map mow area = %d [%.2f m^2]", *total_area_, (float) *total_area_ * 0.05 * 0.05);
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetRemoteMapArea(uint32_t &area) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (total_area_ == nullptr) {
+        return false;
+    } else {
+        area = *total_area_;
+        return true;
+    }
     spin_lock_->unlock();
     return true;
 }
