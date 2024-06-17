@@ -282,6 +282,7 @@ typedef enum {
     EV_NAVI_BUILD_MAP_END,
     EV_START_RECORD_REMOTE_CONTROL_PATH,       // 开始遥控建图标记地图
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
+    EV_RECORD_REMOTE_CONTROL_PATH_FAIL,        // 遥控建图标记地图失败
     EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
     EV_START_ACC_MAPPING,                      // 开始自动沿边建图
     EV_STOP_ACC_MAPPING,                       // 结束自动沿边建图
