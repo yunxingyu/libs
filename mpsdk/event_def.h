@@ -165,6 +165,7 @@ typedef enum {
     EV_BACK_TO_CHARGER_RESUME,                 // 继续回充
     EV_BACK_TO_CHARGER_FAIL,                   // 回充失败
     EV_BACK_TO_CHARGER_END,                    // 结束回充
+    EV_BACK_TO_CHARGER_DONE,                   // 回充完成
     EV_BACK_TO_CHARGER_NEARNESS,               // 回充到充电桩附近，任务结束
     EV_TRY_POWEROFF_ON_CHARGER,                // 充电中关机
     EV_CHARGER_LOCATION,                       // 在充电桩上摆好位姿
