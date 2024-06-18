@@ -167,4 +167,9 @@ typedef struct {
     uint8_t power_on;     // 1.正常启动 2.防丢启动
 } ModPowerOnFb;
 
+typedef struct {
+    float map_area;  // 地图面积
+    float mow_area;  // 实时割草面积
+} ModMowRecordFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

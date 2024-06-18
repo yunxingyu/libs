@@ -4,6 +4,11 @@
 #include "map_data.h"
 #include <vector>
 #include "navi_stat.h"
+#include "shm_navi_map.h"
+#include "shm_mod.h"
+#include "shm_path.h"
+#include "data_common.h"
+#include "data_protocol.h"
 
 // navi_map各个图层表示：
 #define NAVIMAP_UNKNOWN 0                // 未探索区域
@@ -50,6 +55,9 @@ private:
     uint64_t* last_update_navimap_part_time_;
     uint64_t* last_update_localmap_time_;
     uint64_t* last_update_plan_path_time_;
+
+    ShmMod shm_mod_;
+    ModMowRecordFb area_data_;
 
 public:
     NaviMapShow();

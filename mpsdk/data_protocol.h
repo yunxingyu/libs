@@ -150,6 +150,7 @@ typedef struct {
     #define MOD_ID_SYSTEM_RESOURCE_INFO  0x41   // 系统cpu、内存、网络使用情况 [SystemResInfo_S]
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
     #define MOD_ID_POWER_ON_FB           0x43   // 电源启动状态模块 [ModPowerOnFb]
+    #define MOD_ID_MOW_RECORD            0x44   // 实时割草记录 [ModMowRecordFb]
 
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 

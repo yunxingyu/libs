@@ -118,6 +118,16 @@ bool NaviMapShow::UpdateNaviMapAllToShm(const MapData &navi_map) {
     *navi_map_all_size_ = navi_map.MapSize();
     std::copy(navi_map.GetMapDataPtr(), navi_map.GetMapDataPtr() + *navi_map_all_size_, navi_map_all_data_ptr_);
     *last_update_navimap_all_time_ = Now();
+    
+    // 显示割草面积
+    uint32_t total_area;
+    uint16_t mow_area;
+    SHM_NAVIMAP->GetRemoteMapArea(total_area);
+    SHM_PATH->GetMowArea(mow_area);
+    area_data_.map_area = (float) total_area * 0.05 * 0.05;
+    area_data_.mow_area = (float) mow_area * 0.05 * 0.05;
+    shm_mod_.SetModByID(MOD_ID_MOW_RECORD, &area_data_);
+
     spin_lock_->unlock();
     return true;
 }
@@ -148,6 +158,16 @@ bool NaviMapShow::UpdateNaviMapPartToShm(const MapData &navi_map_part) {
     *navi_map_part_param_ptr_ = navi_map_part.GetMapParam();
     std::copy(navi_map_part.GetMapDataPtr(), navi_map_part.GetMapDataPtr() + NAVIMAP_PART_SIZE, navi_map_part_data_ptr_);
     *last_update_navimap_part_time_ = Now();
+
+    // 显示割草面积
+    uint32_t total_area;
+    uint16_t mow_area;
+    SHM_NAVIMAP->GetRemoteMapArea(total_area);
+    SHM_PATH->GetMowArea(mow_area);
+    area_data_.map_area = (float) total_area * 0.05 * 0.05;
+    area_data_.mow_area = (float) mow_area * 0.05 * 0.05;
+    shm_mod_.SetModByID(MOD_ID_MOW_RECORD, &area_data_);
+
     spin_lock_->unlock();
     return true;
 }
