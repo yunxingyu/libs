@@ -168,8 +168,8 @@ typedef struct {
 } ModPowerOnFb;
 
 typedef struct {
-    uint16_t map_area;  // 地图面积
-    uint16_t mow_area;  // 实时割草面积
+    float map_area;  // 地图面积
+    float mow_area;  // 实时割草面积
 } ModMowRecordFb;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
