@@ -433,7 +433,8 @@ typedef enum {
     EV_ERROR_RTK_MOBILE_POSE_QUAL,             // RTK移动站无差分数据
     EV_ERROR_RTK_HARDWARE,                     // RTK移动站硬件异常
     EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
-    
+
+    EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     // error event end
     EV_ERROR_EVENT_END,
 
