@@ -745,7 +745,6 @@ typedef struct {
 typedef struct {
     uint8_t error_flag;                 ///< 错误标志
     ModErrorStateFb main_error_state;   ///< 主板错误
-    ModUiErrorStateFb ui_error_state;   ///< ui板错误
 } ModAllErrorStateFb;
 
 typedef struct {
