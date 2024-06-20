@@ -436,6 +436,7 @@ typedef enum {
     EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
+    EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
     // error event end
     EV_ERROR_EVENT_END,
 
