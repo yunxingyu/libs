@@ -56,9 +56,6 @@ private:
     uint64_t* last_update_localmap_time_;
     uint64_t* last_update_plan_path_time_;
 
-    ShmMod shm_mod_;
-    ModMowRecordFb area_data_;
-
 public:
     NaviMapShow();
     ~NaviMapShow();
