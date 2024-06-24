@@ -428,9 +428,10 @@ typedef enum {
     EV_ERROR_LORA_MOBILE_LORA_COMM,            // LORA移动站LORA模块通讯异常
     EV_ERROR_LORA_MOBILE_NOT_PAIR,             // LORA移动站未配对
     EV_ERROR_LORA_MOBILE_BASE_COMM,            // LORA移动站基站通讯异常
+    EV_ERROR_LORA_MOBILE_PAGE_TIMEOUT,         // LORA移动站数据分包超时
     EV_ERROR_LORA_MOBILE_PACKAGE_TIMEOUT,      // LORA移动站数据整包超时
-    EV_ERROR_RTK_MOBILE_RTK_COMM,              // RTK移动站通讯异常
-    EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,           // RTK移动站通讯超时
+    EV_ERROR_RTK_MOBILE_RTK_COMM,              // RTK移动站RTK模块通讯异常
+    EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,           // RTK移动站RTK模块通讯超时
     EV_ERROR_RTK_MOBILE_POSE_QUAL,             // RTK移动站无差分数据
     EV_ERROR_RTK_HARDWARE,                     // RTK移动站硬件异常
     EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
