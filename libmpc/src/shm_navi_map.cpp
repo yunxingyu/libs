@@ -4,8 +4,8 @@
 #include <iostream>
 #include <fstream>
 
-#define MAP_MAX_SIZE 5000 * 100 // 5000平，一个栅格10cm
-#define ELEC_BRIDGE_PATH_MAX_SIZE 20 * 200 // 5cm一个点，一米20个点，总电子桥长暂定200m
+#define MAP_MAX_SIZE 10000 * 400 // 10000平，一个栅格5cm
+#define ELEC_BRIDGE_PATH_MAX_SIZE 20 * 400 // 5cm一个点，一米20个点，总电子桥长暂定200m
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
