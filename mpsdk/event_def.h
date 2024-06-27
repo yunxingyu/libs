@@ -36,7 +36,6 @@ typedef enum {
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
     EV_SHORT_ROCEVER,                          // 短抬起恢复
-    EV_LIFT_UP,                                // 工作中抱起设备或抱起状态下启动
     
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
@@ -325,6 +324,7 @@ typedef enum {
     // ================================ ERROR EVENTS ===========================================
     EV_ERROR_EVENT_START = 6000,
     EV_ERROR_LINE_SENSOR,                      // 线激光传感器异常
+    EV_LIFT_UP,                                // 工作中抱起设备或抱起状态下启动
     EV_ERROR_COLLISION_STUCK,                  // 碰撞传感器卡住
     EV_ERROR_IMU_BIAS,                         // IMU偏置错误
     EV_ERROR_IMU_DATA,                         // IMU数据错误
