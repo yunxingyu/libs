@@ -453,6 +453,7 @@ typedef enum {
     EV_MAIN_BOARD_SN,                          // 主板SN
     EV_BOARD_VERSION,                          // 版本号
     EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
+    EV_CAMERA_IMU_FAIL,                        // 相机IMU异常
     EV_FACTORY_EVENT_END,                      //工厂事件结束
     // max event id
     EV_MAX
