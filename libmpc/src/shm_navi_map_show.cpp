@@ -4,9 +4,9 @@
 #include <iostream>
 #include <fstream>
 
-#define MAP_MAX_SIZE 5000 * 20 * 20     // navimap 5000平，一个栅格5cm
-#define NAVIMAP_PART_SIZE 4 * 20 * 20   // navimap_part 2m*2m 共40*40格
-#define LOCALMAP_SIZE 9 * 20 * 20       // localmap 9平，一个栅格5cm
+#define MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION))     // navimap 5000平，一个栅格5cm
+#define NAVIMAP_PART_SIZE int(4 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))   // navimap_part 2m*2m 共40*40格
+#define LOCALMAP_SIZE int(9 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))       // localmap 9平，一个栅格5cm
 #define PLAN_PATH_SIZE 500              // path_plan 规划点，暂定500个。电子桥上规划点会很多
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(uint32_t)                // navi_map_all_size_

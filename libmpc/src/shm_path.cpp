@@ -6,7 +6,7 @@
 #include "ld_log.h"
 
 
-#define PATH_MAX_SIZE 180000 //< 180000 = 5000平 * 3点/m * 3点/m * 4次 暂定
+#define PATH_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * 3 * DEFAULT_RESOLUTION)) //< 弓字间距为3倍栅格宽度
 // OFFSET_OF(MowPath, path_points) 为MowPath 前两个path_len、path_id成员的长度和
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(MowRecordInfo) + OFFSET_OF(MowPath, path_points) + PATH_MAX_SIZE * sizeof(Point2D);
 
