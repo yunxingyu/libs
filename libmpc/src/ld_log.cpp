@@ -136,7 +136,7 @@ int32_t LdLog::FormatPrint(LogLevel level, const char *full_file_name, int32_t l
         }
         
         // 计算字符串长度，需要考虑截断的情况。
-        last_pos = (last_pos < log_str_buf_len) ? last_pos + 1 : log_str_buf_len;
+        last_pos = (last_pos < log_str_buf_len) ? last_pos : log_str_buf_len;
 
         // spin_locker_.lock();
         int32_t time_out = 10;

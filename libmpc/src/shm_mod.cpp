@@ -51,7 +51,11 @@ int32_t ShmMod::GetModByID(int16_t id, void *mod_data) {
                 SPIN_UNLOCK(locker);
             }
             return item->size;
+        } else {
+            LOGE("item->size:%d item->id:%d id:%d ", item->size, item->id, id);
         }
+    } else {
+        LOGE("index:%d mod_count_:%d ", index, mod_count_);
     }
     return -2;
 }
@@ -74,7 +78,11 @@ int32_t ShmMod::SetModByID(int16_t id, void *mod_data) {
             memcpy(mod_data_ptr_ + item->offset, mod_data, item->size);
             SPIN_UNLOCK(locker);
             return item->size;
+        } else {
+            LOGE("item->size:%d item->id:%d id:%d ", item->size, item->id, id);
         }
+    } else {
+        LOGE("index:%d mod_count_:%d ", index, mod_count_);
     }
     return -2;
 }
