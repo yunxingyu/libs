@@ -64,6 +64,7 @@ typedef enum {
     EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
 
     // ui
+    EV_UI_START,                               // UI节点启动
     EV_ENTER_PIN,                              // 输入PIN码
     EV_PIN_RESET,                              // 重置PIN码
     EV_PIN_RESET_FAIR,                         // 重置PIN码失败
