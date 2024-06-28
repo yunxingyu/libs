@@ -98,7 +98,7 @@ bool CarrierIo::IsOnCharger() {
 uint8_t CarrierIo::GetBatteryLevel() {
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
-    return bat.real_battery_level; 
+    return bat.battery_status; 
 }
 
 uint8_t CarrierIo::GetCameraStatus() {
