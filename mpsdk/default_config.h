@@ -195,6 +195,9 @@
     #define LORA_SERIAL_BAUDRATE 115200
 #endif
 
+#ifndef RTK_SERIAL_BAUDRATE
+    #define RTK_SERIAL_BAUDRATE 460800
+#endif
 
 //////////////////////////////////////////////////////////////
 // ZMQ Default Configurations
