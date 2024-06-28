@@ -79,6 +79,12 @@ bool NaviMap::updateRemoteMapToShm(const MapData &remote_map, bool is_remote) {
     }
     spin_lock_->lock();
 
+    if (remote_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("Exceed! Remote map size: %d, Exceeds limit: %d", remote_map.MapSize(), MAP_MAX_SIZE);
+        spin_lock_->unlock();
+        return false;
+    }
+
     if (is_remote) {
         *has_remote_map_ = true;
     }
