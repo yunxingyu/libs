@@ -1000,7 +1000,9 @@ typedef enum {
     FCT_TEST_WIPER_STOP,
     FCT_IOT_HOST_WRITE,
     FCT_IOT_PORT_WRITE,
-    FCT_OPEN_FILL_LIGHT
+    FCT_OPEN_FILL_LIGHT,
+    FCT_GET_IMU_DATA,
+    FCT_CHECK_RTK_LORA_UART
 } FctInfoCmdType;
 
 typedef struct {

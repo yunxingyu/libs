@@ -213,7 +213,7 @@ bool PackageProcessor::Filter(uint8_t data) {
                 return true;
             } else {
                 // check fail
-                LOGD("port_name_:%s check fail",port_name_);
+                LOGD("port_name_:%s rx_package_checksum_:%d rx_package_buffer_[%d]:%d check fail",port_name_,rx_package_checksum_,rx_package_len_,rx_package_buffer_[rx_package_len_]);
                 GetCheckFailData();
             }
         }
