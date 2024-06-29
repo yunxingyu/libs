@@ -30,7 +30,7 @@
     4.2 注释的规则是：// Mod描述 [结构体名]，如：// IMU模块 [ModImuFb]
   5. 禁止使用类似于bool这种在不同的平台，不同语言，可能存在不同大小的定义，全部使用标准的，能够明确表明类型长度的类型。
 */
-#define SDK_VERSION         "SDKVER:00003" 
+    #define SDK_VERSION "SDKVER:00011"
 
     #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /*
@@ -148,10 +148,11 @@ typedef struct {
     #define MOD_ID_RTK_ERROR_STATE_FB    0x3F   // RTK错误状态模块 [ModRtkErrorStateFb]
     #define MOD_ID_EXTENSION_FB          0x40   // 扩展板状态模块 [ModExtensionFb]
     #define MOD_ID_SYSTEM_RESOURCE_INFO  0x41   // 系统cpu、内存、网络使用情况 [SystemResInfo_S]
-    #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
+    #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID [ModRTKbasesendFb]
     #define MOD_ID_POWER_ON_FB           0x43   // 电源启动状态模块 [ModPowerOnFb]
     #define MOD_ID_MOW_RECORD            0x44   // 实时割草记录 [ModMowRecordFb]
-
+	#define MOD_ID_RTK_KMDBACK_FB        0x45   // 430获取的RTK模块KMD回复信息 [ModRTKKMDbackFb]
+    
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
     #define MOD_ID_UIBOARD_INFO_FB       0x62   // UI板信息模块 [ModUiBoardInfoFb]
@@ -303,6 +304,13 @@ typedef struct{
 
 typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化失败
 typedef uint8_t RTKRelocState;      //==1 RTK重定位成功  ==0  RTK初始化失败
+
+// RTK 配置命令回复值
+typedef struct {
+  uint8_t packnum;  // 包序号	
+  uint8_t cmdbackstrlen;  // 回复命令字符串长度 
+  char cmdback[64];       // 回复字符串内容  
+} ModRTKKMDbackFb;
 
 typedef enum {
     LOC_STATE_LOST = 0,        // 丢失状态
@@ -524,6 +532,24 @@ typedef struct {
     uint8_t charge_IsOnPile;      /// 是否上桩   0 未上桩  1 上桩 
     int8_t battery_temp;          ///< 电池温度
     uint8_t charge_i_level;       ///< 充电电流控制状态
+    uint16_t bat_a_voltage;       //电池a 电压
+    uint16_t bat_b_voltage;       //电池a 电压
+    uint16_t real_bat_a_level;
+    uint16_t real_bat_b_level;
+    uint8_t bat_a_level;
+    uint8_t bat_b_level;
+    uint16_t sum_real_bat_level;
+    uint8_t sum_bat_level;
+    uint8_t bat_a_charge_chip_status;//电池状态
+    uint8_t bat_b_charge_chip_status;
+    bool battery_a_exist;
+    bool battery_b_exist;
+    bool bat_a_prochotb;//电池保护状态
+    bool bat_b_prochotb;
+    bool charge_bat_a_low_temp;      // 大于10°C为0，小于10°C为1
+    bool charge_bat_a_high_temp;
+    bool charge_bat_b_low_temp; // 大于10°C为0，小于10°C为1
+    bool charge_bat_b_high_temp;
 } ModBatteryFb;                   ///< 电池模块
 
 typedef struct {                  ///<
@@ -974,9 +1000,7 @@ typedef enum {
     FCT_TEST_WIPER_STOP,
     FCT_IOT_HOST_WRITE,
     FCT_IOT_PORT_WRITE,
-    FCT_OPEN_FILL_LIGHT,
-    FCT_GET_IMU_DATA,
-    FCT_CHECK_RTK_LORA_UART,
+    FCT_OPEN_FILL_LIGHT
 } FctInfoCmdType;
 
 typedef struct {
@@ -1261,6 +1285,18 @@ typedef struct{
 typedef struct{
     uint8_t camera_status;      ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功， 1：采集不成功
 } ModCameraStatusFb;
+
+// lora OTA 结构体 在已有OTA结构上增加包序号设计
+typedef struct {
+    uint8_t packnum;   
+    OTA_cmd_data_head  otadatahead;
+} Modlora_OTA_head;
+
+typedef struct {
+    uint8_t packnum;   
+    ModOTAbackdataFb otadatabackfb;
+} Modlora_OTA_backFb;
+
 
 typedef struct {
     uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
