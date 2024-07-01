@@ -114,6 +114,11 @@ bool NaviMapShow::UpdateNaviMapAllToShm(const MapData &navi_map) {
         return false;
     }
     spin_lock_->lock();
+    if (navi_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("UpdateNaviMapAllToShm | Input navi_map size exceeds the limit!");
+        spin_lock_->unlock();
+        return false;
+    }
     *navi_map_all_param_ptr_ = navi_map.GetMapParam();
     *navi_map_all_size_ = navi_map.MapSize();
     std::copy(navi_map.GetMapDataPtr(), navi_map.GetMapDataPtr() + *navi_map_all_size_, navi_map_all_data_ptr_);
