@@ -353,6 +353,7 @@ typedef enum {
     EV_ERROR_CUT_MOTOR_OVERVOLTAGE,            // 刀盘电机过压保护
     EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,           // 刀盘电机欠压保护
     EV_ERROR_CUT_MOTOR_OVERCURRENT,            // 刀盘电机过流保护
+    EV_ERROR_CUT_MOTOR_OVER_TEMP,              // 刀盘电机过温
     EV_ERROR_CUT_MOTOR_STALL,                  // 刀盘电机堵转保护
     EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
     EV_ERROR_BATTERY_OVERVOLTAGE,              // 电池过压保护
