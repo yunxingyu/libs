@@ -61,7 +61,8 @@ ComPackage::ComPackage(uint8_t *buffer, int32_t buffer_len) {
     robot_package_buffer_len_ = buffer_len;
     use_outside_buffer_ = 1;
     timestamp_offset_ = 0;
-    Reset();
+    // Reset();
+    robot_package_length_ = 8;
 }
 
 ComPackage::ComPackage(int32_t buffer_len, uint8_t target_id) {
@@ -185,8 +186,14 @@ PackageProcessor::PackageProcessor(const char *port_name, int32_t rx_package_buf
 }
 
 PackageProcessor::~PackageProcessor() {
-    delete[] rx_package_buffer_;
-    delete[] tx_package_buffer_;
+    if (rx_package_buffer_ != nullptr) {
+        delete[] rx_package_buffer_;
+        rx_package_buffer_ = nullptr;
+    }
+    if (tx_package_buffer_ != nullptr) {
+        delete[] tx_package_buffer_;
+        tx_package_buffer_ = nullptr;
+    }
 }
 
 bool PackageProcessor::Filter(uint8_t data) {
@@ -202,6 +209,7 @@ bool PackageProcessor::Filter(uint8_t data) {
             rx_package_started_flag_ = false;
             if (rx_package_len_ < 3) {
                 rx_package_err_cnt_ += 1;
+                LOGE("PackageProcessor too small fail rx_package_ctrl_flag_:%d rx_package_err_cnt_%d ",rx_package_len_,rx_package_err_cnt_);
                 return false;
             }
 
@@ -213,7 +221,8 @@ bool PackageProcessor::Filter(uint8_t data) {
                 return true;
             } else {
                 // check fail
-                LOGD("port_name_:%s rx_package_checksum_:%d rx_package_buffer_[%d]:%d check fail",port_name_,rx_package_checksum_,rx_package_len_,rx_package_buffer_[rx_package_len_]);
+                LOGE("PackageProcessor port_name_:%s rx_package_checksum_:%d rx_package_buffer_[%d]:%d check fail", port_name_, rx_package_checksum_, rx_package_len_, rx_package_buffer_[rx_package_len_]);
+                HEXDUMP(rx_package_buffer_, rx_package_len_+1);
                 GetCheckFailData();
             }
         }
@@ -228,6 +237,7 @@ bool PackageProcessor::Filter(uint8_t data) {
             } else {
                 rx_package_started_flag_ = false;
                 rx_package_err_cnt_ += 1;
+                LOGE("PackageProcessor ctrl fail rx_package_ctrl_flag_:%d data:%d rx_package_err_cnt_:%d",rx_package_ctrl_flag_,data,rx_package_err_cnt_);
             }
         } else {
             if (data == COM_PACKAGE_FRAMECTRL) {
@@ -241,6 +251,7 @@ bool PackageProcessor::Filter(uint8_t data) {
         if (rx_package_len_ >= rx_package_buffer_size_) {
             rx_package_started_flag_ = false;
             rx_package_err_cnt_ += 1;
+            LOGE("PackageProcessor buffer over rx_package_buffer_size_:%d rx_package_len_:%d rx_package_err_cnt_:%d",rx_package_buffer_size_,rx_package_len_,rx_package_err_cnt_);
         }
     }
 
@@ -328,26 +339,22 @@ void PackageProcessor::GetCheckFailData() {
         if (sen_rx_package.GetNextMod(&mod_id, &mod_data, &mod_len) < 0) {
             break;
         }
-        
+
         LOGE("GetCheckFailData, mod_len:%d", mod_len);
         switch (mod_id) {
         case MOD_ID_SYNC_CARRIER_POS_FB:
             odo = *(ModSyncChassisPosFb *)mod_data;
-            HEXDUMP(mod_data, sizeof(ModSyncChassisPosFb));
             LOGE("check fail, cur_odo_time:%llu", odo.time_stamp);
             break;
         case MOD_ID_SYNC_IMU_FB:
             imu = *(ModSyncImuFb *)mod_data;
-            HEXDUMP(mod_data, sizeof(ModSyncImuFb));
             LOGE("check fail, cur_imu_time:%llu", imu.time_stamp);
             break;
         case MOD_ID_RTK_XYZ_FB:
             rtk = *(ModRTKFB *)mod_data;
-            HEXDUMP(mod_data, sizeof(ModRTKFB));
             LOGE("check fail, cur_rtk_time:%llu", rtk.timestamp);
             break;
         default:
-            HEXDUMP(mod_data, mod_len);
             break;
         }
     }

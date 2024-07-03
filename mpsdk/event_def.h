@@ -135,6 +135,7 @@ typedef enum {
     EV_START_GO_TARGET_POINT_CMD,              // 到点运动的指令下发
     EV_START_CUSTOM_AREA_MOW_CMD,              // 划区割草的指令下发
     EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
+    EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
