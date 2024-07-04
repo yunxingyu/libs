@@ -78,6 +78,7 @@ typedef enum {
     EV_HOME_ONOFF_KEY_PRESS,                   // HOME+ONOFF键按下
     EV_MOW_ONOFF_KEY_PRESS,                    // MOW+ONOFF键按下
     EV_HOME_KEY_LONG_PRESS,                    // HOME键长按5秒
+    EV_MOW_KEY_LONG_PRESS,                     // MOW键长按5秒
     EV_ENTER_CEC_MODE,                         // 进入CEC模式
     EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
