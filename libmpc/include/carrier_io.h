@@ -25,7 +25,7 @@ public:
      * @return true 
      * @return false 
      */
-    static bool SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc = 0, int16_t angularAcc = 0);
+    static bool SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc = 0, int16_t angularAcc = 0, uint8_t work_enbale = 1);
 
     /**
      * @brief 底盘控制接口
@@ -37,7 +37,7 @@ public:
      * @return true 
      * @return false 
      */
-    static bool SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc = 0, int16_t angularAcc = 0);
+    static bool SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc = 0, int16_t angularAcc = 0, uint8_t work_enbale = 1);
     /**
      * @brief 设置刀盘速度
      * @param speed 
@@ -70,6 +70,13 @@ public:
      * @return false 
      */
     static bool SetCutterLiftMax();
+
+    /**
+     * @brief 设置底盘空闲模式
+     * @return true 
+     * @return false 
+     */
+    static bool SetChassisIdle();
 
     /**
      * @brief 设置空闲模式，复位所有电机

@@ -902,6 +902,7 @@ typedef struct                  //
     int16_t Vacc;               ///< 线加速度 [mm/s2] (0为默认值(默认轮子PID调节最大加速度)
     int16_t Wacc;               ///< 角加速度 [mrad/s2] (0为默认值(默认两轮PID调节最大加速度)
     int16_t current_max;        ///< 最大限制电流[mA] (0表示不限制)
+    uint8_t work_or_not;        ///< 底盘是否进行状态检查，0：不检测，1：检测
 } ModChassisCtl;
 
 typedef struct   //
