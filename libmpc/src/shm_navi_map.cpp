@@ -25,6 +25,7 @@ NaviMap::NaviMap() {
     }
     uint32_t total_size = shm_->GetShareMemroySize();
     if (share_mem_size_ != total_size) {
+        LOGD("share_mem_size_ = %d, total_size = %d", int(share_mem_size_), int(total_size));
         LOGE("creat NaviMap sharememory size failed\n");
         remote_map_param_ptr_ = nullptr;
         remote_map_data_ptr_ = nullptr;
@@ -57,7 +58,7 @@ NaviMap::NaviMap() {
     elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
     offset += sizeof(Point2D);
 
-    *has_remote_map_ = false;
+    // *has_remote_map_ = false;
 }
 
 NaviMap::~NaviMap() {
