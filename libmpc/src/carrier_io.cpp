@@ -85,9 +85,14 @@ bool CarrierIo::SetCutterLiftMax() {
 }
 
 bool CarrierIo::SetIdleMode() {
-    SetChassis(2, 0, 0, 0, 0, 0);
+    SetChassisIdle();
     SetCutter(0, 0);
     SetCutterLift(0, CUTTER_MAX_HEIGHT);
+    return 0;
+}
+
+bool CarrierIo::SetChassisIdle() {
+    SetChassis(2, 0, 0, 0, 0, 0);
     return 0;
 }
 

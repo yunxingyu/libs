@@ -72,6 +72,13 @@ public:
     static bool SetCutterLiftMax();
 
     /**
+     * @brief 设置底盘空闲模式
+     * @return true 
+     * @return false 
+     */
+    static bool SetChassisIdle();
+
+    /**
      * @brief 设置空闲模式，复位所有电机
      * @return true 
      * @return false 
