@@ -143,7 +143,7 @@ typedef struct {
     #define MOD_ID_GLOBAL_COORD_TRANS_FB 0x3A   // 全局坐标系变换（地图与融合位姿坐标系同步用）[ModGlobalCoordinationTransFromFb]
     #define MOD_ID_ALL_ERROR_STATE_FB    0x3B   // 总错误状态模块 [ModAllErrorStateFb]
     #define MOD_ID_RTK_DEBUG_FB          0x3C   // RTK调试信息模块 [ModRtkDebugFb]
-    #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
+    #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrDebugFb]
     #define MOD_ID_RTK_HEARTBEAT_FB      0x3E   // RTK心跳数据模块 [ModRTKbase_heartbeat_data_st]
     #define MOD_ID_RTK_ERROR_STATE_FB    0x3F   // RTK错误状态模块 [ModRtkErrorStateFb]
     #define MOD_ID_EXTENSION_FB          0x40   // 扩展板状态模块 [ModExtensionFb]
@@ -1313,6 +1313,18 @@ typedef struct {
     uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
     uint8_t lastgetSNR;             // 最近数据包获取的SNR (信噪比)
 } ModRtkDebugFb;
+
+typedef struct {
+    unsigned char recv_data_out;        // 最终解码数据
+    unsigned char direction_data;       // 单次解码数据
+    unsigned char is_in_decoding;       // 是否正在解码
+    uint64_t last_succeed_time_ms;      // 上一次成功解码的时间
+} ModIrFb;
+
+typedef struct {
+    ModIrFb left_ir_data;            // 左侧红外接收器数据
+    ModIrFb right_ir_data;           // 右侧红外接收器数据
+} ModIrDebugFb;
 
 typedef struct {
     uint8_t LORAcfg[10];       // RTK配置信息
