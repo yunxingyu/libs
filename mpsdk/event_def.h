@@ -24,6 +24,8 @@ typedef enum {
     EV_FACTORY_RESET_FAIL,                     // 恢复出厂设置失败
     EV_REBOOT,                                 // 重启设备
     EV_FIND_ROBOT,                             // 查找机器人
+    EV_FIND_ROBOT_SUCCESS,                     // 查找机器人成功
+    EV_FIND_ROBOT_FAIL,                        // 查找机器人失败
     EV_ENTER_SILENT_MODE,                      // 进入勿扰模式
     EV_EXIT_SILENT_MODE,                       // 退出勿扰模式
     EV_FACTORYTEST,                            // 工厂测试
@@ -235,7 +237,6 @@ typedef enum {
     EV_GO_TARGET_POINT_DONE,                   // 到点运动结束
     EV_ANTI_LOSS_POSE_REQUEST,                 // 防丢坐标请求
     EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
-    EV_APP_ANTI_LOSS_POSE_REQUEST,             // APP防丢坐标请求
     EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
     // task event end
     EV_TASK_EVENT_END,
