@@ -78,6 +78,7 @@ typedef enum {
     EV_HOME_ONOFF_KEY_PRESS,                   // HOME+ONOFF键按下
     EV_MOW_ONOFF_KEY_PRESS,                    // MOW+ONOFF键按下
     EV_HOME_KEY_LONG_PRESS,                    // HOME键长按5秒
+    EV_MOW_KEY_LONG_PRESS,                     // MOW键长按5秒
     EV_ENTER_CEC_MODE,                         // 进入CEC模式
     EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
@@ -234,6 +235,7 @@ typedef enum {
     EV_GO_TARGET_POINT_DONE,                   // 到点运动结束
     EV_ANTI_LOSS_POSE_REQUEST,                 // 防丢坐标请求
     EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
+    EV_APP_ANTI_LOSS_POSE_REQUEST,             // APP防丢坐标请求
     EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
     // task event end
     EV_TASK_EVENT_END,
