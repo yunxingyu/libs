@@ -34,21 +34,6 @@ typedef enum : uint8_t {
     NAVI_MOW_MAX,
 } NaviSubMode;
 
-// 显示到上位机的状态
-typedef enum : uint8_t {
-    IDLE,
-    MOW_ZIGZAG,         // 割草弓子
-    MOW_TRANS,          // 割草转场
-    MOW_ALONG_WALL,     // 割草小沿墙
-    MOW_BIG_ALONG_WALL, // 割草大沿墙
-    MOW_ELEC_BRIDGE_TRANS,  // 电子桥转场
-    FC_GO_DOCK,         // 回充导航
-    FC_ON_DOCK,         // 回充上桩
-    ESCAPE_TRAP,        // 脱困
-    RELOCATION,         // 重定位
-    EXIT_DOCK,          // 下桩
-} NaviShowMode;
-
 typedef enum : uint8_t {
     NEED_MOW_AREA = 0, ///< 割草区域
     FORBID_AREA,       ///< 禁区区域

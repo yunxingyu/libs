@@ -1,7 +1,6 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-#include "navi_stat.h"
 
 #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
@@ -174,7 +173,4 @@ typedef struct {
     float mow_area;  // 实时割草面积
 } ModMowRecordFb;
 
-typedef struct {
-    NaviShowMode state;  // 规控状态
-} ModNaviStatusFb;
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
