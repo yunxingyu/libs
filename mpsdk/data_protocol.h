@@ -1307,10 +1307,10 @@ typedef struct {
     uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
     uint8_t lora_channel;           // 当前lora通信信道 未配置为0XFF，或者初始化默认信道
     uint16_t lora_packover_age;     // lora传输系统认为的差分龄期，用来对比RTK 移动站的差分龄期
-    uint16_t lora_getper10s;        // 最近的10s收到的数据包个数，通过包序号计算 不管任何协议
-    uint16_t lora_lostper10s;       // 最近的10s丢失数据包个数，通过包序号计算 不管任何协议
+    uint16_t lora_getper20s;        // 最近的20s收到的数据包个数，通过包序号计算 不管任何协议
+    uint16_t lora_lostper20s;       // 最近的20s丢失数据包个数，通过包序号计算 不管任何协议
     uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
-    uint8_t avg20getRSSI;           // 最近20个数据包获取的平均RSS  (信号强度)
+    uint8_t lastgetSNR;             // 最近数据包获取的SNR (信噪比)
 } ModRtkDebugFb;
 
 typedef struct {

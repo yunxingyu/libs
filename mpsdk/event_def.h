@@ -235,6 +235,7 @@ typedef enum {
     EV_GO_TARGET_POINT_DONE,                   // 到点运动结束
     EV_ANTI_LOSS_POSE_REQUEST,                 // 防丢坐标请求
     EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
+    EV_APP_ANTI_LOSS_POSE_REQUEST,             // APP防丢坐标请求
     EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
     // task event end
     EV_TASK_EVENT_END,
