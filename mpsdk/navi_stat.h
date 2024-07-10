@@ -9,16 +9,16 @@
 #pragma once
 #pragma pack(push, 1)
 
-enum ShowPoseType : uint8_t {
-    SPT_NORMAL,                 // 通用轨迹类型（转场轨迹）
+typedef enum : uint8_t {
+    SPT_NORMAL = 0,             // 通用轨迹类型（转场轨迹）
     SPT_ZIGZAG,                 // 弓字割草轨迹
     SPT_REAL_WALL_FOLLOW,       // 沿边轨迹类型
     SPT_USER_AREA_TRANSITION,   // 区域转场轨迹类型（电子桥）
     SPT_DEAL_ERROR,             // 错误处理轨迹类型
     SPT_FIND_CHARGER,           // 回充轨迹类型
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
-    SPT_DEFAULT,
-};
+    SPT_DEFAULT
+}ShowPoseType;
 
 typedef struct {
     int32_t x; ///< x坐标[mm]
@@ -42,12 +42,12 @@ typedef enum : uint8_t {
     NAVI_FIND_CHARGER_ORIGINAL, ///<原路返回
     NAVI_RECORD_MAP,        ///< 标记地图
     NAVI_ACTIVE_FORBID,     ///< 激活禁区
-    NAVI_MOW_MAX,
+    NAVI_MOW_MAX
 } NaviSubMode;
 
 // 显示到上位机的状态
 typedef enum : uint8_t {
-    IDLE,
+    NAVI_IDLE = 0,
     MOW_ZIGZAG,         // 割草弓子
     MOW_TRANS,          // 割草转场
     MOW_ALONG_WALL,     // 割草小沿墙
@@ -57,7 +57,7 @@ typedef enum : uint8_t {
     FC_ON_DOCK,         // 回充上桩
     ESCAPE_TRAP,        // 脱困
     RELOCATION,         // 重定位
-    EXIT_DOCK,          // 下桩
+    EXIT_DOCK          // 下桩
 } NaviShowMode;
 
 typedef enum : uint8_t {
