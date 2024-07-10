@@ -340,7 +340,7 @@ bool ShmPath::GetCurPathType(uint8_t &path_type) {
         spin_lock_->unlock();
         return false;
     } else {
-        path_type = (path_point_ptr_ + mow_path_ptr_->path_len)->type;
+        path_type = (path_point_ptr_ + mow_path_ptr_->path_len - 1)->type;
     }
 
     spin_lock_->unlock();
