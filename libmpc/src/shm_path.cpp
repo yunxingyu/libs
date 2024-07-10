@@ -327,7 +327,7 @@ bool ShmPath::GetAllPathPoint(MowPath &mow_path) {
     return GetPathPoint(0, mow_path);
 }
 
-bool ShmPath::GetCurPathType(uint8_t &path_type) {
+bool ShmPath::GetCurPathType(ShowPoseType &path_type) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;

@@ -164,7 +164,7 @@ public:
      */
     bool GetAllPathPoint(MowPath &mow_path);
 
-    bool GetCurPathType(uint8_t &path_type);
+    bool GetCurPathType(ShowPoseType &path_type);
 
 private:
     ShmPath();
