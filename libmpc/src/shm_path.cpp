@@ -302,7 +302,6 @@ bool ShmPath::GetPathPoint(uint32_t path_num, MowPath &mow_path) {
 
     uint32_t path_offset = mow_path_ptr_->path_len - path_num;
 
-
     if (mow_path.path_id == mow_path_ptr_->path_id) {
         if (path_offset >= mow_path_ptr_->path_len) {
             spin_lock_->unlock();
@@ -320,11 +319,30 @@ bool ShmPath::GetPathPoint(uint32_t path_num, MowPath &mow_path) {
     }
     mow_path.path_len = path_num;
 
-
     spin_lock_->unlock();
     return true;
 }
 
 bool ShmPath::GetAllPathPoint(MowPath &mow_path) {
     return GetPathPoint(0, mow_path);
+}
+
+bool ShmPath::GetCurPathType(uint8_t &path_type) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+    if (mow_path_ptr_ == nullptr || path_point_ptr_ == nullptr) {
+        return false;
+    }
+    spin_lock_->lock();
+    if (mow_path_ptr_->path_len < 1) {
+        spin_lock_->unlock();
+        return false;
+    } else {
+        path_type = (path_point_ptr_ + mow_path_ptr_->path_len)->type;
+    }
+
+    spin_lock_->unlock();
+    return true;
 }
