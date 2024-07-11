@@ -24,6 +24,8 @@ typedef enum {
     EV_FACTORY_RESET_FAIL,                     // 恢复出厂设置失败
     EV_REBOOT,                                 // 重启设备
     EV_FIND_ROBOT,                             // 查找机器人
+    EV_FIND_ROBOT_SUCCESS,                     // 查找机器人成功
+    EV_FIND_ROBOT_FAIL,                        // 查找机器人失败
     EV_ENTER_SILENT_MODE,                      // 进入勿扰模式
     EV_EXIT_SILENT_MODE,                       // 退出勿扰模式
     EV_FACTORYTEST,                            // 工厂测试
@@ -36,7 +38,6 @@ typedef enum {
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
     EV_SHORT_ROCEVER,                          // 短抬起恢复
-    EV_LIFT_UP,                                // 工作中抱起设备或抱起状态下启动
     
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
@@ -57,12 +58,14 @@ typedef enum {
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
+    EV_BATTERY_CHARGING,                       // 电池充电中
     EV_BATTERY_FULL,                           // 电池充满
     EV_BATTERY_MORE_80P,                       // 电池电量大于80%
     EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
     EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
 
     // ui
+    EV_UI_START,                               // UI节点启动
     EV_ENTER_PIN,                              // 输入PIN码
     EV_PIN_RESET,                              // 重置PIN码
     EV_PIN_RESET_FAIR,                         // 重置PIN码失败
@@ -77,6 +80,8 @@ typedef enum {
     EV_HOME_ONOFF_KEY_PRESS,                   // HOME+ONOFF键按下
     EV_MOW_ONOFF_KEY_PRESS,                    // MOW+ONOFF键按下
     EV_HOME_KEY_LONG_PRESS,                    // HOME键长按5秒
+    EV_MOW_KEY_LONG_PRESS,                     // MOW键长按5秒
+    EV_ENTER_CEC_MODE,                         // 进入CEC模式
     EV_NOINPUT_TIMEOUT_5MIN,                   // 机器无按键或app指令输入后10min
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
@@ -85,6 +90,7 @@ typedef enum {
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
     EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
+    EV_EXTENSION_BOARD_CTRL,                   // 拓展板控制事件(mod数据)
     EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
     EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
     EV_LORA_PAIR_SUCCESS,                      // lora 配对成功
@@ -132,6 +138,7 @@ typedef enum {
     EV_START_GO_TARGET_POINT_CMD,              // 到点运动的指令下发
     EV_START_CUSTOM_AREA_MOW_CMD,              // 划区割草的指令下发
     EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
+    EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -163,6 +170,7 @@ typedef enum {
     EV_BACK_TO_CHARGER_RESUME,                 // 继续回充
     EV_BACK_TO_CHARGER_FAIL,                   // 回充失败
     EV_BACK_TO_CHARGER_END,                    // 结束回充
+    EV_BACK_TO_CHARGER_DONE,                   // 回充完成
     EV_BACK_TO_CHARGER_NEARNESS,               // 回充到充电桩附近，任务结束
     EV_TRY_POWEROFF_ON_CHARGER,                // 充电中关机
     EV_CHARGER_LOCATION,                       // 在充电桩上摆好位姿
@@ -217,6 +225,7 @@ typedef enum {
     EV_CAMERA_WIPER_DONE,                      // 相机清洁完成
     EV_CAMERA_NAVI_CIRCLE,                     // 相机清洁完成通知规控转圈
     EV_CAMERA_NAVI_CIRCLE_DONE,                // 转圈完成
+    EV_CAMERA_CLEAN_TIMEOUT,                   // 相机清洁超时
 
     EV_APP_START_ACC_MAP,                      // 开始自动建图
     EV_BUILD_MAP_DONE,                         // 建图完成
@@ -274,6 +283,7 @@ typedef enum {
     EV_LOCK_MAP,                               // 锁地图大小，不再增加
     EV_GET_COMPLETE_NAVIMAP,                   // 上位机获取完整地图
     EV_CLEAN_NAVIMAP,                   	   // 上位机清除shm和flash中的导航地图
+    EV_CLEAN_NAVIMAP_DONE,                     // 地图删除完成
 
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
@@ -281,6 +291,7 @@ typedef enum {
     EV_NAVI_BUILD_MAP_END,
     EV_START_RECORD_REMOTE_CONTROL_PATH,       // 开始遥控建图标记地图
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
+    EV_RECORD_REMOTE_CONTROL_PATH_FAIL,        // 遥控建图标记地图失败
     EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
     EV_START_ACC_MAPPING,                      // 开始自动沿边建图
     EV_STOP_ACC_MAPPING,                       // 结束自动沿边建图
@@ -320,6 +331,7 @@ typedef enum {
     // ================================ ERROR EVENTS ===========================================
     EV_ERROR_EVENT_START = 6000,
     EV_ERROR_LINE_SENSOR,                      // 线激光传感器异常
+    EV_LIFT_UP,                                // 工作中抱起设备或抱起状态下启动
     EV_ERROR_COLLISION_STUCK,                  // 碰撞传感器卡住
     EV_ERROR_IMU_BIAS,                         // IMU偏置错误
     EV_ERROR_IMU_DATA,                         // IMU数据错误
@@ -346,6 +358,7 @@ typedef enum {
     EV_ERROR_CUT_MOTOR_OVERVOLTAGE,            // 刀盘电机过压保护
     EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,           // 刀盘电机欠压保护
     EV_ERROR_CUT_MOTOR_OVERCURRENT,            // 刀盘电机过流保护
+    EV_ERROR_CUT_MOTOR_OVER_TEMP,              // 刀盘电机过温
     EV_ERROR_CUT_MOTOR_STALL,                  // 刀盘电机堵转保护
     EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
     EV_ERROR_BATTERY_OVERVOLTAGE,              // 电池过压保护
@@ -421,16 +434,21 @@ typedef enum {
     EV_ERROR_RTK_BASE_IMU_COMM,                // RTK基站IMU通讯异常
     EV_ERROR_RTK_BASE_MOVE,                    // RTK基站异常移动
     EV_ERROR_RTK_BASE_SLOPE,                   // RTK基站异常倾斜
-    EV_ERROR_LORA_MOBILE_LORA_COMM,            // RTK移动站LORA模块通讯异常
+    EV_ERROR_LORA_MOBILE_LORA_COMM,            // LORA移动站LORA模块通讯异常
     EV_ERROR_LORA_MOBILE_NOT_PAIR,             // LORA移动站未配对
-    EV_ERROR_RTK_MOBILE_BASE_COMM,             // RTK移动站基站通讯异常
+    EV_ERROR_LORA_MOBILE_BASE_COMM,            // LORA移动站基站通讯异常
+    EV_ERROR_LORA_MOBILE_PAGE_TIMEOUT,         // LORA移动站数据分包超时
     EV_ERROR_LORA_MOBILE_PACKAGE_TIMEOUT,      // LORA移动站数据整包超时
-    EV_ERROR_RTK_MOBILE_RTK_COMM,              // RTK移动站通讯异常
-    EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,           // RTK移动站通讯超时
+    EV_ERROR_LORA_MOBILE_BASE_COMM_TIMEOUT,    // LORA移动站基站通讯超时
+    EV_ERROR_RTK_MOBILE_RTK_COMM,              // RTK移动站RTK模块通讯异常
+    EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,           // RTK移动站RTK模块通讯超时
     EV_ERROR_RTK_MOBILE_POSE_QUAL,             // RTK移动站无差分数据
     EV_ERROR_RTK_HARDWARE,                     // RTK移动站硬件异常
     EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
-    
+
+    EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
+    EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
+    EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,        // RTK基站被搬动，需要用户删除地图               
     // error event end
     EV_ERROR_EVENT_END,
 
@@ -447,6 +465,7 @@ typedef enum {
     EV_MAIN_BOARD_SN,                          // 主板SN
     EV_BOARD_VERSION,                          // 版本号
     EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
+    EV_CAMERA_IMU_FAIL,                        // 相机IMU异常
     EV_FACTORY_EVENT_END,                      //工厂事件结束
     // max event id
     EV_MAX

@@ -30,7 +30,7 @@
     4.2 注释的规则是：// Mod描述 [结构体名]，如：// IMU模块 [ModImuFb]
   5. 禁止使用类似于bool这种在不同的平台，不同语言，可能存在不同大小的定义，全部使用标准的，能够明确表明类型长度的类型。
 */
-#define SDK_VERSION         "SDKVER:00003" 
+    #define SDK_VERSION "SDKVER:00011"
 
     #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /*
@@ -146,10 +146,14 @@ typedef struct {
     #define MOD_ID_IR_FB                 0X3D   // 红外接收调试数据[ModIrFb]
     #define MOD_ID_RTK_HEARTBEAT_FB      0x3E   // RTK心跳数据模块 [ModRTKbase_heartbeat_data_st]
     #define MOD_ID_RTK_ERROR_STATE_FB    0x3F   // RTK错误状态模块 [ModRtkErrorStateFb]
-
-	#define MOD_ID_LORA_DATE_FB          0x41   // RTK基站板lora模块上行数据
-    #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID
-
+    #define MOD_ID_EXTENSION_FB          0x40   // 扩展板状态模块 [ModExtensionFb]
+    #define MOD_ID_SYSTEM_RESOURCE_INFO  0x41   // 系统cpu、内存、网络使用情况 [SystemResInfo_S]
+    #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID [ModRTKbasesendFb]
+    #define MOD_ID_POWER_ON_FB           0x43   // 电源启动状态模块 [ModPowerOnFb]
+    #define MOD_ID_MOW_RECORD            0x44   // 实时割草记录 [ModMowRecordFb]
+	#define MOD_ID_RTK_KMDBACK_FB        0x45   // 430获取的RTK模块KMD回复信息 [ModRTKKMDbackFb]
+	#define MOD_ID_NAVI_STATUS_FB        0x46   // 规控割草状态记录 [ModNaviStatusFb]
+    
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
     #define MOD_ID_UIBOARD_INFO_FB       0x62   // UI板信息模块 [ModUiBoardInfoFb]
@@ -183,6 +187,7 @@ typedef struct {
     #define MOD_ID_LORA_CTL               0x9A   // 下行RTK基站板控制数据
     #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
     #define MOD_ID_EXTENSION_CTL          0x9C   // 扩展板控制 [ModExtensionCtl]
+    #define MOD_ID_CEC_CTL                0x9D   // CEC控制 [ModCecCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -300,6 +305,13 @@ typedef struct{
 
 typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化失败
 typedef uint8_t RTKRelocState;      //==1 RTK重定位成功  ==0  RTK初始化失败
+
+// RTK 配置命令回复值
+typedef struct {
+  uint8_t packnum;  // 包序号	
+  uint8_t cmdbackstrlen;  // 回复命令字符串长度 
+  char cmdback[64];       // 回复字符串内容  
+} ModRTKKMDbackFb;
 
 typedef enum {
     LOC_STATE_LOST = 0,        // 丢失状态
@@ -521,6 +533,24 @@ typedef struct {
     uint8_t charge_IsOnPile;      /// 是否上桩   0 未上桩  1 上桩 
     int8_t battery_temp;          ///< 电池温度
     uint8_t charge_i_level;       ///< 充电电流控制状态
+    uint16_t bat_a_voltage;       //电池a 电压
+    uint16_t bat_b_voltage;       //电池a 电压
+    uint16_t real_bat_a_level;
+    uint16_t real_bat_b_level;
+    uint8_t bat_a_level;
+    uint8_t bat_b_level;
+    uint16_t sum_real_bat_level;
+    uint8_t sum_bat_level;
+    uint8_t bat_a_charge_chip_status;//电池状态
+    uint8_t bat_b_charge_chip_status;
+    bool battery_a_exist;
+    bool battery_b_exist;
+    bool bat_a_prochotb;//电池保护状态
+    bool bat_b_prochotb;
+    bool charge_bat_a_low_temp;      // 大于10°C为0，小于10°C为1
+    bool charge_bat_a_high_temp;
+    bool charge_bat_b_low_temp; // 大于10°C为0，小于10°C为1
+    bool charge_bat_b_high_temp;
 } ModBatteryFb;                   ///< 电池模块
 
 typedef struct {                  ///<
@@ -743,7 +773,6 @@ typedef struct {
 typedef struct {
     uint8_t error_flag;                 ///< 错误标志
     ModErrorStateFb main_error_state;   ///< 主板错误
-    ModUiErrorStateFb ui_error_state;   ///< ui板错误
 } ModAllErrorStateFb;
 
 typedef struct {
@@ -874,6 +903,7 @@ typedef struct                  //
     int16_t Vacc;               ///< 线加速度 [mm/s2] (0为默认值(默认轮子PID调节最大加速度)
     int16_t Wacc;               ///< 角加速度 [mrad/s2] (0为默认值(默认两轮PID调节最大加速度)
     int16_t current_max;        ///< 最大限制电流[mA] (0表示不限制)
+    uint8_t work_or_not;        ///< 底盘是否进行状态检查，0：不检测，1：检测
 } ModChassisCtl;
 
 typedef struct   //
@@ -972,7 +1002,10 @@ typedef enum {
     FCT_TEST_WIPER_STOP,
     FCT_IOT_HOST_WRITE,
     FCT_IOT_PORT_WRITE,
-    FCT_OPEN_FILL_LIGHT
+    FCT_OPEN_FILL_LIGHT,
+    FCT_GET_IMU_DATA,
+    FCT_CHECK_RTK_LORA_UART,
+    FCT_4G_ICCID_READ
 } FctInfoCmdType;
 
 typedef struct {
@@ -1224,10 +1257,9 @@ typedef struct {
 } ModWiperCtl;          // 雨刮控制
 
 typedef struct {
-    uint8_t self_power;   // 1.电源自锁 2.自锁释放
-    uint8_t mode;         // 1.正常模式 2.低功耗模式
-    uint32_t wakeup_time; // 唤醒时间，单位：s
-} ModExtensionCtl;
+    uint8_t cec_mode;     // 1.低功耗，2.CEC
+    uint16_t param;       // 备用
+} ModCecCtl;
 
 // 割草相关结构体
 enum MowType {
@@ -1259,6 +1291,18 @@ typedef struct{
     uint8_t camera_status;      ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功， 1：采集不成功
 } ModCameraStatusFb;
 
+// lora OTA 结构体 在已有OTA结构上增加包序号设计
+typedef struct {
+    uint8_t packnum;   
+    OTA_cmd_data_head  otadatahead;
+} Modlora_OTA_head;
+
+typedef struct {
+    uint8_t packnum;   
+    ModOTAbackdataFb otadatabackfb;
+} Modlora_OTA_backFb;
+
+
 typedef struct {
     uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
     uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
@@ -1266,10 +1310,10 @@ typedef struct {
     uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
     uint8_t lora_channel;           // 当前lora通信信道 未配置为0XFF，或者初始化默认信道
     uint16_t lora_packover_age;     // lora传输系统认为的差分龄期，用来对比RTK 移动站的差分龄期
-    uint16_t lora_getper10s;        // 最近的10s收到的数据包个数，通过包序号计算 不管任何协议
-    uint16_t lora_lostper10s;       // 最近的10s丢失数据包个数，通过包序号计算 不管任何协议
+    uint16_t lora_getper20s;        // 最近的20s收到的数据包个数，通过包序号计算 不管任何协议
+    uint16_t lora_lostper20s;       // 最近的20s丢失数据包个数，通过包序号计算 不管任何协议
     uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
-    uint8_t avg20getRSSI;           // 最近20个数据包获取的平均RSS  (信号强度)
+    uint8_t lastgetSNR;             // 最近数据包获取的SNR (信噪比)
 } ModRtkDebugFb;
 
 typedef struct {
@@ -1317,6 +1361,13 @@ typedef struct {
     uint32_t manufacture_time;
     int8_t sn[16];              // SN信息
 } ModRTKbase_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
+
+typedef struct {
+    uint8_t self_power;   // 1.电源自锁 2.自锁释放
+    uint8_t mode;         // 1.正常模式 2.低功耗模式
+    int32_t wakeup_time;  // 唤醒时间，单位：s, -1表示不定时唤醒
+} ModExtensionFb;
+typedef ModExtensionFb ModExtensionCtl;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请

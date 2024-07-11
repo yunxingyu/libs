@@ -5,7 +5,9 @@
 #include "default_config.h"
 #include "shared_memory.h"
 #include <vector>
+#include <math.h>
 #include "navi_stat.h"
+#include "map_def.h"
 
 /*
  共享内存映射文件名 SHM_PATH_FILE "/tmp/shm/mp_path"
@@ -161,6 +163,8 @@ public:
      * @return true:操作成功；false:操作失败 表示路径没有更新或没有共享内存
      */
     bool GetAllPathPoint(MowPath &mow_path);
+
+    bool GetCurPathType(ShowPoseType &path_type);
 
 private:
     ShmPath();

@@ -4,12 +4,12 @@
 #include <iostream>
 #include <fstream>
 
-#define MAP_MAX_SIZE 5000 * 100 // 5000平，一个栅格10cm
-#define ELEC_BRIDGE_PATH_MAX_SIZE 20 * 200 // 5cm一个点，一米20个点，总电子桥长暂定200m
+#define MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)) // 10000平，一个栅格5cm
+#define ELEC_BRIDGE_PATH_MAX_SIZE 4 * std::sqrt(EXTEND_MAX_AREA) * std::ceil(1 / (DEFAULT_RESOLUTION)) // 5cm一个点，一米20个点，总电子桥长暂定400m
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
-                                      + sizeof(uint32_t)                // size_
+                                      + sizeof(uint32_t) * 2                // size_+ total_area_
                                       + sizeof(bool)                 // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
@@ -25,6 +25,7 @@ NaviMap::NaviMap() {
     }
     uint32_t total_size = shm_->GetShareMemroySize();
     if (share_mem_size_ != total_size) {
+        LOGD("share_mem_size_ = %d, total_size = %d", int(share_mem_size_), int(total_size));
         LOGE("creat NaviMap sharememory size failed\n");
         remote_map_param_ptr_ = nullptr;
         remote_map_data_ptr_ = nullptr;
@@ -37,6 +38,9 @@ NaviMap::NaviMap() {
     size_t offset = sizeof(std::atomic_bool);
 
     size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    total_area_= shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
     has_remote_map_ = shm_->Ptr<bool>(offset);
@@ -54,7 +58,7 @@ NaviMap::NaviMap() {
     elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
     offset += sizeof(Point2D);
 
-    *has_remote_map_ = false;
+    // *has_remote_map_ = false;
 }
 
 NaviMap::~NaviMap() {
@@ -75,6 +79,12 @@ bool NaviMap::updateRemoteMapToShm(const MapData &remote_map, bool is_remote) {
         return false;
     }
     spin_lock_->lock();
+
+    if (remote_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("Exceed! Remote map size: %d, Exceeds limit: %d", remote_map.MapSize(), MAP_MAX_SIZE);
+        spin_lock_->unlock();
+        return false;
+    }
 
     if (is_remote) {
         *has_remote_map_ = true;
@@ -169,6 +179,37 @@ bool NaviMap::DeleteRemoteMapAndElecBridgeFromShm() {
     *elec_bridge_path_len_ = 0;
     *has_remote_map_ = false;
 
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateRemoteMapAreaToShm(uint32_t area) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    *total_area_ = area;
+    LOGD("remote map mow area = %d [%.2f m^2]", *total_area_, (float) *total_area_ * 0.05 * 0.05);
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetRemoteMapArea(uint32_t &area) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (total_area_ == nullptr) {
+        return false;
+    } else {
+        area = *total_area_;
+        return true;
+    }
     spin_lock_->unlock();
     return true;
 }

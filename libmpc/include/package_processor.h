@@ -29,7 +29,7 @@ private:
 class PackageProcessor{
 
 public:
-    PackageProcessor(int32_t rx_package_buffer_size = 1024, int32_t tx_package_buffer_size = 1024);
+    PackageProcessor(const char* port_name,int32_t rx_package_buffer_size = 1024, int32_t tx_package_buffer_size = 1024);
     ~PackageProcessor();
 
     bool Filter(uint8_t data);
@@ -57,4 +57,5 @@ private:
 
     int32_t total_rx_pacakge_cnt_;
     int32_t total_tx_package_cnt_;
+    const char* port_name_;
 };

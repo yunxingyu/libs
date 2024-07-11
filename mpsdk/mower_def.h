@@ -1,7 +1,8 @@
 #pragma once
 
+#include "enum_reflect.h"
 #include <atomic>
-typedef enum {
+DECLARE_ENUM(MowStatus, "",
     MS_IDLE,
     MS_PAUSE,
     MS_CHARGING,
@@ -21,7 +22,7 @@ typedef enum {
     MS_CAMERA_CLEAN,
     MS_GO_TARGET_POINT,
     MS_CNT
-} MowStatus;
+)
 
 typedef enum TASK_cmd_type {
     TASKCMD_NONE = 0,   // 待机模式

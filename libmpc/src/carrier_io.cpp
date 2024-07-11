@@ -16,7 +16,7 @@ CarrierIo::CarrierIo() {
 CarrierIo::~CarrierIo() {
 }
 
-bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc) {
+bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc, uint8_t work_enable) {
     uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)];
     event_buf[0] = MOD_ID_CHASSIS_CTL;
     ModChassisCtl *speed_ctrl = (ModChassisCtl *)(event_buf + sizeof(uint8_t));
@@ -25,12 +25,13 @@ bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAc
     speed_ctrl->angular_velocity    = angularSpeed;
     speed_ctrl->Vacc                = lineAcc;
     speed_ctrl->Wacc                = angularAcc;
+    speed_ctrl->work_or_not         = work_enable;
     mods.SetModByID(MOD_ID_CHASSIS_CTL, speed_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModChassisCtl));
     return 0;
 }
 
-bool CarrierIo::SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc) {
+bool CarrierIo::SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc, uint8_t work_enable) {
     uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)];
     event_buf[0] = MOD_ID_CHASSIS_CTL;
     ModChassisCtl *speed_ctrl = (ModChassisCtl *)(event_buf + sizeof(uint8_t));
@@ -39,6 +40,7 @@ bool CarrierIo::SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed
     speed_ctrl->angular_velocity    = angularSpeed;
     speed_ctrl->Vacc                = lineAcc;
     speed_ctrl->Wacc                = angularAcc;
+    speed_ctrl->work_or_not         = work_enable;
     mods.SetModByID(MOD_ID_CHASSIS_CTL, speed_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModChassisCtl));
     return 0;
@@ -63,6 +65,7 @@ bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
     cutter_ctrl->speed     = speed;
     mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
+    LOGD("cutter work_mode:%d, speed:%d ",cutter_ctrl->work_mode,cutter_ctrl->speed);
     return 0;
 }
 
@@ -74,6 +77,7 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     cutter_lift_ctrl->height = height;
     mods.SetModByID(MOD_ID_CUTTER_LIFT_CTL, cutter_lift_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModCutterLiftCtl));
+    LOGD("SetCutterLift height:%d, pwm:%d ",height,pwm);
     return 0;
 }
 
@@ -83,9 +87,14 @@ bool CarrierIo::SetCutterLiftMax() {
 }
 
 bool CarrierIo::SetIdleMode() {
-    SetChassis(0, 0, 0);
+    SetChassisIdle();
     SetCutter(0, 0);
     SetCutterLift(0, CUTTER_MAX_HEIGHT);
+    return 0;
+}
+
+bool CarrierIo::SetChassisIdle() {
+    SetChassis(2, 0, 0, 0, 0, 0);
     return 0;
 }
 
@@ -98,7 +107,7 @@ bool CarrierIo::IsOnCharger() {
 uint8_t CarrierIo::GetBatteryLevel() {
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
-    return bat.real_battery_level; 
+    return bat.battery_status; 
 }
 
 uint8_t CarrierIo::GetCameraStatus() {

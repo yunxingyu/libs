@@ -9,11 +9,22 @@
 #pragma once
 #pragma pack(push, 1)
 
+typedef enum : uint8_t {
+    SPT_NORMAL = 0,             // 通用轨迹类型（转场轨迹）
+    SPT_ZIGZAG,                 // 弓字割草轨迹
+    SPT_REAL_WALL_FOLLOW,       // 沿边轨迹类型
+    SPT_USER_AREA_TRANSITION,   // 区域转场轨迹类型（电子桥）
+    SPT_DEAL_ERROR,             // 错误处理轨迹类型
+    SPT_FIND_CHARGER,           // 回充轨迹类型
+    SPT_REMOTE_CONTROL,         // 遥控轨迹类型
+    SPT_DEFAULT
+}ShowPoseType;
+
 typedef struct {
     int32_t x; ///< x坐标[mm]
     int32_t y; ///< y坐标[mm]
     int16_t phi; /// -3140 - 3140 
-    uint8_t type;
+    ShowPoseType type;
 } Point2D;
 
 typedef enum : uint8_t {
@@ -29,8 +40,25 @@ typedef enum : uint8_t {
     NAVI_FREE_CONTROL_MODE, ///< 外部控速（遥控等）
     NAVI_FIND_CHAGER_NEARNESS,  ///< 回充到下桩点任务
     NAVI_FIND_CHARGER_ORIGINAL, ///<原路返回
-    NAVI_MOW_MAX,
+    NAVI_RECORD_MAP,        ///< 标记地图
+    NAVI_ACTIVE_FORBID,     ///< 激活禁区
+    NAVI_MOW_MAX
 } NaviSubMode;
+
+// 显示到上位机的状态
+typedef enum : uint8_t {
+    NAVI_IDLE = 0,
+    MOW_ZIGZAG,         // 割草弓子
+    MOW_TRANS,          // 割草转场
+    MOW_ALONG_WALL,     // 割草小沿墙
+    MOW_BIG_ALONG_WALL, // 割草大沿墙
+    MOW_ELEC_BRIDGE_TRANS,  // 电子桥转场
+    FC_GO_DOCK,         // 回充导航
+    FC_ON_DOCK,         // 回充上桩
+    ESCAPE_TRAP,        // 脱困
+    RELOCATION,         // 重定位
+    EXIT_DOCK          // 下桩
+} NaviShowMode;
 
 typedef enum : uint8_t {
     NEED_MOW_AREA = 0, ///< 割草区域

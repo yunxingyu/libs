@@ -918,7 +918,7 @@ bool loadElecBridgeConfig(const std::string &config_file_name, std::vector<Elect
             point.x = path_obj["x"].asInt();
             point.y = path_obj["y"].asInt();
             point.phi = path_obj["phi"].asInt();
-            point.type = path_obj["type"].asInt();
+            // point.type = path_obj["type"].asInt();
             elec_bridge.path.push_back(point);
         }
         elec_bridge_info.push_back(elec_bridge);

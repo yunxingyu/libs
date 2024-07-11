@@ -22,6 +22,7 @@ SharedMemory::SharedMemory(const char *filepath, size_t size) : data_ptr_(MAP_FA
 
 bool SharedMemory::MmapShareMemory(const char *filepath, size_t size) {
     if (mmap_flag_) {
+        LOGD("mmap_flag_, return");
         return mmap_flag_;
     }
     exists_flag_ = false;

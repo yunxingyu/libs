@@ -4,9 +4,9 @@
 #include <iostream>
 #include <fstream>
 
-#define MAP_MAX_SIZE 5000 * 20 * 20     // navimap 5000平，一个栅格5cm
-#define NAVIMAP_PART_SIZE 4 * 20 * 20   // navimap_part 2m*2m 共40*40格
-#define LOCALMAP_SIZE 9 * 20 * 20       // localmap 9平，一个栅格5cm
+#define MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION))     // navimap 5000平，一个栅格5cm
+#define NAVIMAP_PART_SIZE int(4 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))   // navimap_part 2m*2m 共40*40格
+#define LOCALMAP_SIZE int(9 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))       // localmap 9平，一个栅格5cm
 #define PLAN_PATH_SIZE 500              // path_plan 规划点，暂定500个。电子桥上规划点会很多
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(uint32_t)                // navi_map_all_size_
@@ -114,10 +114,16 @@ bool NaviMapShow::UpdateNaviMapAllToShm(const MapData &navi_map) {
         return false;
     }
     spin_lock_->lock();
+    if (navi_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("UpdateNaviMapAllToShm | Input navi_map size exceeds the limit!");
+        spin_lock_->unlock();
+        return false;
+    }
     *navi_map_all_param_ptr_ = navi_map.GetMapParam();
     *navi_map_all_size_ = navi_map.MapSize();
     std::copy(navi_map.GetMapDataPtr(), navi_map.GetMapDataPtr() + *navi_map_all_size_, navi_map_all_data_ptr_);
     *last_update_navimap_all_time_ = Now();
+
     spin_lock_->unlock();
     return true;
 }
@@ -148,6 +154,7 @@ bool NaviMapShow::UpdateNaviMapPartToShm(const MapData &navi_map_part) {
     *navi_map_part_param_ptr_ = navi_map_part.GetMapParam();
     std::copy(navi_map_part.GetMapDataPtr(), navi_map_part.GetMapDataPtr() + NAVIMAP_PART_SIZE, navi_map_part_data_ptr_);
     *last_update_navimap_part_time_ = Now();
+
     spin_lock_->unlock();
     return true;
 }

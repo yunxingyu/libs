@@ -1,12 +1,80 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include "navi_stat.h"
 
 #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
  * 除去MOD相关定义，其余公共定义部分放在此文件，便于管理
 */
 
+typedef struct {
+    uint32_t rss; // 常驻内存大小，进程实际占用的物理内存大小
+    uint32_t rss_min;
+    uint32_t rss_max;
+    uint32_t uss; //  唯一集内存大小，进程独有的内存使用量，不包括任何共享内存
+    uint32_t uss_min;
+    uint32_t uss_max;
+} NodeMemInfo;
+typedef struct {
+    uint8_t cpu_percent;     // cpu 占用率
+    uint8_t cpu_percent_max; // cpu 最大占用率
+} NodeCpuInfo;
+
+typedef struct {
+    int node_pid;
+    char node_name[16];
+    NodeCpuInfo cpu_info;
+    NodeMemInfo mem_info;
+} NodeResInfo;
+
+#define NODE_COUNT 11
+#define SYS_RES_COLLECTOR_CYCLE 10 // 系统资源采集周期10s
+typedef struct {
+    uint8_t node_conut = 0; // 节点个数
+    NodeResInfo node_res_info[NODE_COUNT];
+} MowNodeResInfo;
+
+typedef struct {
+    char net_name[8];    // 网络设备名
+    uint32_t rx;         // 总共接收数据量
+    uint32_t average_rx; // 10s 平均接收值
+    uint32_t tx;         // 总共发送数据量
+    uint32_t average_tx; // 10s 平均发送值
+    uint64_t count_time; // 上次统计时间
+} NetInfo;
+
+#define NET_COUNT 2
+typedef struct {
+    uint8_t net_conut = NET_COUNT;  //  网络设备个数
+    NetInfo net_info[NET_COUNT];
+} MowNetInfo;
+
+typedef struct {
+    uint8_t usr_cpu;
+    uint8_t sys_cpu;
+    uint8_t nic_cpu;
+    uint8_t io_cpu;
+    uint8_t idle_cpu;
+    uint8_t irq_cpu;
+    uint8_t sirq_cpu;
+} SystemCpuInfo;
+
+typedef struct {
+    uint32_t total;
+    uint32_t free;
+    uint32_t buffers;
+    uint32_t cached;
+    uint32_t shmem;
+    uint32_t slab;
+} SystemMemInfo;
+
+typedef struct {
+    MowNodeResInfo mow_node_res_info;
+    MowNetInfo mow_net_info;
+    SystemMemInfo sys_mem_info;
+    SystemCpuInfo sys_cpu_info;
+} SystemResInfo_S;
 // 上位机 下行 指令
 typedef enum {
     DEBUGERCMD_MOW_ONOFF = 0,               // 割草启停
@@ -78,22 +146,35 @@ typedef struct
 
 typedef union {
     struct RtkErrState_T {
-        uint16_t rtk_base_rtk_comm : 1;           // RTK基站RTK模块通讯异常
-        uint16_t rtk_base_imu_comm : 1;           // RTK基站IMU通讯异常
-        uint16_t rtk_base_move : 1;               // RTK基站异常移动
-        uint16_t rtk_base_slope : 1;              // RTK基站异常倾斜
-        uint16_t lora_mobile_lora_comm : 1;       // LORA移动站LORA模块通讯异常
-        uint16_t lora_mobile_not_pair : 1;        // LORA移动站未配对
-        uint16_t lora_mobile_base_comm : 1;       // LORA移动站基站通讯异常
-        uint16_t lora_mobile_page_timeout : 1;    // LORA移动站基站数据分包超时
-        uint16_t lora_mobile_package_timeout : 1; // LORA移动站基站数据整包超时
-        uint16_t rtk_mobile_rtk_comm : 1;         // RTK移动站RTK模块通讯异常
-        uint16_t rtk_mobile_rtk_timeout : 1;      // RTK移动站RTK模块通讯超时
-        uint16_t rtk_mobile_sats_comm : 1;        // RTK移动站搜星异常
-        uint16_t rtk_mobile_sats_week : 1;        // RTK移动站卫星信号弱
-        uint16_t rtk_mobile_pose_qual : 1;        // RTK移动站无差分数据
+        uint16_t rtk_base_rtk_comm : 1;             // RTK基站RTK模块通讯异常
+        uint16_t rtk_base_imu_comm : 1;             // RTK基站IMU通讯异常
+        uint16_t rtk_base_move : 1;                 // RTK基站异常移动
+        uint16_t rtk_base_slope : 1;                // RTK基站异常倾斜
+        uint16_t lora_mobile_lora_comm : 1;         // LORA移动站LORA模块通讯异常
+        uint16_t lora_mobile_not_pair : 1;          // LORA移动站未配对
+        uint16_t lora_mobile_base_comm : 1;         // LORA移动站基站通讯异常
+        uint16_t lora_mobile_page_timeout : 1;      // LORA移动站基站数据分包超时
+        uint16_t lora_mobile_package_timeout : 1;   // LORA移动站基站数据整包超时
+        uint16_t lora_mobile_base_comm_timeout : 1; // LORA移动站基站通讯超时
+        uint16_t rtk_mobile_rtk_comm : 1;           // RTK移动站RTK模块通讯异常
+        uint16_t rtk_mobile_rtk_timeout : 1;        // RTK移动站RTK模块通讯超时
+        uint16_t rtk_mobile_sats_comm : 1;          // RTK移动站搜星异常
+        uint16_t rtk_mobile_sats_week : 1;          // RTK移动站卫星信号弱
+        uint16_t rtk_mobile_pose_qual : 1;          // RTK移动站无差分数据
     } state;
     uint16_t data;
 } ModRtkErrorStateFb;
 
+typedef struct {
+    uint8_t power_on;     // 1.正常启动 2.防丢启动
+} ModPowerOnFb;
+
+typedef struct {
+    float map_area;  // 地图面积
+    float mow_area;  // 实时割草面积
+} ModMowRecordFb;
+
+typedef struct {
+    NaviShowMode state;  // 规控状态
+} ModNaviStatusFb;
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

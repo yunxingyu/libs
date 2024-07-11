@@ -195,6 +195,9 @@
     #define LORA_SERIAL_BAUDRATE 115200
 #endif
 
+#ifndef RTK_SERIAL_BAUDRATE
+    #define RTK_SERIAL_BAUDRATE 460800
+#endif
 
 //////////////////////////////////////////////////////////////
 // ZMQ Default Configurations
@@ -392,6 +395,9 @@
 #ifndef WIFI_MODE
     #define WIFI_MODE "/data/cfg/wifi/wifi_mode"
 #endif
+
+//跑机模式文件
+#define RUNNING_MODE_FILE  "/data/cfg/running_mode"
 
 #define TIMING_CONFIG      "/tmp/run/config/time_setting.json" //时间设置的文件
 
