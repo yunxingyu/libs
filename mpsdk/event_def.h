@@ -250,6 +250,8 @@ typedef enum {
     EV_PERCEP_OPEN_RIGHT_SIDE_CAMERA,          // 开启右侧相机数据
     EV_PERCEP_CLOSE_RIGHT_SIDE_CAMERA,         // 关闭右侧相机数据
     EV_PERCEP_LIGHT_LOW,                       // 检测到暗光
+    EV_PERCEP_OBSTACLE_AI,                     // 检测AI障碍物
+    EV_PERCEP_OBSTACLE_POINTCLOUD,             // 检测点云障碍物
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
