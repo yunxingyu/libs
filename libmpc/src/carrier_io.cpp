@@ -54,6 +54,12 @@ bool CarrierIo::SetCutter(int16_t speed) {
     cutter_ctrl->speed     = speed;
     mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
+
+    static int16_t last_speed = 0;
+    if (speed != last_speed) {
+        last_speed = speed;
+        LOGD("cutter speed:%d", speed);
+    }
     return 0;
 }
 
