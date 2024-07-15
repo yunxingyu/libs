@@ -449,6 +449,7 @@ typedef enum {
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
     EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,        // RTK基站被搬动，需要用户删除地图               
+    EV_ERROR_LEAVE_CHARGER_TIMEOUT,            // 离桩超时
     // error event end
     EV_ERROR_EVENT_END,
 
