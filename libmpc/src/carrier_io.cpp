@@ -54,6 +54,12 @@ bool CarrierIo::SetCutter(int16_t speed) {
     cutter_ctrl->speed     = speed;
     mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
+
+    static int16_t last_speed = 0;
+    if (speed != last_speed) {
+        last_speed = speed;
+        LOGD("cutter speed:%d", speed);
+    }
     return 0;
 }
 
@@ -65,6 +71,7 @@ bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
     cutter_ctrl->speed     = speed;
     mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
+    LOGD("cutter work_mode:%d, speed:%d ",cutter_ctrl->work_mode,cutter_ctrl->speed);
     return 0;
 }
 
@@ -76,6 +83,7 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     cutter_lift_ctrl->height = height;
     mods.SetModByID(MOD_ID_CUTTER_LIFT_CTL, cutter_lift_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModCutterLiftCtl));
+    LOGD("SetCutterLift height:%d, pwm:%d ",height,pwm);
     return 0;
 }
 
