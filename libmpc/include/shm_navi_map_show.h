@@ -47,6 +47,14 @@ private:
 
     MapParam* localmap_param_ptr_;
     uint8_t* localmap_data_ptr_;
+    
+    uint32_t* lora_rtk_map_size_ = 0;
+    MapParam* lora_rtk_param_ptr_;
+    uint8_t* lora_rtk_data_ptr_;
+
+    uint32_t* wifi_4G_map_size_ = 0;
+    MapParam* wifi_4G_param_ptr_;
+    uint8_t* wifi_4G_data_ptr_;
 
     Point2D* plan_path_data_ptr_;
     uint32_t* plan_path_data_len_ = 0;
@@ -55,6 +63,7 @@ private:
     uint64_t* last_update_navimap_part_time_;
     uint64_t* last_update_localmap_time_;
     uint64_t* last_update_plan_path_time_;
+    uint64_t* last_update_signal_map_time_;
 
 public:
     NaviMapShow();
@@ -83,6 +92,10 @@ public:
      */
     bool UpdatePlanPathToShm(const std::vector<Point2D> &plan_path);
 
+    /**
+     * @brief 更新信号地图：LORA, RTK, WIFI, 4G
+     */
+    bool UpdateSignalMapToShm(const MapData &lora_rtk_map, const MapData &wifi_4G_map);
 
 
     /**
@@ -105,6 +118,10 @@ public:
      */
     bool GetPlanPathFromShm(std::vector<Point2D> &plan_path);
 
+    /**
+     * @brief 获取信号地图
+     */
+    bool GetSignalMapFromShm(MapData &lora_rtk_map, MapData &wifi_4G_map);
 
 
     /**
@@ -127,6 +144,10 @@ public:
      */
     bool GetLastUpdatePlanPathTime(uint64_t &time);
     
+    /**
+     * @brief 获取上次更新信号地图的时间戳
+     */
+    bool GetLastUpdateSignalMapTime(uint64_t &time);
 };
 
 #define SHM_NAVIMAP_SHOW NaviMapShow::GetInstance()
