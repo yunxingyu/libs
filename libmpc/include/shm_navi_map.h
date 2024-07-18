@@ -17,6 +17,7 @@ private:
     bool* has_remote_map_;
     MapParam* remote_map_param_ptr_;
     uint8_t* remote_map_data_ptr_;
+    Point2D *charger_point_ptr_;
 
     // 电子桥
     uint32_t* elec_bridge_path_len_ = 0;
@@ -32,23 +33,21 @@ public:
     NaviMap(const NaviMap &in) = delete;
     NaviMap &operator=(const NaviMap &in) = delete;
 
-    // update whole;  is_remote: Y-通过遥控和acc建的图。N-融合Z图
+
     bool updateRemoteMapToShm(const MapData &remote_map, bool is_remote = true);
-
-    // get 0为非清扫区域，255为清扫区域
-    bool getRemoteMapFromShm(MapData &remote_map);
-
+    bool getRemoteMapFromShm(MapData &remote_map); // 0 = 非清扫区域，255和128 = 清扫区域，64 = 电子桥
     bool ExistRemoteMap() {return *has_remote_map_;}
 
     bool UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset = false);
-
     bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
 
     bool DeleteRemoteMapAndElecBridgeFromShm();
 
     bool UpdateRemoteMapAreaToShm(uint32_t area);
-
     bool GetRemoteMapArea(uint32_t &area);
+
+    bool UpdateChargerPointToShm(const Point2D &charger_point);
+    bool GetChargerPointFromShm(Point2D &charger_point);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
