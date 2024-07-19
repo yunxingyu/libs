@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "navi_stat.h"
+#include "data_protocol.h"
 
 #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
