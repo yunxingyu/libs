@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "navi_stat.h"
+#include "data_protocol.h"
 
 #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
@@ -170,9 +171,21 @@ typedef struct {
 } ModPowerOnFb;
 
 typedef struct {
-    float map_area;  // 地图面积
-    float mow_area;  // 实时割草面积
+    MowType mow_type;          ///< 割草类型    
+    uint16_t mow_time;         ///< 割草时长 [秒]
+    uint16_t mow_area;         ///< 已割草总面积[平方米]
+    uint16_t recharge_times;   ///< 低电回充次数
+    uint8_t start_reason;      ///< 割草开始原因
+    uint8_t end_reason;        ///< 割草结束原因
+    uint64_t start_time;       ///< 开始割草时间 [年-月-日-时-分-秒]
+    uint64_t end_time;         ///< 结束割草时间 [年-月-日-时-分-秒]
 } ModMowRecordFb;
+
+enum MowStartReson { 
+    MOW_START_BY_KEY = 0,
+    MOW_START_BY_APP,
+    MOW_START_BY_SCHEDULE
+};
 
 typedef struct {
     NaviShowMode state;  // 规控状态
