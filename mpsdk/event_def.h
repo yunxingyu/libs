@@ -238,7 +238,7 @@ typedef enum {
     EV_ANTI_LOSS_POSE_REQUEST,                 // 防丢坐标请求
     EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
     EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
-    EV_DELETE_MAP,                             // 删除地图
+    EV_DELETE_MAP,                             // 删除地图         
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -451,6 +451,7 @@ typedef enum {
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
     EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,        // RTK基站被搬动，需要用户删除地图               
     EV_ERROR_LEAVE_CHARGER_TIMEOUT,            // 离桩超时
+    EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
     // error event end
     EV_ERROR_EVENT_END,
 
