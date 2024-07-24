@@ -883,13 +883,14 @@ typedef struct {
 
 #define RTK_LORA_SENDPACK_MAX 90   // 90个字节最大传输有效文本
 typedef struct {
-    uint8_t packnum;        // 包序号
-    uint8_t sendcmd;        // 命令字
-    uint8_t pagesize;       // 总页数
-    uint8_t pagenum;        // 当前页码
-    uint8_t sendlen;        // 长度
-    uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX];   // 发送内容
-} ModRTKbasesendFb;         // RTK base lora发送协议 一包最大不超过200个
+    uint8_t packnum;                            // 包序号
+    uint8_t sendcmd;                            // 命令字
+    uint8_t pagesize;                           // 总页数
+    uint8_t pagenum;                            // 当前页码
+    uint16_t matchaddr;                         // 过滤地址  // 协议层直接过滤   00为广播地址 所有设备都接收
+    uint8_t sendlen;                            // 长度
+    uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX]; // 发送内容  // 最大长度
+} ModRTKbasesendFb;                             // RTK base lora发送协议 一包最大不超过200个
 /////////////////////////////////////////////////////////////////////////////////////////
 
 /**
@@ -1228,11 +1229,12 @@ typedef struct {
 } ModMowerCtl;
 
 typedef struct {
-    uint8_t packnum;        // 包序号
-    uint8_t backcmd;        // 命令字
-    uint8_t backlen;        // 长度
-    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX];   // 回传内容
-} ModRTKbasebackCtl;        // RTK base lora接收协议
+    uint8_t packnum;                            // 包序号
+    uint8_t backcmd;                            // 命令字
+    uint16_t matchaddr;                         // 过滤地址  // 协议层直接过滤  00为广播地址  所有设备都接收
+    uint8_t backlen;                            // 长度
+    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX]; // 回传内容   // 最大长度
+} ModRTKbasebackCtl;                            // RTK base lora接收协议
 
 typedef struct {
     uint8_t ctl_cmd;				///< 0[亮度调节];1[数码管显示];2[亮度、数码管都更新]
@@ -1318,16 +1320,6 @@ typedef struct {
 } ModRtkDebugFb;
 
 typedef struct {
-    uint8_t LORAcfg[10];       // RTK配置信息
-    uint32_t code_uid_crc;     /**< 代码校验码 */
-    uint32_t version;          /**< 软件版本号 */
-    uint32_t hardware_version; /**< 硬件版本号 */
-    uint32_t manufacture_date;
-    uint32_t manufacture_time;
-    int8_t sn[16]; // SN信息
-} lorapair_data_st;
-
-typedef struct {
     int16_t temp;
 
     int16_t acc_x;
@@ -1351,17 +1343,77 @@ typedef union {
     uint16_t data;
 } RTKbaseErrorStateType;
 
+typedef enum {
+    RTKBASE_MORD_RESET,       ///< 复位状态
+    RTKBASE_MORD_MATCH,       ///< 配对模式
+    RTKBASE_MORD_WAIT,        ///< 等待模式
+    RTKBASE_MORD_IDLE,        ///< 空闲模式
+    RTKBASE_MORD_OTA,         ///< OTA模式
+    RTKBASE_MORD_WORKING,     ///< 工作模式 RTK 传输模式
+    RTKBASE_MORD_FH,          ///< 跳频模式
+    RTKBASE_MORD_FACTORYTEST, ///< 工厂测试模式
+} RTKbaseModeType;
+
 typedef struct {
-    RTKbaseErrorStateType curErrorState; // 当前错误码 及IMU 数据
+    RTKbaseErrorStateType cur_error_state; // 当前错误码 及IMU 数据
     RTKbaseimu_SensorData imudata;
-    uint8_t LORAcfg[10];      // RTK配置信息
-    uint32_t code_uid_crc;    /**< 代码校验码 */
-    uint16_t version;         /**< 软件版本号 */
-    uint8_t hardware_version; /**< 硬件版本号 */
+    uint16_t matchaddr;           // lora 通信过滤地址
+    uint8_t lora_bak;             // 备用字节
+    uint8_t rtk_base_work_mode;   // RTK基站的模式
+    uint8_t cur_lora_channel;     // 当前lora通道  和前一版本的结构体保持一个位置
+    uint8_t next_hf_lora_channel; // 下一个跳频通道 0xFF无效
+    uint16_t hf_timeout;          // 跳频超时时间  ms记超时后跳频
+    double set_rtk_fixpos_param1; // 大地坐标系下的纬度，单位度
+    double set_rtk_fixpos_param2; // 大地坐标系下的经度，单位度
+    double set_rtk_fixpos_param3; // 大地坐标系下的椭球高，单位 m
+    uint8_t bak[6];               // 备用数据
+    uint16_t boot_version;        // 设备bootver
+    uint16_t app_version;         // 设备appver
+    char sn[16];                  // SN信息  16字节结构体
+} ModRTKbase_heartbeat_data_st;   // 每隔一次RTK 数据传输一次心跳数据
+
+typedef struct {
+    uint16_t matchaddr;         // lora 通信过滤地址
+    uint8_t lora_bak;           // 备用字节
+    uint8_t rtk_base_work_mode; // RTK基站的模式
+    uint8_t cur_lora_channel;   // 当前lora通道  和前一版本的结构体保持一个位置
+    uint8_t bak[21];            // 备用数据
+    uint16_t boot_version;      // 设备bootver
+    uint16_t app_version;       // 设备appver
+    char sn[16];                // SN信息  16字节结构体
+} lorapair_data_st;
+
+typedef struct {
+    uint8_t LORAcfg[10];       // RTK配置信息
+    uint32_t code_uid_crc;     /**< 代码校验码 */
+    uint32_t version;          /**< 软件版本号 */
+    uint32_t hardware_version; /**< 硬件版本号 */
     uint32_t manufacture_date;
     uint32_t manufacture_time;
-    int8_t sn[16];              // SN信息
-} ModRTKbase_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
+    int8_t sn[16]; // SN信息
+} old_lorapair_data_st;
+
+typedef struct {
+    uint8_t checkpacknum;                 // 校验包序号  ACK确认 需要和收到的发送报序号一致  主动发送的为00
+    char checksn[16];                     // 校验设备SN， SN一致则认为命令有效  未配对则为0
+    uint8_t lora_move_apply_cmd;          // 回传 命令字
+    uint8_t lora_move_apply_cmd_data[20]; // 回传内容   // RTK GPS坐标 跳频需求
+} rtkbase_Apply_data_st;
+
+typedef struct {
+    uint8_t checkpacknum;     // 校验包序号  ACK确认 需要和收到的发送报序号一致  主动发送的为00
+    uint8_t aqc_list_cnt;     // 重传页码长度
+    uint8_t aqc_list_buf[20]; // 重传页码内容 （最大20个）
+} rtkbaseAqc_data_st;
+
+typedef struct {
+    uint8_t new_rf_ch;   // 目标跳频的新通道  0xFF无效
+    uint16_t hf_timeout; // 跳频超时时间  ms记超时后跳频
+} rtkbase_apply_HFRF_st;
+
+typedef struct {
+    uint8_t checkpacknum; // 校验包序号  ACK确认 需要和收到的发送报序号一致
+} rtkbaseAck_data_st;
 
 typedef struct {
     uint8_t self_power;   // 1.电源自锁 2.自锁释放
@@ -1415,12 +1467,17 @@ typedef ModExtensionFb ModExtensionCtl;
     #define PARAM_CTL_SYS_ID_CHARGE_I_LEVEL  33
 // RTK传输lora协议
 
-    #define RTK_LORA_CMD_SENDCFG       0   // 无
-    #define RTK_LORA_CMD_SENDBASE_DATA 1   // 基站发出RTK数据
-    #define RTK_LORA_CMD_RESET         2   //  复位系统		
-    #define RTK_LORA_CMD_SENDLORAPAIR  3   // 基站发起配对命令
-    #define RTK_LORA_CMD_SENDHEARTBEAT 4   // 基站发出的心跳数据
-    #define RTK_LORA_CMD_SENDIMUSLOPEDATA   5  // 发现IMU 数据异常
+    #define RTK_LORA_CMD_NONE                0   // 无
+    #define RTK_LORA_CMD_SENDBASE_DATA       1   // 基站发出RTK数据
+    #define RTK_LORA_CMD_NONE2               2   // 无
+    #define RTK_LORA_CMD_SENDLORAPAIR        3   // 基站发起配对命令
+    #define RTK_LORA_CMD_SENDHEARTBEAT       4   // 基站发出的心跳握手命令 
+	
+    #define RTK_LORA_CMD_APPLY_HF_RF         5   // 配置 RTK基站 跳频  
+    #define RTK_LORA_CMD_APPLY_GPS_POS_SET   6   // 配置 RTK基站 RTK坐标，直接出RCTM数据  rtkbase_apply_RTKGPS_data_st
+    #define RTK_LORA_CMD_APPLY_OTA_GOWAIT    7   // 配置 RTK基站 进入OTA模式等待继续OTA   无数据
+    #define RTK_LORA_CMD_APPLY_START_RTKMODE 8   // 配置 RTK基站 进入RTK 工作模式    
+    #define RTK_LORA_CMD_APPLY_FACTORY_TEST  9   // 配置 RTK基站 进入RTK基站测试模式 测试一项功能
 
     #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
 
