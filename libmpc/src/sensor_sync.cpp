@@ -64,7 +64,8 @@ void SensorSync::FilterEncoderPulseTime(int64_t delta_t) {
         filter_count++;
     }
 
-    if(filter_count > 5) {
+    // 这是脉冲周期，如果出掉漏脉冲，可能在收到复位信号前的时间戳都不准
+    if(filter_count > 20) {
         filter_count  = 0;
         encoder_delta_us_ = delta_t;
         last_delta_t  = delta_t;
