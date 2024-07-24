@@ -8,17 +8,19 @@
 #define NAVIMAP_PART_SIZE int(4 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))   // navimap_part 2m*2m 共40*40格
 #define LOCALMAP_SIZE int(9 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))       // localmap 9平，一个栅格5cm
 #define PLAN_PATH_SIZE 500              // path_plan 规划点，暂定500个。电子桥上规划点会很多
+#define SIGNAL_MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (0.5 * 0.5))
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
-                                      + sizeof(uint32_t)                // navi_map_all_size_
+                                      + sizeof(uint32_t) * 3                // navi_map + lora rtk wifi 4G_map_size_
                                       + sizeof(MapParam)                // navi_map_all_param_ptr_
-                                      + MAP_MAX_SIZE * sizeof(uint8_t)  // navi_map_all_param_ptr_
-                                      + sizeof(MapParam)                // navi_map_part_param_ptr_
+                                      + MAP_MAX_SIZE * sizeof(uint8_t)  // 导航图
+                                      + SIGNAL_MAP_MAX_SIZE * sizeof(uint8_t) * 2  // 两个信号图
+                                      + sizeof(MapParam) * 3                // 导航图+两个信号图
                                       + NAVIMAP_PART_SIZE * sizeof(uint8_t)     // navi_map_part_data_ptr_
                                       + sizeof(MapParam)                        // localmap_param_ptr_
                                       + LOCALMAP_SIZE * sizeof(uint8_t)         // localmap_param_ptr_
                                       + PLAN_PATH_SIZE * sizeof(Point2D)        // plan_path_data_ptr_
                                       + sizeof(uint32_t)                        // plan_path_data_len_
-                                      + sizeof(uint64_t) * 4;                   // time
+                                      + sizeof(uint64_t) * 5;                   // time
 
 NaviMapShow::NaviMapShow() {
     shm_ = new SharedMemory(SHM_NAVIMAP_SHOW_FILE, share_mem_size_);
@@ -31,12 +33,19 @@ NaviMapShow::NaviMapShow() {
         navi_map_part_data_ptr_ = nullptr;
         localmap_param_ptr_ = nullptr;
         localmap_data_ptr_ = nullptr;
+        lora_rtk_map_size_ = nullptr;
+        lora_rtk_param_ptr_ = nullptr;
+        lora_rtk_data_ptr_ = nullptr;
+        wifi_4G_map_size_ = nullptr;
+        wifi_4G_param_ptr_ = nullptr;
+        wifi_4G_data_ptr_ = nullptr;
         plan_path_data_ptr_ = nullptr;
         plan_path_data_len_ = nullptr;
         last_update_navimap_all_time_ = nullptr;
         last_update_navimap_part_time_ = nullptr;
         last_update_localmap_time_ = nullptr;
         last_update_plan_path_time_ = nullptr;
+        last_update_signal_map_time_ = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -49,12 +58,19 @@ NaviMapShow::NaviMapShow() {
         navi_map_part_data_ptr_ = nullptr;
         localmap_param_ptr_ = nullptr;
         localmap_data_ptr_ = nullptr;
+        lora_rtk_map_size_ = nullptr;
+        lora_rtk_param_ptr_ = nullptr;
+        lora_rtk_data_ptr_ = nullptr;
+        wifi_4G_map_size_ = nullptr;
+        wifi_4G_param_ptr_ = nullptr;
+        wifi_4G_data_ptr_ = nullptr;
         plan_path_data_ptr_ = nullptr;
         plan_path_data_len_ = nullptr;
         last_update_navimap_all_time_ = nullptr;
         last_update_navimap_part_time_ = nullptr;
         last_update_localmap_time_ = nullptr;
         last_update_plan_path_time_ = nullptr;
+        last_update_signal_map_time_ = nullptr;
         delete shm_;
         shm_ = nullptr;
         return;
@@ -85,6 +101,20 @@ NaviMapShow::NaviMapShow() {
     plan_path_data_len_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
     
+    lora_rtk_map_size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+    lora_rtk_param_ptr_ = shm_->Ptr<MapParam>(offset);
+    offset += sizeof(MapParam);
+    lora_rtk_data_ptr_ = shm_->Ptr<uint8_t>(offset);
+    offset += SIGNAL_MAP_MAX_SIZE * sizeof(uint8_t);
+    
+    wifi_4G_map_size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+    wifi_4G_param_ptr_ = shm_->Ptr<MapParam>(offset);
+    offset += sizeof(MapParam);
+    wifi_4G_data_ptr_ = shm_->Ptr<uint8_t>(offset);
+    offset += SIGNAL_MAP_MAX_SIZE * sizeof(uint8_t);
+
     last_update_navimap_all_time_ = shm_->Ptr<uint64_t>(offset);
     offset += sizeof(uint64_t);
     last_update_navimap_part_time_ = shm_->Ptr<uint64_t>(offset);
@@ -92,6 +122,8 @@ NaviMapShow::NaviMapShow() {
     last_update_localmap_time_ = shm_->Ptr<uint64_t>(offset);
     offset += sizeof(uint64_t);
     last_update_plan_path_time_ = shm_->Ptr<uint64_t>(offset);
+    offset += sizeof(uint64_t);
+    last_update_signal_map_time_ = shm_->Ptr<uint64_t>(offset);
 }
 
 NaviMapShow::~NaviMapShow() {
@@ -197,6 +229,46 @@ bool NaviMapShow::GetLocalMapFromShm(MapData &local_map) {
 }
 
 
+bool NaviMapShow::UpdateSignalMapToShm(const MapData &lora_rtk_map, const MapData &wifi_4G_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMapShow memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (lora_rtk_map.MapSize() > SIGNAL_MAP_MAX_SIZE || wifi_4G_map.MapSize() > SIGNAL_MAP_MAX_SIZE) {
+        LOGE("UpdateSignalMapToShm | Input signal_map size exceeds the limit!");
+        spin_lock_->unlock();
+        return false;
+    }
+    
+    *lora_rtk_param_ptr_ = lora_rtk_map.GetMapParam();
+    *lora_rtk_map_size_ = lora_rtk_map.MapSize();
+    std::copy(lora_rtk_map.GetMapDataPtr(), lora_rtk_map.GetMapDataPtr() + *lora_rtk_map_size_, lora_rtk_data_ptr_);
+    
+    *wifi_4G_param_ptr_ = wifi_4G_map.GetMapParam();
+    *wifi_4G_map_size_ = wifi_4G_map.MapSize();
+    std::copy(wifi_4G_map.GetMapDataPtr(), wifi_4G_map.GetMapDataPtr() + *wifi_4G_map_size_, wifi_4G_data_ptr_);
+    
+    *last_update_signal_map_time_ = Now();
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMapShow::GetSignalMapFromShm(MapData &lora_rtk_map, MapData &wifi_4G_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMapShow memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    lora_rtk_map = MapData(*lora_rtk_param_ptr_, lora_rtk_data_ptr_);
+    wifi_4G_map = MapData(*wifi_4G_param_ptr_, wifi_4G_data_ptr_);
+    spin_lock_->unlock();
+    return true;
+}
+
+
 /* Update and Get Plan Path */
 bool NaviMapShow::UpdatePlanPathToShm(const std::vector<Point2D> &plan_path) {
     if (nullptr == shm_) {
@@ -268,6 +340,16 @@ bool NaviMapShow::GetLastUpdatePlanPathTime(uint64_t &time) {
     }
     spin_lock_->lock();
     time = *last_update_plan_path_time_;
+    spin_lock_->unlock();
+    return true;
+}
+bool NaviMapShow::GetLastUpdateSignalMapTime(uint64_t &time) {
+    if (nullptr == shm_) {
+        LOGE("NaviMapShow memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    time = *last_update_signal_map_time_;
     spin_lock_->unlock();
     return true;
 }

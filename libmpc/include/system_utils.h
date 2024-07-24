@@ -120,4 +120,11 @@ bool CheckMaskId();
  * @return WiFiState 
  */
 WiFiState GetWifiState(void);
+
+/**
+ * @brief 时间记录
+ * @return WiFiState 
+ */
+void TimeRecord(const char *str);
+
 };   // namespace SystemUtils

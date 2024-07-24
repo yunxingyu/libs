@@ -1010,7 +1010,8 @@ typedef enum {
     FCT_OPEN_FILL_LIGHT,
     FCT_GET_IMU_DATA,
     FCT_CHECK_RTK_LORA_UART,
-    FCT_4G_ICCID_READ
+    FCT_4G_ICCID_READ,
+    FCT_CALIBRATE_MASK,
 } FctInfoCmdType;
 
 typedef struct {

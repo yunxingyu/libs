@@ -403,6 +403,13 @@
 
 #define AREA_SETTING       "/tmp/run/config/area_setting.json" //区域设置的文件
 
+#ifndef TIME_RECORD_FILE
+    #define TIME_RECORD_FILE "/userdata/records/time_record"
+#endif
+
+// RTC对时成功的标志
+#define RTC_ADJUST_TIME_FLAG "/tmp/tmp/rtc_adjust_time_flag"
+
 // APP对时成功的标志
 #define APP_ADJUST_TIME_FLAG "/tmp/run/config/app_adjust_time_flag"
 

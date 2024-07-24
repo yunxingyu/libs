@@ -20,7 +20,8 @@
 #include "md5.h"
 #include "base64.h"
 #include <fstream>
-
+#include "date_time.h"
+#include "file_utils.h"
 
 size_t SystemUtils::GetSelfProcessPath(char* processdir, char* processname, size_t len) {
     char* path_end;
@@ -108,7 +109,7 @@ unsigned long SystemUtils::GetCpuTotalOccupy(SystemUtils::SysCpuInfo &cpu_info)
         
     if(fgets(buff, sizeof(buff), fd) != NULL){
         char name[64] = {0};
-        sscanf(buff, "%s %u %u %u %u %u %u %u", name, &cpu_info.usr, &cpu_info.nic, &cpu_info.sys,
+        sscanf(buff, "%63s %u %u %u %u %u %u %u", name, &cpu_info.usr, &cpu_info.nic, &cpu_info.sys,
             &cpu_info.idle, &cpu_info.io, &cpu_info.irq, &cpu_info.sirq);
     }
     fclose(fd);
@@ -313,4 +314,25 @@ WiFiState SystemUtils::GetWifiState(void) {
         }
     }
     return ws;
+}
+
+void SystemUtils::TimeRecord(const char *str) {
+    char log_buffer[1024] = {0};
+    uint64_t now = GetSystemTick();
+    struct tm *local = GetSystemLocalTime(now);
+    uint32_t milli = (now % 1000000) / 1000;
+
+    char *log_string = log_buffer;
+    int32_t log_str_buf_len = sizeof(log_buffer);
+
+    // pre text: app file:line@timestamp
+    int32_t pre_pos = snprintf(log_string, log_str_buf_len, "[%d/%d/%d %02d:%02d:%02d.%03u] ", local->tm_year + 1900, local->tm_mon + 1, local->tm_mday,
+                               local->tm_hour, local->tm_min, local->tm_sec, milli);
+    int32_t last_pos = snprintf(log_string + pre_pos, log_str_buf_len - pre_pos, "%s\n", str);
+    int write_len = pre_pos + last_pos;
+    int32_t ret = FileUtils::AppendTextToFile(TIME_RECORD_FILE, log_string, write_len);
+    if (ret != write_len) {
+        LOGE("Error writting to file\n");
+    }
+    LOGI("%s", log_string + pre_pos);
 }

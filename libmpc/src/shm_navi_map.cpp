@@ -13,7 +13,8 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(bool)                 // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
-                                      + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D);  //elec_bridge_path_point_ptr_
+                                      + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
+                                      + sizeof(Point2D);  // charger_point_ptr_
 
 NaviMap::NaviMap() {
     shm_ = new SharedMemory(SHM_NAVIMAP_FILE, share_mem_size_);
@@ -58,7 +59,7 @@ NaviMap::NaviMap() {
     elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
     offset += sizeof(Point2D);
 
-    // *has_remote_map_ = false;
+    charger_point_ptr_ = shm_->Ptr<Point2D>(offset);
 }
 
 NaviMap::~NaviMap() {
@@ -210,6 +211,36 @@ bool NaviMap::GetRemoteMapArea(uint32_t &area) {
         area = *total_area_;
         return true;
     }
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateChargerPointToShm(const Point2D &charger_point) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    charger_point_ptr_->x = charger_point.x;
+    charger_point_ptr_->y = charger_point.y;
+    LOGD("UpdateChargerPointToShm | charger point = (%d, %d)", charger_point.x, charger_point.y);
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetChargerPointFromShm(Point2D &charger_point) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (charger_point_ptr_ == nullptr) {
+        spin_lock_->unlock();
+        return false;
+    }
+    charger_point.x = charger_point_ptr_->x;
+    charger_point.y = charger_point_ptr_->y;
+    LOGD("GetChargerPointFromShm | charger point = (%d, %d)", charger_point.x, charger_point.y);
     spin_lock_->unlock();
     return true;
 }
