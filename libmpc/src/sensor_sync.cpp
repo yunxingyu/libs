@@ -122,7 +122,7 @@ int32_t SensorSync::UpdateEncoderSyncTime(uint32_t count, uint64_t imu_sync_time
             uint32_t encoder_sync_count = encoder_sync_data.pulse_count;
             if (encoder_sync_count == count) {
                 int64_t  delta_time = imu_sync_time_stamp - encoder_sync_data.pulse_time;
-                //LOGD("delat time:%ld, imu time stamp:%lu, encode time stamp:%lu", delta_time, imu_sync_time_stamp, encoder_sync_data.pulse_time);
+                //LOGD("delat time:%lld, imu time stamp:%lu, encode time stamp:%lu", delta_time, imu_sync_time_stamp, encoder_sync_data.pulse_time);
                 FilterEncoderPulseTime(delta_time);
                 encoder_data_queue_.pop();
                 ret        = 0;

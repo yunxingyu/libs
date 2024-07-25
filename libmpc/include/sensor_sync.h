@@ -32,7 +32,7 @@ class SensorSync {
 
  private:
     bool is_get_encoder_sync_time_{false};
-    int32_t encoder_delta_us_{0};
+    int64_t encoder_delta_us_{0};
     
     std::queue<SyncData> imu_camera_data_queue_;
     std::queue<SyncData> encoder_data_queue_;
