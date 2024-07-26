@@ -64,6 +64,7 @@ typedef struct {        ///> 导航地图头
     float resolution;
     float x_min;
     float y_min;
+    float map_area;
     uint32_t data_len;
 } NaviMapHead;
 
