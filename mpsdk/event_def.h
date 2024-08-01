@@ -139,6 +139,8 @@ typedef enum {
     EV_START_CUSTOM_AREA_MOW_CMD,              // 划区割草的指令下发
     EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
     EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
+    EV_START_BUILD_FORBID_CMD                  // 启动遥控建禁区
+    EV_STOP_BUILD_FORBID_CMD                   // 停止遥控建禁区
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
