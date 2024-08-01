@@ -166,6 +166,10 @@ public:
 
     bool GetCurPathType(ShowPoseType &path_type);
 
+    bool GetForbidPathPoint(MowPath &forbid_path);
+
+    bool AddForbidPathPoint(MowPath &forbid_path);
+
 private:
     ShmPath();
 

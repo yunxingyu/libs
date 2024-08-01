@@ -323,6 +323,14 @@ bool ShmPath::GetPathPoint(uint32_t path_num, MowPath &mow_path) {
     return true;
 }
 
+bool ShmPath::GetForbidPathPoint(MowPath &forbid_path) {
+    return false;
+}
+
+bool ShmPath::AddForbidPathPoint(MowPath &forbid_path) {
+    return false;
+}
+
 bool ShmPath::GetAllPathPoint(MowPath &mow_path) {
     return GetPathPoint(0, mow_path);
 }
