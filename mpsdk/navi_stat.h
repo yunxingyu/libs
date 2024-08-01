@@ -41,6 +41,7 @@ typedef enum : uint8_t {
     NAVI_FIND_CHAGER_NEARNESS,  ///< 回充到下桩点任务
     NAVI_FIND_CHARGER_ORIGINAL, ///<原路返回
     NAVI_RECORD_MAP,        ///< 标记地图
+    NAVI_RECORD_FORBID,     ///< 标记禁区
     NAVI_ACTIVE_FORBID,     ///< 激活禁区
     NAVI_MOW_MAX
 } NaviSubMode;
