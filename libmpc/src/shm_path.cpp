@@ -5,10 +5,12 @@
 #include "file_utils.h"
 #include "ld_log.h"
 
-
+#define FORBID_PATH_MAX_SIZE 1000 * std::ceil(1 / (DEFAULT_RESOLUTION)) // 禁区预留1000m
 #define PATH_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * 3 * DEFAULT_RESOLUTION)) //< 弓字间距为3倍栅格宽度
 // OFFSET_OF(MowPath, path_points) 为MowPath 前两个path_len、path_id成员的长度和
-static const uint32_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(MowRecordInfo) + OFFSET_OF(MowPath, path_points) + PATH_MAX_SIZE * sizeof(Point2D);
+static const uint32_t share_mem_size_ = 
+                sizeof(std::atomic_bool) + sizeof(MowRecordInfo) + 
+                OFFSET_OF(MowPath, path_points) + (PATH_MAX_SIZE + FORBID_PATH_MAX_SIZE) * sizeof(Point2D);
 
 ShmPath::ShmPath() {
     shm_ = new SharedMemory(SHM_PATH_FILE, share_mem_size_);
@@ -34,6 +36,12 @@ ShmPath::ShmPath() {
 
     mow_path_ptr_ = shm_->Ptr<MowPath>(offset);
     offset += OFFSET_OF(MowPath, path_points);
+
+    forbid_path_ptr_ = shm_->Ptr<MowPath>(offset);
+    offset += OFFSET_OF(MowPath, path_points);
+
+    forbid_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
+    offset += FORBID_PATH_MAX_SIZE * sizeof(Point2D);
 
     path_point_ptr_ = shm_->Ptr<Point2D>(offset);
     path_capacity_ = (share_mem_size_ - offset) / sizeof(Point2D);
@@ -324,11 +332,39 @@ bool ShmPath::GetPathPoint(uint32_t path_num, MowPath &mow_path) {
 }
 
 bool ShmPath::GetForbidPathPoint(MowPath &forbid_path) {
-    return false;
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+
+    spin_lock_->lock();
+    int path_num = forbid_path_ptr_->path_len;
+    forbid_path.path_points.resize(path_num);
+    memcpy(forbid_path.path_points.data(), forbid_path_point_ptr_, path_num * sizeof(Point2D));
+    forbid_path.path_id = forbid_path_ptr_->path_id;
+    forbid_path.path_len = path_num;
+
+    spin_lock_->unlock();
+    return true;
 }
 
 bool ShmPath::AddForbidPathPoint(MowPath &forbid_path) {
-    return false;
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+
+    spin_lock_->lock();
+    int path_num = forbid_path.path_len;
+    if (path_num > FORBID_PATH_MAX_SIZE) {
+        path_num = FORBID_PATH_MAX_SIZE;
+    }
+    forbid_path_ptr_->path_len = path_num;
+    forbid_path_ptr_->path_id = forbid_path.path_id;
+    memcpy(forbid_path_point_ptr_, forbid_path.path_points.data(), path_num * sizeof(Point2D));
+
+    spin_lock_->unlock();
+    return true;
 }
 
 bool ShmPath::GetAllPathPoint(MowPath &mow_path) {

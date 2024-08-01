@@ -178,7 +178,9 @@ private:
     SpinLock *spin_lock_;                   ///< 共享锁
     MowRecordInfo *mow_record_info_ptr_;    ///< 割草记录指针方便操作
     MowPath *mow_path_ptr_;                 ///< 路径指针方便操作
+    MowPath *forbid_path_ptr_;              ///< 禁区路径指针方便操作
     Point2D *path_point_ptr_;               ///< 路径指针方便操作
+    Point2D *forbid_path_point_ptr_;        ///< 禁区路径指针方便操作
     uint32_t path_capacity_;                ///< 能够存放路径的数量
 };
 
