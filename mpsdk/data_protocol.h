@@ -147,7 +147,7 @@ typedef struct {
     #define MOD_ID_RTK_HEARTBEAT_FB      0x3E   // RTK心跳数据模块 [ModRTKbase_heartbeat_data_st]
     #define MOD_ID_RTK_ERROR_STATE_FB    0x3F   // RTK错误状态模块 [ModRtkErrorStateFb]
     #define MOD_ID_EXTENSION_FB          0x40   // 扩展板状态模块 [ModExtensionFb]
-    #define MOD_ID_SYSTEM_RESOURCE_INFO  0x41   // 系统cpu、内存、网络使用情况 [SystemResInfo_S]
+    #define MOD_ID_SYSTEM_INFO           0x41   // 系统cpu、内存、网络使用情况 [SystemInfo_S]
     #define MOD_ID_RTKBASE_LORA_SEND_FB  0x42   // RTK基站LORA发送的数据ID [ModRTKbasesendFb]
     #define MOD_ID_POWER_ON_FB           0x43   // 电源启动状态模块 [ModPowerOnFb]
     #define MOD_ID_MOW_RECORD            0x44   // 实时割草记录 [ModMowRecordFb]

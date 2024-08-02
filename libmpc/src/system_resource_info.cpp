@@ -3,19 +3,24 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <regex>
 #include <sstream>
 #include <string>
+#include <termios.h>
 #include <unordered_map>
 
 #include "date_time.h"
+#include "default_config.h"
 
 const static std::unordered_map<std::string, bool> node_name_map = {
     {"carrier", true}, {"vslam", true}, {"sensor_node", true}, {"mpnav", true}, {"mpmt", true}, {"iot", true}, {"zhub", true}, {"fusionP", true}, {"mptask", true}, {"ui", true}, {"./mpm", true}};
 
 SystemResInfo::SystemResInfo(/* args */) {
+    FourGStart();
 }
 
 SystemResInfo::~SystemResInfo() {
+    FourGStop();
 }
 
 bool SystemResInfo::CommandExecution(const std::string &command, const std::string &modes, std::string &exec_result) {
@@ -64,36 +69,36 @@ bool SystemResInfo::GetMowpackNodeMemInfo(void) {
                 uint32_t node_uss_max = node_uss;
                 // 查找历史极值
                 size_t i = 0;
-                for (i = 0; i < sys_res_inf_old_.mow_node_res_info.node_conut; i++) {
-                    if (cmdline == sys_res_inf_old_.mow_node_res_info.node_res_info[i].node_name) {
-                        if (sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.rss_max > node_rss_max) {
-                            node_rss_max = sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.rss_max;
+                for (i = 0; i < sys_inf_old_.sys_res_info.mow_node_res_info.node_conut; i++) {
+                    if (cmdline == sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].node_name) {
+                        if (sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.rss_max > node_rss_max) {
+                            node_rss_max = sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.rss_max;
                         }
-                        if (sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.rss_min < node_rss_min) {
-                            node_rss_min = sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.rss_min;
+                        if (sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.rss_min < node_rss_min) {
+                            node_rss_min = sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.rss_min;
                         }
-                        if (sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.uss_max > node_uss_max) {
-                            node_uss_max = sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.uss_max;
+                        if (sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.uss_max > node_uss_max) {
+                            node_uss_max = sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.uss_max;
                         }
-                        if (sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.uss_min < node_uss_min) {
-                            node_uss_min = sys_res_inf_old_.mow_node_res_info.node_res_info[i].mem_info.uss_min;
+                        if (sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.uss_min < node_uss_min) {
+                            node_uss_min = sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].mem_info.uss_min;
                         }
                         break;
                     }
                 }
-                size_t cpy_size = sizeof(sys_res_inf_old_.mow_node_res_info.node_res_info[node_id].node_name);
+                size_t cpy_size = sizeof(sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[node_id].node_name);
                 if (cpy_size < cmdline.size()) {
                     cpy_size = cmdline.size();
                 }
 
-                memcpy(sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].node_name, cmdline.c_str(), cpy_size);
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].node_pid = node_pid;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].mem_info.rss = node_rss;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].mem_info.uss = node_uss;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].mem_info.rss_max = node_rss_max;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].mem_info.rss_min = node_rss_min;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].mem_info.uss_max = node_uss_max;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[node_id].mem_info.uss_min = node_uss_min;
+                memcpy(sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].node_name, cmdline.c_str(), cpy_size);
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].node_pid = node_pid;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].mem_info.rss = node_rss;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].mem_info.uss = node_uss;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].mem_info.rss_max = node_rss_max;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].mem_info.rss_min = node_rss_min;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].mem_info.uss_max = node_uss_max;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[node_id].mem_info.uss_min = node_uss_min;
                 node_id++;
                 // LOGD("node_rss:%d node_uss:%d cmdline:%s rss:%s", node_rss, node_uss, cmdline.c_str(), rss.c_str());
             }
@@ -104,16 +109,16 @@ bool SystemResInfo::GetMowpackNodeMemInfo(void) {
             std::string RAM, totalStr, freeStr, buffers, cached, shmem, slab;
             // RAM: 2023536K total, 1583016K free, 30848K buffers, 225844K cached, 54160K shmem, 59124K slab
             line_iss >> RAM >> totalStr >> freeStr >> freeStr >> buffers >> buffers >> cached >> cached >> shmem >> shmem >> slab >> slab;
-            sys_res_inf_new_.sys_mem_info.total = std::stol(totalStr);
-            sys_res_inf_new_.sys_mem_info.free = std::stol(freeStr);
-            sys_res_inf_new_.sys_mem_info.buffers = std::stol(buffers);
-            sys_res_inf_new_.sys_mem_info.cached = std::stol(cached);
-            sys_res_inf_new_.sys_mem_info.shmem = std::stol(shmem);
-            sys_res_inf_new_.sys_mem_info.slab = std::stol(slab);
+            sys_inf_new_.sys_res_info.sys_mem_info.total = std::stol(totalStr);
+            sys_inf_new_.sys_res_info.sys_mem_info.free = std::stol(freeStr);
+            sys_inf_new_.sys_res_info.sys_mem_info.buffers = std::stol(buffers);
+            sys_inf_new_.sys_res_info.sys_mem_info.cached = std::stol(cached);
+            sys_inf_new_.sys_res_info.sys_mem_info.shmem = std::stol(shmem);
+            sys_inf_new_.sys_res_info.sys_mem_info.slab = std::stol(slab);
         }
     }
-    sys_res_inf_new_.mow_node_res_info.node_conut = node_id;
-    // LOGD("sys_res_inf_new_.mow_node_res_info.node_conut:%d", sys_res_inf_new_.mow_node_res_info.node_conut);
+    sys_inf_new_.sys_res_info.mow_node_res_info.node_conut = node_id;
+    // LOGD("sys_inf_new_.sys_res_info.mow_node_res_info.node_conut:%d", sys_inf_new_.sys_res_info.mow_node_res_info.node_conut);
     return true;
 }
 
@@ -175,13 +180,13 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
         // LOGD("%s:%s %d", io_name.c_str(), io_value.c_str(), io_cpu);
         // LOGD("%s:%s %d", irq_name.c_str(), irq_value.c_str(), irq_cpu);
         // LOGD("%s:%s %d", sirq_name.c_str(), sirq_value.c_str(), sirq_cpu);
-        sys_res_inf_new_.sys_cpu_info.usr_cpu = std::stol(usr_value);
-        sys_res_inf_new_.sys_cpu_info.sys_cpu = std::stol(sys_value);
-        sys_res_inf_new_.sys_cpu_info.nic_cpu = std::stol(nic_value);
-        sys_res_inf_new_.sys_cpu_info.idle_cpu = std::stol(idle_value);
-        sys_res_inf_new_.sys_cpu_info.io_cpu = std::stol(io_value);
-        sys_res_inf_new_.sys_cpu_info.irq_cpu = std::stol(irq_value);
-        sys_res_inf_new_.sys_cpu_info.sirq_cpu = std::stol(sirq_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.usr_cpu = std::stol(usr_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.sys_cpu = std::stol(sys_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.nic_cpu = std::stol(nic_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.idle_cpu = std::stol(idle_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.io_cpu = std::stol(io_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.irq_cpu = std::stol(irq_value);
+        sys_inf_new_.sys_res_info.sys_cpu_info.sirq_cpu = std::stol(sirq_value);
     }
     uint16_t add_node = 0;
     while (std::getline(exec_iss, line)) {
@@ -195,29 +200,59 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
             int node_cpu_max = node_cpu;
             // 查找历史极值
             size_t i = 0;
-            for (i = 0; i < sys_res_inf_old_.mow_node_res_info.node_conut; i++) {
-                if (cmdline == sys_res_inf_old_.mow_node_res_info.node_res_info[i].node_name) {
-                    if (sys_res_inf_old_.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max > node_cpu_max) {
-                        node_cpu_max = sys_res_inf_old_.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max;
+            for (i = 0; i < sys_inf_old_.sys_res_info.mow_node_res_info.node_conut; i++) {
+                if (cmdline == sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].node_name) {
+                    if (sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max > node_cpu_max) {
+                        node_cpu_max = sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max;
                     }
                     break;
                 }
             }
-            for (i = 0; i < sys_res_inf_new_.mow_node_res_info.node_conut; i++) {
-                if (cmdline == sys_res_inf_new_.mow_node_res_info.node_res_info[i].node_name) {
-                    sys_res_inf_new_.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max = node_cpu_max;
-                    sys_res_inf_new_.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent = node_cpu;
+            for (i = 0; i < sys_inf_new_.sys_res_info.mow_node_res_info.node_conut; i++) {
+                if (cmdline == sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i].node_name) {
+                    sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max = node_cpu_max;
+                    sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent = node_cpu;
                     break;
                 }
             }
-            if (i >= sys_res_inf_new_.mow_node_res_info.node_conut) {
-                sys_res_inf_new_.mow_node_res_info.node_res_info[i + add_node].cpu_info.cpu_percent_max = node_cpu_max;
-                sys_res_inf_new_.mow_node_res_info.node_res_info[i + add_node].cpu_info.cpu_percent = node_cpu;
+            if (i >= sys_inf_new_.sys_res_info.mow_node_res_info.node_conut) {
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i + add_node].cpu_info.cpu_percent_max = node_cpu_max;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i + add_node].cpu_info.cpu_percent = node_cpu;
                 add_node++;
             }
             // LOGD("CPU %s:%d ", cmdline.c_str(), node_cpu);
         }
     }
+    return true;
+}
+
+bool SystemResInfo::GetSysTempInfo(void) {
+    for (int i = 0; i < THERMAL_COUNT; i++) {
+        std::string command = "cat /sys/class/thermal/thermal_zone" + std::to_string(i) + "/temp";
+        FILE *fp = popen(command.c_str(), "r");
+        if (fp == NULL) {
+            LOGE("popen failed");
+            return false;
+        }
+
+        char buffer[128];
+        if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+            size_t len = strlen(buffer);
+            if (len > 0 && buffer[len - 1] == '\n') {
+                buffer[len - 1] = '\0';
+            }
+
+            sys_inf_new_.sys_temp_info.thermal_zone[i] = std::stoi(buffer) / 1000;
+            LOGD("thermal_zone%d: %d", i, sys_inf_new_.sys_temp_info.thermal_zone[i]);
+        } else {
+            LOGE("Failed to read thermal_zone%d", i);
+            pclose(fp);
+            return false;
+        }
+
+        pclose(fp);
+    }
+
     return true;
 }
 
@@ -233,7 +268,7 @@ bool SystemResInfo::GetMowpackNodeNetInfo(void) {
     }
     std::string line;
     std::string header;
-    
+
     uint64_t current_time_ms = NowMs();
 
     // cat /proc/net/dev
@@ -261,25 +296,25 @@ bool SystemResInfo::GetMowpackNodeNetInfo(void) {
             // 读取 RX 和 TX 字节数据
             iss >> rxBytes >> ignore >> ignore >> ignore >> ignore >> ignore >> ignore >> ignore >> txBytes;
             // LOGD("Interface %s RX bytes:%d TX bytes:%d", interface_wlan0.c_str(), rxBytes, txBytes);
-            memcpy(sys_res_inf_new_.mow_net_info.net_info[0].net_name, "wlan0", 5);
-            sys_res_inf_new_.mow_net_info.net_info[0].tx = txBytes;
-            sys_res_inf_new_.mow_net_info.net_info[0].rx = rxBytes;
-            uint32_t time = (current_time_ms - sys_res_inf_old_.mow_net_info.net_info[0].count_time)/1000;
-            sys_res_inf_new_.mow_net_info.net_info[0].average_tx = (txBytes - sys_res_inf_old_.mow_net_info.net_info[0].tx) / time;
-            sys_res_inf_new_.mow_net_info.net_info[0].average_rx = (rxBytes - sys_res_inf_old_.mow_net_info.net_info[0].rx) / time;
-            sys_res_inf_new_.mow_net_info.net_info[0].count_time = current_time_ms;
+            memcpy(sys_inf_new_.mow_net_info.net_info[0].net_name, "wlan0", 5);
+            sys_inf_new_.mow_net_info.net_info[0].tx = txBytes;
+            sys_inf_new_.mow_net_info.net_info[0].rx = rxBytes;
+            uint32_t time = (current_time_ms - sys_inf_old_.mow_net_info.net_info[0].count_time) / 1000;
+            sys_inf_new_.mow_net_info.net_info[0].average_tx = (txBytes - sys_inf_old_.mow_net_info.net_info[0].tx) / time;
+            sys_inf_new_.mow_net_info.net_info[0].average_rx = (rxBytes - sys_inf_old_.mow_net_info.net_info[0].rx) / time;
+            sys_inf_new_.mow_net_info.net_info[0].count_time = current_time_ms;
         } else if (ignore == interface_usb0) {
             int rxBytes, txBytes;
             // 读取 RX 和 TX 字节数据
             iss >> rxBytes >> ignore >> ignore >> ignore >> ignore >> ignore >> ignore >> ignore >> txBytes;
             // LOGD("Interface %s RX bytes:%d TX bytes:%d", interface_usb0.c_str(), rxBytes, txBytes);
-            memcpy(sys_res_inf_new_.mow_net_info.net_info[1].net_name, "usb0", 4);
-            sys_res_inf_new_.mow_net_info.net_info[1].tx = txBytes;
-            sys_res_inf_new_.mow_net_info.net_info[1].rx = rxBytes;
-            uint32_t time = (current_time_ms - sys_res_inf_old_.mow_net_info.net_info[1].count_time)/1000;
-            sys_res_inf_new_.mow_net_info.net_info[1].average_tx = (txBytes - sys_res_inf_old_.mow_net_info.net_info[1].tx) / time;
-            sys_res_inf_new_.mow_net_info.net_info[1].average_rx = (rxBytes - sys_res_inf_old_.mow_net_info.net_info[1].rx) / time;
-            sys_res_inf_new_.mow_net_info.net_info[1].count_time = current_time_ms;
+            memcpy(sys_inf_new_.mow_net_info.net_info[1].net_name, "usb0", 4);
+            sys_inf_new_.mow_net_info.net_info[1].tx = txBytes;
+            sys_inf_new_.mow_net_info.net_info[1].rx = rxBytes;
+            uint32_t time = (current_time_ms - sys_inf_old_.mow_net_info.net_info[1].count_time) / 1000;
+            sys_inf_new_.mow_net_info.net_info[1].average_tx = (txBytes - sys_inf_old_.mow_net_info.net_info[1].tx) / time;
+            sys_inf_new_.mow_net_info.net_info[1].average_rx = (rxBytes - sys_inf_old_.mow_net_info.net_info[1].rx) / time;
+            sys_inf_new_.mow_net_info.net_info[1].count_time = current_time_ms;
         }
     }
 
@@ -287,68 +322,276 @@ bool SystemResInfo::GetMowpackNodeNetInfo(void) {
     return true;
 }
 
-bool SystemResInfo::UpdataSystemResInfo(bool node_res_info, bool net_info) {
-    if (!node_res_info && !net_info) {
+bool SystemResInfo::GetWifiRssi(void) {
+    std::string cmd = "iw dev wlan0 link";
+    std::regex regex("signal: -(\\d+) dBm");
+    FILE *fp;
+    char buf[128];
+
+    fp = popen(cmd.c_str(), "r");
+    if (fp == nullptr) {
+        LOGE("wlan0 popen failed");
         return false;
     }
-    shm_mod_.GetModByID(MOD_ID_SYSTEM_RESOURCE_INFO, &sys_res_inf_old_);
-    memset((void *)&sys_res_inf_new_, 0, sizeof(sys_res_inf_new_));
 
-    bool ret = false;
-    if (node_res_info) {
-        ret = GetMowpackNodeMemInfo();
-        if (!ret) {
-            LOGE("GetMowpackNodeMemInfo failed");
-            return ret;
+    while (fgets(buf, sizeof(buf), fp) != nullptr) {
+        std::string line(buf);
+        std::smatch iw_match;
+        if (std::regex_search(line, iw_match, regex) && iw_match.size() > 1) {
+            sys_inf_new_.rssi_info.wifi_rssi = -(std::stoi(iw_match[1].str()));
+            // LOGI("wifi rssi: %d", sys_inf_new_.rssi_info.wifi_rssi);
+            pclose(fp);
+            return true;
         }
-
-        ret = GetMowpackNodeCpuInfo();
-        if (!ret) {
-            LOGE("GetMowpackNodeCpuInfo failed");
-            return ret;
-        }
-        SystemCpuInfo *p_sys_cpu_info = &sys_res_inf_new_.sys_cpu_info;
-        MowNodeResInfo *p_mow_node_res_info = &sys_res_inf_new_.mow_node_res_info;
-        SystemMemInfo *p_sys_mem_info = &sys_res_inf_new_.sys_mem_info;
-        LOGD("usr_cpu:%d sys_cpu:%d nic_cpu:%d idle_cpu:%d io_cpu:%d irq_cpu:%d sirq_cpu:%d ", p_sys_cpu_info->usr_cpu, p_sys_cpu_info->sys_cpu, p_sys_cpu_info->nic_cpu, p_sys_cpu_info->idle_cpu, p_sys_cpu_info->io_cpu, p_sys_cpu_info->irq_cpu, p_sys_cpu_info->sirq_cpu);
-        LOGD("total:%d free:%d buffers:%d cached:%d shemem:%d slab:%d ", p_sys_mem_info->total, p_sys_mem_info->free, p_sys_mem_info->buffers, p_sys_mem_info->cached, p_sys_mem_info->shmem, p_sys_mem_info->slab);
-
-        uint8_t node_count = p_mow_node_res_info->node_conut;
-        size_t i = 0;
-        LOGD("node_count:%d", node_count);
-        for (i = 0; i < node_count; i++) {
-            NodeCpuInfo *p_cpu_info = &p_mow_node_res_info->node_res_info[i].cpu_info;
-            NodeMemInfo *p_mem_info = &p_mow_node_res_info->node_res_info[i].mem_info;
-            LOGD("pid:%d node_name:%s ", p_mow_node_res_info->node_res_info[i].node_pid, p_mow_node_res_info->node_res_info[i].node_name);
-            LOGD("rss:%d rss_min:%d rss_max:%d ", p_mem_info->rss, p_mem_info->rss_min, p_mem_info->rss_max);
-            LOGD("uss:%d uss_min:%d uss_max:%d ", p_mem_info->uss, p_mem_info->uss_min, p_mem_info->uss_max);
-            LOGD("cpu_percent:%d cpu_percent_max:%d ", p_cpu_info->cpu_percent, p_cpu_info->cpu_percent_max);
-        }
-    } else {
-        memcpy(&sys_res_inf_new_.mow_node_res_info, &sys_res_inf_old_.mow_node_res_info, sizeof(sys_res_inf_old_.mow_node_res_info));
-        memcpy(&sys_res_inf_new_.sys_mem_info, &sys_res_inf_old_.sys_mem_info, sizeof(sys_res_inf_old_.sys_mem_info));
-        memcpy(&sys_res_inf_new_.sys_cpu_info, &sys_res_inf_old_.sys_cpu_info, sizeof(sys_res_inf_old_.sys_cpu_info));
     }
 
-    if (net_info) {
-        ret = GetMowpackNodeNetInfo();
-        if (!ret) {
-            LOGE("GetMowpackNodeNetInfo failed");
-            return ret;
-        }
-        size_t i = 0;
-        MowNetInfo *p_mow_net_info = &sys_res_inf_new_.mow_net_info;
-        for (i = 0; i < NET_COUNT; i++) {
-            LOGD("name:%s rx:%d average_rx:%d tx:%d average_tx:%d", p_mow_net_info->net_info[i].net_name, p_mow_net_info->net_info[i].rx, p_mow_net_info->net_info[i].average_rx, p_mow_net_info->net_info[i].tx, p_mow_net_info->net_info[i].average_tx);
-        }
-    } else {
-        memcpy(&sys_res_inf_new_.mow_net_info, &sys_res_inf_old_.mow_net_info, sizeof(sys_res_inf_old_.mow_net_info));
+    pclose(fp);
+    return false;
+}
+
+bool SystemResInfo::FourGStart(void) {
+    four_g_fd_ = open(LTE_SERIAL_PORT, O_RDWR | O_NOCTTY);
+    if (four_g_fd_ < 0) {
+        LOGE("Open %s failed", LTE_SERIAL_PORT);
+        return false;
     }
 
-    shm_mod_.SetModByID(MOD_ID_SYSTEM_RESOURCE_INFO, &sys_res_inf_new_);
-    return ret;
+    int baud_rate = SerialBaudRateToBits(LTE_SERIAL_BAUDRATE);
+    if (baud_rate < 0) {
+        LOGE("4G baud rate not support");
+        return false;
+    }
+
+    struct termios options;
+    cfmakeraw(&options);
+    cfsetispeed(&options, baud_rate); // 设置输入波特率
+    cfsetospeed(&options, baud_rate); // 设置输出波特率
+
+    options.c_cflag &= ~PARENB; // 无校验
+    options.c_cflag &= ~CSTOPB; // 1 个停止位
+    options.c_cflag &= ~CSIZE;
+    options.c_cflag |= CS8; // 8 个数据位
+
+    if (tcsetattr(four_g_fd_, TCSANOW, &options) != 0) {
+        LOGE("Setting serial error");
+    }
+
+    return true;
+}
+
+bool SystemResInfo::FourGStop(void) {
+    if (four_g_fd_ != 0) {
+        close(four_g_fd_);
+    }
+
+    return true;
+}
+
+int SystemResInfo::SerialBaudRateToBits(uint32_t baudrate) {
+    switch (baudrate) {
+    case 50: return B50;
+    case 75: return B75;
+    case 110: return B110;
+    case 134: return B134;
+    case 150: return B150;
+    case 200: return B200;
+    case 300: return B300;
+    case 600: return B600;
+    case 1200: return B1200;
+    case 1800: return B1800;
+    case 2400: return B2400;
+    case 4800: return B4800;
+    case 9600: return B9600;
+    case 19200: return B19200;
+    case 38400: return B38400;
+    case 57600: return B57600;
+    case 115200: return B115200;
+    case 230400: return B230400;
+    case 460800: return B460800;
+    case 500000: return B500000;
+    case 576000: return B576000;
+    case 921600: return B921600;
+    case 1000000: return B1000000;
+    case 1152000: return B1152000;
+    case 1500000: return B1500000;
+    case 2000000: return B2000000;
+    default: return -1;
+    }
+}
+
+int16_t SystemResInfo::FourGConvertRssi(int16_t input) {
+    if (input == 0) {
+        return -113;
+    } else if (input == 1) {
+        return -111;
+    } else if (input >= 2 && input <= 30) {
+        return -109 + (input - 2) * 2;
+    } else if (input == 31) {
+        return -51;
+    } else if (input == 100) {
+        return -116;
+    } else if (input <= 101) {
+        return -115;
+    } else if (input >= 102 && input <= 190) {
+        return -114 + (input - 102) * 2;
+    } else if (input == 191) {
+        return -25;
+    } else {
+        return -199;
+    }
+}
+
+bool SystemResInfo::Get4GRssi(void) {
+    std::string cmd = "AT+CSQ\r\n";
+    if (write(four_g_fd_, cmd.c_str(), strlen(cmd.c_str())) < 0) {
+        LOGE("Write 4G serial error: %s", strerror(errno));
+        return false;
+    }
+
+    char buffer[128] = {0};
+    struct timeval timeout;
+    timeout.tv_sec = 0;
+    timeout.tv_usec = 1000;
+    size_t bytes_read = 0;
+
+    while (true) {
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(four_g_fd_, &readfds);
+
+        int ret = select(four_g_fd_ + 1, &readfds, NULL, NULL, &timeout);
+        if (ret == -1) {
+            LOGE("Select error: %s", strerror(errno));
+            break;
+        } else if (ret == 0) {
+            // LOGD("Timeout occurred");
+            break;
+        } else {
+            if (FD_ISSET(four_g_fd_, &readfds)) {
+                ssize_t n = read(four_g_fd_, buffer + bytes_read, sizeof(buffer) - bytes_read);
+                if (n == -1) {
+                    LOGE("Read error: %s", strerror(errno));
+                    break;
+                } else if (n == 0) {
+                    LOGE("End of file");
+                    break;
+                } else {
+                    bytes_read += n;
+                }
+            }
+        }
+    }
+
+    if (bytes_read > 0) {
+        std::string data(buffer, buffer + bytes_read);
+        std::regex regex("\\+CSQ: (\\d+),(\\d+)");
+        std::smatch match;
+
+        // LOGD("data: %s, len: %d", data.c_str(), bytes_read);
+        if (std::regex_search(data, match, regex) && match.size() > 1) {
+            int16_t value = std::stoi(match[1].str());
+            sys_inf_new_.rssi_info.four_g_rssi = FourGConvertRssi(value);
+            // LOGI("4G rssi: %d", sys_inf_new_.rssi_info.four_g_rssi);
+            return true;
+        }
+    }
+
+    return false;
 }
 
 bool SystemResInfo::UpdataSystemResInfo(void) {
-    return UpdataSystemResInfo(true, true);
+    bool ret = false;
+
+    sys_inf_old_.sys_res_info = sys_inf_new_.sys_res_info;
+    memset((void *)&sys_inf_new_.sys_res_info, 0, sizeof(sys_inf_new_.sys_res_info));
+
+    ret = GetMowpackNodeMemInfo();
+    if (!ret) {
+        LOGE("GetMowpackNodeMemInfo failed");
+        return ret;
+    }
+
+    ret = GetMowpackNodeCpuInfo();
+    if (!ret) {
+        LOGE("GetMowpackNodeCpuInfo failed");
+        return ret;
+    }
+
+    SystemCpuInfo *p_sys_cpu_info = &sys_inf_new_.sys_res_info.sys_cpu_info;
+    MowNodeResInfo *p_mow_node_res_info = &sys_inf_new_.sys_res_info.mow_node_res_info;
+    SystemMemInfo *p_sys_mem_info = &sys_inf_new_.sys_res_info.sys_mem_info;
+    LOGD("usr_cpu:%d sys_cpu:%d nic_cpu:%d idle_cpu:%d io_cpu:%d irq_cpu:%d sirq_cpu:%d ", p_sys_cpu_info->usr_cpu, p_sys_cpu_info->sys_cpu, p_sys_cpu_info->nic_cpu, p_sys_cpu_info->idle_cpu, p_sys_cpu_info->io_cpu, p_sys_cpu_info->irq_cpu, p_sys_cpu_info->sirq_cpu);
+    LOGD("total:%d free:%d buffers:%d cached:%d shemem:%d slab:%d ", p_sys_mem_info->total, p_sys_mem_info->free, p_sys_mem_info->buffers, p_sys_mem_info->cached, p_sys_mem_info->shmem, p_sys_mem_info->slab);
+
+    uint8_t node_count = p_mow_node_res_info->node_conut;
+    size_t i = 0;
+    LOGD("node_count:%d", node_count);
+    for (i = 0; i < node_count; i++) {
+        NodeCpuInfo *p_cpu_info = &p_mow_node_res_info->node_res_info[i].cpu_info;
+        NodeMemInfo *p_mem_info = &p_mow_node_res_info->node_res_info[i].mem_info;
+        LOGD("pid:%d node_name:%s ", p_mow_node_res_info->node_res_info[i].node_pid, p_mow_node_res_info->node_res_info[i].node_name);
+        LOGD("rss:%d rss_min:%d rss_max:%d ", p_mem_info->rss, p_mem_info->rss_min, p_mem_info->rss_max);
+        LOGD("uss:%d uss_min:%d uss_max:%d ", p_mem_info->uss, p_mem_info->uss_min, p_mem_info->uss_max);
+        LOGD("cpu_percent:%d cpu_percent_max:%d ", p_cpu_info->cpu_percent, p_cpu_info->cpu_percent_max);
+    }
+
+    shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
+    return ret;
+}
+
+bool SystemResInfo::UpdataMowNetInfo(void) {
+    bool ret = false;
+
+    sys_inf_old_.mow_net_info = sys_inf_new_.mow_net_info;
+    memset((void *)&sys_inf_new_.mow_net_info, 0, sizeof(sys_inf_new_.mow_net_info));
+
+    ret = GetMowpackNodeNetInfo();
+    if (!ret) {
+        LOGE("GetMowpackNodeNetInfo failed");
+        return ret;
+    }
+    size_t i = 0;
+    MowNetInfo *p_mow_net_info = &sys_inf_new_.mow_net_info;
+    for (i = 0; i < NET_COUNT; i++) {
+        LOGD("name:%s rx:%d average_rx:%d tx:%d average_tx:%d", p_mow_net_info->net_info[i].net_name, p_mow_net_info->net_info[i].rx, p_mow_net_info->net_info[i].average_rx, p_mow_net_info->net_info[i].tx, p_mow_net_info->net_info[i].average_tx);
+    }
+
+    shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
+    return ret;
+}
+
+bool SystemResInfo::UpdataSysTempInfo(void) {
+    bool ret = false;
+
+    memset((void *)&sys_inf_new_.sys_temp_info, 0, sizeof(sys_inf_new_.sys_temp_info));
+
+    ret = GetSysTempInfo();
+    if (!ret) {
+        LOGE("UpdataSysTempInfo failed");
+        return ret;
+    }
+
+    shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
+    return ret;
+}
+
+bool SystemResInfo::UpdataRssiInfo(void) {
+    bool ret = false;
+
+    memset((void *)&sys_inf_new_.rssi_info, 0, sizeof(sys_inf_new_.rssi_info));
+
+    ret = GetWifiRssi();
+    if (!ret) {
+        LOGE("GetWifiRssi failed");
+        return ret;
+    }
+
+    ret = Get4GRssi();
+    if (!ret) {
+        LOGE("Get4GRssi failed");
+        // return ret;
+    }
+
+    shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
+    return ret;
 }
