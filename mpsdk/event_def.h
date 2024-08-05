@@ -242,6 +242,7 @@ typedef enum {
     EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
     EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
     EV_DELETE_MAP,                             // 删除地图
+    EV_RAINING_GO_BACK_CHARGE,                 // 下雨返回充电桩
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
