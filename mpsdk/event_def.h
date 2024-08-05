@@ -142,6 +142,7 @@ typedef enum {
     EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
+    EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
