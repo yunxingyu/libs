@@ -195,6 +195,9 @@ typedef enum {
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
     EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
     EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_START,        // 固件下载
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // 固件下载成功
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // 固件下载失败
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控

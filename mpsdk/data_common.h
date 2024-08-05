@@ -89,6 +89,21 @@ typedef enum {
     DEBUGERCMD_EXIT_INDOOR_MODE,            // 退出室内测试模式
 } MowerDebugerCmd;
 
+typedef enum : uint8_t {
+    OTA_SOC_PACKAGE = 0,            // 算法板升级
+    OTA_MAINBOARD_PACKAGE,          // 底盘板升级
+    OTA_EXTENBOARD_PACKAGE,         // 扩展版升级
+    OTA_RTKBOARD_PACKAGHE,          // 基站板升级
+} MowerDebugerOtaCmd;
+typedef struct {
+    MowerDebugerOtaCmd ota_cmd;     // OTA指令
+    char firmware_url[128];         // 固件下载链接
+} ModDebugerOtaCtl;
+typedef struct {
+    char file_url[128];             // 文件下载链接
+    char file_path[128];            // 文件下载路径
+} DownLoadFile;
+
 typedef struct {
     bool occlusion_camera[4];   ///< 相机是否遮挡，0[双目左];1[侧面左];2[侧面右];3[双目右]
 } CameraOcclusion;

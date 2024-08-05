@@ -188,6 +188,7 @@ typedef struct {
     #define MOD_ID_RTKBASE_LORA_BACK_CTL  0x9B   // RTK基站LORA接收的数据ID
     #define MOD_ID_EXTENSION_CTL          0x9C   // 扩展板控制 [ModExtensionCtl]
     #define MOD_ID_CEC_CTL                0x9D   // CEC控制 [ModCecCtl]
+    #define MOD_ID_DEBUGER_OTA_CTL        0x9E   // 上位机OTA升级[ModDebugerOtaCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
