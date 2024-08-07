@@ -1007,6 +1007,8 @@ typedef enum {
     FCT_CHECK_RTK_LORA_UART,
     FCT_4G_ICCID_READ,
     FCT_CALIBRATE_MASK,
+    FCT_WRITE_LORA_SN,
+    FCT_READ_LORA_SN,
 } FctInfoCmdType;
 
 typedef struct {
