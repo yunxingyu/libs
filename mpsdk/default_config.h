@@ -73,6 +73,9 @@
     #ifndef SENSOR_SYNC_GPIO_PIN
         #define SENSOR_SYNC_GPIO_PIN  224
     #endif
+    #ifndef LTE_SERIAL_PORT
+        #define LTE_SERIAL_PORT "/dev/ttyUSB2"
+    #endif
     #ifndef LORA_SERIAL_RX_PORT
         #define LORA_SERIAL_RX_PORT "/dev/ttyAS3"
     #endif
@@ -197,6 +200,10 @@
 
 #ifndef RTK_SERIAL_BAUDRATE
     #define RTK_SERIAL_BAUDRATE 460800
+#endif
+
+#ifndef LTE_SERIAL_BAUDRATE
+    #define LTE_SERIAL_BAUDRATE 115200
 #endif
 
 //////////////////////////////////////////////////////////////

@@ -70,12 +70,29 @@ typedef struct {
     uint32_t slab;
 } SystemMemInfo;
 
+#define THERMAL_COUNT 6
+typedef struct {
+    int16_t thermal_zone[THERMAL_COUNT];
+} SysTempInfo;
+
+typedef struct {
+    int16_t wifi_rssi;
+    int16_t four_g_rssi;
+} RssiInfo;
+
 typedef struct {
     MowNodeResInfo mow_node_res_info;
-    MowNetInfo mow_net_info;
     SystemMemInfo sys_mem_info;
     SystemCpuInfo sys_cpu_info;
 } SystemResInfo_S;
+
+typedef struct {
+    SystemResInfo_S sys_res_info;
+    MowNetInfo mow_net_info;
+    SysTempInfo sys_temp_info;
+    RssiInfo rssi_info;
+} SystemInfo_S;
+
 // 上位机 下行 指令
 typedef enum {
     DEBUGERCMD_MOW_ONOFF = 0,               // 割草启停
