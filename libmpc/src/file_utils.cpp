@@ -391,7 +391,7 @@ int FileUtils::GetRegFileListWaitoutDots(const std::string &folder, std::vector<
     // get all reg files
     while ((ptr = readdir(dir)) != nullptr) {
         if (strcmp(ptr->d_name, ".") != 0 && strcmp(ptr->d_name, "..") != 0) {
-            printf("get file %s when scan %s", ptr->d_name, folder.c_str());
+            // printf("get file %s when scan %s", ptr->d_name, folder.c_str());
             files.push_back(ptr->d_name);
         }
     }

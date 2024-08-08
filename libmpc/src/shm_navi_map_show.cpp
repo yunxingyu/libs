@@ -7,7 +7,7 @@
 #define MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION))     // navimap 5000平，一个栅格5cm
 #define NAVIMAP_PART_SIZE int(4 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))   // navimap_part 2m*2m 共40*40格
 #define LOCALMAP_SIZE int(9 * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)))       // localmap 9平，一个栅格5cm
-#define PLAN_PATH_SIZE 500              // path_plan 规划点，暂定500个。电子桥上规划点会很多
+#define PLAN_PATH_SIZE 4000              // path_plan 规划点，暂定500个。电子桥上规划点会很多
 #define SIGNAL_MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (0.5 * 0.5))
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(uint32_t) * 3                // navi_map + lora rtk wifi 4G_map_size_

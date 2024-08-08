@@ -86,6 +86,7 @@ typedef enum {
     EV_LCD_FLUSH,                              // 显示并刷新LCD屏幕一次
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
     EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
+    EV_UI_CUTTER_DONE,                         // 刀盘高度调整
     
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -139,6 +140,9 @@ typedef enum {
     EV_START_CUSTOM_AREA_MOW_CMD,              // 划区割草的指令下发
     EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
     EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
+    EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
+    EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
+    EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -239,6 +243,7 @@ typedef enum {
     EV_ANTI_LOSS_POSE_UPDATE,                  // 防丢坐标更新
     EV_APP_ANTI_LOSS_POSE_UPDATE,              // APP防丢坐标更新
     EV_DELETE_MAP,                             // 删除地图
+    EV_RAINING_GO_BACK_CHARGE,                 // 下雨返回充电桩
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -294,6 +299,10 @@ typedef enum {
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
     EV_RECORD_REMOTE_CONTROL_PATH_FAIL,        // 遥控建图标记地图失败
     EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
+    EV_START_RECORD_REMOTE_FORBID_PATH,        // 开始遥控建图标记禁区
+    EV_RECORD_REMOTE_FORBID_PATH_DONE,         // 遥控建图标记禁区完成
+    EV_RECORD_REMOTE_FORBID_PATH_FAIL,         // 遥控建图标记禁区失败
+    EV_STOP_RECORD_REMOTE_FORBID_PATH,         // 结束遥控建图标记禁区
     EV_START_ACC_MAPPING,                      // 开始自动沿边建图
     EV_STOP_ACC_MAPPING,                       // 结束自动沿边建图
     EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径

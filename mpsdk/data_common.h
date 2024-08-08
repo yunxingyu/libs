@@ -171,7 +171,7 @@ typedef struct {
 } ModPowerOnFb;
 
 typedef struct {
-    MowType mow_type;          ///< 割草类型    
+    uint8_t mow_type;          ///< 割草类型    
     uint16_t mow_time;         ///< 割草时长 [秒]
     uint16_t mow_area;         ///< 已割草总面积[平方米]
     uint16_t recharge_times;   ///< 低电回充次数
