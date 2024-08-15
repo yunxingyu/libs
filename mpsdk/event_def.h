@@ -143,6 +143,7 @@ typedef enum {
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
+    EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位                 
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -465,6 +466,7 @@ typedef enum {
     EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,        // RTK基站被搬动，需要用户删除地图               
     EV_ERROR_LEAVE_CHARGER_TIMEOUT,            // 离桩超时
     EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
+    EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜        
     // error event end
     EV_ERROR_EVENT_END,
 
