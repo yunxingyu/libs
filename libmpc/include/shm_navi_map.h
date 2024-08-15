@@ -37,6 +37,7 @@ public:
     bool updateRemoteMapToShm(const MapData &remote_map, bool is_remote = true);
     bool getRemoteMapFromShm(MapData &remote_map); // 0 = 非清扫区域，255和128 = 清扫区域，64 = 电子桥
     bool ExistRemoteMap() {return *has_remote_map_;}
+    uint64_t GetRemoteMapId() {return remote_map_param_ptr_->GetId();}
 
     bool UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset = false);
     bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
