@@ -479,6 +479,7 @@ bool loadNaviMapConfig(const std::string &config_file_name, std::string &navi_ma
     navi_map_info.resolution_ = navi_map_obj["resolution"].asFloat();
     navi_map_info.x_min_ = navi_map_obj["x_min"].asFloat();
     navi_map_info.y_min_ = navi_map_obj["y_min"].asFloat();
+    navi_map_info.SetId(navi_map_obj["map_id"].asFloat());
 
     return true;
 }
@@ -574,6 +575,7 @@ bool writeNaviMapConfigToFile(const std::string &map_config_file, const std::str
     config_json["navi_map"]["resolution"] = navi_map_info.resolution_;
     config_json["navi_map"]["x_min"] = navi_map_info.x_min_;
     config_json["navi_map"]["y_min"] = navi_map_info.y_min_;
+    config_json["navi_map"]["map_id"] = navi_map_info.GetId();
 
     std::ofstream fout;
     fout.open(map_config_file, std::ios::binary);
