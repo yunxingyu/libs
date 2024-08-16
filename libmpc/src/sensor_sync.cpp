@@ -57,7 +57,7 @@ void SensorSync::FilterEncoderPulseTime(int64_t delta_t) {
     if(!is_get_encoder_sync_time_) {
         is_get_encoder_sync_time_ = true;
         encoder_delta_us_         = delta_t;
-        last_delta_t              = last_delta_t;
+        last_delta_t              = delta_t;
     }
     //平台时间差不应大幅波动
     if(abs(delta_t - last_delta_t) > 100) {
