@@ -359,6 +359,9 @@ typedef struct {
 typedef struct {
     uint64_t time_stamp;  ///<  MCU端时间戳 [us]
     uint32_t sync_count;   ///<  脉冲计数
+    uint64_t sync_start_time;  ///< 脉冲计数开始时间
+    uint64_t imu_data_count;
+    uint64_t count;
     ModImuFb imu_data;
 } ModSyncImuFb;
 
@@ -382,6 +385,8 @@ typedef struct {
 typedef struct {
     uint64_t time_stamp;    ///<  MCU端时间戳 [us]
     uint32_t sync_count;    ///<  脉冲计数
+    uint64_t sync_start_time;  ///< 脉冲计数开始时间
+    uint64_t pulse_interval;
     ModChassisPosFb chassis_pos;
 } ModSyncChassisPosFb;
 
