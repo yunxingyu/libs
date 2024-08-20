@@ -189,6 +189,7 @@ typedef struct {
     #define MOD_ID_EXTENSION_CTL          0x9C   // 扩展板控制 [ModExtensionCtl]
     #define MOD_ID_CEC_CTL                0x9D   // CEC控制 [ModCecCtl]
     #define MOD_ID_DEBUGER_OTA_CTL        0x9E   // 上位机OTA升级[ModDebugerOtaCtl]
+    #define MOD_ID_ROBOT_WORK_STATUS      0x9F   // 算法板发给MCU的机器工作状态
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -345,6 +346,7 @@ typedef struct {
 
 typedef struct {
     uint8_t work_state;   ///< 	IMU工作状态
+    uint8_t calibration_status; ///< IMU校准状态
     float gyro_x;       ///< 	x轴角速度 [mrad/s]
     float gyro_y;       ///< 	y轴角速度 [mrad/s]
     float gyro_z;       ///< 	z轴角速度 [mrad/s]
@@ -1269,6 +1271,10 @@ typedef struct {
     uint8_t cec_mode;     // 1.低功耗，2.CEC
     uint16_t param;       // 备用
 } ModCecCtl;
+
+typedef struct {
+    uint8_t work_or_not;
+} RobotWorkStatus;
 
 // 割草相关结构体
 enum MowType {
