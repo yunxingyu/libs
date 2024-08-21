@@ -1106,7 +1106,7 @@ typedef struct
 {
     MainboardPinStateType pin;
     int8_t sn[16];
-} FctMainboardFb;
+} FctMainboardFb; 
 
 typedef struct
 {
@@ -1334,9 +1334,11 @@ typedef struct {
 typedef struct {
     uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
     uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
+    char sn[16];                    // SN信息  16字节结构体
     char RTK_version[10];           // RTK模块版本号，初始化后获取
     uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
-    uint8_t lora_channel;           // 当前lora通信信道 未配置为0XFF，或者初始化默认信道
+    uint8_t lora_channel;           // 默认lora通信信道
+    uint8_t hopping_channel;        // 当前lora通信信道
     uint16_t lora_packover_age;     // lora传输系统认为的差分龄期，用来对比RTK 移动站的差分龄期
     uint16_t lora_getper20s;        // 最近的20s收到的数据包个数，通过包序号计算 不管任何协议
     uint16_t lora_lostper20s;       // 最近的20s丢失数据包个数，通过包序号计算 不管任何协议
