@@ -17,6 +17,7 @@ typedef enum : uint8_t {
     SPT_DEAL_ERROR,             // 错误处理轨迹类型
     SPT_FIND_CHARGER,           // 回充轨迹类型
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
+    SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
