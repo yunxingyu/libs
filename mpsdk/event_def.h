@@ -143,7 +143,8 @@ typedef enum {
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
-    EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位                 
+    EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位
+    EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU               
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
