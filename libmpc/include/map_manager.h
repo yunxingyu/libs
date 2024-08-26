@@ -26,5 +26,8 @@ bool deleteAreaFromFile(const std::string &map_file_name);
 bool loadElecBridgeFromFile(const std::string &map_file_name, std::vector<ElectronicBridge> &elec_bridge_info);
 bool saveElecBridgeToFile(const std::string &map_file_name, const std::vector<ElectronicBridge> &elec_bridge_info);
 bool deleteElecBridgeFromFile(const std::string &map_file_name);
+bool loadChargerPointFromFile(const std::string &map_name, Point2D &charger_point_info);
+bool saveChargerPointToFile(const std::string &map_name, const Point2D &charger_point_info);
+bool deleteChargerPointFromFile(const std::string &map_name);
 
 } // namespace map_manager

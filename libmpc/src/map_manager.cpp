@@ -1065,4 +1065,157 @@ bool deleteElecBridgeFromFile(const std::string &map_name) {
     return true;
 }
 
+/**
+ * @brief 加载下桩点配置
+ * @param {string} &config_file_name 配置文件名
+ * @param {Point2D} &charger_point_info 下桩点信息
+ * @return {bool} 是否成功
+ */
+bool loadChargerPointConfig(const std::string &config_file_name, Point2D &charger_point_info) {
+    Json::Value config_json;
+    if (!readFileToJson(config_file_name, config_json)) {
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("Map config: %s", config_str.c_str());
+
+    // 加载保存参数
+    Json::Value charger_point_obj = config_json["charger_point"];
+    charger_point_info.x = charger_point_obj["x"].asInt();
+    charger_point_info.y = charger_point_obj["y"].asInt();
+    charger_point_info.phi = charger_point_obj["phi"].asInt();
+    charger_point_info.type = static_cast<ShowPoseType>(charger_point_obj["type"].asInt());
+
+    return true;
+}
+
+/**
+ * @brief 加载下桩点信息
+ * @param {string} &map_name 地图名
+ * @param {Point2D} &charger_point_info 下桩点信息
+ * @return {bool} 是否成功
+ */
+bool loadChargerPointFromFile(const std::string &map_name, Point2D &charger_point_info) {
+    if (map_name.empty()) {
+        LOGE("Map file name is empty, can't load!");
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 加载下桩点信息
+    std::string map_config_file = map_name_loc + ".json";
+    LOGD("Loading charger point config: %s", map_config_file.c_str());
+
+    if (!loadChargerPointConfig(map_config_file, charger_point_info)) {
+        LOGE("Failed to parse charger point config loaded from file: %s", map_config_file.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 保存下桩点配置到配置文件
+ * @param {string} &map_config_file 配置文件名
+ * @param {Point2D} &charger_point_info 下桩点信息
+ * @return {bool} 是否成功
+ */
+bool writeChargerPointToFile(const std::string &map_config_file, const Point2D &charger_point_info) {
+    LOGD("Saving charger point config: %s", map_config_file.c_str());
+
+    Json::Value config_json;
+    if (!readFileToJson(map_config_file, config_json)) { // 先读取当前配置
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    Json::Value charger_point_obj;
+    charger_point_obj["x"] = charger_point_info.x;
+    charger_point_obj["y"] = charger_point_info.y;
+    charger_point_obj["phi"] = charger_point_info.phi;
+    charger_point_obj["type"] = charger_point_info.type;
+    config_json["charger_point"] = charger_point_obj;
+
+    std::ofstream fout;
+    fout.open(map_config_file, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", map_config_file.c_str());
+        return false;
+    }
+    std::string config_str;
+    JsoncppParseRead::ParseJsonToString(config_str, config_json);
+    LOGD("save size: %d", config_str.size());
+    LOGD("save config: %s", config_str.c_str());
+    fout.write(config_str.c_str(), config_str.size());
+
+    return true;
+}
+
+/**
+ * @brief 保存下桩点信息到配置文件
+ * @param {string} &map_name 地图名
+ * @param {Point2D} &charger_point_info 下桩点信息
+ * @return {bool} 是否成功
+ */
+bool saveChargerPointToFile(const std::string &map_name, const Point2D &charger_point_info) {
+    std::string map_name_loc = map_name;
+
+    // 检查地图名称
+    if (map_name.empty()) {
+        LOGE("Map file name is empty, can't save!");
+        return false;
+    }
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    std::string map_config_file = map_name_loc + ".json";
+    if (!writeChargerPointToFile(map_config_file, charger_point_info)) {
+        LOGE("Failed to Write charger point!");
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief 删除下桩点信息
+ * @param {string} &map_name 地图名
+ * @return {bool} 是否成功
+ */
+bool deleteChargerPointFromFile(const std::string &map_name) {
+    LOGD("Deleting charger point: %s", map_name.c_str());
+
+    if (map_name == "") {
+        LOGE("File name is empty, can't delete!");
+        return false;
+    }
+
+    std::string map_name_loc = map_name;
+
+    // 检查路径
+    if (map_name_loc[0] != '/') {
+        map_name_loc = std::string(MAP_FILE_DIR) + '/' + map_name_loc;
+    }
+
+    // 删除下桩点信息
+    std::string map_config_file = map_name_loc + ".json";
+    if (!deleteConfigFromFile(map_config_file, "charger_point")) {
+        LOGE("Delete charger point failed!");
+    }
+
+    return true;
+}
+
 } // namespace NaviNaviNaviNaviNavinavi_map_manager
