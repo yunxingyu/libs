@@ -296,6 +296,8 @@ typedef enum {
     EV_GET_COMPLETE_NAVIMAP,                   // 上位机获取完整地图
     EV_CLEAN_NAVIMAP,                   	   // 上位机清除shm和flash中的导航地图
     EV_CLEAN_NAVIMAP_DONE,                     // 地图删除完成
+    EV_SAFETY_TEST,                            // 安规测试
+    EV_SAFETY_TEST_DONE,                       // 安规测试完成
 
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
