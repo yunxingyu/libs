@@ -250,6 +250,9 @@ typedef enum {
     EV_DELETE_MAP,                             // 删除地图
     EV_RAINING_GO_BACK_CHARGE,                 // 下雨返回充电桩
     EV_CAN_NOT_DO_SCHEDULE_ON_WORK,            // 工作中不能执行预约
+    EV_FIRMWARE_SILENT_UPGRADE_DONE,           // 静默升级完成
+    EV_FIRMWARE_SILENT_UPGRADE_FAIL,           // 静默升级失败
+    EV_START_SILENT_UPGRADE,                   // 开始静默升级
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
