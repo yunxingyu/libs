@@ -104,6 +104,9 @@ typedef enum {
     DEBUGERCMD_DELETE_GLOBAL_MAP_REQUEST,   // 删除全局地图请求
     DEBUGERCMD_ENTER_INDOOR_MODE,           // 进入室内测试模式
     DEBUGERCMD_EXIT_INDOOR_MODE,            // 退出室内测试模式
+    DEBUGERCMD_ENTER_ANTI_LOSS,             // 进入防丢模式
+    DEBUGERCMD_EXIT_ANTI_LOSS,              // 退出防丢模式
+    DEBUGERCMD_SAFETY_REGULATION,           // 安规模式
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
