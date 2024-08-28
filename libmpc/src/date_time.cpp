@@ -63,3 +63,9 @@ struct tm * GetSystemLocalTime(uint64_t microseconds)
     time_t tt = microseconds / 1000000;
     return localtime(&tt);
 }
+
+tm * GetCurTime(int32_t time_zone) {
+    time_t tt = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now()) + time_zone*3600;
+    tm *gmtm  = gmtime(&tt);
+    return gmtm;
+}

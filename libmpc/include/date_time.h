@@ -93,3 +93,12 @@ struct tm * GetSystemLocalTime(uint64_t microseconds);
  * @return TimeStamp
  */
 inline TimeStamp Now() { return GetCurrentTick(); }
+
+/**
+ * @brief 通过时区获取当地现在时间
+ * 
+ * @param time_zone 
+ * @return tm*
+ 
+ */
+tm* GetCurTime(int32_t time_zone);
