@@ -1156,8 +1156,12 @@ typedef struct{
 	uint8_t Static_Result;	//静止校准结果
 	uint8_t Cw_State;				//顺时针ready标志位
 	uint8_t Ccw_State;			//逆时针ready标志位
-	float k_ccw;						//逆时针旋转因子	
-	float k_cw;							//顺时针旋转因子
+	float x_k_ccw;             // 逆时针旋转因子
+    float x_k_cw;              // 顺时针旋转因子
+    float y_k_ccw;             // 逆时针旋转因子
+    float y_k_cw;              // 顺时针旋转因子
+    float z_k_ccw;             // 逆时针旋转因子
+    float z_k_cw;              // 顺时针旋转因子
 	float base_pitch;				//pitch基准
 	float base_roll;				//roll基准
 	float yaw;						//产测上位机需要读取
