@@ -1017,7 +1017,14 @@ typedef enum {
     FCT_CALIBRATE_MASK,
     FCT_WRITE_LORA_SN,
     FCT_READ_LORA_SN,
+    FCT_4G_REGION_READ,
 } FctInfoCmdType;
+
+typedef enum {
+    FCT_4G_UNKNOWN = 0,
+    FCT_4G_EUROPE,
+    FCT_4G_NORTH_AMERICA,
+} Fct4GModuleRegionType;
 
 typedef struct {
   uint16_t timeout_ms;
