@@ -287,6 +287,7 @@ typedef enum {
     EV_RESET_PATH,                             // 重置路径
     EV_NAVI_MOW_DONE,                          // 割草完成
     EV_NAVI_STEP_DONE,                         // 步进完成
+    EV_NAVI_DOCK_SHELTERED,                    // 停靠点显示
     EV_NAVI_TARGET_SUCCESS,                    // 到点成功
     EV_NAVI_RELOCALIZATION_END,                // 重定位结束
     EV_NAVI_MOW_CANNOT_ARRIVE,                 // 割草区域无法到达
