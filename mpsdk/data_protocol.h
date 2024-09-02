@@ -153,6 +153,7 @@ typedef struct {
     #define MOD_ID_MOW_RECORD            0x44   // 实时割草记录 [ModMowRecordFb]
 	#define MOD_ID_RTK_KMDBACK_FB        0x45   // 430获取的RTK模块KMD回复信息 [ModRTKKMDbackFb]
 	#define MOD_ID_NAVI_STATUS_FB        0x46   // 规控割草状态记录 [ModNaviStatusFb]
+    #define MOD_ID_RTK_BASE_IMU_ANGLES_FB   0x47   // RTK基站IMU角度 [ModRtkBaseImuAnglesFb]
     
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
