@@ -41,7 +41,7 @@ void UdiskFileStorage::GetAvailableSpace(const char* mountPoint) {
     LOGD("Available space on mountPoint:%s, availableSpace:%llu", mountPoint, availableSpace);
 }
 
-int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type) {
+int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type, uint64_t time_stamp) {
     if (FileUtils::FileDirExists(MJPGE_VIDEO_PATH) == false) {
         is_instered_ = false;
         return -2;
@@ -82,7 +82,7 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t t
 
     VioDataHead vio_head;
     vio_head.type = type;
-    vio_head.time_stamp = GetCurrentTick();
+    vio_head.time_stamp = time_stamp;
     vio_head.count = count_++;
     vio_head.len = data_size;
 

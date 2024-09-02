@@ -142,7 +142,7 @@ public:
     UdiskFileStorage(const UdiskFileStorage &UdiskFileStorage) = delete;
     UdiskFileStorage &operator=(const UdiskFileStorage &UdiskFileStorage) = delete;
 
-    int UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type);
+    int UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type, uint64_t time_stamp);
 private:
     UdiskFileStorage();
     bool CreateNewFile(int fd, uint64_t size);
