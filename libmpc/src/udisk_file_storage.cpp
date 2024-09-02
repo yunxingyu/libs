@@ -41,7 +41,7 @@ void UdiskFileStorage::GetAvailableSpace(const char* mountPoint) {
     LOGD("Available space on mountPoint:%s, availableSpace:%llu", mountPoint, availableSpace);
 }
 
-int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size) {
+int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type) {
     if (FileUtils::FileDirExists(MJPGE_VIDEO_PATH) == false) {
         is_instered_ = false;
         return -2;
@@ -69,7 +69,7 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size) {
         }
     }
 
-    if (data_size > 600 * 1024) {
+    if (data_size > MAX_VIO_DATA_SIZE) {
         return -1;
     }
 
@@ -77,12 +77,24 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size) {
 
     if (buffer_ptr == nullptr) {
         LOGW("buffer_pool_ full");
-        return data_size;
+        return 0;
     }
 
-    memcpy(buffer_ptr, data_ptr, data_size);
+    VioDataHead vio_head;
+    vio_head.type = type;
+    vio_head.time_stamp = GetCurrentTick();
+    vio_head.count = count_++;
+    vio_head.len = data_size;
 
-    write_queue_.push({buffer_ptr, data_size});
+    uint64_t total_size = 0;
+    memcpy(buffer_ptr, VIO_DATA_PROTPCOL, sizeof(VIO_DATA_PROTPCOL));
+    total_size += sizeof(VIO_DATA_PROTPCOL);
+    memcpy(buffer_ptr + total_size, &vio_head, sizeof(VioDataHead));
+    total_size += sizeof(VioDataHead);
+    memcpy(buffer_ptr + total_size, data_ptr, data_size);
+    total_size += data_size;
+
+    write_queue_.push({buffer_ptr, total_size});
     return data_size;
 }
 
@@ -95,7 +107,8 @@ void UdiskFileStorage::WriteToFileThread() {
             if (ret != data.second) {
                 LOGE("write to %s failed, ret:%d, data_size:%d", MJPGE_VIDEO_FILE, ret, data.second);
             } else {
-                LOGD("%p write %d success", data.first, data.second);
+                VioDataHead *vio_head = (VioDataHead *)(data.first + sizeof(VIO_DATA_PROTPCOL));
+                LOGD("%p write %d success, time_stamp:%lu, count:%llu, len:%d", data.first, data.second, vio_head->time_stamp, vio_head->count, vio_head->len);
             }
             buffer_pool_.ReleaseBuffer(data.first);
         }

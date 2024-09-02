@@ -3,9 +3,9 @@
 /**
  * @file udisk_file_storage.h
  * @author zhoukanghua(you@domain.com)
- * @brief VIO图像写入U盘接口类实现
- * @version 0.2
- * @date 2024-09-02
+ * @brief 
+ * @version 0.1
+ * @date 2024-08-27
  * 
  * @copyright Copyright (c) 2024
  * 
@@ -14,7 +14,6 @@
 #include "spin_lock.h"
 #include "date_time.h"
 #include "file_utils.h"
-#include "ld_log.h"
 #include <mutex>
 #include <fstream>
 #include <iostream>
@@ -27,16 +26,30 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <sys/statvfs.h>
+#include "ld_log.h"
 
 #include <queue>
 #include <thread>
 #include <condition_variable>
 #include <vector>
 
-#define MJPGE_VIDEO_FILE "/mnt/mower_udisk/mjpge_video/mjpge_video_file"
+#define MJPGE_VIDEO_FILE "/mnt/mower_udisk/mjpge_video/mjpge_video_file1"
 #define MJPGE_VIDEO_PATH "/mnt/mower_udisk/mjpge_video"
 #define MINUTE_VIO_DATA_SIZE    (15 * 400 * 1024)
 #define TOTAL_VIO_DATA_SIZE     (MINUTE_VIO_DATA_SIZE * 60)
+
+#pragma pack(push, 1)
+#define VIO_DATA_PROTPCOL       "VIODATA"
+typedef struct {
+    uint8_t type;           // 类型
+    uint64_t count;         // 计数
+    uint64_t time_stamp;    // 时间戳 [us]
+    uint32_t len;           // 长度
+} VioDataHead;
+#pragma pack(pop)
+
+#define MAX_VIO_DATA_SIZE       (600 * 1024)
+#define VIO_BUFFER_SIZE         (MAX_VIO_DATA_SIZE + sizeof(VIO_DATA_PROTPCOL) + sizeof(VioDataHead))
 
 template <typename T>
 class ThreadSafeQueue {
@@ -116,7 +129,7 @@ public:
 
 private:
     std::vector<std::pair<uint8_t*, bool>>    buffer_pool_;
-    int buffer_size_               {600 * 1024};
+    int buffer_size_               {VIO_BUFFER_SIZE};
     int pool_size_                 {5};
     std::mutex pool_mutex_;
 };
@@ -129,7 +142,7 @@ public:
     UdiskFileStorage(const UdiskFileStorage &UdiskFileStorage) = delete;
     UdiskFileStorage &operator=(const UdiskFileStorage &UdiskFileStorage) = delete;
 
-    int UdiskDataWrite(uint8_t *data_ptr, int data_size);
+    int UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type);
 private:
     UdiskFileStorage();
     bool CreateNewFile(int fd, uint64_t size);
@@ -153,7 +166,8 @@ private:
     BufferPool buffer_pool_;
     ThreadSafeQueue<std::pair<uint8_t*, int>> write_queue_; // 存储数据指针和数据大小的队列
     std::thread write_thread_;
-    bool thread_status_         {false};        
+    bool thread_status_         {false};
+    uint64_t count_             {0};     
 };
 
 
