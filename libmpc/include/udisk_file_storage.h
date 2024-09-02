@@ -3,9 +3,9 @@
 /**
  * @file udisk_file_storage.h
  * @author zhoukanghua(you@domain.com)
- * @brief 
- * @version 0.1
- * @date 2024-08-27
+ * @brief VIO图像写入U盘接口类实现
+ * @version 0.2
+ * @date 2024-09-02
  * 
  * @copyright Copyright (c) 2024
  * 
@@ -14,6 +14,7 @@
 #include "spin_lock.h"
 #include "date_time.h"
 #include "file_utils.h"
+#include "ld_log.h"
 #include <mutex>
 #include <fstream>
 #include <iostream>
@@ -65,6 +66,61 @@ private:
     std::condition_variable queue_cond_;
 };
 
+class BufferPool {
+
+public:
+    BufferPool() {
+        // 初始化缓冲区池
+        for (int i = 0; i < pool_size_; i++) {
+            buffer_pool_.push_back(std::make_pair(new uint8_t[buffer_size_], false));
+            LOGW("buffer_pool address:%p", buffer_pool_.back().first);
+        }
+    }
+
+    ~BufferPool() {
+        // 清空缓冲区池并释放内存
+        for (auto &buffer_pair : buffer_pool_) {
+            delete[] buffer_pair.first;
+            buffer_pair.first = nullptr;
+        }
+        buffer_pool_.clear();
+    }
+
+    uint8_t * GetBuffer() {
+        std::lock_guard<std::mutex> lock(pool_mutex_);
+        if (buffer_pool_.empty()) {
+            throw std::runtime_error("Buffer pool is empty");
+            return nullptr;
+        }
+        for (int i = 0; i < pool_size_; i++) {
+            if (buffer_pool_[i].second == false) {
+                buffer_pool_[i].second = true;
+                return buffer_pool_[i].first;
+            }
+        }
+        return nullptr;
+    }
+
+    void ReleaseBuffer(uint8_t *buffer_ptr) {
+        std::lock_guard<std::mutex> lock(pool_mutex_);
+        if (buffer_pool_.empty()) {
+            throw std::runtime_error("Buffer pool is empty");
+            return;
+        }
+        for (auto &buffer_pair : buffer_pool_) {
+            if (buffer_pair.first == buffer_ptr) {
+                buffer_pair.second = false;
+            }
+        }
+    }
+
+private:
+    std::vector<std::pair<uint8_t*, bool>>    buffer_pool_;
+    int buffer_size_               {600 * 1024};
+    int pool_size_                 {5};
+    std::mutex pool_mutex_;
+};
+
 class UdiskFileStorage {
 
 public:
@@ -94,6 +150,7 @@ private:
     int remain_size_            {0};            // 映射写入大小
     char cur_file_name_[128]    {0};            // 文件路径
 
+    BufferPool buffer_pool_;
     ThreadSafeQueue<std::pair<uint8_t*, int>> write_queue_; // 存储数据指针和数据大小的队列
     std::thread write_thread_;
     bool thread_status_         {false};        

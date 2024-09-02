@@ -1,4 +1,5 @@
 #include "udisk_file_storage.h"
+#include <cstring>
 
 UdiskFileStorage *UdiskFileStorage::instance_ = nullptr;
 std::mutex UdiskFileStorage::instance_mutex_;
@@ -68,11 +69,20 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size) {
         }
     }
 
-    if (write_queue_.size() > 100) {
-        LOGD("write_queue_ full");
+    if (data_size > 600 * 1024) {
+        return -1;
+    }
+
+    uint8_t *buffer_ptr = buffer_pool_.GetBuffer();
+
+    if (buffer_ptr == nullptr) {
+        LOGW("buffer_pool_ full");
         return data_size;
     }
-    write_queue_.push({data_ptr, data_size});
+
+    memcpy(buffer_ptr, data_ptr, data_size);
+
+    write_queue_.push({buffer_ptr, data_size});
     return data_size;
 }
 
@@ -87,6 +97,7 @@ void UdiskFileStorage::WriteToFileThread() {
             } else {
                 LOGD("%p write %d success", data.first, data.second);
             }
+            buffer_pool_.ReleaseBuffer(data.first);
         }
     }
 }
