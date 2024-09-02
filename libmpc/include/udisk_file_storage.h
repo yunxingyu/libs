@@ -33,7 +33,7 @@
 #include <condition_variable>
 #include <vector>
 
-#define MJPGE_VIDEO_FILE "/mnt/mower_udisk/mjpge_video/mjpge_video_file1"
+#define MJPGE_VIDEO_FILE "/mnt/mower_udisk/mjpge_video/mjpge_video_file"
 #define MJPGE_VIDEO_PATH "/mnt/mower_udisk/mjpge_video"
 #define MINUTE_VIO_DATA_SIZE    (15 * 400 * 1024)
 #define TOTAL_VIO_DATA_SIZE     (MINUTE_VIO_DATA_SIZE * 60)
@@ -50,6 +50,7 @@ typedef struct {
 
 #define MAX_VIO_DATA_SIZE       (600 * 1024)
 #define VIO_BUFFER_SIZE         (MAX_VIO_DATA_SIZE + sizeof(VIO_DATA_PROTPCOL) + sizeof(VioDataHead))
+#define VIO_BUFFER_LEN          (5)
 
 template <typename T>
 class ThreadSafeQueue {
@@ -130,7 +131,7 @@ public:
 private:
     std::vector<std::pair<uint8_t*, bool>>    buffer_pool_;
     int buffer_size_               {VIO_BUFFER_SIZE};
-    int pool_size_                 {5};
+    int pool_size_                 {VIO_BUFFER_LEN};
     std::mutex pool_mutex_;
 };
 
@@ -145,7 +146,7 @@ public:
     int UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type, uint64_t time_stamp);
 private:
     UdiskFileStorage();
-    bool CreateNewFile(int fd, uint64_t size);
+    bool CreateNewFile();
     void WriteToFileThread();
     void GetAvailableSpace(const char* mountPoint);
 
@@ -164,7 +165,7 @@ private:
     char cur_file_name_[128]    {0};            // 文件路径
 
     BufferPool buffer_pool_;
-    ThreadSafeQueue<std::pair<uint8_t*, int>> write_queue_; // 存储数据指针和数据大小的队列
+    ThreadSafeQueue<std::pair<uint8_t*, uint32_t>> write_queue_; // 存储数据指针和数据大小的队列
     std::thread write_thread_;
     bool thread_status_         {false};
     uint64_t count_             {0};     

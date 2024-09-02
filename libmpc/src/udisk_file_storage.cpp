@@ -41,6 +41,34 @@ void UdiskFileStorage::GetAvailableSpace(const char* mountPoint) {
     LOGD("Available space on mountPoint:%s, availableSpace:%llu", mountPoint, availableSpace);
 }
 
+bool UdiskFileStorage::CreateNewFile() {
+    if (fd_ != -1) {
+        close(fd_);
+    }
+    uint64_t now = GetSystemTick();
+    tm *t = GetSystemLocalTime(now);
+    snprintf(cur_file_name_, sizeof(cur_file_name_), "%s/mjpge_video_file_%02d%02d%02d_%02d%02d%02d", MJPGE_VIDEO_PATH,
+             t->tm_year + 1900, t->tm_mon + 1, t->tm_mday, t->tm_hour, t->tm_min, t->tm_sec);
+    std::string dir = FileUtils::SplitNameFromFullPath(cur_file_name_);
+    FileUtils::CreateDir(dir);
+    fd_ = open(cur_file_name_, O_CREAT | O_RDWR | O_EXCL, 0660);
+    if (fd_ == -1) {
+        if (errno == EEXIST) {
+            fd_ = open(cur_file_name_, O_RDWR, 0660);
+            int file_size = FileUtils::GetFileSize(cur_file_name_);
+            LOGW("%s already exists, file_size:%llu", cur_file_name_, file_size);
+        } else {
+            LOGD("%s fail, errno:%d", errno);
+            return false;
+        }
+    }
+
+    write_size_ = static_cast<uint64_t>(4) * 1024 * 1024 * 1024;
+
+    LOGD("fd:%d, size:%llu, %s open success", fd_, write_size_, cur_file_name_);
+    return true;
+}
+
 int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type, uint64_t time_stamp) {
     if (FileUtils::FileDirExists(MJPGE_VIDEO_PATH) == false) {
         is_instered_ = false;
@@ -53,20 +81,8 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t t
             thread_status_ = true;
             write_thread_ = std::thread(&UdiskFileStorage::WriteToFileThread, this);
         }
-        std::string dir = FileUtils::SplitNameFromFullPath(MJPGE_VIDEO_FILE);
-        FileUtils::CreateDir(dir);
-        fd_ = open(MJPGE_VIDEO_FILE, O_CREAT | O_RDWR | O_EXCL | O_APPEND, 0660);
-        if (fd_ == -1) {
-            if (errno == EEXIST) {
-                fd_ = open(MJPGE_VIDEO_FILE, O_RDWR | O_APPEND, 0660);
-                int file_size = FileUtils::GetFileSize(MJPGE_VIDEO_FILE);
-                LOGW("%s already exists, file_size:%llu, fd:%d", MJPGE_VIDEO_FILE, file_size, fd_);
-            } else {
-                LOGD("%s fail, errno:%d", errno);
-                close(fd_);
-                return -1;
-            }
-        }
+
+        CreateNewFile();
     }
 
     if (data_size > MAX_VIO_DATA_SIZE) {
@@ -95,55 +111,34 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t t
     total_size += data_size;
 
     write_queue_.push({buffer_ptr, total_size});
+
     return data_size;
 }
 
 
 void UdiskFileStorage::WriteToFileThread() {
     while (thread_status_) {
-        std::pair<uint8_t *, int> data;
+        std::pair<uint8_t *, uint32_t> data;
         if (write_queue_.pop(data) && is_instered_ == true) {
+            if (write_size_ < data.second) {
+                LOGD("CreateNewFile");
+                CreateNewFile();
+            }
             int ret = write(fd_, data.first, data.second);
-            if (ret != data.second) {
-                LOGE("write to %s failed, ret:%d, data_size:%d", MJPGE_VIDEO_FILE, ret, data.second);
+            if (ret != static_cast<int>(data.second)) {
+                LOGE("write to %s failed, ret:%d, data_size:%d", cur_file_name_, ret, data.second);
             } else {
-                VioDataHead *vio_head = (VioDataHead *)(data.first + sizeof(VIO_DATA_PROTPCOL));
-                LOGD("%p write %d success, time_stamp:%lu, count:%llu, len:%d", data.first, data.second, vio_head->time_stamp, vio_head->count, vio_head->len);
+                // VioDataHead *vio_head = (VioDataHead *)(data.first + sizeof(VIO_DATA_PROTPCOL));
+                // LOGD("%p write %d success, time_stamp:%lu, count:%llu, len:%d", data.first, data.second, vio_head->time_stamp, vio_head->count, vio_head->len);
             }
             buffer_pool_.ReleaseBuffer(data.first);
-        }
+            write_size_ -= data.second;
+        } 
     }
 }
 
 // TODO:mmap映射空间方案，但ftruncate耗时很久
 /*
-bool UdiskFileStorage::CreateNewFile(int fd, uint64_t size) {
-    uint64_t now = GetSystemTick();
-    tm *t = GetSystemLocalTime(now);
-    snprintf(cur_file_name_, sizeof(cur_file_name_), "%s/mjpge_video_file_%02d%02d%02d_%02d%02d%02d", MJPGE_VIDEO_PATH,
-             t->tm_year + 1900, t->tm_mon + 1, t->tm_mday, t->tm_hour, t->tm_min, t->tm_sec);
-    std::string dir = FileUtils::SplitNameFromFullPath(cur_file_name_);
-    FileUtils::CreateDir(dir);
-    fd_ = open(cur_file_name_, O_CREAT | O_RDWR | O_EXCL, 0660);
-    if (fd_ == -1) {
-        if (errno == EEXIST) {
-            fd_ = open(cur_file_name_, O_RDWR, 0660);
-            int file_size = FileUtils::GetFileSize(cur_file_name_);
-            LOGW("%s already exists, file_size:%llu", cur_file_name_, file_size);
-        } else {
-            LOGD("%s fail, errno:%d", errno);
-            return false;
-        }
-    } else {
-        uint64_t start_time = NowMs();
-        ftruncate(fd_, TOTAL_VIO_DATA_SIZE);
-        LOGD("ftruncate time:%llu", NowMs() - start_time);
-    }
-
-    LOGD("fd:%d, %s open success", fd_, cur_file_name_);
-    return true;
-}
-
 int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size) {
     // file_mutex_.lock();
     LOGD("UdiskDataWrite test");
