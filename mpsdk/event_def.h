@@ -314,6 +314,7 @@ typedef enum {
     EV_STOP_RECORD_REMOTE_FORBID_PATH,         // 结束遥控建图标记禁区
     EV_START_ACC_MAPPING,                      // 开始自动沿边建图
     EV_STOP_ACC_MAPPING,                       // 结束自动沿边建图
+    EV_BUILD_MAP_EXCEED_LIMIT,                 // 建图超过最大地图面积限制
     EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
