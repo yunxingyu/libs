@@ -272,8 +272,8 @@ typedef enum {
     EV_PERCEP_MAP_TRANFORM_MAP_SUCCESS,        // 摆正地图成功
     EV_CHARGEING_BEGIN,                        // 开始回充对位
     EV_CHARGEING_END,                          // 结束回充对位
+    EV_PERCEP_OPEN_LEFT_SIDE_CAMERA,           // 开启左侧相机数据
     EV_PERCEP_OPEN_RIGHT_SIDE_CAMERA,          // 开启右侧相机数据
-    EV_PERCEP_CLOSE_RIGHT_SIDE_CAMERA,         // 关闭右侧相机数据
     EV_PERCEP_LIGHT_LOW,                       // 检测到暗光
     EV_PERCEP_OBSTACLE_AI,                     // 检测AI障碍物
     EV_PERCEP_OBSTACLE_POINTCLOUD,             // 检测点云障碍物
