@@ -1021,6 +1021,8 @@ typedef enum {
     FCT_WRITE_LORA_SN,
     FCT_READ_LORA_SN,
     FCT_4G_REGION_READ,
+    FCT_CHECK_IMAGE, // 44 检查标定图片状态
+    FCT_SHUT_DOWN,   // 45 关机
 } FctInfoCmdType;
 
 typedef enum {
@@ -1162,19 +1164,22 @@ typedef struct {
 }imu_cali_fac;
 
 typedef struct{
-	uint8_t Static_State;		//静止状态
-	uint8_t Static_Result;	//静止校准结果
-	uint8_t Cw_State;				//顺时针ready标志位
-	uint8_t Ccw_State;			//逆时针ready标志位
-	float x_k_ccw;             // 逆时针旋转因子
-    float x_k_cw;              // 顺时针旋转因子
-    float y_k_ccw;             // 逆时针旋转因子
-    float y_k_cw;              // 顺时针旋转因子
-    float z_k_ccw;             // 逆时针旋转因子
-    float z_k_cw;              // 顺时针旋转因子
-	float base_pitch;				//pitch基准
-	float base_roll;				//roll基准
-	float yaw;						//产测上位机需要读取
+    uint8_t Static_State;  // 静止状态
+    uint8_t Static_Result; // 静止校准结果
+    uint8_t Cw_State;      // 顺时针ready标志位
+    uint8_t Ccw_State;     // 逆时针ready标志位
+    float x_k_ccw;         // 逆时针旋转因子
+    float x_k_cw;          // 顺时针旋转因子
+    float y_k_ccw;         // 逆时针旋转因子
+    float y_k_cw;          // 顺时针旋转因子
+    float z_k_ccw;         // 逆时针旋转因子
+    float z_k_cw;          // 顺时针旋转因子
+    float base_pitch;      // pitch基准
+    float base_roll;       // roll基准
+    float yaw;             // 产测上位机需要读取
+    float temp;            // 静止标定温度
+    uint32_t day;          // 静止标定日期
+    uint32_t time;         // 静止标定时间
 }ModIMUCalibrationTestFb;
 
 typedef struct
@@ -1228,20 +1233,23 @@ typedef struct {
     uint16_t param[10];   // 最大支持读写10个参数 固定长度
 } ModparamCtlFb;
 
-typedef struct{
-	uint8_t IMU_Mode;				//imu校准模式
-	uint8_t Static_Start;		//静止校准开始
-	uint8_t Cw_Start;				//顺时针校准开始
-	uint8_t Ccw_Start;			//逆时针校准开始
-	uint8_t	Cw_Result;			//顺时针完成标志位
-	uint8_t Ccw_Result;			//逆时针完成标志位
-	uint8_t Cw_success;			//顺时针校准check成功
-	uint8_t Ccw_success;		//逆时针校准check成功
-	float k_cw;							//顺时针校准因子
-	float k_ccw;						//逆时针校准因子
-	uint32_t Read_Start;		//读取开始
-	uint8_t Clean_all;			//重新开始
-}ModIMUCalibrationTestCtl;
+typedef struct {
+    uint8_t IMU_Mode;     // imu校准模式
+    uint8_t Static_Start; // 静止校准开始
+    uint8_t Cw_Start;     // 顺时针校准开始
+    uint8_t Ccw_Start;    // 逆时针校准开始
+    uint8_t Cw_Result;    // 顺时针完成标志位
+    uint8_t Ccw_Result;   // 逆时针完成标志位
+    uint8_t Cw_success;   // 顺时针校准check成功
+    uint8_t Ccw_success;  // 逆时针校准check成功
+    float k_cw;           // 顺时针校准因子
+    float k_ccw;          // 逆时针校准因子
+    uint32_t Read_Start;  // 读取开始
+    uint8_t Clean_all;    // 重新开始
+    float temp;           // 静止标定温度
+    uint32_t day;         // 静止标定日期
+    uint32_t time;        // 静止标定时间
+} ModIMUCalibrationTestCtl;
 
 typedef struct {
     uint8_t MowerStatus;   // 机器状态，见MowStatus枚举定义值
