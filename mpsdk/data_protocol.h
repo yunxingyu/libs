@@ -153,7 +153,9 @@ typedef struct {
     #define MOD_ID_MOW_RECORD            0x44   // 实时割草记录 [ModMowRecordFb]
 	#define MOD_ID_RTK_KMDBACK_FB        0x45   // 430获取的RTK模块KMD回复信息 [ModRTKKMDbackFb]
 	#define MOD_ID_NAVI_STATUS_FB        0x46   // 规控割草状态记录 [ModNaviStatusFb]
-    
+    #define MOD_ID_RTK_UTC_FB            0x47   // RTK UTC数据上行 [ModRtkUtcFb]
+    #define MOD_ID_EXTENSION_ERROR_STATE_FB   0x48   // 拓展板错误状态模块 [ModExtensionErrorStateFb]
+
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
     #define MOD_ID_UIBOARD_INFO_FB       0x62   // UI板信息模块 [ModUiBoardInfoFb]
@@ -1194,7 +1196,7 @@ typedef struct {
     uint16_t param[10];   // 最大支持读写10个参数 固定长度
 } ModparamFb;
 
-
+typedef ModRtcFb ModRtkUtcFb;
 typedef ModRtcFb ModRtcCtl;  // RTC设置模块
 
 typedef struct {
@@ -1448,6 +1450,18 @@ typedef struct {
     int32_t wakeup_time;  // 唤醒时间，单位：s, -1表示不定时唤醒
 } ModExtensionFb;
 typedef ModExtensionFb ModExtensionCtl;
+
+typedef union {
+    struct BladeErrState_T {
+        uint16_t blade_fault : 1;      // 刀片丢失或损坏
+    } state;
+    uint16_t data;
+} BladeStateType;
+
+typedef struct {
+    uint8_t error_flag;                 // 错误标记
+    BladeStateType blade_error_data;    // 刀盘错误
+} ModExtensionErrorStateFb;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请

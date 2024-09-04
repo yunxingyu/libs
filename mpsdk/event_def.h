@@ -419,6 +419,7 @@ typedef enum {
     EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
+    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================

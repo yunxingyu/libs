@@ -418,6 +418,9 @@
 // RTC对时成功的标志
 #define RTC_ADJUST_TIME_FLAG "/tmp/tmp/rtc_adjust_time_flag"
 
+// RTK对时成功的标志
+#define RTK_ADJUST_TIME_FLAG "/tmp/tmp/rtk_adjust_time_flag"
+
 // APP对时成功的标志
 #define APP_ADJUST_TIME_FLAG "/tmp/run/config/app_adjust_time_flag"
 
