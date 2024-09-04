@@ -144,7 +144,8 @@ typedef enum {
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位
-    EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU               
+    EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU
+    EV_START_SILENT_UPGRADE_CMD,               // iot下发静默升级指令               
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -250,6 +251,9 @@ typedef enum {
     EV_DELETE_MAP,                             // 删除地图
     EV_RAINING_GO_BACK_CHARGE,                 // 下雨返回充电桩
     EV_CAN_NOT_DO_SCHEDULE_ON_WORK,            // 工作中不能执行预约
+    EV_FIRMWARE_SILENT_UPGRADE_DONE,           // 静默升级完成
+    EV_FIRMWARE_SILENT_UPGRADE_FAIL,           // 静默升级失败
+    EV_START_SILENT_UPGRADE,                   // 开始静默升级
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
