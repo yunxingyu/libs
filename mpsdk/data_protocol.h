@@ -155,7 +155,8 @@ typedef struct {
 	#define MOD_ID_NAVI_STATUS_FB        0x46   // 规控割草状态记录 [ModNaviStatusFb]
     #define MOD_ID_RTK_UTC_FB            0x47   // RTK UTC数据上行 [ModRtkUtcFb]
     #define MOD_ID_EXTENSION_ERROR_STATE_FB   0x48   // 拓展板错误状态模块 [ModExtensionErrorStateFb]
-
+    #define MOD_ID_RTK_BASE_IMU_ANGLES_FB     0x49   // RTK基站IMU角度 [ModRtkBaseImuAnglesFb]
+    
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
     #define MOD_ID_UIBOARD_INFO_FB       0x62   // UI板信息模块 [ModUiBoardInfoFb]
@@ -304,7 +305,11 @@ typedef struct{
   float rtk_init_x;      ///首次初始化，机器在充电桩上的初始位置x坐标
   float rtk_init_y;      ///首次初始化，机器在充电桩上的初始位置y坐标
   int16_t rtk_init_yaw;  ///首次初始化，机器在充电桩上的初始位置yaw角
+  bool rtk_base_angle_state; //rtk 基站角度 是否有效
   bool rtk_init_state;   ///==1初始化成功，==0初始化失败，删除地图后需要将rtk_init_state置为0
+  float roll;            //rtk初始化时，rtk基站roll角。
+  float pitch;           //rtk初始化时，rtk基站pitch角。
+
 }ModRTKInitPoseFb;
 
 typedef uint8_t RTKInitalState;     //==1 RTK初始化成功  ==0  RTK初始化失败

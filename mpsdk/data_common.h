@@ -225,4 +225,10 @@ enum MowStartReson {
 typedef struct {
     NaviShowMode state;  // 规控状态
 } ModNaviStatusFb;
+
+typedef struct {
+    float roll;
+    float pitch;
+} ModRtkBaseImuAnglesFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
