@@ -48,7 +48,7 @@ typedef struct {
 } VioDataHead;
 #pragma pack(pop)
 
-#define MAX_VIO_DATA_SIZE       (600 * 1024)
+#define MAX_VIO_DATA_SIZE       (400 * 1024 * 4)
 #define VIO_BUFFER_SIZE         (MAX_VIO_DATA_SIZE + sizeof(VIO_DATA_PROTPCOL) + sizeof(VioDataHead))
 #define VIO_BUFFER_LEN          (5)
 

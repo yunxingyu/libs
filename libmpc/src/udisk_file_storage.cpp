@@ -70,6 +70,11 @@ bool UdiskFileStorage::CreateNewFile() {
 }
 
 int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t type, uint64_t time_stamp) {
+    if (data_ptr == nullptr || data_size > MAX_VIO_DATA_SIZE) {
+        LOGW("data_ptr == nullptr || data_size > 400*1024*4");
+        return -1;
+    }
+
     if (FileUtils::FileDirExists(MJPGE_VIDEO_PATH) == false) {
         is_instered_ = false;
         return -2;
@@ -83,10 +88,6 @@ int UdiskFileStorage::UdiskDataWrite(uint8_t *data_ptr, int data_size, uint8_t t
         }
 
         CreateNewFile();
-    }
-
-    if (data_size > MAX_VIO_DATA_SIZE) {
-        return -1;
     }
 
     uint8_t *buffer_ptr = buffer_pool_.GetBuffer();
