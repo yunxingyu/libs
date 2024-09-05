@@ -12,7 +12,7 @@
 // #define MAX_MAP_HEIGHT 801
 // #define MAX_MAP_SIZE (MAX_MAP_WIDTH * MAX_MAP_HEIGHT)
 
-#define EXTEND_MAX_AREA 10000.0   // 平方米
+#define EXTEND_MAX_AREA 20000.0   // 平方米
 
 #define DEFAULT_RESOLUTION 0.05f
 
