@@ -415,6 +415,8 @@
     #define TIME_RECORD_FILE "/userdata/records/time_record"
 #endif
 
+#define CLEAR_SERVER_DATA_FLAG_PATH     "/oem/bin/sys_data/factory/factory_reset.txt"   // 恢复出厂标志位
+
 // RTC对时成功的标志
 #define RTC_ADJUST_TIME_FLAG "/tmp/tmp/rtc_adjust_time_flag"
 

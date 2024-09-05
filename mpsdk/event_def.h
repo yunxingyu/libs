@@ -145,7 +145,8 @@ typedef enum {
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位
     EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU
-    EV_START_SILENT_UPGRADE_CMD,               // iot下发静默升级指令               
+    EV_START_SILENT_UPGRADE_CMD,               // iot下发静默升级指令
+    EV_FACTORY_RESET_SHUTDOWN_CMD,             // iot恢复出厂关机指令
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
