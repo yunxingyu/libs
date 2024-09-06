@@ -1028,6 +1028,8 @@ typedef enum {
     FCT_4G_REGION_READ,
     FCT_CHECK_IMAGE, // 44 检查标定图片状态
     FCT_SHUT_DOWN,   // 45 关机
+    FCT_COMPACT_FIELS, //46 压缩标定文件
+    FCT_IOT_HOST_READ, // 47 读取iot host
 } FctInfoCmdType;
 
 typedef enum {
