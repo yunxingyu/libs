@@ -353,6 +353,10 @@
     #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
 #endif
 
+#ifndef JSON_DEFAULT_CONFIG_NVS_FILE
+    #define JSON_DEFAULT_CONFIG_NVS_FILE "/userdata/mp_data/default_config.json"   
+#endif
+
 #ifndef LOG_FILE_DIR
     #define LOG_FILE_DIR "/userdata/mp_data/logs"
 #endif
