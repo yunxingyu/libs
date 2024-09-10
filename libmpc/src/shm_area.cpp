@@ -6,7 +6,7 @@
 #include "jsoncpp/jsonparse.h"
 #include "ld_log.h"
 
-#define MAX_AREA_FILE_SIZE (1024)
+#define MAX_AREA_FILE_SIZE (32768)
 
 ShmArea::ShmArea() {
     shm_ = new SharedMemory(SHM_AREA_FILE, MAX_AREA_FILE_SIZE);
