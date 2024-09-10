@@ -148,6 +148,7 @@ typedef enum {
     EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU
     EV_START_SILENT_UPGRADE_CMD,               // iot下发静默升级指令
     EV_FACTORY_RESET_SHUTDOWN_CMD,             // iot恢复出厂关机指令
+    EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
