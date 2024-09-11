@@ -206,11 +206,10 @@ bool NaviMap::GetRemoteMapArea(uint32_t &area) {
     spin_lock_->lock();
 
     if (total_area_ == nullptr) {
+        spin_lock_->unlock();
         return false;
-    } else {
-        area = *total_area_;
-        return true;
     }
+    area = *total_area_;
     spin_lock_->unlock();
     return true;
 }
