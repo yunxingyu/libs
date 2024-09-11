@@ -24,6 +24,12 @@ DECLARE_ENUM(MowStatus, "",
     MS_CNT
 )
 
+enum class TRStatus : uint8_t {
+    STOPPED,
+    RUNNING,
+    PAUSED,
+};
+
 typedef enum TASK_cmd_type {
     TASKCMD_NONE = 0,   // 待机模式
     TASKCMD_FOLLOW_WIRE_START = 11,   // 沿线_开启 : AA AB 0A

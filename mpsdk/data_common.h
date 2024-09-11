@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include "navi_stat.h"
 #include "data_protocol.h"
+#include "mower_def.h"
 
 #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /**
@@ -230,5 +231,9 @@ typedef struct {
     float roll;
     float pitch;
 } ModRtkBaseImuAnglesFb;
+
+typedef struct {
+    TRStatus zone_mow_status;
+} ModZoneMowStatusFb;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

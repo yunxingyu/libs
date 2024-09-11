@@ -156,6 +156,7 @@ typedef struct {
     #define MOD_ID_RTK_UTC_FB            0x47   // RTK UTC数据上行 [ModRtkUtcFb]
     #define MOD_ID_EXTENSION_ERROR_STATE_FB   0x48   // 拓展板错误状态模块 [ModExtensionErrorStateFb]
     #define MOD_ID_RTK_BASE_IMU_ANGLES_FB     0x49   // RTK基站IMU角度 [ModRtkBaseImuAnglesFb]
+    #define MOD_ID_ZONE_MOW_STATUS_FB    0x4A   // 划区割草的任务状态
     
     #define MOD_ID_LORA_TESTDATE_FB		 0x60   // lora 测试数据
     #define MOD_ID_MODPARAM_FB           0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置 
