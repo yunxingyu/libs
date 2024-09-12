@@ -284,6 +284,7 @@ typedef struct {
     /* RMC协议 */
     float speed;          ///< 速率
     float track;          ///< 航迹角（单位度）
+    int mode_status;      ///< 置信度（原定位状态）
 } ModRTKFB;
 
 typedef struct{
