@@ -107,6 +107,7 @@ typedef enum {
     EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
     EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
     EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
+    EV_RTK_POWER_CTL,                          // RTK电源控制
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -199,6 +200,7 @@ typedef enum {
     EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘板MCU固件
     EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级扩展板MCU固件
     EV_UPDATE_RTK_BOARD_FIRMWARE,              // 升级基站板MCU固件
+    EV_UPDATE_RTK_MODULE_FIRMWARE,             // 升级RTK模块固件
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
     EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
     EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败

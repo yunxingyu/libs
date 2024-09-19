@@ -194,6 +194,7 @@ typedef struct {
     #define MOD_ID_CEC_CTL                0x9D   // CEC控制 [ModCecCtl]
     #define MOD_ID_DEBUGER_OTA_CTL        0x9E   // 上位机OTA升级[ModDebugerOtaCtl]
     #define MOD_ID_ROBOT_WORK_STATUS      0x9F   // 算法板发给MCU的机器工作状态
+    #define MOD_ID_RTK_POWER_CTL          0xA0   // RTK模块电源控制 [ModRtkPowerCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl; // ==1 进入生产模式; ==0 退出生产模式
@@ -285,6 +286,7 @@ typedef struct {
     /* RMC协议 */
     float speed;          ///< 速率
     float track;          ///< 航迹角（单位度）
+    int mode_status;      ///< 置信度（原定位状态）
 } ModRTKFB;
 
 typedef struct{
@@ -907,6 +909,18 @@ typedef struct {
     uint8_t sendlen;                            // 长度
     uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX]; // 发送内容  // 最大长度
 } ModRTKbasesendFb;                             // RTK base lora发送协议 一包最大不超过200个
+
+typedef union {
+    struct BladeErrState_T {
+        uint16_t blade_fault : 1;      // 刀片丢失或损坏
+    } state;
+    uint16_t data;
+} BladeStateType;
+
+typedef struct {
+    uint8_t error_flag;                 // 错误标记
+    BladeStateType blade_error_data;    // 刀盘错误
+} ModExtensionErrorStateFb;
 /////////////////////////////////////////////////////////////////////////////////////////
 
 /**
@@ -1467,17 +1481,9 @@ typedef struct {
 } ModExtensionFb;
 typedef ModExtensionFb ModExtensionCtl;
 
-typedef union {
-    struct BladeErrState_T {
-        uint16_t blade_fault : 1;      // 刀片丢失或损坏
-    } state;
-    uint16_t data;
-} BladeStateType;
-
 typedef struct {
-    uint8_t error_flag;                 // 错误标记
-    BladeStateType blade_error_data;    // 刀盘错误
-} ModExtensionErrorStateFb;
+    uint8_t power; // 1.上电 2.掉电 3.重启
+} ModRtkPowerCtl;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
