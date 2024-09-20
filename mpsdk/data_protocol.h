@@ -910,6 +910,15 @@ typedef struct {
     uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX]; // 发送内容  // 最大长度
 } ModRTKbasesendFb;                             // RTK base lora发送协议 一包最大不超过200个
 
+typedef struct {
+    uint8_t packnum;                            // 包序号
+    uint8_t sendcmd;                            // 命令字
+    uint8_t pagesize;                           // 总页数
+    uint8_t pagenum;                            // 当前页码
+    uint8_t sendlen;                            // 长度
+    uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX]; // 发送内容
+} ModRTKbaseoldsendFb;                          // RTK base lora发送协议 一包最大不超过200个
+
 typedef union {
     struct BladeErrState_T {
         uint16_t blade_fault : 1;      // 刀片丢失或损坏
@@ -1290,6 +1299,13 @@ typedef struct {
 } ModRTKbasebackCtl;                            // RTK base lora接收协议
 
 typedef struct {
+    uint8_t packnum;                            // 包序号
+    uint8_t backcmd;                            // 命令字
+    uint8_t backlen;                            // 长度
+    uint8_t backdatabuf[RTK_LORA_SENDPACK_MAX]; // 回传内容
+} ModRTKbaseoldbackCtl;                         // RTK base lora接收协议
+
+typedef struct {
     uint8_t ctl_cmd;				///< 0[亮度调节];1[数码管显示];2[亮度、数码管都更新]
     uint8_t brightness_cmd;         ///< 显示控制命令设置（亮度）
     uint8_t display_data_[13];      ///< 地址命令设置（数码管）[0xc0 + 12byte]
@@ -1430,6 +1446,18 @@ typedef struct {
     uint16_t app_version;         // 设备appver
     char sn[16];                  // SN信息  16字节结构体
 } ModRTKbase_heartbeat_data_st;   // 每隔一次RTK 数据传输一次心跳数据
+
+typedef struct {
+    RTKbaseErrorStateType curErrorState; // 当前错误码 及IMU 数据
+    RTKbaseimu_SensorData imudata;
+    uint8_t LORAcfg[10];      // RTK配置信息
+    uint32_t code_uid_crc;    /**< 代码校验码 */
+    uint16_t version;         /**< 软件版本号 */
+    uint8_t hardware_version; /**< 硬件版本号 */
+    uint32_t manufacture_date;
+    uint32_t manufacture_time;
+    int8_t sn[16];              // SN信息
+} ModRTKbase_old_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
 
 typedef struct {
     uint16_t matchaddr;         // lora 通信过滤地址
