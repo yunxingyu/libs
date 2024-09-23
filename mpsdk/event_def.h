@@ -129,6 +129,7 @@ typedef enum {
     EV_4G_CONNECTED,                           // 4G已连接
     EV_4G_DISCONNECTED,                        // 4G已断开
     EV_GPS_CONNECTED,                          // GPS已连接
+    EV_GPS_CONNECTING,                         // GPS连接中
     EV_GPS_DISCONNECTED,                       // GPS已断开
     
     EV_FACTORY_RESET_CMD,                      // 恢复出厂设置指令下发
