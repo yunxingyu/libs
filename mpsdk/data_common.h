@@ -233,7 +233,16 @@ typedef struct {
 } ModRtkBaseImuAnglesFb;
 
 typedef struct {
-    TRStatus zone_mow_status;
-} ModZoneMowStatusFb;
+    TRStatus mow_status;
+    uint16_t mow_time;         ///< 割草时长 [秒]
+    uint16_t mow_area;         ///< 已割草总面积[平方米]
+    uint16_t recharge_times;   ///< 低电回充次数
+    uint8_t start_reason;      ///< 割草开始原因
+    uint8_t end_reason;        ///< 割草结束原因
+    uint64_t start_time;       ///< 开始割草时间 [年-月-日-时-分-秒]
+    uint64_t end_time;         ///< 结束割草时间 [年-月-日-时-分-秒]
+} ModMowStatusFb;
+
+
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
