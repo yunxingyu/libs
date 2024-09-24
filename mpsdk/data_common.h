@@ -198,6 +198,7 @@ typedef union {
         uint16_t rtk_mobile_sats_comm : 1;          // RTK移动站搜星异常
         uint16_t rtk_mobile_sats_week : 1;          // RTK移动站卫星信号弱
         uint16_t rtk_mobile_pose_qual : 1;          // RTK移动站无差分数据
+        uint16_t rtk_mobile_pose_qual_week : 1;     // RTK移动站差分信号弱
     } state;
     uint16_t data;
 } ModRtkErrorStateFb;
