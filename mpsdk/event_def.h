@@ -285,6 +285,8 @@ typedef enum {
     EV_PERCEP_OBSTACLE_AI,                     // 检测AI障碍物
     EV_PERCEP_OBSTACLE_POINTCLOUD,             // 检测点云障碍物
     EV_PERCEP_OCCULATION_WITHOUT_RTK,          // 安规事件相机被遮挡且无RTK信号
+    EV_PERCEP_INSIDE_REMOTE_MAP,               // 检测在图内部（高草策略）
+    EV_PERCEP_OUTSIDE_REMOTE_MAP,              // 检测在图外部（高草策略）
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
