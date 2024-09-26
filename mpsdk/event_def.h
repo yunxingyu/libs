@@ -261,6 +261,9 @@ typedef enum {
     EV_FIRMWARE_SILENT_UPGRADE_DONE,           // 静默升级完成
     EV_FIRMWARE_SILENT_UPGRADE_FAIL,           // 静默升级失败
     EV_START_SILENT_UPGRADE,                   // 开始静默升级
+    EV_REMOTE_CTRL_BUILD_MAP_START,            // 开始遥控建地图
+    EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
+    EV_BUILD_FORBID_START,                     // 开始建禁区
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
