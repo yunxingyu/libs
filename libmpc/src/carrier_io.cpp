@@ -3,12 +3,10 @@
 #include "carrier_io.h"
 #include "data_protocol.h"
 #include "event_bus.h"
+#include "default_config.h"
 
 static ShmMod mods;
 static EventBus evb;
-
-#define CUTTER_MAX_HEIGHT  70
-
 
 CarrierIo::CarrierIo() {
 }

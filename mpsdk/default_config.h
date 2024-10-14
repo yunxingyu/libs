@@ -504,3 +504,7 @@
 #ifndef CLOUD_AES128_KEY
     #define CLOUD_AES128_KEY "LDROBOTmower9416"
 #endif
+
+#ifndef CUTTER_MAX_HEIGHT
+    #define CUTTER_MAX_HEIGHT  70
+#endif
