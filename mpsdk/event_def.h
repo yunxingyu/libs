@@ -291,6 +291,10 @@ typedef enum {
     EV_PERCEP_OCCULATION_WITHOUT_RTK,          // 安规事件相机被遮挡且无RTK信号
     EV_PERCEP_INSIDE_REMOTE_MAP,               // 检测在图内部（高草策略）
     EV_PERCEP_OUTSIDE_REMOTE_MAP,              // 检测在图外部（高草策略）
+    EV_PERCEP_FRONT_LEFT_DIRTY,                // 前视左侧摄像头脏污
+    EV_PERCEP_FRONT_RIGHT_DIRTY,               // 前视右侧摄像头脏污
+    EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
+    EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
