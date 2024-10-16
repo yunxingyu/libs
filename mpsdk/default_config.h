@@ -348,6 +348,10 @@
     #define RTK_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_board_bins/"
 #endif
 
+#ifndef RTK_MOBILE_MODULE_FIRMWARE_PATH
+    #define RTK_MOBILE_MODULE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_module_bins/"
+#endif
+
 //配置文件
 #ifndef JSON_CONFIG_NVS_FILE
     #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
