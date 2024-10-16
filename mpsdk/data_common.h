@@ -157,7 +157,7 @@ typedef struct {
 
 typedef struct {
     uint8_t pose_type;  // 1.地图坐标 2.GPS经纬度坐标
-    float pose[2];      // 地图坐标单位：m, 经纬度单位：°
+    double pose[2];     // 地图坐标单位：m, 经纬度单位：°
 } ModAntiLossPose;
 
 typedef enum
