@@ -119,10 +119,14 @@ public:
     bool GetPlanPathFromShm(std::vector<Point2D> &plan_path);
 
     /**
-     * @brief 获取信号地图
+     * @brief 获取lora_rtk信号地图
      */
-    bool GetSignalMapFromShm(MapData &lora_rtk_map, MapData &wifi_4G_map);
+    bool GetLoraRtkSignalMapFromShm(MapData &lora_rtk_map);
 
+    /**
+     * @brief 获取wifi_4G信号地图
+     */
+    bool GetWifi4GSignalMapFromShm(MapData &wifi_4G_map);
 
     /**
      * @brief 获取上次更新整张导航地图的时间戳
