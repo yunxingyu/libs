@@ -317,6 +317,7 @@ typedef enum {
     EV_CLEAN_NAVIMAP_DONE,                     // 地图删除完成
     EV_SAFETY_TEST,                            // 安规测试
     EV_SAFETY_TEST_DONE,                       // 安规测试完成
+    EV_NAVI_GET_SIGNAL_MAP,                    // 上位机获取信号地图
 
     // 规控过程
     EV_NAVI_BUILD_MAP,                          

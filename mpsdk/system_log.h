@@ -23,6 +23,8 @@ enum class LogType : int8_t {
     NAVI_GLOBAL_MAP,   ///> 导航全局地图
     NAVI_SUB_MAP,      ///> 导航局部地图
     NAVI_PLAN_PATH,    ///> 导航规划路径
+    RTK_LORA_MAP,      ///> rtk-lora信号图
+    WIFI_4G_MAP,       ///> wifi-4g信号图
 };
 
 typedef struct {
