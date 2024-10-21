@@ -414,6 +414,9 @@
 //跑机模式文件
 #define RUNNING_MODE_FILE  "/data/cfg/running_mode"
 
+// 产测模式文件
+#define FACTORY_TESTING_FILE "/oem/bin/factory_testing"
+
 #define TIMING_CONFIG      "/tmp/run/config/time_setting.json" //时间设置的文件
 
 #define AREA_SETTING       "/tmp/run/config/area_setting.json" //区域设置的文件
