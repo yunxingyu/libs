@@ -69,6 +69,7 @@ typedef struct {
     #define ADDR_ID_SENSOR             0x09   ///< 扩展板ID
     #define ADDR_ID_RTK_BOARD          0x0A   ///< RTK基站板ID
     #define ADDR_ID_RTK_MOBILE_MODULE  0x0B   ///< RTK移动站模块ID
+    #define ADDR_ID_RTK_BASE_MODULE    0x0C   ///< RTK基站模块ID
 
 /*通讯协议中的mod id*/
 typedef struct {
@@ -921,6 +922,50 @@ typedef struct {
     uint8_t senddatabuf[RTK_LORA_SENDPACK_MAX]; // 发送内容
 } ModRTKbaseoldsendFb;                          // RTK base lora发送协议 一包最大不超过200个
 
+typedef struct {
+    uint8_t file_name[16]; // 文件名
+    uint32_t file_size;
+    uint32_t file_addr_pos; // 起始偏移地址
+    uint32_t file_checksum; // 全文件和校验
+    uint32_t file_checkbak;  // 备用校验
+} rtkduf_info;
+
+typedef struct {
+    uint32_t addr;
+    uint8_t len;
+    uint8_t writebuf[80];  //最大80字节
+} RTKbase_ota_writeaddr_st; 
+
+typedef struct {
+    uint32_t checkaddr;                // 校验地址  ACK确认 
+    uint8_t checkOK;                   // 校验OK
+} rtkbase_ota_writeaddr_ack_st;
+
+typedef struct {
+    uint32_t checkaddr;                // 校验地址  ACK确认 
+    uint8_t checkOK;                   // 校验OK
+} rtkdfu_ack_st;
+
+typedef struct {
+    uint32_t checkAddr;  // 校验地址
+    uint32_t checklen;  //检验长度
+} RTKbase_ota_check_st; 
+
+typedef struct {
+    uint32_t checkAddr;  // 校验地址
+    uint32_t checklen;  //检验长度
+    uint32_t checksum;  // 校验值sum
+    uint32_t checkcrc;  // 校验值crc
+} RTKbase_ota_check_ack_st;
+
+typedef struct {
+    uint32_t startwaitms;  // 升级启动延时ms
+} RTKbase_ota_updata_st; 
+
+typedef struct {
+    uint32_t startwaitms;  // 升级启动延时ms确认 倒计时  
+} rtkbase_ota_updata_ack_st;
+
 typedef union {
     struct BladeErrState_T {
         uint16_t blade_fault : 1;      // 刀片丢失或损坏
@@ -1571,6 +1616,11 @@ typedef struct {
     #define RTK_LORA_CMD_APPLY_OTA_GOWAIT    7   // 配置 RTK基站 进入OTA模式等待继续OTA   无数据
     #define RTK_LORA_CMD_APPLY_START_RTKMODE 8   // 配置 RTK基站 进入RTK 工作模式    
     #define RTK_LORA_CMD_APPLY_FACTORY_TEST  9   // 配置 RTK基站 进入RTK基站测试模式 测试一项功能
+    #define RTK_LORA_CMD_APPLY_SET_TEMP_TRANSCFG  10  // 配置 RTK基站 修改临时通信配置(备用提升波特率)
+    #define RTK_LORA_CMD_APPLY_RTKDFU_READ   11   // 读取RTK固件信息块
+    #define RTK_LORA_CMD_APPLY_RTKDFU_WRITE  12   // 写入RTK固件缓冲区
+    #define RTK_LORA_CMD_APPLY_RTKDFU_CHECK  13   // 校验RTK固件缓冲区完整性
+    #define RTK_LORA_CMD_APPLY_RTKDFU_UPDATA  14  // RTK固件升级启动
 
     #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
 
