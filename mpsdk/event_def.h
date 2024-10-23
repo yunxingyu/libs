@@ -153,6 +153,7 @@ typedef enum {
     EV_FACTORY_RESET_SHUTDOWN_CMD,             // iot恢复出厂关机指令
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
+    EV_UPDATE_TRACK_POINT,                     // 更新埋点数据mpmt发出
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
