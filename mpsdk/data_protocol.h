@@ -933,37 +933,37 @@ typedef struct {
 typedef struct {
     uint32_t addr;
     uint8_t len;
-    uint8_t writebuf[80];  //最大80字节
-} RTKbase_ota_writeaddr_st; 
+    uint8_t writebuf[80]; // 最大80字节
+} RTKbase_ota_writeaddr_st;
 
 typedef struct {
-    uint32_t checkaddr;                // 校验地址  ACK确认 
-    uint8_t checkOK;                   // 校验OK
+    uint32_t checkaddr; // 校验地址  ACK确认
+    uint8_t checkOK;    // 校验OK
 } rtkbase_ota_writeaddr_ack_st;
 
 typedef struct {
-    uint32_t checkaddr;                // 校验地址  ACK确认 
-    uint8_t checkOK;                   // 校验OK
+    uint32_t checkaddr; // 校验地址  ACK确认
+    uint8_t checkOK;    // 校验OK
 } rtkdfu_ack_st;
 
 typedef struct {
-    uint32_t checkAddr;  // 校验地址
-    uint32_t checklen;  //检验长度
-} RTKbase_ota_check_st; 
+    uint32_t checkAddr; // 校验地址
+    uint32_t checklen;  // 检验长度
+} RTKbase_ota_check_st;
 
 typedef struct {
-    uint32_t checkAddr;  // 校验地址
-    uint32_t checklen;  //检验长度
+    uint32_t checkAddr; // 校验地址
+    uint32_t checklen;  // 检验长度
     uint32_t checksum;  // 校验值sum
     uint32_t checkcrc;  // 校验值crc
 } RTKbase_ota_check_ack_st;
 
 typedef struct {
-    uint32_t startwaitms;  // 升级启动延时ms
-} RTKbase_ota_updata_st; 
+    uint32_t startwaitms; // 升级启动延时ms
+} RTKbase_ota_updata_st;
 
 typedef struct {
-    uint32_t startwaitms;  // 升级启动延时ms确认 倒计时  
+    uint32_t startwaitms; // 升级启动延时ms确认 倒计时
 } rtkbase_ota_updata_ack_st;
 
 typedef union {
@@ -1425,12 +1425,29 @@ typedef struct {
     ModOTAbackdataFb otadatabackfb;
 } Modlora_OTA_backFb;
 
+typedef struct {
+    double set_rtk_fixpos_param1; // 大地坐标系下的纬度，单位度  double 占用8个字节
+    double set_rtk_fixpos_param2; // 大地坐标系下的经度，单位度
+    double set_rtk_fixpos_param3; // 大地坐标系下的椭球高，单位 m
+} RTKbase_fixpos_data;
+
+typedef struct {
+    uint8_t fixstate; // 工作状态 7 为fix已成功
+    uint8_t getsat;   // 搜星数  20以上可用
+    uint8_t getscore; // 基站打分，动态获取数值
+} RTKbase_workinfor;
+
+typedef struct {
+    uint8_t step;
+    uint8_t progress;
+} RTKbase_ota_progress;
 
 typedef struct {
     uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
     uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
     char sn[16];                    // SN信息  16字节结构体
-    char RTK_version[10];           // RTK模块版本号，初始化后获取
+    char RTK_base_version[10];      // RTK基站模块版本号，连接基站后获取
+    char RTK_mobile_version[10];    // RTK移动站模块版本号，初始化后获取
     uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
     uint8_t lora_channel;           // 默认lora通信信道
     uint8_t hopping_channel;        // 当前lora通信信道
@@ -1439,6 +1456,9 @@ typedef struct {
     uint16_t lora_lostper20s;       // 最近的20s丢失数据包个数，通过包序号计算 不管任何协议
     uint8_t lastgetRSSI;            // 最近数据包获取的RSSI  (信号强度)
     uint8_t lastgetSNR;             // 最近数据包获取的SNR (信噪比)
+    RTKbase_fixpos_data fix_pos;
+    RTKbase_workinfor work_info;
+    RTKbase_ota_progress ota_progress;
 } ModRtkDebugFb;
 
 typedef struct {
@@ -1477,22 +1497,20 @@ typedef enum {
 } RTKbaseModeType;
 
 typedef struct {
-    RTKbaseErrorStateType cur_error_state; // 当前错误码 及IMU 数据
-    RTKbaseimu_SensorData imudata;
-    uint16_t matchaddr;           // lora 通信过滤地址
-    uint8_t lora_bak;             // 备用字节
-    uint8_t rtk_base_work_mode;   // RTK基站的模式
-    uint8_t cur_lora_channel;     // 当前lora通道  和前一版本的结构体保持一个位置
-    uint8_t next_hf_lora_channel; // 下一个跳频通道 0xFF无效
-    uint16_t hf_timeout;          // 跳频超时时间  ms记超时后跳频
-    double set_rtk_fixpos_param1; // 大地坐标系下的纬度，单位度
-    double set_rtk_fixpos_param2; // 大地坐标系下的经度，单位度
-    double set_rtk_fixpos_param3; // 大地坐标系下的椭球高，单位 m
-    uint8_t bak[6];               // 备用数据
-    uint16_t boot_version;        // 设备bootver
-    uint16_t app_version;         // 设备appver
-    char sn[16];                  // SN信息  16字节结构体
-} ModRTKbase_heartbeat_data_st;   // 每隔一次RTK 数据传输一次心跳数据
+    RTKbaseErrorStateType cur_error_state; // 当前错误码
+    RTKbaseimu_SensorData imudata;         // IMU 数据
+    uint16_t matchaddr;                    // lora 通信过滤地址
+    uint8_t lora_bak;                      // 备用字节
+    uint8_t rtk_base_work_mode;            // RTK基站的模式
+    uint8_t cur_lora_channel;              // 当前lora通道  和前一版本的结构体保持一个位置
+    uint8_t next_hf_lora_channel;          // 下一个跳频通道 0xFF无效
+    uint16_t hf_timeout;                   // 跳频超时时间  ms记超时后跳频
+    uint8_t rtkbase_infor[24];             // rtk基站的信息
+    uint8_t rtkbase_inforcmd_str[6];       // rtk基站信息包字符串描述含义
+    uint16_t boot_version;                 // 设备bootver
+    uint16_t app_version;                  // 设备appver
+    char sn[16];                           // SN信息  16字节结构体
+} ModRTKbase_heartbeat_data_st;            // 每隔一次RTK 数据传输一次心跳数据
 
 typedef struct {
     RTKbaseErrorStateType curErrorState; // 当前错误码 及IMU 数据
