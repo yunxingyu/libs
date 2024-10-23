@@ -256,18 +256,27 @@ bool NaviMapShow::UpdateSignalMapToShm(const MapData &lora_rtk_map, const MapDat
     return true;
 }
 
-bool NaviMapShow::GetSignalMapFromShm(MapData &lora_rtk_map, MapData &wifi_4G_map) {
+bool NaviMapShow::GetLoraRtkSignalMapFromShm(MapData &lora_rtk_map) {
     if (nullptr == shm_) {
         LOGE("NaviMapShow memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
     lora_rtk_map = MapData(*lora_rtk_param_ptr_, lora_rtk_data_ptr_);
-    wifi_4G_map = MapData(*wifi_4G_param_ptr_, wifi_4G_data_ptr_);
     spin_lock_->unlock();
     return true;
 }
 
+bool NaviMapShow::GetWifi4GSignalMapFromShm(MapData &wifi_4G_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMapShow memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    wifi_4G_map = MapData(*wifi_4G_param_ptr_, wifi_4G_data_ptr_);
+    spin_lock_->unlock();
+    return true;
+}
 
 /* Update and Get Plan Path */
 bool NaviMapShow::UpdatePlanPathToShm(const std::vector<Point2D> &plan_path) {
