@@ -205,6 +205,7 @@ typedef enum {
     EV_UPDATE_RTK_BOARD_FIRMWARE,              // 升级基站板MCU固件
     EV_UPDATE_RTK_MODULE_FIRMWARE,             // 升级RTK移动站模块固件
     EV_UPDATE_RTK_BASE_MODULE_FIRMWARE,        // 升级RTK基站模块固件
+    EV_STOP_UPDATE_RTK_BASE_MODULE_FIRMWARE,   // 停止升级RTK基站模块固件
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
     EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
     EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
