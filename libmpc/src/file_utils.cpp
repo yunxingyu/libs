@@ -567,3 +567,26 @@ bool FileUtils::GetUdiskMountedPath(char *udisk_path, uint8_t udisk_path_len) {
     closedir(dir);
     return false; // 目录不存在
 }
+
+int FileUtils::GetDirectoryFileCnt(const char * dir)
+{
+    int cnt = 0;
+#ifndef _WINDOWS
+    DIR *dp;
+    struct dirent *entry;
+
+    if ((dp = opendir(dir)) == NULL) {
+        FLOGD("Cannot open dir: %s", dir);
+        return -1;
+    }
+    while ((entry = readdir(dp)) != NULL) {
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) {
+            continue;
+        }
+        cnt++;
+    }
+    closedir(dp);
+
+#endif
+    return cnt;
+}
