@@ -377,6 +377,10 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef RTK_MODLUE_FIRMWARE_DIR
+    #define RTK_MODLUE_FIRMWARE_DIR  "/userdata/mp_data/rtk_module_firmwares"
+#endif
+
 #ifndef MUSIC_FILE_DIR
 #define MUSIC_FILE_DIR "/tmp/music"
 #endif

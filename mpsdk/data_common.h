@@ -245,6 +245,4 @@ typedef struct {
     uint64_t end_time;         ///< 结束割草时间 [年-月-日-时-分-秒]
 } ModMowStatusFb;
 
-
-
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

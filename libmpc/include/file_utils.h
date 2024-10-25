@@ -258,4 +258,6 @@ bool CheckUdiskInserted();
  */
 bool GetUdiskMountedPath(char *udisk_path, uint8_t udisk_path_len);
 
+int GetDirectoryFileCnt(const char * dir);
+
 };   // namespace FileUtils
