@@ -202,6 +202,7 @@ typedef struct {
 #define MOD_ID_DEBUGER_OTA_CTL        0x9E   // 上位机OTA升级[ModDebugerOtaCtl]
 #define MOD_ID_ROBOT_WORK_STATUS      0x9F   // 算法板发给MCU的机器工作状态
 #define MOD_ID_RTK_POWER_CTL          0xA0   // RTK模块电源控制 [ModRtkPowerCtl]
+#define MOD_ID_IMU_CTL				  0xA1   // IMU数据转发 [ModImuCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
@@ -1593,6 +1594,15 @@ typedef ModExtensionFb ModExtensionCtl;
 typedef struct {
     uint8_t power; // 1.上电 2.掉电 3.重启
 } ModRtkPowerCtl;
+
+typedef struct{
+    int16_t gyro_x;                 ///< 	x轴角速度 [mrad/s]
+    int16_t gyro_y;                 ///< 	y轴角速度 [mrad/s]
+    int16_t gyro_z;                 ///< 	z轴角速度 [mrad/s]
+    int16_t accel_x;                ///< 	x轴加速度 [1/2048 g]
+    int16_t accel_y;                ///< 	y轴加速度 [1/2048 g]
+    int16_t accel_z;                ///< 	z轴加速度 [1/2048 g]
+}ModImuCtl;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
