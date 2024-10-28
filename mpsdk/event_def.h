@@ -499,7 +499,8 @@ typedef enum {
     EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,        // RTK基站被搬动，需要用户删除地图               
     EV_ERROR_LEAVE_CHARGER_TIMEOUT,            // 离桩超时
     EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
-    EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜        
+    EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
+    EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
     // error event end
     EV_ERROR_EVENT_END,
 
