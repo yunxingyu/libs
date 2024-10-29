@@ -163,6 +163,7 @@ typedef struct {
 #define MOD_ID_ZONE_MOW_STATUS_FB     0x4A   // 划区割草的任务状态
 #define MOD_ID_GLOBAL_MOW_STATUS_FB   0x4B   // 全局割草任务状态
 #define MOD_ID_MAINBOARD_HARDCFG_FB   0x4C   // 主板硬件性能参数表    ModMainboardhardCfg_Fb
+#define MOD_ID_MAINBOARD_COM_FB       0x4D   // UI板通讯状态  [MainBoarCommunicationStatusFb] 
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 
@@ -1477,6 +1478,10 @@ typedef struct {
     RTKbase_workinfor work_info;
     RTKbase_ota_progress ota_progress;
 } ModRtkDebugFb;
+
+typedef struct {
+    uint8_t status;  // 0,正常，1异常
+} MainBoarCommunicationStatusFb;
 
 typedef struct {
     int16_t temp;
