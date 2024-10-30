@@ -224,7 +224,7 @@ struct NavigatorParamCtl{
     int16_t step_v;      ///< 步进时使用得线速度 [mm/s]
     uint32_t step_angle; ///< 步进允许得最大角度变化 [角度]
     int16_t step_w;      ///< 步进时使用得线速度 [毫弧度/s]
-
+    uint8_t is_task_resume;  ///< 任务是否恢复，1：恢复；0：未恢复
     ///< 到点任务目标
     Point2D target_point;
 
@@ -239,7 +239,7 @@ struct NavigatorParamCtl{
         step_v = 0.0;
         step_angle = 0.0;
         step_w = 0.0;
-
+        is_task_resume = 0;
         target_point.x = 0;
         target_point.y = 0;
     }
@@ -258,6 +258,8 @@ struct NavigatorParamCtl{
         ptr += sizeof(uint32_t);        
         memcpy(&step_w, ptr, sizeof(int16_t));
         ptr += sizeof(int16_t);
+        memcpy(&is_task_resume, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(&target_point, ptr, sizeof(Point2D));
         ptr += sizeof(Point2D);
         uint32_t vectorSize = 0;
@@ -301,6 +303,8 @@ struct NavigatorParamCtl{
         ptr += sizeof(uint32_t);
         memcpy(ptr, &step_w, sizeof(int16_t));
         ptr += sizeof(int16_t);
+        memcpy(ptr, &is_task_resume, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(ptr, &target_point, sizeof(Point2D));
         ptr += sizeof(Point2D);
 
