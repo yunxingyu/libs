@@ -56,6 +56,7 @@ typedef enum {
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
     EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
     EV_AWS_IOT_CONNECT_SUCCEED,                // aws-iot服务器连接成功
+    EV_AWS_IOT_CONNECT_FAIL,                   // aws-iot服务器连接失败
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -153,6 +154,7 @@ typedef enum {
     EV_FACTORY_RESET_SHUTDOWN_CMD,             // iot恢复出厂关机指令
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
+    EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -267,6 +269,7 @@ typedef enum {
     EV_REMOTE_CTRL_BUILD_MAP_START,            // 开始遥控建地图
     EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
     EV_BUILD_FORBID_START,                     // 开始建禁区
+    EV_BUILD_FORBID_DONE,                      // 禁区建立完成
     EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
     EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
     // task event end
@@ -448,6 +451,7 @@ typedef enum {
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
     EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
+    EV_ERROR_MAIN_BOARD_COMMUNICATION,         // 主板通讯异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
