@@ -153,6 +153,7 @@ typedef enum {
     EV_FACTORY_RESET_SHUTDOWN_CMD,             // iot恢复出厂关机指令
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
+    EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -267,6 +268,7 @@ typedef enum {
     EV_REMOTE_CTRL_BUILD_MAP_START,            // 开始遥控建地图
     EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
     EV_BUILD_FORBID_START,                     // 开始建禁区
+    EV_BUILD_FORBID_DONE,                      // 禁区建立完成
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
