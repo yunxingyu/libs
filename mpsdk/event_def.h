@@ -267,6 +267,8 @@ typedef enum {
     EV_REMOTE_CTRL_BUILD_MAP_START,            // 开始遥控建地图
     EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
     EV_BUILD_FORBID_START,                     // 开始建禁区
+    EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
+    EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
