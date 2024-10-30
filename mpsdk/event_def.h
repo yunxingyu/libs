@@ -156,6 +156,11 @@ typedef enum {
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
     EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
+    EV_PARAM_CTL,                              // 参数控制
+    EV_CUTTER_DOWN,                            // 刀盘下降提醒
+    EV_CUTTER_UP,                              // 刀盘上升提醒
+    EV_CUTTER_STOP,                            // 刀盘停止提醒
+    
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
