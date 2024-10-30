@@ -10,7 +10,7 @@
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
                                       + sizeof(uint32_t) * 2                // size_+ total_area_
-                                      + sizeof(bool)                 // has_remote_map_
+                                      + sizeof(bool) *  2                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -45,6 +45,9 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t);
 
     has_remote_map_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    can_acc_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     remote_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
@@ -240,6 +243,31 @@ bool NaviMap::GetChargerPointFromShm(Point2D &charger_point) {
     charger_point.x = charger_point_ptr_->x;
     charger_point.y = charger_point_ptr_->y;
     LOGD("GetChargerPointFromShm | charger point = (%d, %d)", charger_point.x, charger_point.y);
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateIfAccAvailable(bool can_acc) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (can_acc ^ *can_acc_) {
+        LOGD("UpdateIfAccAvailable | can_acc = %d", can_acc);
+    }
+    *can_acc_ = can_acc;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetIfAccAvailable(bool &can_acc) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    can_acc = *can_acc_;
     spin_lock_->unlock();
     return true;
 }
