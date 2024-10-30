@@ -147,6 +147,7 @@ typedef enum {
     EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
+    EV_PREPROCESS_BUILD_FORBID_CMD,            // 预处理遥控建禁区
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位
     EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU
@@ -270,6 +271,8 @@ typedef enum {
     EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
     EV_BUILD_FORBID_START,                     // 开始建禁区
     EV_BUILD_FORBID_DONE,                      // 禁区建立完成
+    EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
+    EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
