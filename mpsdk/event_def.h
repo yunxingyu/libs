@@ -56,6 +56,7 @@ typedef enum {
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
     EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
     EV_AWS_IOT_CONNECT_SUCCEED,                // aws-iot服务器连接成功
+    EV_AWS_IOT_CONNECT_FAIL,                   // aws-iot服务器连接失败
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -146,6 +147,7 @@ typedef enum {
     EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
+    EV_PREPROCESS_BUILD_FORBID_CMD,            // 预处理遥控建禁区
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位
     EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU
@@ -154,6 +156,11 @@ typedef enum {
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
     EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
+    EV_PARAM_CTL,                              // 参数控制
+    EV_CUTTER_DOWN,                            // 刀盘下降提醒
+    EV_CUTTER_UP,                              // 刀盘上升提醒
+    EV_CUTTER_STOP,                            // 刀盘停止提醒
+    
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -269,6 +276,8 @@ typedef enum {
     EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
     EV_BUILD_FORBID_START,                     // 开始建禁区
     EV_BUILD_FORBID_DONE,                      // 禁区建立完成
+    EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
+    EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
