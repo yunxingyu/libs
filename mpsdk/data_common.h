@@ -245,4 +245,17 @@ typedef struct {
     uint64_t end_time;         ///< 结束割草时间 [年-月-日-时-分-秒]
 } ModMowStatusFb;
 
+typedef struct {
+    bool is_overload;          // 超负荷标志
+    uint16_t overload_current; // 过载电流，单位：mA
+    uint16_t overload_time;    // 过载时间，单位：s
+    uint16_t keep_time;        // 持续时间，单位：s
+} CutterStatus;
+
+typedef struct {
+    bool is_overload;
+    uint16_t current;
+    CutterStatus cutter_status[3];
+} ModCutterStatusFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
