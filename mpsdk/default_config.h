@@ -448,6 +448,9 @@
 //(读写) /tmp/run/record/:存放需要关机保存的文件
 #define RTK_INIT_POSE_FILE   "/tmp/run/last_record/rtk_init_pose.json"     // rtk初始化位姿
 
+// 割草信息文件
+#define MOW_TASK_INFO "/tmp/run/last_record/mow_task_info.json"
+
 //保存内存中的文件到falsh中的脚本文件
 #define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/scripts/save_all_to_flash.sh"
 
