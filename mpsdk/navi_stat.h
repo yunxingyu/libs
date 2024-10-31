@@ -277,7 +277,7 @@ struct NavigatorParamCtl{
     ///<获取总长度
     uint32_t GetBinSize() {
         uint32_t size = sizeof(NaviSubMode) + sizeof(ControlType) + sizeof(uint32_t) +
-                        sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) +
+                        sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) + sizeof(uint8_t) +
                         sizeof(Point2D) + sizeof(uint32_t);
         for (size_t i = 0; i < areas.size(); i++) {
             size += areas[i].GetBinSize();
