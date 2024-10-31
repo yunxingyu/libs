@@ -164,6 +164,7 @@ typedef struct {
 #define MOD_ID_GLOBAL_MOW_STATUS_FB   0x4B   // 全局割草任务状态
 #define MOD_ID_MAINBOARD_HARDCFG_FB   0x4C   // 主板硬件性能参数表    ModMainboardhardCfg_Fb
 #define MOD_ID_MAINBOARD_COM_FB       0x4D   // UI板通讯状态  [MainBoarCommunicationStatusFb] 
+#define MOD_ID_CUTTER_STATUS_FB       0x4E   // 刀盘运行状态模块 [ModCutterStatusFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 
@@ -180,7 +181,7 @@ typedef struct {
 #define MOD_ID_NAVIGATOR_CTL          0x85   // 算法模块控制指令 [ModNavigatorCtl]
 #define MOD_ID_BASE_CONFIG_TARGET_CTL 0x86   // 充电桩控制指令 [ModBaseSendtagetCtl] (基站配置模块)
 #define MOD_ID_CUTTER_LIFT_CTL        0x87   // 刀盘升降控制模块 [ModCutterLiftCtl]
-#define MOD_ID_PARAM_CTL              0x88   // 底盘各个模块参数控制模块 [ModParamCtl]
+#define MOD_ID_PARAM_CTL              0x88   // 底盘各个模块参数控制模块 [ModParamCtlFb]
 #define MOD_ID_HEART_CTL              0x89   // 心跳包模块
 #define MOD_ID_CHASSIS_OTA_UPDATA_CTL 0x8A   // 底盘固件更新模块// OTA命令模块 [OTA_cmd_data_head]
 #define MOD_ID_PC_CONFIG_UIBORAD_CTL  0x8B   // PC配置UI板模块
@@ -1323,7 +1324,7 @@ typedef struct {
 typedef struct {
     uint8_t r_w_tw;       // 读/写/测试写
     uint8_t mod_id;       // 操作模块
-    uint16_t param[10];   // 最大支持读写10个参数 固定长度
+    uint16_t param[8];   // 最大支持读写8个参数 固定长度
 } ModparamCtlFb;
 
 typedef struct {
