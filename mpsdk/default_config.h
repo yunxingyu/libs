@@ -377,9 +377,16 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+// rtk基站模块静默升级的文件
 #ifndef RTK_MODLUE_FIRMWARE_DIR
-    #define RTK_MODLUE_FIRMWARE_DIR  "/userdata/mp_data/rtk_module_firmwares"
+    #define RTK_MODLUE_FIRMWARE_DIR  "/userdata/mp_data/rtk_module_firmwares/"
 #endif
+
+// rtk基站静默升级的文件
+#ifndef RTK_BASE_FIRMWARE_DIR
+    #define RTK_BASE_FIRMWARE_DIR    "/userdata/mp_data/rtk_base_firmware/"
+#endif
+
 
 #ifndef MUSIC_FILE_DIR
 #define MUSIC_FILE_DIR "/tmp/music"
