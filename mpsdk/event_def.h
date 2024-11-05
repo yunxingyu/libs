@@ -160,6 +160,7 @@ typedef enum {
     EV_CUTTER_DOWN,                            // 刀盘下降提醒
     EV_CUTTER_UP,                              // 刀盘上升提醒
     EV_CUTTER_STOP,                            // 刀盘停止提醒
+    EV_NETWORK_QUALITY_BAD,                    // 网络状态很差
     
     // info event end
     EV_INFO_EVENT_END,    
