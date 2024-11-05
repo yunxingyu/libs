@@ -708,17 +708,18 @@ typedef union {
 
 typedef union {
     struct MotorErrState_T {
-        uint16_t motor_overvoltage : 1;   // 电机过压
-        uint16_t motor_lackvoltage : 1;   // 电机欠压
-        uint16_t motor_overcurrent : 1;   // 电机过流 (可以分为堵转、断相、短相、过载，这几种情况都会使得电流过大。)
-        uint16_t motor_stall : 1;          // 电机堵转
-        uint16_t motor_phase_out : 1;      // 电机断相
-        uint16_t motor_short_phase : 1;    // 电机短相
-        uint16_t motor_overload : 1;       // 电机过载
-        uint16_t motor_base_voltage : 1;   // 基准电压判断
-        uint16_t motor_hall : 1;           // 电机的霍尔异常
-        uint16_t motor_temp : 1;           //  电机温度异常
-        uint16_t motor_ocp : 1;            // 电机OCP触发
+        uint16_t motor_overvoltage : 1;  // 电机过压
+        uint16_t motor_lackvoltage : 1;  // 电机欠压
+        uint16_t motor_overcurrent : 1;  // 电机过流 (可以分为堵转、断相、短相、过载，这几种情况都会使得电流过大。)
+        uint16_t motor_stall : 1;        // 电机堵转
+        uint16_t motor_phase_out : 1;    // 电机断相
+        uint16_t motor_short_phase : 1;  // 电机短相
+        uint16_t motor_overload : 1;     // 电机过载
+        uint16_t motor_base_voltage : 1; // 基准电压异常
+        uint16_t motor_hall : 1;         // 电机的霍尔异常
+        uint16_t motor_temp : 1;         // 电机温度异常
+        uint16_t motor_ocp : 1;          // 电机OCP触发
+        uint16_t motor_overspeed : 1;    // 电机超速
     } state;
     uint16_t data;
 } MotorErrorStateType;

@@ -411,17 +411,12 @@ typedef enum {
     EV_ERROR_WHEELMOTOR_CONMUNICATION,         // 行走轮电机通信错误
     EV_ERROR_WHEELMOTOR_OVERTEMP,              // 行走轮电机温度过高
     EV_ERROR_LIFT_MOTOR_STUCK,                 // 升降电机卡住
-    EV_ERROR_LIFT_MOTOR_STALL,                 // 升降电机电机堵转保护
     EV_ERROR_LIFT_MOTOR_OVERCURRENT,           // 升降电机过流保护
+    EV_ERROR_LIFT_MOTOR_STALL,                 // 升降电机电机堵转保护
     EV_ERROR_KIT_LIFT_MOTOR_ERR,               // 升降电机开路或短路
     EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
     EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
     EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
-    EV_ERROR_CUT_MOTOR_OVERVOLTAGE,            // 刀盘电机过压保护
-    EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,           // 刀盘电机欠压保护
-    EV_ERROR_CUT_MOTOR_OVERCURRENT,            // 刀盘电机过流保护
-    EV_ERROR_CUT_MOTOR_OVER_TEMP,              // 刀盘电机过温
-    EV_ERROR_CUT_MOTOR_STALL,                  // 刀盘电机堵转保护
     EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
     EV_ERROR_BATTERY_OVERVOLTAGE,              // 电池过压保护
     EV_ERROR_BATTERY_UNDERVOLTAGE,             // 电池欠压保护
@@ -449,6 +444,7 @@ typedef enum {
     EV_ERROR_LMOTOR_BASEVOLTAGE,               // 左轮电机基准电压异常
     EV_ERROR_LMOTOR_HALL,                      // 左轮电机霍尔异常
     EV_ERROR_LMOTOR_TEMP,                      // 左轮电机温度异常
+    EV_ERROR_LMOTOR_OVERSPEED,                 // 左轮电机超速
     EV_ERROR_RMOTOR_OVERVOLTAGE,               // 右轮电机过压
     EV_ERROR_RMOTOR_LACKVOLTAGE,               // 右轮电机欠压
     EV_ERROR_RMOTOR_OVERCURRENT,               // 右轮电机过流
@@ -459,6 +455,17 @@ typedef enum {
     EV_ERROR_RMOTOR_BASEVOLTAGE,               // 右轮电机基准电压异常
     EV_ERROR_RMOTOR_HALL,                      // 右轮电机霍尔异常
     EV_ERROR_RMOTOR_TEMP,                      // 右轮电机温度异常
+    EV_ERROR_RMOTOR_OVERSPEED,                 // 右轮电机超速
+    EV_ERROR_CUT_MOTOR_OVERVOLTAGE,            // 刀盘电机过压
+    EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,           // 刀盘电机欠压
+    EV_ERROR_CUT_MOTOR_OVERCURRENT,            // 刀盘电机过流
+    EV_ERROR_CUT_MOTOR_STALL,                  // 刀盘电机堵转
+    EV_ERROR_CUT_MOTOR_OVERVLOAD,              // 刀盘电机过载
+    EV_ERROR_CUT_MOTOR_PHASEOUT,               // 刀盘电机断相
+    EV_ERROR_CUT_MOTOR_BASEVOLTAGE,            // 刀盘电机基准电压异常
+    EV_ERROR_CUT_MOTOR_HALL,                   // 刀盘电机霍尔异常
+    EV_ERROR_CUT_MOTOR_TEMP,                   // 刀盘电机温度异常
+    EV_ERROR_CUT_MOTOR_OVERSPEED,              // 刀盘电机超速
     EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
