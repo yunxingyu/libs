@@ -100,7 +100,7 @@ bool CarrierIo::SetIdleMode() {
 }
 
 bool CarrierIo::SetChassisIdle() {
-    SetChassis(2, 0, 0, 0, 0, 0);
+    SetChassis(0, 0, 0, 0, 0, 0);
     return 0;
 }
 

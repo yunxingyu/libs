@@ -56,6 +56,7 @@ typedef enum {
     EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
     EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
     EV_AWS_IOT_CONNECT_SUCCEED,                // aws-iot服务器连接成功
+    EV_AWS_IOT_CONNECT_FAIL,                   // aws-iot服务器连接失败
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
@@ -146,6 +147,7 @@ typedef enum {
     EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
+    EV_PREPROCESS_BUILD_FORBID_CMD,            // 预处理遥控建禁区
     EV_ACTIVE_FORBID_AREA,                     // 激活禁区
     EV_RESET_RTK_MOVE_FLAG,                    // 清掉基站移动标志位
     EV_SEND_ROBOT_STATUS_TO_MCU,               // 将机器工作状态发给MCU
@@ -154,6 +156,12 @@ typedef enum {
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
     EV_UPDATE_TRACK_POINT,                     // 更新埋点数据mpmt发出
+    EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
+    EV_PARAM_CTL,                              // 参数控制
+    EV_CUTTER_DOWN,                            // 刀盘下降提醒
+    EV_CUTTER_UP,                              // 刀盘上升提醒
+    EV_CUTTER_STOP,                            // 刀盘停止提醒
+    
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -204,7 +212,9 @@ typedef enum {
     EV_UPDATE_MAIN_BORAD_FIRMWARE,             // 升级底盘板MCU固件
     EV_UPDATE_SENSOR_BOARD_FIRMWARE,           // 升级扩展板MCU固件
     EV_UPDATE_RTK_BOARD_FIRMWARE,              // 升级基站板MCU固件
-    EV_UPDATE_RTK_MODULE_FIRMWARE,             // 升级RTK模块固件
+    EV_UPDATE_RTK_MODULE_FIRMWARE,             // 升级RTK移动站模块固件
+    EV_UPDATE_RTK_BASE_MODULE_FIRMWARE,        // 升级RTK基站模块固件
+    EV_STOP_UPDATE_RTK_BASE_MODULE_FIRMWARE,   // 停止升级RTK基站模块固件
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
     EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
     EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
@@ -266,6 +276,9 @@ typedef enum {
     EV_REMOTE_CTRL_BUILD_MAP_START,            // 开始遥控建地图
     EV_AUTO_BUILD_MAP_START,                   // 开始自动建地图
     EV_BUILD_FORBID_START,                     // 开始建禁区
+    EV_BUILD_FORBID_DONE,                      // 禁区建立完成
+    EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
+    EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -292,6 +305,10 @@ typedef enum {
     EV_PERCEP_OCCULATION_WITHOUT_RTK,          // 安规事件相机被遮挡且无RTK信号
     EV_PERCEP_INSIDE_REMOTE_MAP,               // 检测在图内部（高草策略）
     EV_PERCEP_OUTSIDE_REMOTE_MAP,              // 检测在图外部（高草策略）
+    EV_PERCEP_FRONT_LEFT_DIRTY,                // 前视左侧摄像头脏污
+    EV_PERCEP_FRONT_RIGHT_DIRTY,               // 前视右侧摄像头脏污
+    EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
+    EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -340,6 +357,9 @@ typedef enum {
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
     EV_NAVI_RELOCALIZATION_START,              // 机器开始重定位运动事件
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
+    EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
+    EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
+    
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
@@ -441,6 +461,7 @@ typedef enum {
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
     EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
+    EV_ERROR_MAIN_BOARD_COMMUNICATION,         // 主板通讯异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -494,7 +515,8 @@ typedef enum {
     EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,        // RTK基站被搬动，需要用户删除地图               
     EV_ERROR_LEAVE_CHARGER_TIMEOUT,            // 离桩超时
     EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
-    EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜        
+    EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
+    EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
     // error event end
     EV_ERROR_EVENT_END,
 
