@@ -377,6 +377,11 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef TRACK_POINTS_PATH
+#define TRACK_POINTS_PATH   "/userdata/mp_data/data_point_collection.json"      // 设备当前版本
+#define TRACK_POINTS_PATH2  "/oem/mowpack/scripts/data_point_collection.json"   // ota升级新协议
+#endif
+
 #ifndef TASK_FILE_DIR
     #define TASK_FILE_DIR "/userdata/mp_data/tasks"
 #endif
