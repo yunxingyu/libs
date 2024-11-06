@@ -210,7 +210,7 @@ typedef struct {
 
 typedef struct {
     uint8_t mow_type;          ///< 割草类型    
-    uint16_t mow_time;         ///< 割草时长 [秒]
+    uint32_t mow_time;         ///< 割草时长 [秒]
     uint16_t mow_area;         ///< 已割草总面积[平方米]
     uint16_t recharge_times;   ///< 低电回充次数
     uint8_t start_reason;      ///< 割草开始原因
@@ -236,7 +236,7 @@ typedef struct {
 
 typedef struct {
     TRStatus mow_status;
-    uint16_t mow_time;         ///< 割草时长 [秒]
+    uint32_t mow_time;         ///< 割草时长 [秒]
     uint16_t mow_area;         ///< 已割草总面积[平方米]
     uint16_t recharge_times;   ///< 低电回充次数
     uint8_t start_reason;      ///< 割草开始原因
