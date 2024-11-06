@@ -61,14 +61,16 @@ typedef enum : uint8_t {
     ESCAPE_TRAP,        // 脱困
     RELOCATION,         // 重定位
     EXIT_DOCK,          // 下桩
-    ACC_MAPPING,        // ACC
+    ACC_MAPPING,        // ACC建图
     ACC_BACKTRACK,      // ACC回溯
-    ACC_ORIGINAL_FC,    // ACC原路返回充电桩
+    ACC_ORIGINAL_FC,    // ACC原路回充
     REMOTE_MAPPING,     // 遥控建图
-    REMOTE_FORBID,      // 遥控禁区
-    RETURN_TO_BORDER,   // 出界原路返回界内
+    REMOTE_FORBID,      // 遥控建禁区
+    RETURN_TO_BORDER,   // 原路回界
     TARGET,             // 到点运动
-
+    RIDE_ON_BORDER,     // 骑线切割
+    FREE_CONTROL,       // 自由遥控
+    ESCAPE_BIG_ALONG_WALL // 沿墙脱困
 } NaviShowMode;
 
 typedef enum : uint8_t {
