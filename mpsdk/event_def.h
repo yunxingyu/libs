@@ -57,6 +57,7 @@ typedef enum {
     EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
     EV_AWS_IOT_CONNECT_SUCCEED,                // aws-iot服务器连接成功
     EV_AWS_IOT_CONNECT_FAIL,                   // aws-iot服务器连接失败
+    EV_AWS_IOT_PUBLISH_TIMEOUT,                // aws-iot服务器数据推送超时
 
     // battery
     EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
