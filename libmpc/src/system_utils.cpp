@@ -264,6 +264,7 @@ bool SystemUtils::CheckMaskId() {
     if (rsaDecObj.DoDecryptWithPubKey(base64DecCpuId, decLen, decCpuId, fileSize) < 0) {
         if (base64DecCpuId)
             free(base64DecCpuId);
+        delete[] encCpuId;
         delete[] decCpuId;
         return false;
     }

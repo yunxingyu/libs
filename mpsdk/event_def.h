@@ -155,11 +155,13 @@ typedef enum {
     EV_FACTORY_RESET_SHUTDOWN_CMD,             // iot恢复出厂关机指令
     EV_UPGRADE_MOVE_UNALLOWED,                 // 非充电状态和空闲状态不允许OTA升级
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
+    EV_UPDATE_TRACK_POINT,                     // 更新埋点数据mpmt发出
     EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
     EV_PARAM_CTL,                              // 参数控制
     EV_CUTTER_DOWN,                            // 刀盘下降提醒
     EV_CUTTER_UP,                              // 刀盘上升提醒
     EV_CUTTER_STOP,                            // 刀盘停止提醒
+    EV_NETWORK_QUALITY_BAD,                    // 网络状态很差
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -356,6 +358,9 @@ typedef enum {
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
     EV_NAVI_RELOCALIZATION_START,              // 机器开始重定位运动事件
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
+    EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
+    EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
+    
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
