@@ -227,6 +227,7 @@ struct NavigatorParamCtl{
     uint32_t step_angle; ///< 步进允许得最大角度变化 [角度]
     int16_t step_w;      ///< 步进时使用得线速度 [毫弧度/s]
     uint8_t is_task_resume;  ///< 任务是否恢复，1：恢复；0：未恢复
+    uint8_t is_resume_near; ///< 就近点续割
     ///< 到点任务目标
     Point2D target_point;
 
@@ -241,9 +242,10 @@ struct NavigatorParamCtl{
         step_v = 0.0;
         step_angle = 0.0;
         step_w = 0.0;
-        is_task_resume = 0;
-        target_point.x = 0;
-        target_point.y = 0;
+        is_task_resume    = 0;
+        is_resume_near    = 0;
+        target_point.x    = 0;
+        target_point.y    = 0;
     }
 
     ///<反序列化
@@ -262,6 +264,8 @@ struct NavigatorParamCtl{
         ptr += sizeof(int16_t);
         memcpy(&is_task_resume, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
+        memcpy(&is_resume_near, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(&target_point, ptr, sizeof(Point2D));
         ptr += sizeof(Point2D);
         uint32_t vectorSize = 0;
@@ -279,8 +283,8 @@ struct NavigatorParamCtl{
     ///<获取总长度
     uint32_t GetBinSize() {
         uint32_t size = sizeof(NaviSubMode) + sizeof(ControlType) + sizeof(uint32_t) +
-                        sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) + sizeof(uint8_t) +
-                        sizeof(Point2D) + sizeof(uint32_t);
+                        sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) + sizeof(uint8_t) + 
+                        sizeof(uint8_t) + sizeof(Point2D) + sizeof(uint32_t);
         for (size_t i = 0; i < areas.size(); i++) {
             size += areas[i].GetBinSize();
         }
@@ -306,6 +310,8 @@ struct NavigatorParamCtl{
         memcpy(ptr, &step_w, sizeof(int16_t));
         ptr += sizeof(int16_t);
         memcpy(ptr, &is_task_resume, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(ptr, &is_resume_near, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         memcpy(ptr, &target_point, sizeof(Point2D));
         ptr += sizeof(Point2D);
