@@ -280,6 +280,7 @@ typedef enum {
     EV_BUILD_FORBID_DONE,                      // 禁区建立完成
     EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
     EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
+    EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
