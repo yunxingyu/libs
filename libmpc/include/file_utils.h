@@ -260,4 +260,17 @@ bool GetUdiskMountedPath(char *udisk_path, uint8_t udisk_path_len);
 
 int GetDirectoryFileCnt(const char * dir);
 
+/**
+ * @brief 在指定目录中查找mcu固件
+ * 
+ * @param path 
+ * @param file_mark 
+ * @param cur_fw_ver 
+ * @param cur_hw_ver 
+ * @param out_name 
+ * @param max_name_len 
+ * @return int 
+ */
+int FindNewMcuBinFile(const char *path, const char *file_mark, int cur_fw_ver, int cur_hw_ver, char *out_name, int max_name_len);
+
 };   // namespace FileUtils

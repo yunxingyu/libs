@@ -590,3 +590,79 @@ int FileUtils::GetDirectoryFileCnt(const char * dir)
 #endif
     return cnt;
 }
+
+int FileUtils::FindNewMcuBinFile(const char *path, const char *file_mark, int cur_fw_ver, int cur_hw_ver,
+                                  char *out_name, int max_name_len) {
+    int ret             = -1;
+    // check directory
+    if (!FileUtils::FileDirExists(path)) {
+        LOGD("MCU bin directory:%s not exist", path);
+        return -1;
+    }
+
+#ifdef _WINDOWS
+    return -1;
+#else
+    char soft_ware_version[5] = {0};
+    char hardware_version[5]  = {0};
+    DIR *dir;
+    struct dirent *ptr = nullptr;
+    if ((dir = opendir(path)) == NULL)
+        return -1;
+    while ((ptr = readdir(dir)) != NULL) {
+        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0)   /// current dir OR parrent dir
+            continue;
+        if (ptr->d_type == 8) {
+            if (memcmp(ptr->d_name, file_mark, strlen(file_mark)) == 0) {
+                LOGD("Firmware name %s\n", ptr->d_name);
+                char *hardware_substr = strstr(ptr->d_name, "_h") + strlen("_h");
+                if (hardware_substr == nullptr) {
+                    continue;
+                }
+                for (size_t k = 0; k < sizeof(hardware_version) - 1; k++) {
+                    if (hardware_substr[k] != '_') {
+                        hardware_version[k] = hardware_substr[k];
+                    } else {
+                        hardware_version[k] = 0;
+                        break;
+                    }
+                }
+                char *software_substr = strstr(ptr->d_name, "_v") + strlen("_v");
+                if(software_substr == nullptr) {
+                    continue;
+                }
+                for (size_t k = 0; k < sizeof(soft_ware_version) - 1; k++) {
+                    if (software_substr[k] != '.') {
+                        soft_ware_version[k] = software_substr[k];
+                    } else {
+                        soft_ware_version[k] = 0;
+                        break;
+                    }
+                }
+                int new_hard_version = atoi(hardware_version);
+                if(cur_hw_ver != new_hard_version) {
+                    LOGD("Hard version not right, cur hard version:%d, new hard version:%d", cur_hw_ver, new_hard_version);
+                    //TODO 暂时屏蔽硬件版本校验
+                    //continue;
+                }
+                int new_ver = strtol(soft_ware_version, nullptr, 16);
+                LOGD("newVer %d, needLen = %d,giveLen=%d\n", new_ver, (strlen(ptr->d_name) + strlen(path) + 1),
+                     (size_t)(max_name_len - 1));
+                // TODO:是否能降级,降级应该允许
+                if (new_ver != cur_fw_ver && (strlen(ptr->d_name) + strlen(path) + 1) < (size_t)(max_name_len - 1)) {
+                    snprintf(out_name, max_name_len, "%s", path);
+                    LOGD("Find the new mcu version:%s", out_name);
+                    ret = new_ver;
+                    break;
+                } else {
+                    LOGD("The same mcu software version");
+                    continue;
+                }
+            }
+        }
+    }
+    closedir(dir);
+
+    return ret;
+#endif   // _WINDOWS
+}
