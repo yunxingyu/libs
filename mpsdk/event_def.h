@@ -469,7 +469,6 @@ typedef enum {
     EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
-    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     EV_ERROR_MAIN_BOARD_COMMUNICATION,         // 主板通讯异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
@@ -526,6 +525,7 @@ typedef enum {
     EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
     EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
     EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
+    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     // error event end
     EV_ERROR_EVENT_END,
 
