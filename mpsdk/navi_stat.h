@@ -35,7 +35,7 @@ typedef enum : uint8_t {
     NAVI_MOW_AREA,          ///< 区域割草
     NAVI_MOW_ALONG_AREA,    ///< 区域沿墙
     NAVI_STEP_MODE,         ///< 步进任务
-    NAVI_RESOLUTION_MODE,   ///< 重定位任务
+    NAVI_RELOCATE_MODE,     ///< 重定位任务
     NAVI_TARGET_MODE,       ///< 到点任务
     NAVI_FIND_CHAGER,       ///< 回充任务
     NAVI_SEARCH_CHARGER,    ///< 寻充桩任务
@@ -228,6 +228,7 @@ struct NavigatorParamCtl{
     int16_t step_w;      ///< 步进时使用得线速度 [毫弧度/s]
     uint8_t is_task_resume;  ///< 任务是否恢复，1：恢复；0：未恢复
     uint8_t is_resume_near; ///< 就近点续割
+    uint8_t relocate_adjust_charge; ///<重定位时校准充电桩的位姿， 1：需要校准，0：不需要校准
     ///< 到点任务目标
     Point2D target_point;
 
@@ -243,6 +244,7 @@ struct NavigatorParamCtl{
         step_angle = 0.0;
         step_w = 0.0;
         is_task_resume    = 0;
+        relocate_adjust_charge = 0;
         is_resume_near    = 0;
         target_point.x    = 0;
         target_point.y    = 0;
@@ -266,6 +268,8 @@ struct NavigatorParamCtl{
         ptr += sizeof(uint8_t);
         memcpy(&is_resume_near, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
+        memcpy(&relocate_adjust_charge, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(&target_point, ptr, sizeof(Point2D));
         ptr += sizeof(Point2D);
         uint32_t vectorSize = 0;
@@ -284,7 +288,7 @@ struct NavigatorParamCtl{
     uint32_t GetBinSize() {
         uint32_t size = sizeof(NaviSubMode) + sizeof(ControlType) + sizeof(uint32_t) +
                         sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) + sizeof(uint8_t) + 
-                        sizeof(uint8_t) + sizeof(Point2D) + sizeof(uint32_t);
+                        sizeof(uint8_t) + sizeof(uint8_t) + sizeof(Point2D) + sizeof(uint32_t);
         for (size_t i = 0; i < areas.size(); i++) {
             size += areas[i].GetBinSize();
         }
@@ -312,6 +316,8 @@ struct NavigatorParamCtl{
         memcpy(ptr, &is_task_resume, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         memcpy(ptr, &is_resume_near, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(ptr, &relocate_adjust_charge, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         memcpy(ptr, &target_point, sizeof(Point2D));
         ptr += sizeof(Point2D);
