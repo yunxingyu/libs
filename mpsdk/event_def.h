@@ -281,6 +281,9 @@ typedef enum {
     EV_BUILD_FORBID_DONE,                      // 禁区建立完成
     EV_BUILD_MAP_ACC_TO_REMOTE,                // acc建图切换到遥控建图
     EV_BUILD_MAP_REMOTE_TO_ACC,                // 遥控建图切换到acc建图
+    EV_BUILD_MAP_START_FAIL_OFF_MAP,           // 扩建建图失败不在地图内
+    EV_FIRMWARE_UPGRADE_DOWNLOAD_PROCESS,      // 固件下载进度
+    EV_MOW_MODE_CHANGE,                        // 割草模式切换
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
