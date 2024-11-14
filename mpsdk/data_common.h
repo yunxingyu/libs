@@ -225,6 +225,10 @@ enum MowStartReson {
     MOW_START_BY_SCHEDULE
 };
 
+enum MowSpeedMode {
+    MOW_SPEED_NORMAL = 0,
+    MOW_SPEED_HIGH,
+};
 typedef struct {
     NaviShowMode state;  // 规控状态
 } ModNaviStatusFb;

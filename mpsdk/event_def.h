@@ -364,6 +364,7 @@ typedef enum {
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
     EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
     EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
+    EV_NAVI_CMD_WHEEL_SPEED,                    // 设置规控速度
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
