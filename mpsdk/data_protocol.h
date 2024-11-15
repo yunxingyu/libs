@@ -586,6 +586,7 @@ typedef struct {
     bool charge_bat_a_high_temp;
     bool charge_bat_b_low_temp;   // 大于10°C为0，小于10°C为1
     bool charge_bat_b_high_temp;
+    uint8_t power_off_status;
 } ModBatteryFb;   ///< 电池模块
 
 typedef struct {       ///<
