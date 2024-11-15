@@ -1070,54 +1070,55 @@ typedef struct {
     #define FCT_INFOCTL_NVS_GET_ERR  (0XFFFD)
 
 typedef enum {
-    FCT_MACHINE_SN_WRITE,
-    FCT_MACHINE_SN_READ,
-    FCT_UI_SN_WRITE,
-    FCT_UI_SN_READ,
-    FCT_MAIN_BOARD_SN_READ,
-    FCT_4G_SN_READ,
-    FCT_NETWORK_LC_WRITE,
-    FCT_NETWORK_LC_WRITE_DONE,
-    FCT_NETWORK_LC_READ_START,
-    FCT_NETWORK_LC_READ,
-    FCT_WIFI_PING,
-    FCT_QUERY_MQTT_CONNECT,
-    FCT_RESTORE_FACTORY,
-    FCT_BLE_DATA,
-    FCT_WIFI_CONNECT,
-    FCT_GET_BLE_ADDR,
-    FCT_LORA_TEST,
-    FCT_LORA_TEST_STOP,
-    FCT_TEST_SPEAKER,
-    FCT_TEST_SCREEN,
-    FCT_TEST_IR,
-    FCT_TEST_CAMERA,
-    FCT_IMU_CAMERA_CALIBRATION,
-    FCT_GET_VERSION,
-    FCT_CHECK_CAMERA,
-    FCT_CHECK_WIFI,
-    FCT_CHECK_BLE,
-    FCT_CHECK_MAINBOARD_UART,
-    FCT_CHECK_LORA,
-    FCT_CHECK_4G,
-    FCT_TEST_4G,
-    FCT_RESET_FACTORY,
-    FCT_TEST_WIPER_START,
-    FCT_TEST_WIPER_STOP,
-    FCT_IOT_HOST_WRITE,
-    FCT_IOT_PORT_WRITE,
-    FCT_OPEN_FILL_LIGHT,
-    FCT_GET_IMU_DATA,
-    FCT_CHECK_RTK_LORA_UART,
-    FCT_4G_ICCID_READ,
-    FCT_CALIBRATE_MASK,
-    FCT_WRITE_LORA_SN,
-    FCT_READ_LORA_SN,
-    FCT_4G_REGION_READ,
-    FCT_CHECK_IMAGE, // 44 检查标定图片状态
-    FCT_SHUT_DOWN,   // 45 关机
-    FCT_COMPACT_FIELS, //46 压缩标定文件
-    FCT_IOT_HOST_READ, // 47 读取iot host
+    FCT_MACHINE_SN_WRITE,       // 0
+    FCT_MACHINE_SN_READ,        // 1
+    FCT_UI_SN_WRITE,            // 2 写算法版sn
+    FCT_UI_SN_READ,             // 3 读取算法版sn
+    FCT_MAIN_BOARD_SN_READ,     // 4
+    FCT_4G_SN_READ,             // 5
+    FCT_NETWORK_LC_WRITE,       // 6
+    FCT_NETWORK_LC_WRITE_DONE,  // 7
+    FCT_NETWORK_LC_READ_START,  // 8
+    FCT_NETWORK_LC_READ,        // 9
+    FCT_WIFI_PING,              // 10
+    FCT_QUERY_MQTT_CONNECT,     // 11
+    FCT_RESTORE_FACTORY,        // 12
+    FCT_BLE_DATA,               // 13
+    FCT_WIFI_CONNECT,           // 14 wifi配网
+    FCT_GET_BLE_ADDR,           // 15
+    FCT_LORA_TEST,              // 16
+    FCT_LORA_TEST_STOP,         // 17
+    FCT_TEST_SPEAKER,           // 18 喇叭检测
+    FCT_TEST_SCREEN,            // 19
+    FCT_TEST_IR,                // 20 红外
+    FCT_TEST_CAMERA,            // 21 相机检测
+    FCT_IMU_CAMERA_CALIBRATION, // 22 imu 相机标定
+    FCT_GET_VERSION,            // 23 获取版本号
+    FCT_CHECK_CAMERA,           // 24 相机pcba
+    FCT_CHECK_WIFI,             // 25
+    FCT_CHECK_BLE,              // 26
+    FCT_CHECK_MAINBOARD_UART,   // 27 主板串口检测
+    FCT_CHECK_LORA,             // 28
+    FCT_CHECK_4G,               // 29
+    FCT_TEST_4G,                // 30
+    FCT_RESET_FACTORY,          // 31
+    FCT_TEST_WIPER_START,       // 32
+    FCT_TEST_WIPER_STOP,        // 33
+    FCT_IOT_HOST_WRITE,         // 34
+    FCT_IOT_PORT_WRITE,         // 35
+    FCT_OPEN_FILL_LIGHT,        // 36 补光灯
+    FCT_GET_IMU_DATA,           // 37 获取imu标定数据
+    FCT_CHECK_RTK_LORA_UART,    // 38
+    FCT_4G_ICCID_READ,          // 39 4gsn
+    FCT_CALIBRATE_MASK,         // 40 掩码标定
+    FCT_WRITE_LORA_SN,          // 41
+    FCT_READ_LORA_SN,           // 42
+    FCT_4G_REGION_READ,         // 43 4G区域
+    FCT_CHECK_IMAGE,            // 44 检查标定图片状态
+    FCT_SHUT_DOWN,              // 45 关机
+    FCT_COMPACT_FIELS,          // 46 压缩标定文件
+    FCT_IOT_HOST_READ,          // 47 读取iot host
+    FCT_READ_RTK_SN,            // 48 读取rtk sn
 } FctInfoCmdType;
 
 typedef enum {
