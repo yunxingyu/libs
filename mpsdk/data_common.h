@@ -109,6 +109,8 @@ typedef enum {
     DEBUGERCMD_EXIT_ANTI_LOSS,              // 退出防丢模式
     DEBUGERCMD_SAFETY_REGULATION,           // 安规模式
     DEBUGERCMD_GET_SIGNAL_MAP,              // 获取信号图
+    DEBUGERCMD_EFFICIENT_MOW_MODE,          // 割草高效模式
+    DEBUGERCMD_INEFFICIENT_MOW_MODE,        // 割草低效模式
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
