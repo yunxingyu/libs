@@ -1385,10 +1385,6 @@ typedef struct {
     bool enable;    // 使能
 } ModFillLightCtl;  // 补光灯控制
 
-typedef struct {
-    bool enable;    // 使能
-} ModAbnormalBackCharge;  // 暗光回充
-
 
 enum WiperID { WIPER_FRONT_LEFT, WIPER_LEFT, WIPER_RIGHT, WIPER_FRONT_RIGHT };
 
