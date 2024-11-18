@@ -284,6 +284,7 @@ typedef enum {
     EV_BUILD_MAP_START_FAIL_OFF_MAP,           // 扩建建图失败不在地图内
     EV_FIRMWARE_UPGRADE_DOWNLOAD_PROCESS,      // 固件下载进度
     EV_MOW_MODE_CHANGE,                        // 割草模式切换
+    EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
