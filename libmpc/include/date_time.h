@@ -105,4 +105,4 @@ tm* GetCurTime(int32_t time_zone);
 
 int day_of_year(int month, int day);
 int day_of_year(int month, int day);
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, double lon, char lat_dir);
+std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, double lon, char lat_dir, bool use_utc);
