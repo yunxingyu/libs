@@ -98,7 +98,7 @@ int day_of_year(int month, int day)
 }
 
 
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, double lon, char lat_dir)
+std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, double lon, char lat_dir, bool use_utc)
 {
     // 从春分开始计算第t天
     int day_of_year_start = day_of_year(month, day);
@@ -128,7 +128,13 @@ std::pair<int, int> caculate_sunset_time(int year, int month, int day, double la
     double theta = arcsin(tan_deg(lat_degrees + lat_minutes / 60) * tan_deg(phi));
 
     // 计算日落时间
-    double T_sunset = 18.0 + (theta / 360.0) * 24.0;
+    if (use_utc)
+    {
+        int timeZone = static_cast<int>(std::round(lon / 1500));
+        double T_sunset = (18.0 + (theta / 360.0) * 24.0) + timeZone;
+    }else{
+        double T_sunset = 18.0 + (theta / 360.0) * 24.0;
+    }
     int sunset_hour = static_cast<int>(T_sunset);
     int sunset_minutes = static_cast<int>((T_sunset - sunset_hour) * 60);
     return {sunset_hour, sunset_minutes};
