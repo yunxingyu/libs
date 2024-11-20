@@ -24,6 +24,14 @@ DECLARE_ENUM(MowStatus, "",
     MS_CNT
 )
 
+typedef enum {
+    MS_SUB_NULL,
+    MS_SUB_AUTO_BUILD_MAP,
+    MS_SUB_REMOTE_BUILD_MAP,
+    MS_SUB_REMOTE_BUILD_FORBID,
+    MS_SUB_MAX,
+} MOW_SUB_STATUS;
+
 enum class TRStatus : uint8_t {
     STOPPED,
     RUNNING,
