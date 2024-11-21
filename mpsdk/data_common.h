@@ -111,6 +111,7 @@ typedef enum {
     DEBUGERCMD_GET_SIGNAL_MAP,              // 获取信号图
     DEBUGERCMD_EFFICIENT_MOW_MODE,          // 割草高效模式
     DEBUGERCMD_INEFFICIENT_MOW_MODE,        // 割草低效模式
+    DEBUGERCMD_TERMINAL_CTL,                // 终端命令
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
@@ -123,6 +124,12 @@ typedef struct {
     MowerDebugerOtaCmd ota_cmd;     // OTA指令
     char firmware_url[128];         // 固件下载链接
 } ModDebugerOtaCtl;
+
+typedef struct {
+    uint8_t cmd_len;            // 长度
+    char cmd[128];              // 指令
+} MowerDebuggerTerminalCtl;     // 上位机输入Linux终端命令
+
 typedef struct {
     char file_url[128];             // 文件下载链接
     char file_path[128];            // 文件下载路径
