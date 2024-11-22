@@ -258,11 +258,13 @@ typedef struct {
     float keep_time;           // 持续时间，单位：s
 } CutterStatus;
 
+#define CUTTER_STATUS_LIST_NUM 6
+
 typedef struct {
     bool is_overload;
     uint16_t current;
     uint8_t status_num;
-    CutterStatus cutter_status[5];
+    CutterStatus cutter_status[CUTTER_STATUS_LIST_NUM];
 } ModCutterStatusFb;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
