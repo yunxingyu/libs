@@ -164,6 +164,7 @@ typedef enum {
     EV_CUTTER_STOP,                            // 刀盘停止提醒
     EV_NETWORK_QUALITY_BAD,                    // 网络状态很差
     EV_MOW_COUNT_CHANGE,                       // 割草次数改变
+    EV_APP_STOP_CURRENT_TASK_CMD,              // 结束当前任务指令
     
     // info event end
     EV_INFO_EVENT_END,    
