@@ -463,6 +463,9 @@
 // 割草信息文件
 #define MOW_TASK_INFO "/tmp/run/last_record/mow_task_info.json"
 
+// 系统信息文件
+#define SYS_INFO_FILE "/tmp/run/last_record/system_info.json"
+
 //保存内存中的文件到falsh中的脚本文件
 #define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/scripts/save_all_to_flash.sh"
 
