@@ -298,4 +298,9 @@ typedef struct {
     SatelliteInfoCtl satellite_info_ctrl[RTK_FACTORY_INFO_NUM];
 } ModRtkFactoryCtl;
 
+typedef struct {
+    uint8_t sats_l1;    // 单频卫星数
+    uint8_t sats_multi; // 多频卫星数
+} ModRtkMobileFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

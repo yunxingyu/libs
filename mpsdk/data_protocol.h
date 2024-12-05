@@ -167,6 +167,7 @@ typedef struct {
 #define MOD_ID_CUTTER_STATUS_FB       0x4E   // 刀盘运行状态模块 [ModCutterStatusFb]
 #define MOD_ID_PRODUCT_INFO_FB        0x4F   // 产品信息[ModProductInfoFb]
 #define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
+#define MOD_ID_RTK_MOBILE_FB          0x51   // RTK移动站数据模块 [ModRtkMobileFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 
