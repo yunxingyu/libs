@@ -125,7 +125,8 @@ EventBus::EventBus(const EV_ID *sub_event_list, int32_t cnt, const char *event_b
     // 用于推送数据到总线
     if (event_bus_push_url == NULL) event_bus_push_url = ZMQ_EVENT_BUS_PUSH_URL;
     zmq_connect(zmq_push_socket_, event_bus_push_url);
-
+    int linger = 10;
+    zmq_setsockopt(zmq_push_socket_, ZMQ_LINGER, &linger, sizeof(linger));
     event_head_.id = 0;
     strncpy(event_head_.from, FileUtils::GetCurAppName(), sizeof(event_head_.from));
     event_head_.from[sizeof(event_head_.from) - 1] = 0;
