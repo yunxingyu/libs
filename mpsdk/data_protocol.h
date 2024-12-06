@@ -1372,6 +1372,7 @@ typedef struct {
 
 typedef struct {
     uint8_t MowerStatus;   // 0:停止 1:运行 2:回充 3:暂停
+    uint8_t sub_status;    // [MOWER_SUB_STATUS]
 } ModUIBoardStatusFb;
 
 typedef struct {
