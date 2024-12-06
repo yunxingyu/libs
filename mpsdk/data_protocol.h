@@ -588,6 +588,7 @@ typedef struct {
     bool charge_bat_a_high_temp;
     bool charge_bat_b_low_temp;   // 大于10°C为0，小于10°C为1
     bool charge_bat_b_high_temp;
+    uint8_t power_off_status;
     uint32_t bat_capacity;            // 电池总容量mAh
     uint32_t bat_a_capacity;          // 当前电池a的容量mAh
     uint32_t bat_b_capacity;          // 当前电池b的容量mAh
