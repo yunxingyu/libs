@@ -165,6 +165,7 @@ typedef struct {
 #define MOD_ID_MAINBOARD_HARDCFG_FB   0x4C   // 主板硬件性能参数表    ModMainboardhardCfg_Fb
 #define MOD_ID_MAINBOARD_COM_FB       0x4D   // UI板通讯状态  [MainBoarCommunicationStatusFb] 
 #define MOD_ID_CUTTER_STATUS_FB       0x4E   // 刀盘运行状态模块 [ModCutterStatusFb]
+#define MOD_ID_PRODUCT_INFO_FB        0x4F   // 产品信息[ModProductInfoFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 
@@ -205,6 +206,7 @@ typedef struct {
 #define MOD_ID_ROBOT_WORK_STATUS      0x9F   // 算法板发给MCU的机器工作状态
 #define MOD_ID_RTK_POWER_CTL          0xA0   // RTK模块电源控制 [ModRtkPowerCtl]
 #define MOD_ID_IMU_CTL				  0xA1   // IMU数据转发 [ModImuCtl]
+#define MOD_ID_BAT_CAPACITY_CTL       0xA2   // 下发电池容量 [ModBatCapacityCtl]         
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
@@ -586,7 +588,13 @@ typedef struct {
     bool charge_bat_a_high_temp;
     bool charge_bat_b_low_temp;   // 大于10°C为0，小于10°C为1
     bool charge_bat_b_high_temp;
-    uint8_t power_off_status;
+    uint32_t bat_capacity;            // 电池总容量mAh
+    uint32_t bat_a_capacity;          // 当前电池a的容量mAh
+    uint32_t bat_b_capacity;          // 当前电池b的容量mAh
+    uint16_t bat_a_r;                 // 当前电池a的内阻mΩ
+    uint16_t bat_b_r;                 // 当前电池a的内阻mΩ
+    uint16_t bat_a_charge_full_vol;   // 当前电池A充满时的电压mV
+    uint16_t bat_b_charge_full_vol;   // 当前电池A充满时的电压mV
 } ModBatteryFb;   ///< 电池模块
 
 typedef struct {       ///<
@@ -607,6 +615,16 @@ typedef struct {
 typedef struct {
     char version[16];
 } ModUiBoardInfoFb;
+
+typedef struct {
+    char version[16];
+    char model[16];
+    char sn[32];
+    uint32_t battery_capacity;
+    uint16_t max_mow_area;
+    uint8_t is_support_4g;
+    uint8_t charge_adapt;
+} ModProductInfoFb;
 
 typedef union {
     struct CollisionState_T {
@@ -687,6 +705,10 @@ typedef struct {
     uint8_t stop_key_state;           ///< 急停按键
     IrHall_LevelType stop_key_data;   ///< 急停按键数据
 } ModStopKeyFb;
+
+typedef struct {
+    uint8_t fill_light_status;        ///<补光灯状态，0：关闭，1：开启
+} ModFillLightFb;
 
 typedef struct {
     uint8_t israinOK;     ///< 是否有雨
@@ -1350,7 +1372,6 @@ typedef struct {
 
 typedef struct {
     uint8_t MowerStatus;   // 0:停止 1:运行 2:回充 3:暂停
-    uint8_t sub_status;    // [MOWER_SUB_STATUS]
 } ModUIBoardStatusFb;
 
 typedef struct {
@@ -1612,6 +1633,10 @@ typedef struct{
     int16_t accel_y;                ///< 	y轴加速度 [1/2048 g]
     int16_t accel_z;                ///< 	z轴加速度 [1/2048 g]
 }ModImuCtl;
+
+typedef struct{
+    uint32_t capacity;              ///<    电池容量
+}ModBatCapacityCtl;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请
