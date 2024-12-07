@@ -205,7 +205,7 @@ typedef struct {
 #define MOD_ID_ROBOT_WORK_STATUS      0x9F   // 算法板发给MCU的机器工作状态
 #define MOD_ID_RTK_POWER_CTL          0xA0   // RTK模块电源控制 [ModRtkPowerCtl]
 #define MOD_ID_IMU_CTL				  0xA1   // IMU数据转发 [ModImuCtl]
-
+#define MOD_ID_IMU_CALIBRATION_CTL    0xA2   // IMU数据补偿 [ModImuCalibrationCtl]
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
 typedef uint8_t ModHeartCtl;
@@ -1120,8 +1120,42 @@ typedef enum {
     FCT_COMPACT_FIELS,          // 46 压缩标定文件
     FCT_IOT_HOST_READ,          // 47 读取iot host
     FCT_READ_RTK_SN,            // 48 读取rtk sn
+    FCT_IMU_CALIBRATE,          // 49 IMU标定
 } FctInfoCmdType;
 
+enum FactoryImuCalibrateCmd {
+    FACTORY_IMU_CALIBRATE_X_CW_START,     // 0 x轴顺时针开始
+    FACTORY_IMU_CALIBRATE_X_CW_END,       // 1 x轴顺时针结束
+    FACTORY_IMU_CALIBRATE_X_CCW_START,    // 2 x轴逆时针开始
+    FACTORY_IMU_CALIBRATE_X_CCW_END,      // 3 x轴逆时针结束
+    FACTORY_IMU_CALIBRATE_Y_CW_START,     // 4 y轴顺时针开始
+    FACTORY_IMU_CALIBRATE_Y_CW_END,       // 5 y轴顺时针结束
+    FACTORY_IMU_CALIBRATE_Y_CCW_START,    // 6 y轴逆时针开始
+    FACTORY_IMU_CALIBRATE_Y_CCW_END,      // 7 y轴逆时针结束
+    FACTORY_IMU_CALIBRATE_Z_CW_START,     // 8 z轴顺时针开始
+    FACTORY_IMU_CALIBRATE_Z_CW_END,       // 9 z轴顺时针结束
+    FACTORY_IMU_CALIBRATE_Z_CCW_START,    // 10 z轴逆时针开始
+    FACTORY_IMU_CALIBRATE_Z_CCW_END,      // 11 z轴逆时针结束
+    FACTORY_IMU_CALIBRATE_START_PROCESS,  // 12 开始标定
+    FACTORY_IMU_CALIBRATE_START_ROTATING, // 13 转盘开始转动
+    FACTORY_IMU_CALIBRATE_END_ROTATING,   // 14 转盘结束转动
+    FACTORY_IMU_CALIBRATE_LOAD_DATA,      // 15 加载数据(用于本地数据测试)
+};
+struct FactoryImuCalibrateResult {
+    float wx0; // x轴零漂
+    float wy0; // y轴零漂
+    float wz0; // z轴零漂
+    float skx; // x轴标定系数
+    float sky; // y轴标定系数
+    float skz; // z轴标定系数
+    float kxy; // x轴对y轴标定系数
+    float kxz; // x轴对z轴标定系数
+    float kyx; // y轴对x轴标定系数
+    float kyz; // y轴对z轴标定系数
+    float kzx; // z轴对x轴标定系数
+    float kzy; // z轴对y轴标定系数
+};
+typedef struct FactoryImuCalibrateResult ModImuCalibrationCtl;
 typedef enum {
     FCT_4G_UNKNOWN = 0,
     FCT_4G_EUROPE,
@@ -1277,6 +1311,13 @@ typedef struct {
 	float temp;				 // 静止标定温度
 	uint32_t day;			 // 静止标定日期
 	uint32_t time;			 // 静止标定时间
+    float gx;                // x轴角速度
+    float gy;                // y轴角速度
+    float gz;                // z轴角速度
+    float ax;               // x轴加速度
+    float ay;               // y轴加速度
+    float az;               // z轴加速度
+    uint8_t done;           // 是否完成标定
 } ModIMUCalibrationTestFb;
 
 typedef struct
