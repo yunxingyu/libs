@@ -133,6 +133,7 @@ typedef struct {
 typedef struct {
     char file_url[128];             // 文件下载链接
     char file_path[128];            // 文件下载路径
+    char flag_str[16];              // 文件标志位，用于区分不同文件
     int timeout_sec;                // 超时时间 [秒]
 } DownLoadFile;
 
