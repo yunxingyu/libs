@@ -312,7 +312,7 @@ bool ShmPerceptionMap::updateLocalMapToShm(const perception_map::GridMapInfo &in
         if (num >= 3){
             break;
         }
-    } while(!ret);
+    } while(ret==-1);
 
     *m_Info_local_ptr = info;
     std::copy(map, map + m_localmapSize, m_Map_local_ptr);
@@ -423,7 +423,7 @@ bool ShmPerceptionMap::getLocalMapFromShm(perception_map::GridMapInfo &info, std
         if (num >= 3){
             break;
         }
-    } while(!ret);
+    } while(ret==-1);
 
     info = *m_Info_local_ptr;
     // std::cout << "luojinhong getLocalMapFromShm  m_Info_local_ptr  charge success:" << m_Info_local_ptr->chargeMsg_.hasDetectedFlag_ << std::endl;
