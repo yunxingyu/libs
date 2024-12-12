@@ -304,7 +304,15 @@ bool ShmPerceptionMap::updateLocalMapToShm(const perception_map::GridMapInfo &in
         return false;
     }
 
-    spin_lock_->lock();
+    int ret;
+    int num = 0;
+    do {
+        num ++;
+        ret = spin_lock_->lock();
+        if (num >= 3){
+            break;
+        }
+    } while(ret==-1);
 
     *m_Info_local_ptr = info;
     std::copy(map, map + m_localmapSize, m_Map_local_ptr);
@@ -407,8 +415,16 @@ bool ShmPerceptionMap::getLocalMapFromShm(perception_map::GridMapInfo &info, std
         LOGE("luojinhong ShmPerceptionMap memory does not exist \n");
         return false;
     }
+    int ret;
+    int num = 0;
+    do {
+        num ++;
+        ret = spin_lock_->lock();
+        if (num >= 3){
+            break;
+        }
+    } while(ret==-1);
 
-    spin_lock_->lock();
     info = *m_Info_local_ptr;
     // std::cout << "luojinhong getLocalMapFromShm  m_Info_local_ptr  charge success:" << m_Info_local_ptr->chargeMsg_.hasDetectedFlag_ << std::endl;
     // std::cout << "luojinhong getLocalMapFromShm  m_Info_local_ptr    chargeAngle_:" << m_Info_local_ptr->chargeMsg_.chargeAngle_ << std::endl;
