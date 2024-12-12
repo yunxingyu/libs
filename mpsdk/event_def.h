@@ -287,6 +287,7 @@ typedef enum {
     EV_FIRMWARE_UPGRADE_DOWNLOAD_PROCESS,      // 固件下载进度
     EV_MOW_MODE_CHANGE,                        // 割草模式切换
     EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
+    EV_MCU_NOT_SUPPORT_UPDATE,                 // MCU不支持升级固件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
