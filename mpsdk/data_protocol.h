@@ -1164,6 +1164,7 @@ enum FactoryImuCalibrateCmd {
     FACTORY_IMU_CALIBRATE_START_ROTATING, // 13 转盘开始转动
     FACTORY_IMU_CALIBRATE_END_ROTATING,   // 14 转盘结束转动
     FACTORY_IMU_CALIBRATE_LOAD_DATA,      // 15 加载数据(用于本地数据测试)
+    FACTORY_IMU_CALIBRATE_SEND_RES_TO_BOARD, // 16发送结果
 };
 struct FactoryImuCalibrateResult {
     float wx0; // x轴零漂
@@ -1178,6 +1179,14 @@ struct FactoryImuCalibrateResult {
     float kyz; // y轴对z轴标定系数
     float kzx; // z轴对x轴标定系数
     float kzy; // z轴对y轴标定系数
+};
+struct FactoryImuCalibrateStd {
+    float px; // x正转
+    float nx;
+    float py;
+    float ny;
+    float pz;
+    float nz;
 };
 typedef struct FactoryImuCalibrateResult ModImuCalibrationCtl;
 typedef enum {
