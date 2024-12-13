@@ -92,7 +92,7 @@ int day_of_year(int month, int day)
 }
 
 
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat)
+std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir)
 {
     // 从1.1开始计算第t天
     int day_of_year_start = day_of_year(month, day);
@@ -129,6 +129,38 @@ std::pair<int, int> caculate_sunset_time(int year, int month, int day, double la
     // 计算日落时间
     // double T_sunset = (18.0 + (theta / 360.0) * 24.0);
     double T_sunset = 12.0 + theta / 15.0;
+    double adjustment_factor = 1.0;
+    if (lat_dir == 'S')
+    {
+        solar_declination = -solar_declination;  // 南半球倾斜角取反
+        if (54.0 < latitude && latitude <= 55.0)
+        {
+            adjustment_factor *= (1 + latitude / 1250);  // 调整因子
+        }
+        else if( 50.0 <latitude && latitude <= 54.0)
+        {
+            adjustment_factor *= (1 + latitude / 950);  // 调整因子
+        }
+        else if (45.0 < latitude && latitude <= 50.0)
+        {
+            adjustment_factor *= (1 + latitude / 1250);
+        }
+        else if (25.0 < latitude && latitude <= 45.0)
+        {
+            adjustment_factor *= (1 + latitude / 500);
+        }
+            
+        else if (10.0 < latitude && latitude <= 25.0)
+        {
+            adjustment_factor *= (1 + latitude / 800);
+        }
+
+        else if (latitude <= 10.0)
+        {
+            adjustment_factor *= (1 + latitude / 600);
+        }
+    }
+    T_sunset *= adjustment_factor;
     int sunset_hour = static_cast<int>(T_sunset);
     int sunset_minutes = static_cast<int>((T_sunset - sunset_hour) * 60);
     // std::cout << "wpy sunset: t: " << t << " phi: " << phi << " theta: " << theta << " sunset: " << sunset_hour << ":" << sunset_minutes << std::endl;
