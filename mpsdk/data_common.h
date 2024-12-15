@@ -299,8 +299,14 @@ typedef struct {
 } ModRtkFactoryCtl;
 
 typedef struct {
-    uint8_t sats_l1;    // 单频卫星数
-    uint8_t sats_multi; // 多频卫星数
+    bool is_rtk_base_score_valid;   // RTK基站打分有效
+    bool is_rtk_base_score_good;    // RTK基站打分良好
+    uint8_t rtk_base_status;        // RTK基站状态
+    uint8_t rtk_mobile_status;      // RTK移动站状态
+    uint8_t rtk_base_score;         // RTK基站打分
+    uint8_t rtk_base_score_average; // RTK基站平均打分
+    uint8_t single_sats;            // 共视单频卫星数
+    uint8_t multi_sats;             // 共视多频卫星数
 } ModRtkMobileFb;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
