@@ -166,6 +166,7 @@ typedef struct {
 #define MOD_ID_MAINBOARD_COM_FB       0x4D   // UI板通讯状态  [MainBoarCommunicationStatusFb] 
 #define MOD_ID_CUTTER_STATUS_FB       0x4E   // 刀盘运行状态模块 [ModCutterStatusFb]
 #define MOD_ID_PRODUCT_INFO_FB        0x4F   // 产品信息[ModProductInfoFb]
+#define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 
@@ -208,6 +209,7 @@ typedef struct {
 #define MOD_ID_IMU_CTL				  0xA1   // IMU数据转发 [ModImuCtl]
 #define MOD_ID_IMU_CALIBRATION_CTL    0xA2   // IMU数据补偿 [ModImuCalibrationCtl]
 #define MOD_ID_BAT_CAPACITY_CTL       0xA3   // 下发电池容量 [ModBatCapacityCtl]
+#define MOD_ID_RTK_FACTORY_CTL        0xA4   // RTK工厂数据控制[ModRtkFactoryCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式

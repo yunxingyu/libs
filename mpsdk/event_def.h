@@ -111,6 +111,7 @@ typedef enum {
     EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
     EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_RTK_POWER_CTL,                          // RTK电源控制
+    EV_ID_RTK_FACTORY_CTL,                     // RTK工厂数据控制
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
