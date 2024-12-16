@@ -1145,8 +1145,16 @@ typedef enum {
     FCT_IOT_HOST_READ,          // 47 读取iot host
     FCT_READ_RTK_SN,            // 48 读取rtk sn
     FCT_IMU_CALIBRATE,          // 49 IMU标定
+    FCT_SIM_STATUS,             // 50 sim卡状态
 } FctInfoCmdType;
-
+enum SimStatus : uint8_t {
+    SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商
+    SIM_STATUS_REG_LOCAL,   // 1 已注册-归属地网络
+    SIM_STATUS_TRYING,      // 2 尝试搜索网络
+    SIM_STATUS_FOBBIDEN,    // 3 注册被拒绝
+    SIM_STSTUS_UNKOWN,      // 4 未知
+    SIM_STATUS_REG_ROAMING, // 注册-漫游
+};
 enum FactoryImuCalibrateCmd {
     FACTORY_IMU_CALIBRATE_X_CW_START,     // 0 x轴顺时针开始
     FACTORY_IMU_CALIBRATE_X_CW_END,       // 1 x轴顺时针结束
