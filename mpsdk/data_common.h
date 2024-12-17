@@ -276,6 +276,8 @@ typedef struct {
     CutterStatus cutter_status[CUTTER_STATUS_LIST_NUM];
 } ModCutterStatusFb;
 
+#define RTK_FACTORY_INFO_NUM 12
+
 typedef struct {
     uint8_t frequency_id;            // 频点ID
     uint8_t satellite_id;            // 卫星号
@@ -283,17 +285,17 @@ typedef struct {
     uint8_t signal_strength_average; // 平均载噪比
 } SatelliteInfo;
 
-#define RTK_FACTORY_FREQUENCY_NUM 6
-#define RTK_FACTORY_SATELLITE_NUM 2
-#define RTK_FACTORY_INFO_NUM (RTK_FACTORY_FREQUENCY_NUM * RTK_FACTORY_SATELLITE_NUM)
-
 typedef struct {
     SatelliteInfo satellite_info[RTK_FACTORY_INFO_NUM];
 } ModRtkFactoryFb;
 
 typedef struct {
-    uint8_t frequency_id[RTK_FACTORY_FREQUENCY_NUM]; // 频点ID
-    uint8_t satellite_id[RTK_FACTORY_SATELLITE_NUM]; // 卫星号
+    uint8_t frequency_id; // 频点ID
+    uint8_t satellite_id; // 卫星号
+} SatelliteInfoCtl;
+
+typedef struct {
+    SatelliteInfoCtl satellite_info_ctrl[RTK_FACTORY_INFO_NUM];
 } ModRtkFactoryCtl;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
