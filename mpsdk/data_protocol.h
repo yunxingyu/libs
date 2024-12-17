@@ -165,6 +165,8 @@ typedef struct {
 #define MOD_ID_MAINBOARD_HARDCFG_FB   0x4C   // 主板硬件性能参数表    ModMainboardhardCfg_Fb
 #define MOD_ID_MAINBOARD_COM_FB       0x4D   // UI板通讯状态  [MainBoarCommunicationStatusFb] 
 #define MOD_ID_CUTTER_STATUS_FB       0x4E   // 刀盘运行状态模块 [ModCutterStatusFb]
+#define MOD_ID_PRODUCT_INFO_FB        0x4F   // 产品信息[ModProductInfoFb]
+#define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 
@@ -205,6 +207,9 @@ typedef struct {
 #define MOD_ID_ROBOT_WORK_STATUS      0x9F   // 算法板发给MCU的机器工作状态
 #define MOD_ID_RTK_POWER_CTL          0xA0   // RTK模块电源控制 [ModRtkPowerCtl]
 #define MOD_ID_IMU_CTL				  0xA1   // IMU数据转发 [ModImuCtl]
+#define MOD_ID_IMU_CALIBRATION_CTL    0xA2   // IMU数据补偿 [ModImuCalibrationCtl]
+#define MOD_ID_BAT_CAPACITY_CTL       0xA3   // 下发电池容量 [ModBatCapacityCtl]
+#define MOD_ID_RTK_FACTORY_CTL        0xA4   // RTK工厂数据控制[ModRtkFactoryCtl]
 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
@@ -587,6 +592,13 @@ typedef struct {
     bool charge_bat_b_low_temp;   // 大于10°C为0，小于10°C为1
     bool charge_bat_b_high_temp;
     uint8_t power_off_status;
+    uint32_t bat_capacity;            // 电池总容量mAh
+    uint32_t bat_a_capacity;          // 当前电池a的容量mAh
+    uint32_t bat_b_capacity;          // 当前电池b的容量mAh
+    uint16_t bat_a_r;                 // 当前电池a的内阻mΩ
+    uint16_t bat_b_r;                 // 当前电池a的内阻mΩ
+    uint16_t bat_a_charge_full_vol;   // 当前电池A充满时的电压mV
+    uint16_t bat_b_charge_full_vol;   // 当前电池A充满时的电压mV
 } ModBatteryFb;   ///< 电池模块
 
 typedef struct {       ///<
@@ -607,6 +619,16 @@ typedef struct {
 typedef struct {
     char version[16];
 } ModUiBoardInfoFb;
+
+typedef struct {
+    char version[16];
+    char model[16];
+    char sn[32];
+    uint32_t battery_capacity;
+    uint16_t max_mow_area;
+    uint8_t is_support_4g;
+    uint8_t charge_adapt;
+} ModProductInfoFb;
 
 typedef union {
     struct CollisionState_T {
@@ -687,6 +709,10 @@ typedef struct {
     uint8_t stop_key_state;           ///< 急停按键
     IrHall_LevelType stop_key_data;   ///< 急停按键数据
 } ModStopKeyFb;
+
+typedef struct {
+    uint8_t fill_light_status;        ///<补光灯状态，0：关闭，1：开启
+} ModFillLightFb;
 
 typedef struct {
     uint8_t israinOK;     ///< 是否有雨
@@ -1120,8 +1146,59 @@ typedef enum {
     FCT_COMPACT_FIELS,          // 46 压缩标定文件
     FCT_IOT_HOST_READ,          // 47 读取iot host
     FCT_READ_RTK_SN,            // 48 读取rtk sn
+    FCT_IMU_CALIBRATE,          // 49 IMU标定
+    FCT_SIM_STATUS,             // 50 sim卡状态
 } FctInfoCmdType;
-
+enum SimStatus : uint8_t {
+    SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商
+    SIM_STATUS_REG_LOCAL,   // 1 已注册-归属地网络
+    SIM_STATUS_TRYING,      // 2 尝试搜索网络
+    SIM_STATUS_FOBBIDEN,    // 3 注册被拒绝
+    SIM_STSTUS_UNKOWN,      // 4 未知
+    SIM_STATUS_REG_ROAMING, // 注册-漫游
+};
+enum FactoryImuCalibrateCmd {
+    FACTORY_IMU_CALIBRATE_X_CW_START,     // 0 x轴顺时针开始
+    FACTORY_IMU_CALIBRATE_X_CW_END,       // 1 x轴顺时针结束
+    FACTORY_IMU_CALIBRATE_X_CCW_START,    // 2 x轴逆时针开始
+    FACTORY_IMU_CALIBRATE_X_CCW_END,      // 3 x轴逆时针结束
+    FACTORY_IMU_CALIBRATE_Y_CW_START,     // 4 y轴顺时针开始
+    FACTORY_IMU_CALIBRATE_Y_CW_END,       // 5 y轴顺时针结束
+    FACTORY_IMU_CALIBRATE_Y_CCW_START,    // 6 y轴逆时针开始
+    FACTORY_IMU_CALIBRATE_Y_CCW_END,      // 7 y轴逆时针结束
+    FACTORY_IMU_CALIBRATE_Z_CW_START,     // 8 z轴顺时针开始
+    FACTORY_IMU_CALIBRATE_Z_CW_END,       // 9 z轴顺时针结束
+    FACTORY_IMU_CALIBRATE_Z_CCW_START,    // 10 z轴逆时针开始
+    FACTORY_IMU_CALIBRATE_Z_CCW_END,      // 11 z轴逆时针结束
+    FACTORY_IMU_CALIBRATE_START_PROCESS,  // 12 开始标定
+    FACTORY_IMU_CALIBRATE_START_ROTATING, // 13 转盘开始转动
+    FACTORY_IMU_CALIBRATE_END_ROTATING,   // 14 转盘结束转动
+    FACTORY_IMU_CALIBRATE_LOAD_DATA,      // 15 加载数据(用于本地数据测试)
+    FACTORY_IMU_CALIBRATE_SEND_RES_TO_BOARD, // 16发送结果
+};
+struct FactoryImuCalibrateResult {
+    float wx0; // x轴零漂
+    float wy0; // y轴零漂
+    float wz0; // z轴零漂
+    float skx; // x轴标定系数
+    float sky; // y轴标定系数
+    float skz; // z轴标定系数
+    float kxy; // x轴对y轴标定系数
+    float kxz; // x轴对z轴标定系数
+    float kyx; // y轴对x轴标定系数
+    float kyz; // y轴对z轴标定系数
+    float kzx; // z轴对x轴标定系数
+    float kzy; // z轴对y轴标定系数
+};
+struct FactoryImuCalibrateStd {
+    float px; // x正转
+    float nx;
+    float py;
+    float ny;
+    float pz;
+    float nz;
+};
+typedef struct FactoryImuCalibrateResult ModImuCalibrationCtl;
 typedef enum {
     FCT_4G_UNKNOWN = 0,
     FCT_4G_EUROPE,
@@ -1277,6 +1354,13 @@ typedef struct {
 	float temp;				 // 静止标定温度
 	uint32_t day;			 // 静止标定日期
 	uint32_t time;			 // 静止标定时间
+    float gx;                // x轴角速度
+    float gy;                // y轴角速度
+    float gz;                // z轴角速度
+    float ax;               // x轴加速度
+    float ay;               // y轴加速度
+    float az;               // z轴加速度
+    uint8_t done;           // 是否完成标定
 } ModIMUCalibrationTestFb;
 
 typedef struct
@@ -1612,6 +1696,10 @@ typedef struct{
     int16_t accel_y;                ///< 	y轴加速度 [1/2048 g]
     int16_t accel_z;                ///< 	z轴加速度 [1/2048 g]
 }ModImuCtl;
+
+typedef struct{
+    uint32_t capacity;              ///<    电池容量
+}ModBatCapacityCtl;
 
     // 协议命令
     #define OTA_CMD_APPLY         0x01   // 设备OTA申请

@@ -583,13 +583,11 @@ bool SystemResInfo::UpdataRssiInfo(void) {
     ret = GetWifiRssi();
     if (!ret) {
         LOGE("GetWifiRssi failed");
-        return ret;
     }
 
     ret = Get4GRssi();
     if (!ret) {
         LOGE("Get4GRssi failed");
-        // return ret;
     }
 
     shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);

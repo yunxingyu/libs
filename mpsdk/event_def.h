@@ -111,6 +111,7 @@ typedef enum {
     EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
     EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_RTK_POWER_CTL,                          // RTK电源控制
+    EV_ID_RTK_FACTORY_CTL,                     // RTK工厂数据控制
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -165,6 +166,9 @@ typedef enum {
     EV_NETWORK_QUALITY_BAD,                    // 网络状态很差
     EV_REMOTE_CTRL_CMD,                        // app遥控命令
     EV_STOP_REMOTE_CTRL_CMD,                   // 停止遥控命令
+    EV_MOW_COUNT_CHANGE,                       // 割草次数改变
+    EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
+    
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -286,6 +290,7 @@ typedef enum {
     EV_FIRMWARE_UPGRADE_DOWNLOAD_PROCESS,      // 固件下载进度
     EV_MOW_MODE_CHANGE,                        // 割草模式切换
     EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
+    EV_MCU_NOT_SUPPORT_UPDATE,                 // MCU不支持升级固件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -366,7 +371,8 @@ typedef enum {
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
     EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
     EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
-    EV_NAVI_CMD_WHEEL_SPEED,                    // 设置规控速度
+    EV_NAVI_CMD_WHEEL_SPEED,                   // 设置规控速度
+    EV_REMOTE_CLEAR_PATH_DONE,                 // 遥控清除路径完成
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
