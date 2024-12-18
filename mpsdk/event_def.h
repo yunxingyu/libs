@@ -111,7 +111,8 @@ typedef enum {
     EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
     EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_RTK_POWER_CTL,                          // RTK电源控制
-    EV_ID_RTK_FACTORY_CTL,                     // RTK工厂数据控制
+    EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
+    EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -527,7 +528,7 @@ typedef enum {
     EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
     EV_ERROR_RTK_NOT_PAIR,                     // RTK未进行配对
     EV_ERROR_RTK_QUAL_LOW,                     // RTK信号差
-    EV_ERROR_RTK_BASE_SCORE_LOW,               // RTK基站卫星信号弱
+    EV_ERROR_RTK_BASE_SCORE_LOW,               // RTK基站打分低
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
