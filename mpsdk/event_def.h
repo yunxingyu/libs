@@ -399,6 +399,10 @@ typedef enum {
     EV_VSLAM_GPP_RELOCALIZATION_SUCCESS,    // 重定位成功，待定
     EV_VSLAM_GPP_RELOCALIZATION_FAILED,     // 重定位失败，待定
     EV_VSLAM_GPP_MAP_UPDATE,                // 地图更新，待定
+    // 产测
+    EV_VSLAM_FACTORY_ARUCO_PLANNING_FIRST_CHECK, // 工厂测试，第一圈完成
+    EV_VSLAM_FACTORY_ARUCO_PLANNING_END,         // 工厂测试，全部完成
+    EV_VSLAM_FACTORY_ARUCO_RESULT,               // vslam返回数据显示
 
     // vslam event end
     EV_VSLAM_EVENT_END,
@@ -555,7 +559,8 @@ typedef enum {
     EV_BOARD_VERSION,                          // 版本号
     EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
     EV_CAMERA_IMU_FAIL,                        // 相机IMU异常
-    EV_FACTORY_EVENT_END,                      //工厂事件结束
+    EV_ALGORITHM_FACTORY_START,                // 算法产测开始
+    EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // max event id
     EV_MAX
 } EventEnum;

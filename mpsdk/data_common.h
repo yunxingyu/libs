@@ -112,6 +112,7 @@ typedef enum {
     DEBUGERCMD_EFFICIENT_MOW_MODE,          // 割草高效模式
     DEBUGERCMD_INEFFICIENT_MOW_MODE,        // 割草低效模式
     DEBUGERCMD_TERMINAL_CTL,                // 终端命令
+    DEBUGERCMD_VSLAM_FACTORY_TEST,          // 算法工厂跑机测试
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
