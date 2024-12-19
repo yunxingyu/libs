@@ -165,11 +165,11 @@ typedef struct {
 #define MOD_ID_MAINBOARD_HARDCFG_FB   0x4C   // 主板硬件性能参数表    ModMainboardhardCfg_Fb
 #define MOD_ID_MAINBOARD_COM_FB       0x4D   // UI板通讯状态  [MainBoarCommunicationStatusFb] 
 #define MOD_ID_CUTTER_STATUS_FB       0x4E   // 刀盘运行状态模块 [ModCutterStatusFb]
-#define MOD_ID_PRODUCT_INFO_FB        0x4F   // 产品信息[ModProductInfoFb]
+#define MOD_ID_VSLAM_FACTORY_TEST_FB  0x4F   // 算法产测数据结果 [ModVslamFactoryTestFb]
 #define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
+#define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
-
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
 #define MOD_ID_UIBOARD_INFO_FB        0x62   // UI板信息模块 [ModUiBoardInfoFb]
 #define MOD_ID_VSLAM_INFO_FB          0x63   // VSLAM状态信息[ModVslamInfoFb]
@@ -1085,6 +1085,12 @@ typedef struct {
 typedef struct {
     int8_t FactorySN[16];
 } ModFactorySNCtl;
+
+typedef struct {
+    uint8_t status;
+    float err_dis[4];
+    float err_angle[4];
+} ModVslamFactoryTestFb;
 
     #define FACTORY_EXIT             (0)
     #define FACTORY_MODE             (1)
