@@ -279,6 +279,7 @@ typedef struct {
 #define RTK_FACTORY_INFO_NUM 12
 
 typedef struct {
+    uint8_t system_id;               // 系统ID
     uint8_t frequency_id;            // 频点ID
     uint8_t satellite_id;            // 卫星号
     uint8_t signal_strength;         // 载噪比
@@ -290,6 +291,7 @@ typedef struct {
 } ModRtkFactoryFb;
 
 typedef struct {
+    uint8_t system_id;    // 系统ID
     uint8_t frequency_id; // 频点ID
     uint8_t satellite_id; // 卫星号
 } SatelliteInfoCtl;
