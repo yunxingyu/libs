@@ -173,6 +173,8 @@ typedef struct {
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
 #define MOD_ID_UIBOARD_INFO_FB        0x62   // UI板信息模块 [ModUiBoardInfoFb]
 #define MOD_ID_VSLAM_INFO_FB          0x63   // VSLAM状态信息[ModVslamInfoFb]
+#define MOD_ID_MAINBOARD_FACTORY_COMPLETED_FB 0x64 // 主板半成品测试标志上行
+
 
 // 0x80 ~ 0xFF 下行 控制和反馈
 #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
@@ -210,7 +212,9 @@ typedef struct {
 #define MOD_ID_IMU_CALIBRATION_CTL    0xA2   // IMU数据补偿 [ModImuCalibrationCtl]
 #define MOD_ID_BAT_CAPACITY_CTL       0xA3   // 下发电池容量 [ModBatCapacityCtl]
 #define MOD_ID_RTK_FACTORY_CTL        0xA4   // RTK工厂数据控制[ModRtkFactoryCtl]
-
+#define MOD_ID_MAINBOARD_FACTORY_COMPLETED_CTL 0xA5 // 主板半成品测试标志下行
+#define MOD_ID_FACTORY_DATA_CTL       0xA6   // 工厂数据上传下发 [ModFactoryDataHead]
+typedef uint8_t ModMainboardFactoryCompletedCtlFb; // 0:未完成 1:完成; 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
 typedef uint8_t ModHeartCtl;
@@ -1231,7 +1235,14 @@ typedef struct {
     uint16_t len;
     uint8_t data[128];
 } ModFactoryInfoCtl;
-
+enum FactoryDataCmd : int32_t {
+        FACTORY_DATA_STATION_INFO = 0,
+};
+struct ModFactoryDataHead {
+    FactoryDataCmd cmd;
+    int type;
+    uint32_t len;
+};
 typedef struct {
     uint8_t mode;     // 1.修改pin码 2.进入屏保
     uint8_t Pin[4];   ///< 4位pin码
