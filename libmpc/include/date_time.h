@@ -104,4 +104,8 @@ inline TimeStamp Now() { return GetCurrentTick(); }
 tm* GetCurTime(int32_t time_zone);
 
 int day_of_year(int month, int day);
+<<<<<<< libmpc/include/date_time.h
 std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir, char lon_dir);
+=======
+std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir);
+>>>>>>> libmpc/include/date_time.h
