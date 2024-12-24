@@ -92,11 +92,7 @@ int day_of_year(int month, int day)
 }
 
 
-<<<<<<< HEAD
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat)
-=======
 std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir, char lon_dir)
->>>>>>> parent of 886c698 (日落时间代码回退)
 {
     // 从1.1开始计算第t天
     int day_of_year_start = day_of_year(month, day);

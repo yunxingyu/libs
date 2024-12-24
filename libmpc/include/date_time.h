@@ -104,8 +104,4 @@ inline TimeStamp Now() { return GetCurrentTick(); }
 tm* GetCurTime(int32_t time_zone);
 
 int day_of_year(int month, int day);
-<<<<<<< HEAD
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat);
-=======
 std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir, char lon_dir);
->>>>>>> parent of 886c698 (日落时间代码回退)
