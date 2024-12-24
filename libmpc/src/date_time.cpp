@@ -92,7 +92,7 @@ int day_of_year(int month, int day)
 }
 
 
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir, char lon_dir)
+std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir)
 {
     // 从1.1开始计算第t天
     int day_of_year_start = day_of_year(month, day);
@@ -130,7 +130,7 @@ std::pair<int, int> caculate_sunset_time(int year, int month, int day, double la
     // double T_sunset = (18.0 + (theta / 360.0) * 24.0);
     double T_sunset = 12.0 + theta / 15.0;
     double adjustment_factor = 1.0;
-    if (lat_dir == 'S' && lon_dir == 'E')
+    if (lat_dir == 'S')
     {
         solar_declination = -solar_declination;  // 南半球倾斜角取反
         if (54.0 < latitude && latitude <= 55.0)
@@ -145,61 +145,19 @@ std::pair<int, int> caculate_sunset_time(int year, int month, int day, double la
         {
             adjustment_factor *= (1 + latitude / 1250);
         }
-        else if (35.0 < latitude && latitude <= 45.0)
+        else if (25.0 < latitude && latitude <= 45.0)
         {
             adjustment_factor *= (1 + latitude / 500);
         }
-        else if (32.0 < latitude && latitude <= 35.0)
-        {
-            adjustment_factor *= (1 + latitude / 600);
-        }
-        else if (30.0 < latitude && latitude <= 32.0)
-        {
-            adjustment_factor *= (1 + latitude / 750);
-        }
-        else if (10.0 < latitude && latitude <= 30.0)
+            
+        else if (10.0 < latitude && latitude <= 25.0)
         {
             adjustment_factor *= (1 + latitude / 800);
         }
+
         else if (latitude <= 10.0)
         {
             adjustment_factor *= (1 + latitude / 600);
-        }
-    }
-    else if (lat_dir == 'S' && lon_dir == 'W')
-    {
-        solar_declination = -solar_declination;  // 南半球倾斜角取反
-        if (54.0 < latitude && latitude <= 55.0)
-        {
-            adjustment_factor *= (1 + latitude / 1250);  // 调整因子
-        }
-        else if( 50.0 <latitude && latitude <= 54.0)
-        {
-            adjustment_factor *= (1 + latitude / 750);  // 调整因子
-        }
-        else if (45.0 < latitude && latitude <= 50.0)
-        {
-            adjustment_factor *= (1 + latitude / 1250);
-        }
-        else if (35.0 < latitude && latitude <= 45.0)
-        {
-            adjustment_factor *= (1 + latitude / 400);
-        }
-        else if (32.0 < latitude && latitude <= 35.0)
-        {
-            adjustment_factor *= (1 + latitude / 450);
-        }
-        else if (30.0 < latitude && latitude <= 32.0)
-        {
-            adjustment_factor *= (1 + latitude / 550);
-        }
-        else if (10.0 < latitude && latitude <= 30.0)
-        {
-            adjustment_factor *= (1 + latitude / 750);
-        }
-        else if (latitude <= 10.0)
-        {
-            adjustment_factor *= (1 + latitude / 500);
         }
     }
     T_sunset *= adjustment_factor;
