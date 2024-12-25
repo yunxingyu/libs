@@ -262,15 +262,21 @@ typedef struct {
 } ModMowStatusFb;
 
 typedef struct {
-    bool is_overload;          // 超负荷标志
-    uint16_t overload_current; // 过载电流，单位：mA
-    uint16_t overload_time;    // 过载时间，单位：s
-    float keep_time;           // 持续时间，单位：s
+    bool is_warning;             // 超负荷预警
+    bool is_overload;            // 超负荷标志
+    uint16_t overload_current;   // 超负荷电流，单位：mA
+    uint16_t overload_time;      // 超负荷时间，单位：s
+    uint16_t early_warning_time; // 超负荷提前预警时间，单位：s
+    float keep_time;             // 持续时间，单位：s
 } CutterStatus;
 
 #define CUTTER_STATUS_LIST_NUM 6
+#define CUTTER_STATUS_RECOVER_INDEX 0
+#define CUTTER_STATUS_OVERLOAD_INDEX 1
+#define CUTTER_STATUS_STALL_INDEX (CUTTER_STATUS_LIST_NUM - 1)
 
 typedef struct {
+    bool is_warning;
     bool is_overload;
     uint16_t current;
     uint8_t status_num;
