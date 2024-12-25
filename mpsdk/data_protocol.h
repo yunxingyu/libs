@@ -1158,6 +1158,7 @@ typedef enum {
     FCT_READ_RTK_SN,            // 48 读取rtk sn
     FCT_IMU_CALIBRATE,          // 49 IMU标定
     FCT_SIM_STATUS,             // 50 sim卡状态
+    FCT_FACTORY_FLAG,           // 51 删除、创建产测标志
 } FctInfoCmdType;
 enum SimStatus : uint8_t {
     SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商
