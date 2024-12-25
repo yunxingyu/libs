@@ -282,9 +282,9 @@ typedef struct {
 #define RTK_FACTORY_SATELLITE_AUTO_NUM 4
 
 typedef struct {
-    uint8_t satellite_id;            // 卫星号
-    uint8_t signal_strength;         // 载噪比
-    uint8_t signal_strength_average; // 平均载噪比
+    uint8_t satellite_id;          // 卫星号
+    uint8_t signal_strength;       // 载噪比
+    float signal_strength_average; // 平均载噪比
 } SatelliteInfo;
 
 typedef struct {
