@@ -214,6 +214,7 @@ typedef struct {
 #define MOD_ID_RTK_FACTORY_CTL        0xA4   // RTK工厂数据控制[ModRtkFactoryCtl]
 #define MOD_ID_MAINBOARD_FACTORY_COMPLETED_CTL 0xA5 // 主板半成品测试标志下行
 #define MOD_ID_FACTORY_DATA_CTL       0xA6   // 工厂数据上传下发 [ModFactoryDataHead]
+#define MOD_ID_FACTORY_MODE_CTL       0xA7   // 上位机控制机器工厂/用户模式 [0:用户，1:工厂]
 typedef uint8_t ModMainboardFactoryCompletedCtlFb; // 0:未完成 1:完成; 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
