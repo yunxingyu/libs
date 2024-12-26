@@ -485,6 +485,9 @@
 #ifndef WIFI_NETWORK_INTERFACE
     #define WIFI_NETWORK_INTERFACE "wlan0"
 #endif
+#ifndef NET4G_NETWORK_INTERFACE
+    #define NET4G_NETWORK_INTERFACE "usb0"
+#endif
 
 #ifndef IOT_TYPE
     #define IOT_TYPE AwsIot
