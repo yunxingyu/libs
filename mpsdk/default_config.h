@@ -396,6 +396,10 @@
     #define RTK_BASE_FIRMWARE_DIR    "/userdata/mp_data/rtk_base_firmware/"
 #endif
 
+// 开机升级mowpack all的文件夹
+#ifndef MOWPACK_FIRMWARE_DIR
+#define MOWPACK_FIRMWARE_DIR  "/userdata/mp_data/mowpack_firmware/"
+#endif
 
 #ifndef MUSIC_FILE_DIR
 #define MUSIC_FILE_DIR "/tmp/music"
