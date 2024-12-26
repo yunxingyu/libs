@@ -358,6 +358,9 @@ typedef enum {
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
     EV_RECORD_REMOTE_CONTROL_PATH_FAIL,        // 遥控建图标记地图失败
     EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
+    EV_CONTINUE_RECORD_REMOTE_CONTROL_PATH,     // 继续遥控建图标记地图
+    EV_FINISH_RECORD_REMOTE_CONTROL_PATH,       // 完成遥控建图标记地图
+    EV_RECORD_REMOTE_CONTROL_PATH_CLOSE,        // 遥控建图闭合
     EV_START_RECORD_REMOTE_FORBID_PATH,        // 开始遥控建图标记禁区
     EV_RECORD_REMOTE_FORBID_PATH_DONE,         // 遥控建图标记禁区完成
     EV_RECORD_REMOTE_FORBID_PATH_FAIL,         // 遥控建图标记禁区失败
