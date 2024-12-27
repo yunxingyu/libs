@@ -214,6 +214,7 @@ typedef struct {
 #define MOD_ID_RTK_FACTORY_CTL        0xA4   // RTK工厂数据控制[ModRtkFactoryCtl]
 #define MOD_ID_MAINBOARD_FACTORY_COMPLETED_CTL 0xA5 // 主板半成品测试标志下行
 #define MOD_ID_FACTORY_DATA_CTL       0xA6   // 工厂数据上传下发 [ModFactoryDataHead]
+#define MOD_ID_FACTORY_MODE_CTL       0xA7   // 上位机控制机器工厂/用户模式 [0:用户，1:工厂]
 typedef uint8_t ModMainboardFactoryCompletedCtlFb; // 0:未完成 1:完成; 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
@@ -1158,6 +1159,7 @@ typedef enum {
     FCT_READ_RTK_SN,            // 48 读取rtk sn
     FCT_IMU_CALIBRATE,          // 49 IMU标定
     FCT_SIM_STATUS,             // 50 sim卡状态
+    FCT_FACTORY_FLAG,           // 51 删除、创建产测标志
 } FctInfoCmdType;
 enum SimStatus : uint8_t {
     SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商

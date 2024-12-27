@@ -262,43 +262,55 @@ typedef struct {
 } ModMowStatusFb;
 
 typedef struct {
-    bool is_overload;          // 超负荷标志
-    uint16_t overload_current; // 过载电流，单位：mA
-    uint16_t overload_time;    // 过载时间，单位：s
-    float keep_time;           // 持续时间，单位：s
+    bool is_warning;             // 超负荷预警
+    bool is_overload;            // 超负荷标志
+    uint16_t overload_current;   // 超负荷电流，单位：mA
+    uint16_t overload_time;      // 超负荷时间，单位：s
+    uint16_t early_warning_time; // 超负荷提前预警时间，单位：s
+    float keep_time;             // 持续时间，单位：s
 } CutterStatus;
 
 #define CUTTER_STATUS_LIST_NUM 6
+#define CUTTER_STATUS_RECOVER_INDEX 0
+#define CUTTER_STATUS_OVERLOAD_INDEX 1
+#define CUTTER_STATUS_STALL_INDEX (CUTTER_STATUS_LIST_NUM - 1)
 
 typedef struct {
+    bool is_warning;
     bool is_overload;
     uint16_t current;
     uint8_t status_num;
     CutterStatus cutter_status[CUTTER_STATUS_LIST_NUM];
 } ModCutterStatusFb;
 
-#define RTK_FACTORY_INFO_NUM 12
+#define RTK_FACTORY_FREQUENCY_NUM 6
+#define RTK_FACTORY_SATELLITE_NUM 2
+#define RTK_FACTORY_SATELLITE_AUTO_NUM 4
 
 typedef struct {
-    uint8_t system_id;               // 系统ID
-    uint8_t frequency_id;            // 频点ID
-    uint8_t satellite_id;            // 卫星号
-    uint8_t signal_strength;         // 载噪比
-    uint8_t signal_strength_average; // 平均载噪比
+    uint8_t satellite_id;          // 卫星号
+    uint8_t signal_strength;       // 载噪比
+    float signal_strength_average; // 平均载噪比
 } SatelliteInfo;
-
-typedef struct {
-    SatelliteInfo satellite_info[RTK_FACTORY_INFO_NUM];
-} ModRtkFactoryFb;
 
 typedef struct {
     uint8_t system_id;    // 系统ID
     uint8_t frequency_id; // 频点ID
-    uint8_t satellite_id; // 卫星号
+    SatelliteInfo satellite_info[RTK_FACTORY_SATELLITE_NUM + RTK_FACTORY_SATELLITE_AUTO_NUM];
+} FrequencyInfo;
+
+typedef struct {
+    FrequencyInfo frequency_info[RTK_FACTORY_FREQUENCY_NUM];
+} ModRtkFactoryFb;
+
+typedef struct {
+    uint8_t system_id;                               // 系统ID
+    uint8_t frequency_id;                            // 频点ID
+    uint8_t satellite_id[RTK_FACTORY_SATELLITE_NUM]; // 卫星号
 } SatelliteInfoCtl;
 
 typedef struct {
-    SatelliteInfoCtl satellite_info_ctrl[RTK_FACTORY_INFO_NUM];
+    SatelliteInfoCtl satellite_info_ctrl[RTK_FACTORY_FREQUENCY_NUM];
 } ModRtkFactoryCtl;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
