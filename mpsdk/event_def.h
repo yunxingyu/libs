@@ -291,6 +291,7 @@ typedef enum {
     EV_MOW_MODE_CHANGE,                        // 割草模式切换
     EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
     EV_MCU_NOT_SUPPORT_UPDATE,                 // MCU不支持升级固件
+    EV_CHARGE_OK_RESUME_ZONE_MOW,              // 划区充电续割
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -357,6 +358,9 @@ typedef enum {
     EV_RECORD_REMOTE_CONTROL_PATH_DONE,        // 遥控建图标记地图完成
     EV_RECORD_REMOTE_CONTROL_PATH_FAIL,        // 遥控建图标记地图失败
     EV_STOP_RECORD_REMOTE_CONTROL_PATH,        // 结束遥控建图标记地图
+    EV_CONTINUE_RECORD_REMOTE_CONTROL_PATH,     // 继续遥控建图标记地图
+    EV_FINISH_RECORD_REMOTE_CONTROL_PATH,       // 完成遥控建图标记地图
+    EV_RECORD_REMOTE_CONTROL_PATH_CLOSE,        // 遥控建图闭合
     EV_START_RECORD_REMOTE_FORBID_PATH,        // 开始遥控建图标记禁区
     EV_RECORD_REMOTE_FORBID_PATH_DONE,         // 遥控建图标记禁区完成
     EV_RECORD_REMOTE_FORBID_PATH_FAIL,         // 遥控建图标记禁区失败
