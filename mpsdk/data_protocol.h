@@ -1623,6 +1623,7 @@ typedef enum {
     RTKBASE_MORD_WORKING,     ///< 工作模式 RTK 传输模式
     RTKBASE_MORD_FH,          ///< 跳频模式
     RTKBASE_MORD_FACTORYTEST, ///< 工厂测试模式
+    RTKBASE_MORD_WAIT_RESET,  ///< 等待绑定模式
 } RTKbaseModeType;
 
 typedef struct {
@@ -1765,24 +1766,26 @@ typedef struct{
     #define PARAM_CTL_SYS_ID_CHARGE_I_LEVEL  33
 // RTK传输lora协议
 
-    #define RTK_LORA_CMD_NONE                0   // 无
-    #define RTK_LORA_CMD_SENDBASE_DATA       1   // 基站发出RTK数据
-    #define RTK_LORA_CMD_NONE2               2   // 无
-    #define RTK_LORA_CMD_SENDLORAPAIR        3   // 基站发起配对命令
-    #define RTK_LORA_CMD_SENDHEARTBEAT       4   // 基站发出的心跳握手命令 
-	
-    #define RTK_LORA_CMD_APPLY_HF_RF         5   // 配置 RTK基站 跳频  
-    #define RTK_LORA_CMD_APPLY_GPS_POS_SET   6   // 配置 RTK基站 RTK坐标，直接出RCTM数据  rtkbase_apply_RTKGPS_data_st
-    #define RTK_LORA_CMD_APPLY_OTA_GOWAIT    7   // 配置 RTK基站 进入OTA模式等待继续OTA   无数据
-    #define RTK_LORA_CMD_APPLY_START_RTKMODE 8   // 配置 RTK基站 进入RTK 工作模式    
-    #define RTK_LORA_CMD_APPLY_FACTORY_TEST  9   // 配置 RTK基站 进入RTK基站测试模式 测试一项功能
-    #define RTK_LORA_CMD_APPLY_SET_TEMP_TRANSCFG  10  // 配置 RTK基站 修改临时通信配置(备用提升波特率)
-    #define RTK_LORA_CMD_APPLY_RTKDFU_READ   11   // 读取RTK固件信息块
-    #define RTK_LORA_CMD_APPLY_RTKDFU_WRITE  12   // 写入RTK固件缓冲区
-    #define RTK_LORA_CMD_APPLY_RTKDFU_CHECK  13   // 校验RTK固件缓冲区完整性
-    #define RTK_LORA_CMD_APPLY_RTKDFU_UPDATA  14  // RTK固件升级启动
+    #define RTK_LORA_CMD_NONE 0          // 无
+    #define RTK_LORA_CMD_SENDBASE_DATA 1 // 基站发出RTK数据
+    #define RTK_LORA_CMD_NONE2 2         // 无
+    #define RTK_LORA_CMD_SENDLORAPAIR 3  // 基站发起配对命令
+    #define RTK_LORA_CMD_SENDHEARTBEAT 4 // 基站发出的心跳握手命令
 
-    #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
+    #define RTK_LORA_CMD_APPLY_HF_RF 5            // 配置 RTK基站 跳频
+    #define RTK_LORA_CMD_APPLY_GPS_POS_SET 6      // 配置 RTK基站 RTK坐标，直接出RCTM数据  rtkbase_apply_RTKGPS_data_st
+    #define RTK_LORA_CMD_APPLY_OTA_GOWAIT 7       // 配置 RTK基站 进入OTA模式等待继续OTA   无数据
+    #define RTK_LORA_CMD_APPLY_START_RTKMODE 8    // 配置 RTK基站 进入RTK 工作模式
+    #define RTK_LORA_CMD_APPLY_FACTORY_TEST 9     // 配置 RTK基站 进入RTK基站测试模式 测试一项功能
+    #define RTK_LORA_CMD_APPLY_MOWER_ADDR 10      // 配置 RTK基站的绑定机器地址
+    #define RTK_LORA_CMD_APPLY_RTKDFU_READ 11     // 读取RTK固件信息块
+    #define RTK_LORA_CMD_APPLY_RTKDFU_WRITE 12    // 写入RTK固件缓冲区
+    #define RTK_LORA_CMD_APPLY_RTKDFU_CHECK 13    // 校验RTK固件缓冲区完整性
+    #define RTK_LORA_CMD_APPLY_RTKDFU_UPDATA 14   // RTK固件升级启动
+    #define RTK_LORA_CMD_APPLY_BASEDFU_UPDATA 15  // RTK基站OTA新指令
+    #define RTK_LORA_CMD_APPLY_CLEAR_ERRORCODE 16 // 清除RTK基站的错误码锁定
+
+#pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
 
 #endif
 
