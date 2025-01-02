@@ -168,6 +168,7 @@ typedef enum {
     EV_STOP_REMOTE_CTRL_CMD,                   // 停止遥控命令
     EV_MOW_COUNT_CHANGE,                       // 割草次数改变
     EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
+    EV_APP_SAFETY_FENCE_SET,                   // 安全栅栏距离设置
     
     // info event end
     EV_INFO_EVENT_END,    
