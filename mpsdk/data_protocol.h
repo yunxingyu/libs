@@ -1240,6 +1240,9 @@ typedef struct {
 } ModFactoryInfoCtl;
 enum FactoryDataCmd : int32_t {
         FACTORY_DATA_STATION_INFO = 0,
+        FACTORY_DATA_RTK_FACTORY_CTL, // 1: 下发rtk干扰测试
+        FACTORY_DATA_RTK_FACTORY_FB,  // 2： rtk干扰测试上行
+        FACTORY_DATA_GET_FILES_MD5,   // 3： 获取文件md5
 };
 struct ModFactoryDataHead {
     FactoryDataCmd cmd;
