@@ -169,6 +169,7 @@ typedef enum {
     EV_MOW_COUNT_CHANGE,                       // 割草次数改变
     EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
     EV_APP_SAFETY_FENCE_SET,                   // 安全栅栏距离设置
+    EV_NEED_SET_SYSTEM_TIME,                   // 系统时间异常需要校时
     
     // info event end
     EV_INFO_EVENT_END,    
