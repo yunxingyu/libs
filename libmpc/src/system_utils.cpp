@@ -337,3 +337,11 @@ void SystemUtils::TimeRecord(const char *str) {
     }
     LOGI("%s", log_string + pre_pos);
 }
+
+int SystemUtils::system_cmd(const char* command)
+{
+    uint64_t startTick = GetCurrentTickMs();
+    int result = system(command);
+    LOGD("system_cmd cmd:[%s] result:[%d] error:[%s] runtime:[%d ms]", command, result, strerror(errno), GetCurrentTickMs() - startTick);
+    return result;
+}

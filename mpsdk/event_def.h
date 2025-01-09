@@ -38,7 +38,9 @@ typedef enum {
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
     EV_SHORT_ROCEVER,                          // 短抬起恢复
-    
+    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
+    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
     EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
@@ -168,6 +170,8 @@ typedef enum {
     EV_STOP_REMOTE_CTRL_CMD,                   // 停止遥控命令
     EV_MOW_COUNT_CHANGE,                       // 割草次数改变
     EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
+    EV_APP_SAFETY_FENCE_SET,                   // 安全栅栏距离设置
+    EV_NEED_SET_SYSTEM_TIME,                   // 系统时间异常需要校时
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -292,6 +296,7 @@ typedef enum {
     EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
     EV_MCU_NOT_SUPPORT_UPDATE,                 // MCU不支持升级固件
     EV_CHARGE_OK_RESUME_ZONE_MOW,              // 划区充电续割
+    EV_CAN_NOT_OPERATE_DURING_OTA,             // OTA中不能操作机器
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -566,6 +571,7 @@ typedef enum {
     EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
     EV_CAMERA_IMU_FAIL,                        // 相机IMU异常
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
+    EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // max event id
     EV_MAX
