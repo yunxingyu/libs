@@ -38,7 +38,9 @@ typedef enum {
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
     EV_SHORT_ROCEVER,                          // 短抬起恢复
-    
+    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
+    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
     EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功

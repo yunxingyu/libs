@@ -792,6 +792,8 @@ typedef union {
         uint16_t event_charging_power_off : 1;   // 充电中按键关机
         uint16_t event_mowarea_detect : 1;       // 圈内圈外判断失败
         uint16_t event_blade_is_faulty : 1;      // 刀片丢失或损坏
+        uint16_t event_bat_charge_temp_low_err : 1;  // 电池充电低温异常
+        uint16_t event_bat_charge_temp_high_err : 1; // 电池充电高温异常
     } state;
     uint16_t data;
 } EventStateType;
