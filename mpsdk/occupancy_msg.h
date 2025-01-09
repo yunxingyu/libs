@@ -322,8 +322,10 @@ namespace perception_map {
 
     // 用于局部地图避障逻辑
     struct GridWithHeight : public OccupancyGrid {
-        unsigned char height_; // 表示范围0~255mm        
-        GridWithHeight() : height_(0){}
+        unsigned char height_; // 表示范围0~255mm
+        unsigned char  probabilityAI_; // 表示范围0 未知的 1-255为累计个数
+        unsigned char  probabilityDepth_; // 表示范围0 未知的 1-255为累计个数        
+        GridWithHeight() : height_(0), probabilityAI_(0), probabilityDepth_(0) {}
 
         GridWithHeight(const GridWithHeight &other)
             : height_(other.height_) {}
@@ -343,7 +345,27 @@ namespace perception_map {
         inline float getHeight() const {
             return static_cast<float>(height_);
         }
+
+        // AI
+        inline void setProbabilityAI(unsigned char  probabilityAI) {
+            probabilityAI_ = static_cast<unsigned char >(probabilityAI);
+        }  
+        
+        // Deoth
+        inline void setProbabilityDepth(unsigned char probabilityDepth) {
+            probabilityDepth_ = static_cast<unsigned char >(probabilityDepth);
+        }
+
+        // 
+        inline unsigned char getProbabilityAi() const {
+            return static_cast<unsigned char>(probabilityAI_);
+        }
+
+        inline unsigned char getProbabilityDepth() const {
+            return static_cast<unsigned char>(probabilityDepth_);
+        }
     };
+
 
     struct GridWithHeightAndProbability : public GridWithHeight {
         unsigned char  probabilityAI_; // 表示范围0 未知的 1-255为累计个数
