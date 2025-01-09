@@ -127,4 +127,12 @@ WiFiState GetWifiState(void);
  */
 void TimeRecord(const char *str);
 
+/**
+ * @brief 
+ * 
+ * @param command 
+ * @return int 
+ */
+int system_cmd(const char* command);
+
 };   // namespace SystemUtils
