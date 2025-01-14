@@ -170,6 +170,9 @@ public:
 
     bool AddForbidPathPoint(MowPath &forbid_path);
 
+
+    bool SetPathIdAndLen(uint32_t path_len, uint64_t path_id);
+
 private:
     ShmPath();
 
