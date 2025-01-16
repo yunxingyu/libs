@@ -297,6 +297,7 @@ typedef enum {
     EV_MCU_NOT_SUPPORT_UPDATE,                 // MCU不支持升级固件
     EV_CHARGE_OK_RESUME_ZONE_MOW,              // 划区充电续割
     EV_CAN_NOT_OPERATE_DURING_OTA,             // OTA中不能操作机器
+    EV_LOST_CHARGER_FIND_CHARGER,              // 掉桩回充
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
