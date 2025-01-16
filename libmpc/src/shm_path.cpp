@@ -71,7 +71,7 @@ bool ShmPath::RestPath(void) {
     mow_record_info_ptr_->mow_area = 0;
     mow_record_info_ptr_->recharge_times = 0;
     mow_record_info_ptr_->end_reason = 0;
-    mow_record_info_ptr_->start_time = NowMs();
+    mow_record_info_ptr_->start_time = GetSystemTickMs();
     mow_record_info_ptr_->end_time = 0;
 
     mow_path_ptr_->path_len = 0;
@@ -96,6 +96,9 @@ bool ShmPath::GetMowRecordInfo(MowRecordInfo &mow_record_info) {
     spin_lock_->unlock();
     return true;
 }
+
+
+
 
 bool ShmPath::UpdateMowTime(uint32_t mow_time) {
     if (nullptr == shm_) {
@@ -386,6 +389,21 @@ bool ShmPath::GetCurPathType(ShowPoseType &path_type) {
     } else {
         path_type = (path_point_ptr_ + mow_path_ptr_->path_len - 1)->type;
     }
+
+    spin_lock_->unlock();
+    return true;
+}
+
+
+bool ShmPath::SetPathIdAndLen(uint32_t path_len, uint64_t path_id) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+
+    spin_lock_->lock();
+    mow_path_ptr_->path_len = path_len;
+    mow_path_ptr_->path_id = path_id;
 
     spin_lock_->unlock();
     return true;

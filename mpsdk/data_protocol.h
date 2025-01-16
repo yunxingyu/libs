@@ -168,6 +168,7 @@ typedef struct {
 #define MOD_ID_VSLAM_FACTORY_TEST_FB  0x4F   // 算法产测数据结果 [ModVslamFactoryTestFb]
 #define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
 #define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
+#define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置

@@ -377,6 +377,10 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef RTK_EPHEMERIS_FILE_DIR
+    #define RTK_EPHEMERIS_FILE_DIR "/userdata/mp_data/rtk_ephemeris"
+#endif
+
 // rtk基站模块静默升级的文件
 #ifndef TRACK_POINTS_PATH
 #define TRACK_POINTS_PATH   "/userdata/mp_data/data_point_collection.json"      // 设备当前版本
