@@ -113,6 +113,7 @@ typedef enum {
     DEBUGERCMD_INEFFICIENT_MOW_MODE,        // 割草低效模式
     DEBUGERCMD_TERMINAL_CTL,                // 终端命令
     DEBUGERCMD_VSLAM_FACTORY_TEST,          // 算法工厂跑机测试
+    DEBUGERCMD_RTK_MODULE_CLOD_START,       // RTK模块冷启动
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
@@ -312,5 +313,16 @@ typedef struct {
 typedef struct {
     SatelliteInfoCtl satellite_info_ctrl[RTK_FACTORY_FREQUENCY_NUM];
 } ModRtkFactoryCtl;
+
+typedef struct {
+    bool is_rtk_base_score_valid;   // RTK基站打分有效
+    bool is_rtk_base_score_good;    // RTK基站打分良好
+    uint8_t rtk_base_status;        // RTK基站状态
+    uint8_t rtk_mobile_status;      // RTK移动站状态
+    uint8_t rtk_base_score;         // RTK基站打分
+    uint8_t rtk_base_score_average; // RTK基站平均打分
+    uint8_t single_sats;            // 共视单频卫星数
+    uint8_t multi_sats;             // 共视多频卫星数
+} ModRtkMobileFb;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
