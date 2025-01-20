@@ -501,6 +501,10 @@ typedef enum {
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
     EV_ERROR_MAIN_BOARD_COMMUNICATION,         // 主板通讯异常
+    EV_ERROR_CAMERA_FRONT_LEFT,                // 前视左侧摄像头硬件错误
+    EV_ERROR_CAMERA_FRONT_RIGHT,               // 前视右侧摄像头硬件错误
+    EV_ERROR_CAMERA_EDGE_LEFT,                 // 左延边摄像头硬件错误
+    EV_ERROR_CAMERA_EDGE_RIGHT,                // 右延边摄像头硬件错误
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
