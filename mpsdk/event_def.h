@@ -173,6 +173,8 @@ typedef enum {
     EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
     EV_APP_SAFETY_FENCE_SET,                   // 安全栅栏距离设置
     EV_NEED_SET_SYSTEM_TIME,                   // 系统时间异常需要校时
+    EV_APP_START_EDGE_LABEL_CMD,               // 开始骑线标记指令
+    EV_APP_STOP_EDGE_LABEL_CMD,                // 停止骑线标记指令
     
     // info event end
     EV_INFO_EVENT_END,    
