@@ -114,6 +114,8 @@ typedef enum {
     DEBUGERCMD_TERMINAL_CTL,                // 终端命令
     DEBUGERCMD_VSLAM_FACTORY_TEST,          // 算法工厂跑机测试
     DEBUGERCMD_RTK_MODULE_CLOD_START,       // RTK模块冷启动
+    DEBUGERCMD_CONTINUE_BUILD_MAP,          // 继续建图
+    DEBUGERCMD_FINISH_BUILD_MAP,            // 完成建图
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
