@@ -173,6 +173,8 @@ typedef enum {
     EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
     EV_APP_SAFETY_FENCE_SET,                   // 安全栅栏距离设置
     EV_NEED_SET_SYSTEM_TIME,                   // 系统时间异常需要校时
+    EV_APP_START_EDGE_LABEL_CMD,               // 开始骑线标记指令
+    EV_APP_STOP_EDGE_LABEL_CMD,                // 停止骑线标记指令
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -499,6 +501,10 @@ typedef enum {
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
     EV_ERROR_MAIN_BOARD_COMMUNICATION,         // 主板通讯异常
+    EV_ERROR_CAMERA_FRONT_LEFT,                // 前视左侧摄像头硬件错误
+    EV_ERROR_CAMERA_FRONT_RIGHT,               // 前视右侧摄像头硬件错误
+    EV_ERROR_CAMERA_EDGE_LEFT,                 // 左延边摄像头硬件错误
+    EV_ERROR_CAMERA_EDGE_RIGHT,                // 右延边摄像头硬件错误
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
