@@ -115,6 +115,7 @@ typedef enum {
     EV_RTK_POWER_CTL,                          // RTK电源控制
     EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
     EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
+    EV_RTK_MODULE_CONFIG_CMD,                  // RTK模块配置命令
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
