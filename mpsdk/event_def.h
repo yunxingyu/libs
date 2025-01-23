@@ -363,8 +363,7 @@ typedef enum {
     EV_SAFETY_TEST,                            // 安规测试
     EV_SAFETY_TEST_DONE,                       // 安规测试完成
     EV_NAVI_GET_SIGNAL_MAP,                    // 上位机获取信号地图
-    EV_MOW_RIDE_ON_BORDER_DONE,                // 骑线割草完成
-
+    
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
     EV_NAVI_BUILD_MAP_RESUME,                 
@@ -395,14 +394,15 @@ typedef enum {
     EV_NAVI_MAP_EXTEND_NEAR_LIMIT,              // 扩图接近距离限制
     EV_NAVI_MAP_EXTEND_OUT_LIMIT,               // 扩图超过距离限制
     
-    EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
-    EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界
-    EV_MODIFY_RIDABLE_BORDER_RESULT,           // 修改可骑行边界结果反馈
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
     EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
+    EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
+    EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界
+    EV_MODIFY_RIDABLE_BORDER_RESULT,           // 修改可骑行边界结果反馈
+    EV_MOW_RIDE_ON_BORDER_DONE,                // 骑线割草完成
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
