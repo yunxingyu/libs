@@ -106,7 +106,7 @@ typedef enum {
     DEBUGERCMD_ENTER_INDOOR_MODE,           // 进入室内测试模式
     DEBUGERCMD_EXIT_INDOOR_MODE,            // 退出室内测试模式
     DEBUGERCMD_ENTER_ANTI_LOSS,             // 进入防丢模式
-    DEBUGERCMD_EXIT_ANTI_LOSS,              // 退出防丢模式
+    DEBUGERCMD_EXIT_ANTI_LOSS = 10,         // 退出防丢模式
     DEBUGERCMD_SAFETY_REGULATION,           // 安规模式
     DEBUGERCMD_GET_SIGNAL_MAP,              // 获取信号图
     DEBUGERCMD_EFFICIENT_MOW_MODE,          // 割草高效模式
@@ -116,6 +116,7 @@ typedef enum {
     DEBUGERCMD_RTK_MODULE_CLOD_START,       // RTK模块冷启动
     DEBUGERCMD_CONTINUE_BUILD_MAP,          // 继续建图
     DEBUGERCMD_FINISH_BUILD_MAP,            // 完成建图
+    DEBUGERCMD_RTK_INTERFERE_FACTORY_TEST = 20,  // RTK干扰工厂跑机测试
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
