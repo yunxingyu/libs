@@ -366,6 +366,7 @@ namespace perception_map {
         }
     };
 
+
     struct GridWithHeightAndProbability : public GridWithHeight {
         unsigned char  probabilityAI_; // 表示范围0 未知的 1-255为累计个数
         unsigned char  probabilityDepth_; // 表示范围0 未知的 1-255为累计个数

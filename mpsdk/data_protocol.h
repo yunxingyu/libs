@@ -168,6 +168,7 @@ typedef struct {
 #define MOD_ID_VSLAM_FACTORY_TEST_FB  0x4F   // 算法产测数据结果 [ModVslamFactoryTestFb]
 #define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
 #define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
+#define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
@@ -792,6 +793,8 @@ typedef union {
         uint16_t event_charging_power_off : 1;   // 充电中按键关机
         uint16_t event_mowarea_detect : 1;       // 圈内圈外判断失败
         uint16_t event_blade_is_faulty : 1;      // 刀片丢失或损坏
+        uint16_t event_bat_charge_temp_low_err : 1;  // 电池充电低温异常
+        uint16_t event_bat_charge_temp_high_err : 1; // 电池充电高温异常
     } state;
     uint16_t data;
 } EventStateType;
@@ -1160,6 +1163,7 @@ typedef enum {
     FCT_IMU_CALIBRATE,          // 49 IMU标定
     FCT_SIM_STATUS,             // 50 sim卡状态
     FCT_FACTORY_FLAG,           // 51 删除、创建产测标志
+    FCT_4G_VERSION,             // 52 4G固件版本
 } FctInfoCmdType;
 enum SimStatus : uint8_t {
     SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商
@@ -1239,6 +1243,9 @@ typedef struct {
 } ModFactoryInfoCtl;
 enum FactoryDataCmd : int32_t {
         FACTORY_DATA_STATION_INFO = 0,
+        FACTORY_DATA_RTK_FACTORY_CTL, // 1: 下发rtk干扰测试
+        FACTORY_DATA_RTK_FACTORY_FB,  // 2： rtk干扰测试上行
+        FACTORY_DATA_GET_FILES_MD5,   // 3： 获取文件md5
 };
 struct ModFactoryDataHead {
     FactoryDataCmd cmd;
@@ -1623,6 +1630,7 @@ typedef enum {
     RTKBASE_MORD_WORKING,     ///< 工作模式 RTK 传输模式
     RTKBASE_MORD_FH,          ///< 跳频模式
     RTKBASE_MORD_FACTORYTEST, ///< 工厂测试模式
+    RTKBASE_MORD_WAIT_RESET,  ///< 等待绑定模式
 } RTKbaseModeType;
 
 typedef struct {
@@ -1765,24 +1773,26 @@ typedef struct{
     #define PARAM_CTL_SYS_ID_CHARGE_I_LEVEL  33
 // RTK传输lora协议
 
-    #define RTK_LORA_CMD_NONE                0   // 无
-    #define RTK_LORA_CMD_SENDBASE_DATA       1   // 基站发出RTK数据
-    #define RTK_LORA_CMD_NONE2               2   // 无
-    #define RTK_LORA_CMD_SENDLORAPAIR        3   // 基站发起配对命令
-    #define RTK_LORA_CMD_SENDHEARTBEAT       4   // 基站发出的心跳握手命令 
-	
-    #define RTK_LORA_CMD_APPLY_HF_RF         5   // 配置 RTK基站 跳频  
-    #define RTK_LORA_CMD_APPLY_GPS_POS_SET   6   // 配置 RTK基站 RTK坐标，直接出RCTM数据  rtkbase_apply_RTKGPS_data_st
-    #define RTK_LORA_CMD_APPLY_OTA_GOWAIT    7   // 配置 RTK基站 进入OTA模式等待继续OTA   无数据
-    #define RTK_LORA_CMD_APPLY_START_RTKMODE 8   // 配置 RTK基站 进入RTK 工作模式    
-    #define RTK_LORA_CMD_APPLY_FACTORY_TEST  9   // 配置 RTK基站 进入RTK基站测试模式 测试一项功能
-    #define RTK_LORA_CMD_APPLY_SET_TEMP_TRANSCFG  10  // 配置 RTK基站 修改临时通信配置(备用提升波特率)
-    #define RTK_LORA_CMD_APPLY_RTKDFU_READ   11   // 读取RTK固件信息块
-    #define RTK_LORA_CMD_APPLY_RTKDFU_WRITE  12   // 写入RTK固件缓冲区
-    #define RTK_LORA_CMD_APPLY_RTKDFU_CHECK  13   // 校验RTK固件缓冲区完整性
-    #define RTK_LORA_CMD_APPLY_RTKDFU_UPDATA  14  // RTK固件升级启动
+    #define RTK_LORA_CMD_NONE 0          // 无
+    #define RTK_LORA_CMD_SENDBASE_DATA 1 // 基站发出RTK数据
+    #define RTK_LORA_CMD_NONE2 2         // 无
+    #define RTK_LORA_CMD_SENDLORAPAIR 3  // 基站发起配对命令
+    #define RTK_LORA_CMD_SENDHEARTBEAT 4 // 基站发出的心跳握手命令
 
-    #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
+    #define RTK_LORA_CMD_APPLY_HF_RF 5            // 配置 RTK基站 跳频
+    #define RTK_LORA_CMD_APPLY_GPS_POS_SET 6      // 配置 RTK基站 RTK坐标，直接出RCTM数据  rtkbase_apply_RTKGPS_data_st
+    #define RTK_LORA_CMD_APPLY_OTA_GOWAIT 7       // 配置 RTK基站 进入OTA模式等待继续OTA   无数据
+    #define RTK_LORA_CMD_APPLY_START_RTKMODE 8    // 配置 RTK基站 进入RTK 工作模式
+    #define RTK_LORA_CMD_APPLY_FACTORY_TEST 9     // 配置 RTK基站 进入RTK基站测试模式 测试一项功能
+    #define RTK_LORA_CMD_APPLY_MOWER_ADDR 10      // 配置 RTK基站的绑定机器地址
+    #define RTK_LORA_CMD_APPLY_RTKDFU_READ 11     // 读取RTK固件信息块
+    #define RTK_LORA_CMD_APPLY_RTKDFU_WRITE 12    // 写入RTK固件缓冲区
+    #define RTK_LORA_CMD_APPLY_RTKDFU_CHECK 13    // 校验RTK固件缓冲区完整性
+    #define RTK_LORA_CMD_APPLY_RTKDFU_UPDATA 14   // RTK固件升级启动
+    #define RTK_LORA_CMD_APPLY_BASEDFU_UPDATA 15  // RTK基站OTA新指令
+    #define RTK_LORA_CMD_APPLY_CLEAR_ERRORCODE 16 // 清除RTK基站的错误码锁定
+
+#pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
 
 #endif
 

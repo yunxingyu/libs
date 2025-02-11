@@ -38,7 +38,9 @@ typedef enum {
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
     EV_SHORT_ROCEVER,                          // 短抬起恢复
-    
+    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
+    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
     EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
@@ -111,7 +113,9 @@ typedef enum {
     EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
     EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_RTK_POWER_CTL,                          // RTK电源控制
-    EV_ID_RTK_FACTORY_CTL,                     // RTK工厂数据控制
+    EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
+    EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
+    EV_RTK_MODULE_CONFIG_CMD,                  // RTK模块配置命令
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -168,6 +172,10 @@ typedef enum {
     EV_STOP_REMOTE_CTRL_CMD,                   // 停止遥控命令
     EV_MOW_COUNT_CHANGE,                       // 割草次数改变
     EV_APP_STOP_ALL_TASKS_CMD,                 // 结束当前任务指令
+    EV_APP_SAFETY_FENCE_SET,                   // 安全栅栏距离设置
+    EV_NEED_SET_SYSTEM_TIME,                   // 系统时间异常需要校时
+    EV_APP_START_EDGE_LABEL_CMD,               // 开始骑线标记指令
+    EV_APP_STOP_EDGE_LABEL_CMD,                // 停止骑线标记指令
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -292,6 +300,8 @@ typedef enum {
     EV_LOST_CHARGE_ON_CHARGER_FORCE,           // 机器人为掉桩
     EV_MCU_NOT_SUPPORT_UPDATE,                 // MCU不支持升级固件
     EV_CHARGE_OK_RESUME_ZONE_MOW,              // 划区充电续割
+    EV_CAN_NOT_OPERATE_DURING_OTA,             // OTA中不能操作机器
+    EV_LOST_CHARGER_FIND_CHARGER,              // 掉桩回充
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -492,6 +502,10 @@ typedef enum {
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
     EV_ERROR_MAIN_BOARD_COMMUNICATION,         // 主板通讯异常
+    EV_ERROR_CAMERA_FRONT_LEFT,                // 前视左侧摄像头硬件错误
+    EV_ERROR_CAMERA_FRONT_RIGHT,               // 前视右侧摄像头硬件错误
+    EV_ERROR_CAMERA_EDGE_LEFT,                 // 左延边摄像头硬件错误
+    EV_ERROR_CAMERA_EDGE_RIGHT,                // 右延边摄像头硬件错误
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -539,6 +553,7 @@ typedef enum {
     EV_ERROR_RTK_COMM,                         // RTK移动站通讯异常
     EV_ERROR_RTK_NOT_PAIR,                     // RTK未进行配对
     EV_ERROR_RTK_QUAL_LOW,                     // RTK信号差
+    EV_ERROR_RTK_BASE_SCORE_LOW,               // RTK基站打分低
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
@@ -566,6 +581,7 @@ typedef enum {
     EV_SENSOR_BOARD_CTRL_MOD,                  // 430板控制mod
     EV_CAMERA_IMU_FAIL,                        // 相机IMU异常
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
+    EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // max event id
     EV_MAX
