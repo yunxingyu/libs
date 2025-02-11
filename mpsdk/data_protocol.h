@@ -1520,6 +1520,7 @@ enum MowType {
     MOW_TOTAL,   ///< 全局割草
     MOW_AREA,    ///< 区域割草
     MOW_POINT,   ///< 定点割草
+    MOW_EDGE,    ///< 骑线割草
 };
 
 typedef struct {
