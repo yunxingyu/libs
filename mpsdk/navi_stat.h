@@ -67,7 +67,7 @@ typedef enum : uint8_t {
     ACC_ORIGINAL_FC,       // ACC原路回充
     REMOTE_MAPPING,        // 遥控建图
     REMOTE_FORBID,         // 遥控建禁区
-    RETURN_TO_BORDER,      // 原路回界
+    RETURN_TO_BORDER,      // 原路返回
     TARGET,                // 到点运动
     RIDE_ON_BORDER,        // 骑线切割
     FREE_CONTROL,          // 自由遥控
@@ -75,7 +75,13 @@ typedef enum : uint8_t {
     MOW_RIDE_ON_BORDER,    // 骑线割草
     GOTO_PAUSE_POINT,      // 前往断点
     GOTO_AREA,             // 前往划区
-    GOTO_BORDER            // 前往边界
+    GOTO_BORDER,           // 前往边界
+    GOTO_ELEC_BRIDGE,      // 前往电子桥
+    FC_ALONG_WALL,         // 回充小沿墙
+    ESCAPE_BACK_REGION,    // 出界回界
+    ESCAPE_FORBID_AREA,    // 脱离禁区
+    ESCAPE_NAVI_TARGET,    // 导航脱困
+    ESCAPE_SLIP,           // 打滑脱困
 } NaviShowMode;
 
 typedef enum : uint8_t {
