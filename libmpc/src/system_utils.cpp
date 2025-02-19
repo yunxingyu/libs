@@ -317,6 +317,14 @@ WiFiState SystemUtils::GetWifiState(void) {
     return ws;
 }
 
+std::string SystemUtils::GetDirectory(const std::string &file_path) {
+    size_t last_slash_pos = file_path.find_last_of("/\\");
+    if (last_slash_pos != std::string::npos) {
+        return file_path.substr(0, last_slash_pos);
+    }
+    return "";
+}
+
 void SystemUtils::TimeRecord(const char *str) {
     char log_buffer[1024] = {0};
     uint64_t now = GetSystemTick();
@@ -325,6 +333,16 @@ void SystemUtils::TimeRecord(const char *str) {
 
     char *log_string = log_buffer;
     int32_t log_str_buf_len = sizeof(log_buffer);
+
+    if (FileUtils::FileExist(TIME_RECORD_FILE) == false) {
+        std::string time_record_dir = GetDirectory(TIME_RECORD_FILE);
+        if (FileUtils::FileDirExists(time_record_dir.c_str()) == false) {
+            if (FileUtils::CreateDir(time_record_dir) == false) {
+                LOGE("%s mkdir fail", time_record_dir.c_str());
+                return;
+            }
+        }
+    }
 
     // pre text: app file:line@timestamp
     int32_t pre_pos = snprintf(log_string, log_str_buf_len, "[%d/%d/%d %02d:%02d:%02d.%03u] ", local->tm_year + 1900, local->tm_mon + 1, local->tm_mday,
