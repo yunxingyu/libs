@@ -122,8 +122,16 @@ bool CheckMaskId();
 WiFiState GetWifiState(void);
 
 /**
+ * @brief 获取所在目录
+ * @param file_path
+ * @return std::string
+ */
+std::string GetDirectory(const std::string &file_path);
+
+/**
  * @brief 时间记录
- * @return WiFiState 
+ * @param str
+ * @return void
  */
 void TimeRecord(const char *str);
 
