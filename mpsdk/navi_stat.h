@@ -18,6 +18,7 @@ typedef enum : uint8_t {
     SPT_FIND_CHARGER,           // 回充轨迹类型
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
     SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
+    SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
@@ -33,7 +34,7 @@ typedef enum : uint8_t {
     NAVI_MOW_IDEL,          ///< 待机模式
     NAVI_MOW_TOTAL,         ///< 全局割草
     NAVI_MOW_AREA,          ///< 区域割草
-    NAVI_MOW_ALONG_AREA,    ///< 区域沿墙
+    NAVI_MOW_RIDE_ON_BORDER,///< 骑线割草
     NAVI_STEP_MODE,         ///< 步进任务
     NAVI_RELOCATE_MODE,     ///< 重定位任务
     NAVI_TARGET_MODE,       ///< 到点任务
@@ -51,26 +52,38 @@ typedef enum : uint8_t {
 // 显示到上位机的状态
 typedef enum : uint8_t {
     NAVI_IDLE = 0,
-    MOW_ZIGZAG,         // 割草弓子
-    MOW_TRANS,          // 割草转场
-    MOW_ALONG_WALL,     // 割草小沿墙
-    MOW_BIG_ALONG_WALL, // 割草大沿墙
-    MOW_ELEC_BRIDGE_TRANS,  // 电子桥转场
-    FC_GO_DOCK,         // 回充导航
-    FC_ON_DOCK,         // 回充上桩
-    ESCAPE_TRAP,        // 脱困
-    RELOCATION,         // 重定位
-    EXIT_DOCK,          // 下桩
-    ACC_MAPPING,        // ACC建图
-    ACC_BACKTRACK,      // ACC回溯
-    ACC_ORIGINAL_FC,    // ACC原路回充
-    REMOTE_MAPPING,     // 遥控建图
-    REMOTE_FORBID,      // 遥控建禁区
-    RETURN_TO_BORDER,   // 原路回界
-    TARGET,             // 到点运动
-    RIDE_ON_BORDER,     // 骑线切割
-    FREE_CONTROL,       // 自由遥控
-    ESCAPE_BIG_ALONG_WALL // 沿墙脱困
+    MOW_ZIGZAG,            // 割草弓子
+    MOW_TRANS,             // 割草转场
+    MOW_ALONG_WALL,        // 割草小沿墙
+    MOW_BIG_ALONG_WALL,    // 割草大沿墙
+    MOW_ELEC_BRIDGE_TRANS, // 区域间转场
+    FC_GO_DOCK,            // 回充导航
+    FC_ON_DOCK,            // 回充上桩
+    ESCAPE_TRAP,           // 脱困
+    RELOCATION,            // 重定位
+    EXIT_DOCK,             // 下桩
+    ACC_MAPPING,           // ACC建图
+    ACC_BACKTRACK,         // ACC回溯
+    ACC_ORIGINAL_FC,       // ACC原路回充
+    REMOTE_MAPPING,        // 遥控建图
+    REMOTE_FORBID,         // 遥控建禁区
+    RETURN_TO_BORDER,      // 原路返回
+    TARGET,                // 到点运动
+    RIDE_ON_BORDER,        // 骑线切割
+    FREE_CONTROL,          // 自由遥控
+    ESCAPE_BIG_ALONG_WALL, // 沿墙脱困
+    GOTO_PAUSE_POINT,      // 前往断点
+    GOTO_AREA,             // 前往划区
+    GOTO_BORDER,           // 前往边界
+    PASS_THROUGH_ELEC_BRIDGE, // 通过电子桥
+    FC_ALONG_WALL,         // 回充小沿墙
+    ESCAPE_BACK_REGION,    // 出界回界
+    ESCAPE_FORBID_AREA,    // 脱离禁区
+    ESCAPE_NAVI_TARGET,    // 导航脱困
+    ESCAPE_SLIP,           // 打滑脱困
+    BACK_EACAPE,           // 脱困后退
+    BACK_ALONG_WALL,       // 沿墙后退
+    BACK_TRANS,            // DWA后退
 } NaviShowMode;
 
 typedef enum : uint8_t {

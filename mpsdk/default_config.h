@@ -352,6 +352,10 @@
     #define RTK_MOBILE_MODULE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_module_bins/"
 #endif
 
+#ifndef UPDATE_BASE_RTK_MODULE_FLAG
+    #define UPDATE_BASE_RTK_MODULE_FLAG  RTK_MOBILE_MODULE_FIRMWARE_PATH "update_base_rtk_module_flag"
+#endif
+
 //配置文件
 #ifndef JSON_CONFIG_NVS_FILE
     #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
@@ -503,4 +507,8 @@
 
 #ifndef CLOUD_AES128_KEY
     #define CLOUD_AES128_KEY "LDROBOTmower9416"
+#endif
+
+#ifndef CUTTER_MAX_HEIGHT
+    #define CUTTER_MAX_HEIGHT  70
 #endif

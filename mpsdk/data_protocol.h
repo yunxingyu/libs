@@ -605,6 +605,8 @@ typedef struct {
     uint16_t bat_b_r;                 // 当前电池a的内阻mΩ
     uint16_t bat_a_charge_full_vol;   // 当前电池A充满时的电压mV
     uint16_t bat_b_charge_full_vol;   // 当前电池A充满时的电压mV
+    int8_t bat_a_temp;
+    int8_t bat_b_temp;
 } ModBatteryFb;   ///< 电池模块
 
 typedef struct {       ///<
@@ -1520,6 +1522,7 @@ enum MowType {
     MOW_TOTAL,   ///< 全局割草
     MOW_AREA,    ///< 区域割草
     MOW_POINT,   ///< 定点割草
+    MOW_EDGE,    ///< 骑线割草
 };
 
 typedef struct {

@@ -16,9 +16,9 @@
 #define NAVIMAP_MAPZ_OBSTACLE 2          // MAP_Z上各类障碍物
 #define NAVIMAP_CHARGER 4                // 充电桩
 #define NAVIMAP_ELEC_BRIDGE 8            // 电子桥
-#define NAVIMAP_PLAN_PATH 16             // 导航中的规划路径
+#define NAVIMAP_RIDABLE_BORDER 16        // 可骑行边界
 #define NAVIMAP_I_CLEANED 32             // 目标地图
-#define NAVIMAP_RTK_SIGNAL 64            // RTK信号强弱图
+#define NAVIMAP_RTK_SIGNAL 64            // RTK信号强弱图; 已修改为忽略补割区域
 #define NAVIMAP_FORBID 128               // 禁区
 
 // local_map 在 【robot_perception.h】 中定义了:
