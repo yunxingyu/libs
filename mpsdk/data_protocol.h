@@ -333,6 +333,10 @@ typedef struct {
     bool rtk_init_state;    ///==1初始化成功，==0初始化失败，删除地图后需要将rtk_init_state置为0
   float roll;            //rtk初始化时，rtk基站roll角。
   float pitch;           //rtk初始化时，rtk基站pitch角。
+  double base_init_x;     /// 基站初始位置x坐标
+  double base_init_y;       /// 基站初始位置y坐标
+  double base_init_x_map;     /// 基站初始位置x坐标(在地图坐标系下)
+  double base_init_y_map;       /// 基站初始位置y坐标(在地图坐标系下)
 } ModRTKInitPoseFb;
 
 typedef uint8_t RTKInitalState;   //==1 RTK初始化成功  ==0  RTK初始化失败
