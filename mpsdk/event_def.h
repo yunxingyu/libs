@@ -181,6 +181,9 @@ typedef enum {
     EV_START_EDGE_MOW_CMD,                     // 骑线割草的指令下发
     EV_STOP_EDGE_MOW_CMD,                      // 停止骑线割草指令下发
     EV_MODIFY_RIDABLE_BORDER,                  // 修改可骑行边界
+    EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
+    EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
+    EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
