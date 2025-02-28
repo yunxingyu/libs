@@ -1619,14 +1619,31 @@ typedef struct {
 } RTKbaseimu_SensorData;
 
 typedef union {
-    struct RTKbaseErrState_T {
-        uint16_t RTKbaseErr_noRTK : 1;     ///< 基站错误， 无RTK模块
-        uint16_t RTKbaseErr_noIMU : 1;     ///< 基站错误 无IMU 模块
-        uint16_t RTKbaseErr_findmove : 1;  ///<  基站提醒 发现移动
-        uint16_t RTKbaseErr_findslope : 1; ///<   基站提醒发现倾斜
+    struct RTKbaseState_t {
+        struct RTKbaseErrState_t {            // 低字节
+            uint8_t RTKbaseErr_noRTK : 1;     ///< bit0 基站错误， 无RTK模块
+            uint8_t RTKbaseErr_noIMU : 1;     ///< bit1 基站错误 无IMU 模块
+            uint8_t RTKbaseErr_findmove : 1;  ///< bit2 基站提醒 发现移动
+            uint8_t RTKbaseErr_findslope : 1; ///< bit3 基站提醒发现倾斜
+            uint8_t none5 : 1;                ///< bit4 未使用
+            uint8_t none6 : 1;                ///< bit5 未使用
+            uint8_t none7 : 1;                ///< bit6 未使用
+            uint8_t none8 : 1;                ///< bit7 未使用
+        } err_state;
+
+        struct RTKbaseWorkState_t {      // 高字节
+            uint8_t RTKbaseScore : 1;    ///< bit8  基站打分
+            uint8_t RTKbaseLowPower : 1; ///< bit9  基站低功耗
+            uint8_t LORA_LowPower : 1;   ///< bit10 LORA低功率
+            uint8_t none4 : 1;           ///< bit11 未使用
+            uint8_t none5 : 1;           ///< bit12 未使用
+            uint8_t none6 : 1;           ///< bit13 未使用
+            uint8_t none7 : 1;           ///< bit14 未使用
+            uint8_t none8 : 1;           ///< bit15 未使用
+        } work_state;
     } state;
     uint16_t data;
-} RTKbaseErrorStateType;
+} RTKbaseStateType;
 
 typedef enum {
     RTKBASE_MORD_RESET,       ///< 复位状态
@@ -1641,7 +1658,7 @@ typedef enum {
 } RTKbaseModeType;
 
 typedef struct {
-    RTKbaseErrorStateType cur_error_state; // 当前错误码
+    RTKbaseStateType rtk_base_state;       // RTK基站状态
     RTKbaseimu_SensorData imudata;         // IMU 数据
     uint16_t matchaddr;                    // lora 通信过滤地址
     uint8_t lora_bak;                      // 备用字节
@@ -1657,7 +1674,7 @@ typedef struct {
 } ModRTKbase_heartbeat_data_st;            // 每隔一次RTK 数据传输一次心跳数据
 
 typedef struct {
-    RTKbaseErrorStateType curErrorState; // 当前错误码 及IMU 数据
+    RTKbaseStateType rtk_base_state;       // RTK基站状态
     RTKbaseimu_SensorData imudata;
     uint8_t LORAcfg[10];      // RTK配置信息
     uint32_t code_uid_crc;    /**< 代码校验码 */
@@ -1797,7 +1814,8 @@ typedef struct{
     #define RTK_LORA_CMD_APPLY_RTKDFU_CHECK 13    // 校验RTK固件缓冲区完整性
     #define RTK_LORA_CMD_APPLY_RTKDFU_UPDATA 14   // RTK固件升级启动
     #define RTK_LORA_CMD_APPLY_BASEDFU_UPDATA 15  // RTK基站OTA新指令
-    #define RTK_LORA_CMD_APPLY_CLEAR_ERRORCODE 16 // 清除RTK基站的错误码锁定
+    #define RTK_LORA_CMD_APPLY_RESET_STATE 16     // 复位RTK基站状态
+    #define RTK_LORA_CMD_APPLY_SET_STATE 17       // 置位RTK基站状态
 
 #pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
 
