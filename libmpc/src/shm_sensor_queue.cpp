@@ -8,7 +8,7 @@
 #define CAMERA_HALF_SHM_SIZE    (1606000)   // 3*(sync_count + 1/4*YUV_len(1072*1280/3*2)) + 100(head)
 #define CAMERA_QUARTER_SHM_SIZE (391792)    // 3*(sync_count + 1/16*YUV_len(1072*1280/3*2)) + 100(head)
 #define RTK_QUEUE_SIZE          (10)
-#define IMU_QUEUE_SIZE          (200)
+#define IMU_QUEUE_SIZE          (1000)
 #define ENCODE_QUEUE_SIZE       (100)
 
 ShmSensorQueue::ShmSensorQueue() {
