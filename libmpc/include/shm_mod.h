@@ -24,6 +24,16 @@ public:
      */
     int32_t SetModByID(int16_t id, void *mod_data);
 
+    /**
+     * @brief 通过id更新mod中对应id的数据，同时校验长度
+     * 
+     * @param id 
+     * @param mod_data 
+     * @param len 
+     * @return int32_t 
+     */
+    int32_t SetModByID(int16_t id, void *mod_data, uint32_t len);
+
     int32_t GetTotalSize() { return total_size_; }
     int32_t GetModCount() { return mod_count_; }
     int32_t Copy(uint8_t *buffer, int32_t buffer_size);
