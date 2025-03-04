@@ -215,13 +215,22 @@ bool PackageProcessor::Filter(uint8_t data) {
 
             rx_package_len_ -= 2;
             rx_package_checksum_ = (rx_package_checksum_ - (COM_PACKAGE_FRAMETAIL + rx_package_buffer_[rx_package_len_])) & 0xff;
-            if (rx_package_checksum_ == rx_package_buffer_[rx_package_len_]) {
+            
+            uint16_t crc_cal     = CRC16_Cal(0xFFFF, rx_package_buffer_, 0, rx_package_len_ - 2);
+            uint16_t read_crc    =  0;
+            memcpy(&read_crc, rx_package_buffer_ + rx_package_len_ - 2  , 2);
+            if (rx_package_checksum_ == rx_package_buffer_[rx_package_len_] && read_crc == crc_cal) {
                 rx_package_len_ -= 2;
                 total_rx_pacakge_cnt_ += 1;
                 return true;
             } else {
                 // check fail
-                LOGE("PackageProcessor port_name_:%s rx_package_checksum_:%d rx_package_buffer_[%d]:%d check fail", port_name_, rx_package_checksum_, rx_package_len_, rx_package_buffer_[rx_package_len_]);
+                if (rx_package_checksum_ != rx_package_buffer_[rx_package_len_]) {
+                    LOGE("PackageProcessor port_name_:%s rx_package_checksum_:%d rx_package_buffer_[%d]:%d check fail", port_name_, rx_package_checksum_, rx_package_len_, rx_package_buffer_[rx_package_len_]);
+                }
+                if (read_crc != crc_cal) {
+                    LOGE("PackageProcessor port_name_:%s cal crc:%x read crc:%x check fail", port_name_, crc_cal, read_crc);
+                }
                 HEXDUMP(rx_package_buffer_, rx_package_len_+1);
                 GetCheckFailData();
             }
