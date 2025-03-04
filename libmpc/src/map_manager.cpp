@@ -735,7 +735,7 @@ bool loadAreaConfig(const std::string &config_file_name, std::vector<Area> &area
         area.area_type = (AreaType)area_obj["area_type"].asInt();
         area.area_id = area_obj["area_id"].asInt();
         area.clean_times = area_obj["clean_times"].asInt();
-        area.mow_direction = (DirectionType)area_obj["mow_direction"].asInt();
+        area.mow_heading = area_obj["mow_heading"].asInt();
         area.zigzag_gap = area_obj["zigzag_gap"].asInt();
         area.zigzag_max_line_speed = area_obj["zigzag_max_line_speed"].asInt();
         area.zigzag_max_angle_speed = area_obj["zigzag_max_angle_speed"].asInt();
@@ -801,7 +801,7 @@ bool writeAreaToFile(const std::string &map_config_file, const std::vector<Area>
         areas_obj[i]["area_type"] = area_info[i].area_type;
         areas_obj[i]["area_id"] = area_info[i].area_id;
         areas_obj[i]["clean_times"] = area_info[i].clean_times;
-        areas_obj[i]["mow_direction"] = area_info[i].mow_direction;
+        areas_obj[i]["mow_heading"] = area_info[i].mow_heading;
         areas_obj[i]["zigzag_gap"] = area_info[i].zigzag_gap;
         areas_obj[i]["zigzag_max_line_speed"] = area_info[i].zigzag_max_line_speed;
         areas_obj[i]["zigzag_max_angle_speed"] = area_info[i].zigzag_max_angle_speed;
