@@ -397,6 +397,7 @@ typedef enum {
     EV_REMOTE_CLEAR_PATH_DONE,                 // 遥控清除路径完成
     EV_NAVI_MAP_EXTEND_NEAR_LIMIT,              // 扩图接近距离限制
     EV_NAVI_MAP_EXTEND_OUT_LIMIT,               // 扩图超过距离限制
+    EV_NAVI_RESUME_TASK_FAIL,                   // 任务恢复失败
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
