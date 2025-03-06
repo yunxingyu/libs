@@ -107,6 +107,15 @@ int32_t ShmCfg::SetString(const char *key, const char *value) {
     return 0;
 }
 
+ShmCfg::KeyType ShmCfg::GetKeyType(const char *key) {
+    if (shm_ == NULL) return KeyType::UNDEFINEED;
+    char *key_ptr = GetKeyPtr(key);
+    if (key_ptr == NULL) return KeyType::UNDEFINEED;
+    int8_t type = *(int8_t *)(key_ptr + 64);
+    if (type < static_cast<int8_t>(KeyType::INT) || type > static_cast<int8_t>(KeyType::UNDEFINEED)) return KeyType::UNDEFINEED;
+    return static_cast<KeyType>(type);
+}
+
 int32_t ShmCfg::ShmCfgToJsonFile() {
     if (FileUtils::FileExist(SHM_CFG_FILE) == false) {
         LOGE("Shm mod file not exist");
