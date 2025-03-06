@@ -117,6 +117,8 @@ typedef enum {
     EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
     EV_RTK_MODULE_CONFIG_CMD,                  // RTK模块配置命令
     EV_LORA_HOPPING_CTRL,                      // lora跳频控制
+    EV_MOWPACK_CONFIG_SET,                     // mowpack参数设置
+    EV_MOWPACK_CONFIG_GET,                     // mowpack参数获取
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
