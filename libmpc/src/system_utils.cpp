@@ -363,3 +363,18 @@ int SystemUtils::system_cmd(const char* command)
     LOGD("system_cmd cmd:[%s] result:[%d] error:[%s] runtime:[%d ms]", command, result, strerror(errno), GetCurrentTickMs() - startTick);
     return result;
 }
+
+std::string SystemUtils::getBootReason() {
+    std::string bootReasonPath = "/sys/devices/platform/soc@3000000/7090000.rtc/bootreason";
+    std::ifstream bootReasonFile(bootReasonPath);
+
+    if (!bootReasonFile.is_open()) {
+        return "Failed to open bootreason file. Check path or permissions.";
+    }
+
+    std::string bootReason;
+    std::getline(bootReasonFile, bootReason);
+    bootReasonFile.close();
+
+    return bootReason.empty() ? "No boot reason found." : bootReason;
+}
