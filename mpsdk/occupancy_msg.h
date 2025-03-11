@@ -10,6 +10,8 @@
 
 #include <math.h>
 #include <string>
+#include <vector>
+#include <array>
 #define gridmap_version 1.3
 
 enum FillObjType {
@@ -457,6 +459,21 @@ namespace perception_map {
     };
 
     struct GridMapInfo {
+        GridMapInfo() = default;
+        GridMapInfo(float stepLength, float widthMeter, float heightMeter)
+            : stepLength_(stepLength), widthMeter_(widthMeter), heightMeter_(heightMeter) 
+        {
+            width_ = widthMeter_ / stepLength_;
+            height_ = heightMeter_ / stepLength_;
+            size_ = width_ * height_;
+            maxsize_ = size_;
+            mapLeftTop_.x = -float(widthMeter_) / 2;
+            mapLeftTop_.y = float(heightMeter_) / 2;
+            // 构造2D到3D的映射表
+            Generate2DTo3DMap(); // 构造2D到3D的映射表
+            // 构造3D到2D的映射表
+        }
+
         float widthMeter_ = 0;  // 地图物理宽度 单位mm
         float heightMeter_ = 0; // 地图物体高度 单位mm
         float stepLength_;      // 地图分辨率 单位mm
@@ -470,9 +487,25 @@ namespace perception_map {
         MapPoint2f drawRightDown_; // 实际地图的右上角
 
         FrameMsg frameMsg_; // 当前帧信息
+        std::vector<std::vector<std::array<float, 3>>> pixel2DTo3DMap; // 2D到3D的映射表
 
         inline int get1DIndex(int r, int c) const {
             return (r * width_ + c);
+        }
+
+        // 这个函数的作用是事先算出getPosition所有点位的3D坐标，然后存储在pixel2DTo3DMap中
+        void Generate2DTo3DMap()
+        {
+            pixel2DTo3DMap.resize(height_);
+            for (int r = 0; r < height_; ++r)
+            {
+                for (int c = 0; c < width_; ++c)
+                {
+                    pixel2DTo3DMap[r].emplace_back(std::array<float, 3>{static_cast<float>(mapLeftTop_.x + (c + 0.5) * stepLength_), 
+                                                static_cast<float>(mapLeftTop_.y - (r + 0.5) * stepLength_), 
+                                                0.f});
+                }
+            }
         }
 
         // 输入物理位置获得像素位置
