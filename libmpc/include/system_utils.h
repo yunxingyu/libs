@@ -143,4 +143,11 @@ void TimeRecord(const char *str);
  */
 int system_cmd(const char* command);
 
+/**
+ * @brief Get the Boot Reason object
+ * 
+ * @return std::string 
+ */
+std::string getBootReason();
+
 };   // namespace SystemUtils
