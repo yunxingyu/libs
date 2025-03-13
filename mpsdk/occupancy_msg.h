@@ -474,9 +474,9 @@ namespace perception_map {
             // 构造3D到2D的映射表
         }
 
+        float stepLength_;      // 地图分辨率 单位mm
         float widthMeter_ = 0;  // 地图物理宽度 单位mm
         float heightMeter_ = 0; // 地图物体高度 单位mm
-        float stepLength_;      // 地图分辨率 单位mm
         int width_ = 0;         // 图像宽度
         int height_ = 0;        // 图像高度
         int size_ = 0;          // width_*height_
