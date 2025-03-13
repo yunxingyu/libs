@@ -91,49 +91,127 @@ int day_of_year(int month, int day)
     return day_of_year;
 }
 
-
-std::pair<int, int> caculate_sunset_time(int year, int month, int day, double lat, char lat_dir, char lon_dir)
-{
-    // 从1.1开始计算第t天
-    int day_of_year_start = day_of_year(month, day);
-    int start_day_of_year = day_of_year(1, 1);
-    int t = day_of_year_start - start_day_of_year + 1;
-
-    if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) {
-        // 闰年
-        if (month > 2) {
-            t += 1; // 补偿闰年
-        }
+double GregorianToJD(int year, int month, int day, int hour, int minute ) {
+    if (month < 3) {
+        year -= 1;
+        month += 12;
     }
 
-    // 固定太阳赤纬的最高度数23°26′转换为度
-    // const double obliquity = 23 + 26.0 / 60.0;
+    int A = year / 100;
+    int B = 2 - A + A / 4;
 
-    // 计算太阳赤纬角φ
-    // double solar_declination = sin_deg(360.0 * t / 365.0) * sin_deg(obliquity);
-    double solar_declination = -23.44 * cos(deg_to_rad(360.0 * (t + 10) / 365.0));
-    // double phi = arcsin(solar_declination);
-    // if (lat_dir == 'S')
-    // {
-    //     phi = -phi;
-    // }
+    double jd = static_cast<int>(365.25 * (year + 4716)) + static_cast<int>(30.6001 * (month + 1)) + day + B - 1524.5;
 
-    // 计算经度差θ
-    // int lat_degrees = static_cast<int>(lat) / 100;
-    // int lat_minutes = lat - (lat_degrees * 100);
-    // double theta = arcsin(tan_deg(lat_degrees + lat_minutes / 60) * tan_deg(phi));
-    int lat_degrees = static_cast<int>(lat) / 100;      // 提取度数部分
-    int lat_minutes = lat - (lat_degrees * 100);    // 提取分钟部分
-    double latitude = lat_degrees + lat_minutes / 60.0; // 转换为十进制度数
-    double theta = rad_to_deg(acos(-tan(deg_to_rad(latitude)) * tan(deg_to_rad(solar_declination))));
-    // 计算日落时间
-    // double T_sunset = (18.0 + (theta / 360.0) * 24.0);
-    double T_sunset = 12.0 + theta / 15.0;
-    double adjustment_factor = 1.0;
-    T_sunset *= adjustment_factor;
-    int sunset_hour = static_cast<int>(T_sunset);
-    int sunset_minutes = static_cast<int>((T_sunset - sunset_hour) * 60);
-    // std::cout << "wpy sunset: t: " << t << " phi: " << phi << " theta: " << theta << " sunset: " << sunset_hour << ":" << sunset_minutes << std::endl;
-    // std::cout << "wpy sunset: t: " << t << " theta: " << theta << " sunset: " << sunset_hour << ":" << sunset_minutes << std::endl;
-    return {sunset_hour, sunset_minutes};
+    // 添加时间部分
+    double fractionalDay = (hour + (minute) / 60.0) / 24.0;
+    jd += fractionalDay;
+
+    return jd;
+}
+
+void JDToGregorian(double jd, int &year, int &month, int &day, int &hour, int &minute) {
+    jd += 0.5;
+    int Z = static_cast<int>(jd);
+    double F = jd - Z;
+
+    int A;
+    if (Z < 2299161) {
+        A = Z;
+    } else {
+        int alpha = static_cast<int>((Z - 1867216.25) / 36524.25);
+        A = Z + 1 + alpha - alpha / 4;
+    }
+
+    int B = A + 1524;
+    int C = static_cast<int>((B - 122.1) / 365.25);
+    int D = static_cast<int>(365.25 * C);
+    int E = static_cast<int>((B - D) / 30.6001);
+
+    day = B - D - static_cast<int>(30.6001 * E);
+    month = (E < 14) ? E - 1 : E - 13;
+    year = (month > 2) ? C - 4716 : C - 4715;
+
+    double fractionalDay = F;
+    hour = static_cast<int>(fractionalDay * 24);
+    double fractionalHour = fractionalDay * 24 - hour;
+    minute = static_cast<int>(fractionalHour * 60);
+    
+}
+
+double caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk_lon)
+{
+    if (rtk_lat > 200 || rtk_lon > 200 ||rtk_lat < -200 || rtk_lon < -200){
+        rtk_lat = rtk_lat/100;
+        rtk_lon = rtk_lon/100;
+    }
+
+    // NOAA新的日落时间计算公式
+
+    // double JD = GregorianToJD(year,mon,day);
+    double JC = (JD - 2451545.0) / 36525.0;
+
+    double L0 = fmod(280.46646 + JC * (36000.76983 + 0.0003032 * JC), 360.0);
+    double M = fmod(357.52911 + JC * (35999.05029 - 0.0001537 * JC), 360.0);
+
+    double e = 0.016708634 - JC * (0.000042037 + 0.0000001267 * JC);
+    
+    double C = (1.914602 - JC*(0.004817 + 0.000014 * JC)) * sin(deg_to_rad(M))
+    + (0.019993 - 0.000101 * JC) * sin(deg_to_rad(2 * M))
+    + 0.000289 * sin(deg_to_rad(3 * M));
+
+    double sunTrueLong = L0 + C;
+    
+    // 2.6 太阳视黄经 λ，修正项
+    double omega = 125.04 - 1934.136 * JC;
+    double lambdaSun = sunTrueLong - 0.00569 - 0.00478 * sin(deg_to_rad(omega));
+    
+    // 3. 计算黄赤交角
+    double epsilon0 = 23 + (26 + ((21.448 - JC*(46.815 + JC*(0.00059 - JC*0.001813)))/60.0)) / 60.0;
+    double epsilon = epsilon0 + 0.00256 * cos(deg_to_rad(omega));
+    
+    // 4. 计算太阳赤纬 δ (度)
+    double delta = rad_to_deg(asin(sin(deg_to_rad(epsilon)) * sin(deg_to_rad(lambdaSun))));
+    
+    // 5. 计算方程时差（Equation of Time），单位：分钟
+    double y = tan(deg_to_rad(epsilon / 2));
+    y = y * y;
+    double EoT = 4 * rad_to_deg( y * sin(2 * deg_to_rad(L0)) 
+                - 2 * e * sin(deg_to_rad(M)) 
+                + 4 * e * y * sin(deg_to_rad(M)) * cos(2 * deg_to_rad(L0))
+                - 0.5 * y * y * sin(4 * deg_to_rad(L0))
+                - 1.25 * e * e * sin(2 * deg_to_rad(M)) );
+
+    double latRad = deg_to_rad(rtk_lat);
+    double deltaRad = deg_to_rad(delta);
+    double cosH0 = (sin(deg_to_rad(-0.833)) - sin(latRad) * sin(deltaRad)) / (cos(latRad) * cos(deltaRad));
+    // double cosH1 = (sin(deg_to_rad(-6)) - sin(latRad) * sin(deltaRad)) / (cos(latRad) * cos(deltaRad));
+
+    if (cosH0 < -1 || cosH0 > 1) {
+        // std::cout << "该日期/位置不存在正常的日落（可能是极昼或极夜情况）" << std::endl;
+        return -1;
+    }
+
+    double H0 = rad_to_deg(acos(cosH0));   // 日落时刻的时角（度）
+    double H0_hours = H0 / 15.0;           // 转换为小时
+    
+    // 7. 计算太阳正午时刻（UTC），公式（以分钟为单位）
+    //    solarNoon = 720 - 4 * 经度 - EoT (单位：分钟)
+    double solarNoonMin = 720 - 4 * rtk_lon - EoT;
+    
+    // 8. 计算日落时间（UTC）分钟数
+    double sunsetMinUTC = solarNoonMin + H0_hours * 60.0;
+    // double darktime = solarNoonMin + H1_hours * 60.0;
+    // 9. 将分钟数转换为小时、分钟和秒（UTC）
+    int sunsetHourUTC = static_cast<int>(sunsetMinUTC / 60);
+    int sunsetMinUTC_int = static_cast<int>(sunsetMinUTC) % 60;
+
+    int year,mon,day,hour,min;
+    JDToGregorian(JD,year,mon,day,hour,min);
+    hour = sunsetHourUTC+time_zone;
+    min = sunsetMinUTC_int;
+
+    double JDsunset = GregorianToJD(year,mon,day,hour,min);
+
+    return JDsunset;
+
 }
