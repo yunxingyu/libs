@@ -221,7 +221,6 @@ typedef enum {
     EV_BACK_TO_CHARGER_NEARNESS,               // 回充到充电桩附近，任务结束
     EV_TRY_POWEROFF_ON_CHARGER,                // 充电中关机
     EV_CHARGER_LOCATION,                       // 在充电桩上摆好位姿
-    EV_EVENING_TO_CHARGE,                      // 夜晚回充
 
     // update_task
     EV_OTA_FIRMWARE_START,                     // 开始OTA固件升级
@@ -313,6 +312,7 @@ typedef enum {
     EV_CAN_NOT_OPERATE_DURING_OTA,             // OTA中不能操作机器
     EV_LOST_CHARGER_FIND_CHARGER,              // 掉桩回充
     EV_EDGE_MOW_START,                         // 开始骑线切割
+    EV_EVENING_TO_CHARGE,                      // 夜晚回充
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
