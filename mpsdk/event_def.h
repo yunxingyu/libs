@@ -116,6 +116,9 @@ typedef enum {
     EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
     EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
     EV_RTK_MODULE_CONFIG_CMD,                  // RTK模块配置命令
+    EV_LORA_HOPPING_CTRL,                      // lora跳频控制
+    EV_MOWPACK_CONFIG_SET,                     // mowpack参数设置
+    EV_MOWPACK_CONFIG_GET,                     // mowpack参数获取
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -180,6 +183,9 @@ typedef enum {
     EV_START_EDGE_MOW_CMD,                     // 骑线割草的指令下发
     EV_STOP_EDGE_MOW_CMD,                      // 停止骑线割草指令下发
     EV_MODIFY_RIDABLE_BORDER,                  // 修改可骑行边界
+    EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
+    EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
+    EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -306,6 +312,7 @@ typedef enum {
     EV_CAN_NOT_OPERATE_DURING_OTA,             // OTA中不能操作机器
     EV_LOST_CHARGER_FIND_CHARGER,              // 掉桩回充
     EV_EDGE_MOW_START,                         // 开始骑线切割
+    EV_EVENING_TO_CHARGE,                      // 夜晚回充
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -393,6 +400,7 @@ typedef enum {
     EV_REMOTE_CLEAR_PATH_DONE,                 // 遥控清除路径完成
     EV_NAVI_MAP_EXTEND_NEAR_LIMIT,              // 扩图接近距离限制
     EV_NAVI_MAP_EXTEND_OUT_LIMIT,               // 扩图超过距离限制
+    EV_NAVI_RESUME_TASK_FAIL,                   // 任务恢复失败
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外

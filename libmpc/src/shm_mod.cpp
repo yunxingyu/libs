@@ -87,6 +87,33 @@ int32_t ShmMod::SetModByID(int16_t id, void *mod_data) {
     return -2;
 }
 
+int32_t ShmMod::SetModByID(int16_t id, void *mod_data, uint32_t len) {
+    if (!shm_ || NULL == mod_data) {
+        return -1;
+    }
+    int32_t index = id;
+    if (id >= MOD_ID_CHASSIS_CTL) {
+        index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
+    }
+    if (index < mod_count_) {
+        // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
+        ModHeaderItem *item = (ModHeaderItem *)mod_data_ptr_;
+        item += index;
+        std::atomic_bool *locker = mod_lock_ + index;
+        if ((item->id == id) && (static_cast<uint32_t>(item->size) == len)) {
+            SPIN_LOCK(locker);
+            memcpy(mod_data_ptr_ + item->offset, mod_data, item->size);
+            SPIN_UNLOCK(locker);
+            return item->size;
+        } else {
+            LOGE("item->size:%d item->id:%x id:%x, len:%d", item->size, item->id, id, len);
+        }
+    } else {
+        LOGE("index:%d mod_count_:%d ", index, mod_count_);
+    }
+    return -2;
+}
+
 int32_t ShmMod::Copy(uint8_t *buffer, int32_t buffer_size) {
     if (nullptr == shm_ || NULL == buffer) {
         LOGE("shm_ or buffer nullptr");

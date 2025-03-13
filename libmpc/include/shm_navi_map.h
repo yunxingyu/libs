@@ -23,6 +23,9 @@ private:
     uint32_t* elec_bridge_path_len_ = 0;
     Point2D *elec_bridge_path_point_ptr_;
 
+    // acc
+    bool* can_acc_;
+
 
 public:
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -49,6 +52,9 @@ public:
 
     bool UpdateChargerPointToShm(const Point2D &charger_point);
     bool GetChargerPointFromShm(Point2D &charger_point);
+
+    bool UpdateIfAccAvailable(bool can_acc);
+    bool GetIfAccAvailable(bool &can_acc);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()

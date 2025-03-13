@@ -7,6 +7,14 @@
 // Use shared memory to store mod data and share mod to different processes
 class ShmCfg{
 public:
+enum class KeyType {
+    INT,
+    STRING,
+    BOOL,
+    UNDEFINEED,
+};
+
+public:
     ShmCfg();
     ~ShmCfg();
 
@@ -16,6 +24,7 @@ public:
     int32_t SetInt(const char *key, int32_t value);
     const char *GetString(const char *key, const char *default_value);
     int32_t SetString(const char *key, const char *value);
+    KeyType GetKeyType(const char *key);
     int32_t ShmCfgToJsonFile();
 
 private:
