@@ -25,6 +25,7 @@ enum class LogType : int8_t {
     NAVI_PLAN_PATH,    ///> 导航规划路径
     RTK_LORA_MAP,      ///> rtk-lora信号图
     WIFI_4G_MAP,       ///> wifi-4g信号图
+    Cnt,
 };
 
 typedef struct {
