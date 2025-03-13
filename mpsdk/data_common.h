@@ -117,6 +117,7 @@ typedef enum {
     DEBUGERCMD_CONTINUE_BUILD_MAP,          // 继续建图
     DEBUGERCMD_FINISH_BUILD_MAP,            // 完成建图
     DEBUGERCMD_RTK_INTERFERE_FACTORY_TEST = 20,  // RTK干扰工厂跑机测试
+    DEBUGERCMD_LOG_UPLOAD_SWITCH,           // 日志上传开关
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
