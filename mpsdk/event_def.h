@@ -180,8 +180,8 @@ typedef enum {
     EV_APP_START_EDGE_LABEL_CMD,               // 开始骑线标记指令
     EV_APP_STOP_EDGE_LABEL_CMD,                // 停止骑线标记指令
     
-    EV_START_EDGE_MOW_CMD,                     // 骑线割草的指令下发
-    EV_STOP_EDGE_MOW_CMD,                      // 停止骑线割草指令下发
+    EV_START_BORDER_MOW_CMD,                   //开始骑线割草
+    EV_STOP_BORDER_MOW_CMD,                    //停止骑线割草
     EV_MODIFY_RIDABLE_BORDER,                  // 修改可骑行边界
     EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
     EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
