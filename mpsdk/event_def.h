@@ -37,9 +37,9 @@ typedef enum {
     EV_LOG,                                    // 日志消息
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
-    EV_SHORT_ROCEVER,                          // 短抬起恢复
-    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
-    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+    EV_MAINTENANCE_ENTER,                      // 进入维修模式
+    EV_MAINTENANCE_EXIT,                       // 退出维修模式
+    EV_MAINTENANCE_CHECK,                      // 维修自检指令
 
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
@@ -119,6 +119,9 @@ typedef enum {
     EV_LORA_HOPPING_CTRL,                      // lora跳频控制
     EV_MOWPACK_CONFIG_SET,                     // mowpack参数设置
     EV_MOWPACK_CONFIG_GET,                     // mowpack参数获取
+    EV_SHORT_ROCEVER,                          // 短抬起恢复
+    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
+    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据

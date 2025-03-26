@@ -333,4 +333,8 @@ typedef struct {
     uint8_t multi_sats;             // 共视多频卫星数
 } ModRtkMobileFb;
 
+typedef struct {
+    char check_state[256];
+} ModMaintenanceCheckFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
