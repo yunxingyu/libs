@@ -37,6 +37,8 @@ typedef enum {
     EV_LOG,                                    // 日志消息
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
+    EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
+    EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_MAINTENANCE_ENTER,                      // 进入维修模式
     EV_MAINTENANCE_EXIT,                       // 退出维修模式
     EV_MAINTENANCE_CHECK,                      // 维修自检指令
@@ -92,7 +94,10 @@ typedef enum {
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
     EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
     EV_UI_CUTTER_DONE,                         // 刀盘高度调整
-    
+    EV_MUSIC_ON,                               // 打开语音
+    EV_MUSIC_OFF,                              // 关闭语音
+    EV_VOLUME_CTRL,                            // 音量控制
+
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
     EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
@@ -105,13 +110,8 @@ typedef enum {
     EV_RAIN_END,                               // 感应到雨停了
     EV_FILL_LIGHT_CTRL,                        // 补光灯控制
     EV_WIPERS_CTRL,                            // 雨刮控制
-    EV_MUSIC_ON,                               // 打开语音
-    EV_MUSIC_OFF,                              // 关闭语音
-    EV_VOLUME_CTRL,                            // 音量控制
     EV_ANTI_LOSS_MODE_ON,                      // 打开防丢模式
     EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
-    EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
-    EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_RTK_POWER_CTL,                          // RTK电源控制
     EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
     EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
