@@ -641,6 +641,7 @@ typedef struct {
     uint16_t max_mow_area;
     uint8_t is_support_4g;
     uint8_t charge_adapt;
+    uint8_t battery_count;
 } ModProductInfoFb;
 
 typedef union {
@@ -1583,11 +1584,12 @@ typedef struct {
 } RTKbase_ota_progress;
 
 typedef struct {
-    uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
-    uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
+    uint64_t time_stamp;            // lora数据时间戳
+    uint16_t RTKlorabase_version;   // RTK基站版本号
+    uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息
     char sn[16];                    // SN信息  16字节结构体
-    char RTK_base_version[10];      // RTK基站模块版本号，连接基站后获取
-    char RTK_mobile_version[10];    // RTK移动站模块版本号，初始化后获取
+    char RTK_base_version[16];      // RTK基站模块版本号，连接基站后获取
+    char RTK_mobile_version[16];    // RTK移动站模块版本号，初始化后获取
     uint8_t lora_mode;              // 0 未连接 1已连接 2 配对模式 3 工作模式  4异常断开
     uint8_t lora_channel;           // 默认lora通信信道
     uint8_t hopping_channel;        // 当前lora通信信道

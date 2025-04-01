@@ -46,10 +46,12 @@ typedef struct {       ///> 感知结果内容描述
 } PerceiveHead;
 
 typedef struct {
-    char system_version[64];    ///< 算法板软件版本号
-    uint16_t main_board_ver;     ///< 主板软件版本号
-    uint16_t exten_board_ver;    ///< 扩展板软件版本号
-    uint16_t base_board_ver;     ///< 基站板软件版本号
+    char system_version[64];  // 算法板软件版本号
+    uint16_t main_board_ver;  // 主板软件版本号
+    uint16_t exten_board_ver; // 扩展板软件版本号
+    uint16_t base_board_ver;  // 基站板软件版本号
+    char rtk_mobile_ver[16];  // rtk移动站模块软件版本号
+    char rtk_base_ver[16];    // rtk基站模块软件版本号
 } VersionInfoFb;
 
 typedef struct {
