@@ -1551,6 +1551,7 @@ typedef struct {
 } ModRainSensorFb;
 
 typedef struct {
+    bool is_init;
     uint8_t camera_status;   ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功，
                              ///< 1：采集不成功
 } ModCameraStatusFb;
