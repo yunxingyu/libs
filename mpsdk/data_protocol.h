@@ -176,6 +176,7 @@ typedef struct {
 #define MOD_ID_UIBOARD_INFO_FB        0x62   // UI板信息模块 [ModUiBoardInfoFb]
 #define MOD_ID_VSLAM_INFO_FB          0x63   // VSLAM状态信息[ModVslamInfoFb]
 #define MOD_ID_MAINBOARD_FACTORY_COMPLETED_FB 0x64 // 主板半成品测试标志上行
+#define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x65  // 相机污渍维修检测
 
 
 // 0x80 ~ 0xFF 下行 控制和反馈
