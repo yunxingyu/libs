@@ -170,13 +170,13 @@ typedef struct {
 #define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 #define MOD_ID_MAINTENANCE_CHECK_FB   0x53   // 维修自检模块[ModMaintenanceCheckFb]
+#define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x54  // 相机污渍维修检测[ModOccuCheckInfo]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
 #define MOD_ID_UIBOARD_INFO_FB        0x62   // UI板信息模块 [ModUiBoardInfoFb]
 #define MOD_ID_VSLAM_INFO_FB          0x63   // VSLAM状态信息[ModVslamInfoFb]
 #define MOD_ID_MAINBOARD_FACTORY_COMPLETED_FB 0x64 // 主板半成品测试标志上行
-#define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x65  // 相机污渍维修检测
 
 
 // 0x80 ~ 0xFF 下行 控制和反馈

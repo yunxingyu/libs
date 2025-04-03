@@ -340,4 +340,11 @@ typedef struct {
     char check_state[256];
 } ModMaintenanceCheckFb;
 
+typedef struct {
+    int8_t left_side_camera_occu_status = 0;
+    int8_t left_middle_camera_occu_status = 0;
+    int8_t right_middle_camera_occu_status = 0;
+    int8_t right_side_camera_occu_status = 0;
+} ModOccuCheckInfo;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
