@@ -213,16 +213,16 @@
     #define ZMQ_EVENT_BUS_PUSH_URL "tcp://127.0.0.1:27788"
 #endif
 
-#ifndef ZMQ_EVENT_BUS_PULL_URL
-    #define ZMQ_EVENT_BUS_PULL_URL "tcp://*:27788"
+#ifndef ZMQ_EVENT_BUS_PULL_URL  //18031. 关闭外部端口
+    #define ZMQ_EVENT_BUS_PULL_URL "tcp://127.0.0.1:27788"
 #endif
 
 #ifndef ZMQ_EVENT_BUS_SUB_URL
     #define ZMQ_EVENT_BUS_SUB_URL "tcp://127.0.0.1:27789"
 #endif
 
-#ifndef ZMQ_EVENT_BUS_PUB_URL
-    #define ZMQ_EVENT_BUS_PUB_URL "tcp://*:27789"
+#ifndef ZMQ_EVENT_BUS_PUB_URL  //18031. 关闭外部端口
+    #define ZMQ_EVENT_BUS_PUB_URL "tcp://127.0.0.1:27789"
 #endif
 
 #ifndef ZMQ_LOG_PUSH_URL
