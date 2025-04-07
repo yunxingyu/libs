@@ -42,7 +42,7 @@ typedef enum {
     EV_MAINTENANCE_ENTER,                      // 进入维修模式
     EV_MAINTENANCE_EXIT,                       // 退出维修模式
     EV_MAINTENANCE_CHECK,                      // 维修自检指令
-
+    EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
     EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
