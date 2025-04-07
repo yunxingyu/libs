@@ -1174,6 +1174,7 @@ typedef enum {
     FCT_SIM_STATUS,             // 50 sim卡状态
     FCT_FACTORY_FLAG,           // 51 删除、创建产测标志
     FCT_4G_VERSION,             // 52 4G固件版本
+    FCT_ROOT_PASSWD,            // 53 修改root用户密码
 } FctInfoCmdType;
 enum SimStatus : uint8_t {
     SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商
@@ -1256,11 +1257,35 @@ enum FactoryDataCmd : int32_t {
         FACTORY_DATA_RTK_FACTORY_CTL, // 1: 下发rtk干扰测试
         FACTORY_DATA_RTK_FACTORY_FB,  // 2： rtk干扰测试上行
         FACTORY_DATA_GET_FILES_MD5,   // 3： 获取文件md5
+        FACTORY_DATA_EXTRINSIC_CALIBRATION_RESPONSE, // 4: 外参标定响应
 };
 struct ModFactoryDataHead {
     FactoryDataCmd cmd;
     int type;
     uint32_t len;
+};
+
+struct FactoryExtrinsicCalibrationResult {
+    float cam2robot_t[16]; // 相机到机器人的外参
+    float cam2robot_side_left_t[16]; // 左侧相机到机器人的外参
+    float cam2robot_side_right_t[16]; // 右侧相机到机器人的外参
+    uint8_t enable_point_cloud; // 是否开启点云
+    uint8_t has_cam2robot_t;
+    uint8_t has_cam2robot_side_left_t;
+    uint8_t has_cam2robot_side_right_t;
+    uint8_t has_cam_model_side_left;
+    uint8_t has_cam_model_side_right;
+    uint8_t has_stereo_model;
+    uint8_t left_right_camera_invert;
+};
+enum FactoryExtrinsicCalibrationErrorCode : int {
+    FE_CALIBRATION_TIMEOUT = -1,
+    FE_CALIBRATION_FILE_NOT_EXIST = -2,
+    FE_CALIBRATION_FAIL = -3,
+};
+enum FactoryExtrinsicCalibrationRespType : int {
+    FE_CALIBRATION_RESP_TYPE_SUCCESS = 0,
+    FE_CALIBRATION_RESP_TYPE_ERROR = 1,
 };
 typedef struct {
     uint8_t mode;     // 1.修改pin码 2.进入屏保

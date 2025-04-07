@@ -317,6 +317,7 @@ typedef enum {
     EV_LOST_CHARGER_FIND_CHARGER,              // 掉桩回充
     EV_EDGE_MOW_START,                         // 开始骑线切割
     EV_EVENING_TO_CHARGE,                      // 夜晚回充
+    EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
