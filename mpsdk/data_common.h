@@ -347,9 +347,4 @@ typedef struct {
     int8_t right_side_camera_occu_status = 0;
 } ModOccuCheckInfo;
 
-typedef struct {
-    uint8_t status;     // 4G自检状态，0自检中，1自检完成
-    bool result;        // 4G自检结果，false失败，true通过
-} Mod4GCheckInfo;
-
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

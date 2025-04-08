@@ -171,7 +171,6 @@ typedef struct {
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 #define MOD_ID_MAINTENANCE_CHECK_FB   0x53   // 维修自检模块[ModMaintenanceCheckFb]
 #define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x54  // 相机污渍维修检测[ModOccuCheckInfo]
-#define MOD_ID_ROBOT_CHECK_4G_MODULE  0x55   // 4G模块维修检测[Mod4GCheckInfo]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置

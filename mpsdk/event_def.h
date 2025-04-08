@@ -39,10 +39,7 @@ typedef enum {
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
     EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
     EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
-    EV_MAINTENANCE_ENTER,                      // 进入维修模式
-    EV_MAINTENANCE_EXIT,                       // 退出维修模式
-    EV_MAINTENANCE_CHECK,                      // 维修自检指令
-    EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
+
     // iot
     EV_WIFI_CONFIG_RESET,                      // 重置WiFi
     EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
@@ -189,6 +186,12 @@ typedef enum {
     EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
     EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
+    EV_MAINTENANCE_ENTER,                      // 进入维修模式
+    EV_MAINTENANCE_EXIT,                       // 退出维修模式
+    EV_MAINTENANCE_CHECK,                      // 维修自检指令
+    EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
+    EV_MAINTENANCE_CHECK_4G_RESULT,            // 4G自检结果
+
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
