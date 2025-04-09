@@ -333,4 +333,8 @@ typedef struct {
     uint8_t multi_sats;             // 共视多频卫星数
 } ModRtkMobileFb;
 
+typedef struct {
+    int status;             // 0 默认； -1 无效； 1 安防内； 2 安防外
+} ModSecurityProtectorFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
