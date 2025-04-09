@@ -169,7 +169,6 @@ typedef struct {
 #define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
 #define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
-#define MOD_ID_MAINTENANCE_CHECK_FB   0x53   // 维修自检模块[ModMaintenanceCheckFb]
 #define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x54  // 相机污渍维修检测[ModOccuCheckInfo]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
