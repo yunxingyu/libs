@@ -315,6 +315,8 @@ typedef enum {
     EV_EDGE_MOW_START,                         // 开始骑线切割
     EV_EVENING_TO_CHARGE,                      // 夜晚回充
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
+    EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
+    EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -409,11 +411,16 @@ typedef enum {
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
     EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
-
+    
     EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
     EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界
     EV_MODIFY_RIDABLE_BORDER_RESULT,           // 修改可骑行边界结果反馈
     EV_NAVI_RIDE_BIG_ALONG_WALL,               // 大沿边，改为骑线状态
+    EV_REQ_BACK_TO_CHARGER_DIS,                // 请求回充的距离
+    EV_RES_BACK_TO_CHARGER_DIS,                // 反馈回充距离结果
+    EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
+    EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
+    EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
