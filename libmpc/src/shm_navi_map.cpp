@@ -9,7 +9,7 @@
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
-                                      + sizeof(uint32_t) * 2                // size_+ total_area_
+                                      + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(bool) *  2                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
@@ -39,6 +39,9 @@ NaviMap::NaviMap() {
     size_t offset = sizeof(std::atomic_bool);
 
     size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    ride_id_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
     total_area_= shm_->Ptr<uint32_t>(offset);
@@ -268,6 +271,31 @@ bool NaviMap::GetIfAccAvailable(bool &can_acc) {
     }
     spin_lock_->lock();
     can_acc = *can_acc_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::SetRideId(uint32_t ride_id) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (*ride_id_ != ride_id) {
+        LOGD("SetRideId | ride_id changed from %d to %d", *ride_id_, ride_id);
+        *ride_id_ = ride_id;
+    }
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetRideId(uint32_t &ride_id) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    ride_id = *ride_id_;
     spin_lock_->unlock();
     return true;
 }
