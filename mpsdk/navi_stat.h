@@ -130,7 +130,7 @@ struct Area{
     AreaType area_type;              ///< 区域类型
     uint16_t area_id;                 ///< 区域id
     uint8_t clean_times;             ///< 该区域第几次清扫
-    DirectionType mow_direction;     ///< 割草时需要得方向，具体值对应待定
+    uint8_t mow_heading;             ///< 割草方向[0°, 180°), 超出值域则使用自适应角度
     uint16_t zigzag_gap;              ///< 弓子间距 [mm]
     uint16_t zigzag_max_line_speed;  ///< 弓子最大线速度 [mm/s] 最大350mm/s
     uint16_t zigzag_max_angle_speed; ///< 弓子最大角速度 [毫弧度/s]
@@ -141,7 +141,7 @@ struct Area{
         area_type = NEED_MOW_AREA;
         area_id = -1;
         clean_times = -1;
-        mow_direction = Y_DIRECTION;
+        mow_heading = 0;
         zigzag_gap = 0;
         zigzag_max_line_speed = 0;
         zigzag_max_angle_speed = 0;
@@ -156,8 +156,8 @@ struct Area{
         ptr += sizeof(uint16_t);
         memcpy(&clean_times, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
-        memcpy(&mow_direction, ptr, sizeof(DirectionType));
-        ptr += sizeof(DirectionType);
+        memcpy(&mow_heading, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(&zigzag_gap, ptr, sizeof(uint16_t));
         ptr += sizeof(uint16_t);
         memcpy(&zigzag_max_line_speed, ptr, sizeof(uint16_t));
@@ -184,7 +184,7 @@ struct Area{
     ///< 获取长度
     uint32_t GetBinSize() {
         uint32_t size = sizeof(AreaType) + sizeof(uint16_t) +  sizeof(uint8_t) + 
-                        sizeof(DirectionType) + sizeof(uint16_t) + sizeof(uint16_t) +
+                        sizeof(uint8_t) + sizeof(uint16_t) + sizeof(uint16_t) +
                         sizeof(uint16_t) + sizeof(uint8_t) + sizeof(uint32_t) +
                         points.size() * sizeof(std::pair<int32_t, int32_t>);
         return size;
@@ -203,8 +203,8 @@ struct Area{
         ptr += sizeof(uint16_t);
         memcpy(ptr, &clean_times, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
-        memcpy(ptr, &mow_direction, sizeof(DirectionType));
-        ptr += sizeof(DirectionType);
+        memcpy(ptr, &mow_heading, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(ptr, &zigzag_gap, sizeof(uint16_t));
         ptr += sizeof(uint16_t);
         memcpy(ptr, &zigzag_max_line_speed, sizeof(uint16_t));
