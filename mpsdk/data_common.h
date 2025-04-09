@@ -333,4 +333,10 @@ typedef struct {
     uint8_t multi_sats;             // 共视多频卫星数
 } ModRtkMobileFb;
 
+typedef struct {
+    int result;                 // 1成功，-1失败
+    int protect_nums;           // 剩余可解锁次数
+    uint64_t protect_time;      // 可以解锁pin码的时间 成功为0
+} CheckPinResult;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
