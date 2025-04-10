@@ -2,6 +2,7 @@
 #ifndef _SHE_PATH_H_
 #define _SHE_PATH_H_
 #include "data_protocol.h"
+#include "data_common.h"
 #include "default_config.h"
 #include "shared_memory.h"
 #include <vector>
@@ -38,7 +39,7 @@ public:
      * @param mow_record_info 输出割草记录
      * @return true:操作成功；false:操作失败
      */
-    bool GetMowRecordInfo(MowRecordInfo &mow_record_info);
+    bool GetModMowRecordFb(ModMowRecordFb &mow_record_info);
 
     /**
      * @brief 更新单次割草累计时间
@@ -53,20 +54,6 @@ public:
      * @return true:操作成功；false:操作失败
      */
     bool GetMowTime(uint32_t &mow_time);
-
-    /**
-     * @brief 更新单次定点割草累计时间
-     * @param mow_time 输入割草时间
-     * @return true:操作成功；false:操作失败
-     */
-    bool UpdatePointMowTime(uint32_t mow_time);
-
-    /**
-     * @brief 获取单次定点割草累计时间
-     * @param mow_time 输出割草时间
-     * @return true:操作成功；false:操作失败
-     */
-    bool GetPointMowTime(uint32_t &mow_time);
 
     /**
      * @brief 更新单次割草累计回充次数
@@ -126,18 +113,24 @@ public:
     bool GetEndMowTime(uint64_t &end_time);
 
     /**
-     * @brief 更新单次割草累计面积
-     * @param mow_area 输入割草面积
-     * @return true:操作成功；false:操作失败
+     * @brief update mow area
+     * 
+     * @param mow_area 
+     * @param mow_type 
+     * @return true 
+     * @return false 
      */
-    bool UpdateMowArea(uint16_t mow_area);
+    bool UpdateMowArea(uint16_t mow_area, uint8_t mow_type);
 
     /**
-     * @brief 获取单次割草累计面积
-     * @param mow_area 输出割草面积
-     * @return true:操作成功；false:操作失败
+     * @brief Get the Mow Area object
+     * 
+     * @param mow_area 
+     * @param mow_type 
+     * @return true 
+     * @return false 
      */
-    bool GetMowArea(uint16_t &mow_area);
+    bool GetMowArea(uint16_t &mow_area, uint8_t &mow_type);
 
     /**
      * @brief 添加路径到历史路径中
@@ -179,7 +172,7 @@ private:
 private:
     SharedMemory *shm_;                     ///< 共享内存
     SpinLock *spin_lock_;                   ///< 共享锁
-    MowRecordInfo *mow_record_info_ptr_;    ///< 割草记录指针方便操作
+    ModMowRecordFb *mow_record_info_ptr_;    ///< 割草记录指针方便操作
     MowPath *mow_path_ptr_;                 ///< 路径指针方便操作
     MowPath *forbid_path_ptr_;              ///< 禁区路径指针方便操作
     Point2D *path_point_ptr_;               ///< 路径指针方便操作

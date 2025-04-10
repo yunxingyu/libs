@@ -337,6 +337,10 @@ typedef struct {
 } ModRtkMobileFb;
 
 typedef struct {
+    int status;             // 0 默认； -1 无效； 1 安防内； 2 安防外
+} ModSecurityProtectorFb;
+
+typedef struct {
     char check_state[256];
 } ModMaintenanceCheckFb;
 
