@@ -192,6 +192,9 @@ typedef enum {
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
     EV_MAINTENANCE_CHECK_4G_RESULT,            // 4G自检结果
+    EV_MAINTENANCE_MANUAL_SPEEKER,             // 喇叭检测
+    EV_MAINTENANCE_MANUAL_SCREEN_START,        // 显示屏检测开始
+    EV_MAINTENANCE_MANUAL_SCREEN_STOP,         // 显示屏检测停止
 
     // info event end
     EV_INFO_EVENT_END,    
