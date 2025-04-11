@@ -453,6 +453,7 @@
 
 #define AREA_SETTING       "/tmp/run/config/area_setting.json" //区域设置的文件
 #define REMOTE_FORBID_AREA  "/tmp/run/config/remote_forbid_area.json" // 遥控禁区设置的文件
+#define RIDABLE_AREA_SETTING    "/tmp/run/config/ridable_area_setting.json" //区域设置的文件
 
 #ifndef TIME_RECORD_FILE
     #define TIME_RECORD_FILE "/userdata/records/time_record"

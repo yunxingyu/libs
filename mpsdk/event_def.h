@@ -180,12 +180,13 @@ typedef enum {
     EV_APP_START_EDGE_LABEL_CMD,               // 开始骑线标记指令
     EV_APP_STOP_EDGE_LABEL_CMD,                // 停止骑线标记指令
     
-    EV_START_EDGE_MOW_CMD,                     // 骑线割草的指令下发
-    EV_STOP_EDGE_MOW_CMD,                      // 停止骑线割草指令下发
+    EV_START_BORDER_MOW_CMD,                   //开始骑线割草
+    EV_STOP_BORDER_MOW_CMD,                    //停止骑线割草
     EV_MODIFY_RIDABLE_BORDER,                  // 修改可骑行边界
     EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
     EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
+    EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -314,6 +315,8 @@ typedef enum {
     EV_EDGE_MOW_START,                         // 开始骑线切割
     EV_EVENING_TO_CHARGE,                      // 夜晚回充
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
+    EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
+    EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -408,10 +411,16 @@ typedef enum {
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
     EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
+    
     EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
     EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界
     EV_MODIFY_RIDABLE_BORDER_RESULT,           // 修改可骑行边界结果反馈
-    EV_MOW_RIDE_ON_BORDER_DONE,                // 骑线割草完成
+    EV_NAVI_RIDE_BIG_ALONG_WALL,               // 大沿边，改为骑线状态
+    EV_REQ_BACK_TO_CHARGER_DIS,                // 请求回充的距离
+    EV_RES_BACK_TO_CHARGER_DIS,                // 反馈回充距离结果
+    EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
+    EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
+    EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================

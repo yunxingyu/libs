@@ -9,7 +9,7 @@
 #define PATH_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * 3 * DEFAULT_RESOLUTION)) //< 弓字间距为3倍栅格宽度
 // OFFSET_OF(MowPath, path_points) 为MowPath 前两个path_len、path_id成员的长度和
 static const uint32_t share_mem_size_ = 
-                sizeof(std::atomic_bool) + sizeof(MowRecordInfo) + 
+                sizeof(std::atomic_bool) + sizeof(ModMowRecordFb) + 
                 OFFSET_OF(MowPath, path_points) + (PATH_MAX_SIZE + FORBID_PATH_MAX_SIZE) * sizeof(Point2D);
 
 ShmPath::ShmPath() {
@@ -31,8 +31,8 @@ ShmPath::ShmPath() {
     spin_lock_ = new SpinLock(shm_->Ptr<std::atomic_bool>());
     size_t offset = sizeof(std::atomic_bool);
 
-    mow_record_info_ptr_ = shm_->Ptr<MowRecordInfo>(offset);
-    offset += sizeof(MowRecordInfo);
+    mow_record_info_ptr_ = shm_->Ptr<ModMowRecordFb>(offset);
+    offset += sizeof(ModMowRecordFb);
 
     mow_path_ptr_ = shm_->Ptr<MowPath>(offset);
     offset += OFFSET_OF(MowPath, path_points);
@@ -81,7 +81,7 @@ bool ShmPath::RestPath(void) {
     return true;
 }
 
-bool ShmPath::GetMowRecordInfo(MowRecordInfo &mow_record_info) {
+bool ShmPath::GetModMowRecordFb(ModMowRecordFb &mow_record_info) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;
@@ -118,28 +118,6 @@ bool ShmPath::GetMowTime(uint32_t &mow_time) {
     }
     spin_lock_->lock();
     mow_time = mow_record_info_ptr_->mow_time;
-    spin_lock_->unlock();
-    return true;
-}
-
-bool ShmPath::UpdatePointMowTime(uint32_t mow_time) {
-    if (nullptr == shm_) {
-        LOGE("creat path sharememory failed \n");
-        return false;
-    }
-    spin_lock_->lock();
-    mow_record_info_ptr_->point_mow_time = mow_time;
-    spin_lock_->unlock();
-    return true;
-}
-
-bool ShmPath::GetPointMowTime(uint32_t &mow_time) {
-    if (nullptr == shm_) {
-        LOGE("creat path sharememory failed \n");
-        return false;
-    }
-    spin_lock_->lock();
-    mow_time = mow_record_info_ptr_->point_mow_time;
     spin_lock_->unlock();
     return true;
 }
@@ -239,24 +217,26 @@ bool ShmPath::GetStartMowTime(uint64_t &start_time) {
     return true;
 }
 
-bool ShmPath::UpdateMowArea(uint16_t mow_area) {
+bool ShmPath::UpdateMowArea(uint16_t mow_area, uint8_t mow_type) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;
     }
     spin_lock_->lock();
     mow_record_info_ptr_->mow_area = mow_area;
+    mow_record_info_ptr_->mow_type = mow_type;
     spin_lock_->unlock();
     return true;
 }
 
-bool ShmPath::GetMowArea(uint16_t &mow_area) {
+bool ShmPath::GetMowArea(uint16_t &mow_area, uint8_t &mow_type) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;
     }
     spin_lock_->lock();
     mow_area = mow_record_info_ptr_->mow_area;
+    mow_type = mow_record_info_ptr_->mow_type;
     spin_lock_->unlock();
     return true;
 }

@@ -169,6 +169,7 @@ typedef struct {
 #define MOD_ID_RTK_FACTORY_FB         0x50   // RTK工厂数据[ModRtkFactoryFb]
 #define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
+#define MOD_ID_SECURITY_PROTECTOR_FB  0x53   // 安防模块 [ModSecurityProtectorFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
@@ -1551,7 +1552,8 @@ enum MowType {
     MOW_TOTAL,   ///< 全局割草
     MOW_AREA,    ///< 区域割草
     MOW_POINT,   ///< 定点割草
-    MOW_EDGE,    ///< 骑线割草
+    MOW_BORDER,  ///< 骑线割草
+    MOW_MAX_TYPE,
 };
 
 typedef struct {

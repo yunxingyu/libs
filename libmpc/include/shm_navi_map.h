@@ -26,6 +26,9 @@ private:
     // acc
     bool* can_acc_;
 
+    // 骑线
+    uint32_t* ride_id_ = 0;
+
 
 public:
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -55,6 +58,9 @@ public:
 
     bool UpdateIfAccAvailable(bool can_acc);
     bool GetIfAccAvailable(bool &can_acc);
+
+    bool SetRideId(uint32_t ride_id);
+    bool GetRideId(uint32_t &ride_id);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
