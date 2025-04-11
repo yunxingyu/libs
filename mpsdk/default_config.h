@@ -230,7 +230,7 @@
 #endif
 
 #ifndef ZMQ_LOG_PULL_URL
-    #define ZMQ_LOG_PULL_URL "tcp://*:27790"
+    #define ZMQ_LOG_PULL_URL "tcp://127.0.0.1:27790"
 #endif
 
 #ifndef ZMQ_MONITOR_PUB_URL
