@@ -307,4 +307,5 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NETWORK_QUALITY_BAD,                        0, BEEP_S_CNT(0), "T104", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")), // 当前网络环境不佳，连接服务器超时
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_SCORE_LOW,                   0, BEEP_S_CNT(0), "A031", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")), // RTK基站信号弱
     INIT_MAP(EE_ITEM(EV_VOLUME_CTRL,                                0, BEEP_S_CNT(0), "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),   // 音量设置
+    INIT_MAP(EE_ITEM(EV_PIN_PROTECT,                                0, BEEP_S_CNT(0), "A032", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")), // PIN码保护
 };
