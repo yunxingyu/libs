@@ -1256,6 +1256,8 @@ enum FactoryDataCmd : int32_t {
         FACTORY_DATA_RTK_FACTORY_FB,  // 2： rtk干扰测试上行
         FACTORY_DATA_GET_FILES_MD5,   // 3： 获取文件md5
         FACTORY_DATA_EXTRINSIC_CALIBRATION_RESPONSE, // 4: 外参标定响应
+        FACTORY_DATA_SET_LORA_CHANNEL,
+        FACTORY_DATA_RTK_FIX_RATE,
 };
 struct ModFactoryDataHead {
     FactoryDataCmd cmd;
