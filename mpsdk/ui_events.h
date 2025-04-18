@@ -299,7 +299,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, BEEP_S_CNT(0), "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E700")), // 安规未解除
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
     INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E705")), // 离桩超时，用于debug
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, BEEP_S_CNT(0), "S029", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), //下桩失败，下桩初始化RTK时被碰
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, BEEP_S_CNT(0), "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E103")), //下桩失败，下桩初始化RTK时被碰
     INIT_MAP(EE_ITEM(EV_MOW_NODE_EXIT,                              0, BEEP_S_CNT(0), "T100", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")), // 节点崩溃事件
     INIT_MAP(EE_ITEM(EV_CUTTER_UP,                                  0, BEEP_S_CNT(0), "T101", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")), // 刀盘上升提醒
     INIT_MAP(EE_ITEM(EV_CUTTER_DOWN,                                0, BEEP_S_CNT(0), "T102", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")), // 刀盘下降提醒
