@@ -170,6 +170,7 @@ typedef struct {
 #define MOD_ID_PRODUCT_INFO_FB        0x51   // 产品信息[ModProductInfoFb]
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 #define MOD_ID_SECURITY_PROTECTOR_FB  0x53   // 安防模块 [ModSecurityProtectorFb]
+#define MOD_ID_FIRE_PROTECT_FB    	  0x54   // 打火数据上行[ModFireProtectFB]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
@@ -1442,6 +1443,22 @@ typedef struct {
 
 typedef ModRtcFb ModRtkUtcFb;
 typedef ModRtcFb ModRtcCtl;   // RTC设置模块
+
+
+typedef struct {
+    uint8_t  Charge_Err;							//打火状态
+    uint8_t	 Charge_Off;							//桩断电状态
+    uint8_t  Charge_Protect_Failed; 	//打火保护失败
+    int16_t  Charge_Current_A;				//电池A充电电流
+    int16_t  Charge_Current_B;				//电池B充电电流
+    uint16_t Charge_Data[10]; 			  //充电数据
+    uint16_t Charge_Voltage;					//充电电压
+    uint16_t Charge_Data_Avg;    			//标准值
+    uint16_t Charge_Err_Times;				//正常打火时间
+    uint16_t Charge_Low_Times;				//低电压打火时间
+    uint16_t Charge_Data_Change;	//充电桩断电时标准值
+} ModFireProtectFB;
+
 
 typedef struct {
     uint8_t onoff;
