@@ -351,4 +351,10 @@ typedef struct {
     int8_t right_side_camera_occu_status = 0;
 } ModOccuCheckInfo;
 
+typedef struct {
+    bool ping_result;       // ping结果，false失败，true通过
+    bool rssi_result;       // 4g rssi结果，false失败，true通过
+    int16_t four_g_rssi;    // 4g rssi
+} Check4GResult;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
