@@ -347,6 +347,7 @@ typedef enum {
     EV_PERCEP_FRONT_RIGHT_DIRTY,               // 前视右侧摄像头脏污
     EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
     EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
+    EV_PERCEP_STEREO_DIRTY,                    // 前视双目相机遮挡
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
