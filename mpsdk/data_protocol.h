@@ -1612,7 +1612,7 @@ typedef struct {
 } RTKbase_ota_progress;
 
 typedef struct {
-    uint64_t time_stamp;            // lora数据时间戳
+    uint64_t systick_ms;            // lora数据时间戳
     uint16_t RTKlorabase_version;   // RTK基站版本号
     uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息
     char sn[16];                    // SN信息  16字节结构体
