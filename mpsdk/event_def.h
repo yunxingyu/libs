@@ -322,6 +322,8 @@ typedef enum {
     EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
     EV_TIME_ZONE_MOW_CAN_NOT_DO,               // 预约划区无法执行
     EV_DARK_GO_CHARGER_RESUME_MOW,             // 夜间模式回充继续工作
+    EV_SCHEDULE_AREA_NOT_EXIST,                // 预约区域不存在
+    EV_ACTIVE_MOW_REGION,                      // 激活割草区域
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
