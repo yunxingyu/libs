@@ -13,18 +13,20 @@ public:
 
     bool isInitialized() const;
 
-    // Updated function signature to accept std::vector<uchar> for sub-image data and final result
     bool runOnSubImages(const std::vector<std::vector<uchar>>& sub_image_data,
-                        const std::vector<int>& black_indices,
-                        const std::vector<uchar>& original_image_data,
-                        std::vector<uchar>& final_result_data);
+                            const std::vector<int>& black_indices,
+                            const std::vector<uchar>& original_image_data,
+                            std::vector<uchar>& final_result_data);
+
+    // Updated function signature to accept std::vector<uchar> for sub-image data and final result
+    std::vector<uchar> runOnImageData(std::vector<uchar>);
 
 private:
     void* input_buffer_ptr_;
     unsigned int input_buffer_size_;
     float** output_data_;
     unsigned int output_cnt_;
-
+    
     class NetworkItem* yolov5_;
     bool initialized_;
 };

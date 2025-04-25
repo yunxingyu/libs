@@ -156,3 +156,37 @@ std::vector<std::vector<uchar>> extract_sub_images_from_vector(const std::vector
 
     return sub_images_bytes;
 }
+
+std::vector<uchar> Yolov5Network::runOnImageData(std::vector<uchar> img_vec) {
+    // 1. Check if input image data is empty
+    if (img_vec.empty()) {
+        std::cerr << "[Error] Input image data is empty.\n";
+        return {};
+    }
+
+    // 2. Define black indices for sub-image extraction (adjust as needed)
+    std::vector<int> black_indices = {1, 2, 4, 5};
+
+    // 3. Extract sub-images from the original image
+    std::vector<std::vector<uchar>> sub_images = extract_sub_images_from_vector(img_vec, black_indices);
+    if (sub_images.empty()) {
+        std::cerr << "[Error] Failed to extract sub-images.\n";
+        return {};
+    }
+
+    Yolov5Network network("/oem/mowpack/ai_model/data_masking.nb");
+    if (!network.isInitialized()) {
+        std::cerr << "Failed to initialize YOLOv5 network.\n";
+        return {};
+    }
+
+    // 5. Run inference on sub-images
+    std::vector<uchar> final_result_data;
+    if (!network.runOnSubImages(sub_images, black_indices, img_vec, final_result_data)) {
+        std::cerr << "[Error] YOLOv5 processing failed.\n";
+        return {};
+    }
+
+    // 6. Return the processed image data
+    return final_result_data;
+}
