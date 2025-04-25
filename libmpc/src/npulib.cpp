@@ -19,16 +19,16 @@ extern "C"{
 //#define MAX_SUPPORT_RUN_NETWORK   128
 void *network_buffer[MAX_SUPPORT_RUN_NETWORK] = {VIP_NULL};
 
-#define USE_CREATE_BUFFER_FROM_HANDLE   1
-//#define USE_CREATE_BUFFER_FROM_HANDLE   0
+#ifdef LIBVIP_VERSION_85X
+    #define USE_CREATE_BUFFER_FROM_HANDLE   0
+#else
+    #define USE_CREATE_BUFFER_FROM_HANDLE   1
+#endif
 
 #define GCVIP_ALIGN(n, align) \
     ( \
         ((n) + ((align) - 1)) & ~((align) - 1) \
     )
-
-
-vip_buffer g_mem_poolbuffer_obj = VIP_NULL;
 
 
 #if defined(__linux__)
@@ -106,6 +106,42 @@ int NpuUint::npu_destroy(void)
     return (int)status;
 }
 
+NpuBuffer::NpuBuffer(void)
+{
+	m_buffer_obj = nullptr;
+}
+
+NpuBuffer::~NpuBuffer(void)
+{
+	if (m_buffer_obj != nullptr) {
+		vip_destroy_buffer((vip_buffer)m_buffer_obj);
+		m_buffer_obj = nullptr;
+	}
+}
+
+void *NpuBuffer::create_buffer(unsigned int buffer_size)
+{
+    vip_status_e status = VIP_SUCCESS;
+    vip_buffer_create_params_t param;
+
+    memset(&param, 0, sizeof(param));
+    param.memory_type = VIP_BUFFER_MEMORY_TYPE_DEFAULT;
+    param.data_format = VIP_BUFFER_FORMAT_UINT8;
+    param.num_of_dims = 1;
+    param.sizes[0] = buffer_size;
+    param.quant_format = VIP_BUFFER_QUANTIZE_NONE;
+
+    /* Create a buffer */
+    status = vip_create_buffer(&param, sizeof(param), (vip_buffer*)&m_buffer_obj);
+    if (status != VIP_SUCCESS) {
+        printf("fail to create memory pool buffer, status=%d\n", status);
+        return nullptr;
+    }
+
+    return (void*)m_buffer_obj;
+}
+
+
 int NpuUint::query_hardware_info(void)
 {
     vip_uint32_t version = vip_get_version();
@@ -128,7 +164,6 @@ int NpuUint::query_hardware_info(void)
     return VIP_SUCCESS;
 }
 
-
 NetworkItem::NetworkItem(void)
 {
     m_nbg_name = 0;
@@ -142,9 +177,6 @@ NetworkItem::NetworkItem(void)
 
     m_input_buffers_handle = VIP_NULL;
     m_output_buffers_handle = VIP_NULL;
-
-    m_mem_pool_size = 0;
-    m_mem_pool_buffer = nullptr;
 }
 
 NetworkItem::~NetworkItem(void)
@@ -155,10 +187,10 @@ NetworkItem::~NetworkItem(void)
 
 
 /* Create the network. */
-int NetworkItem::network_create(char *model_file, unsigned int network_id)
+int NetworkItem::network_create(const char *model_file, unsigned int network_id)
 {
     vip_status_e status = VIP_SUCCESS;
-    char *file_name = VIP_NULL;
+    const char *file_name = VIP_NULL;
     int file_size = 0;
     int ret = 0;
 
@@ -191,21 +223,6 @@ int NetworkItem::network_create(char *model_file, unsigned int network_id)
     #endif
 
     status = vip_create_network(file_name, 0, VIP_CREATE_NETWORK_FROM_FILE, (vip_network*)&m_network);
-
-#elif CREATE_NETWORK_FROM_FLASH
-    /* This is a demo code for DDR-less project.
-       You don't need to allocate this memory if you are in DDR-less products.
-       You can use vip_create_network() function to create a network.
-       network_buffer is the staring address of flash */
-    network_buffer[network_id] = vsi_nn_MallocAlignedBuffer(file_size, 4096, 4096);
-    load_file(file_name, network_buffer[network_id]);
-
-#if defined (__linux__)
-    TimeBegin(1);
-#endif
-
-    status = vip_create_network(network_buffer[network_id], file_size, VIP_CREATE_NETWORK_FROM_FLASH,
-                                (vip_network*)&m_network);
 #endif
     if (status != VIP_SUCCESS) {
         printf("Network creating failed. Please validate the content of %s.\n", file_name);
@@ -214,10 +231,7 @@ int NetworkItem::network_create(char *model_file, unsigned int network_id)
 
     ret = network_create_io_buffer();
     if (ret != 0)
-    {
         return ret;
-	}
-
 
 	#if defined (__linux__)
 	TimeEnd(1);
@@ -290,7 +304,7 @@ int NetworkItem::network_create_io_buffer(void)
 
 #if USE_CREATE_BUFFER_FROM_HANDLE
         stride = type_get_bytes(param.data_format);
-        for (k = 0; k < static_cast<int>(param.num_of_dims); k++) {
+        for (k = 0; k < param.num_of_dims; k++) {
             input_element *= param.sizes[k];
         }
 
@@ -361,12 +375,15 @@ int NetworkItem::network_create_io_buffer(void)
                 printf(", none-quant\n");
         }
 
-#if USE_CREATE_BUFFER_FROM_HANDLE
-        stride = type_get_bytes(param.data_format);
-        for (k = 0; k < static_cast<int>(param.num_of_dims); k++) {
+        for (k = 0; k < param.num_of_dims; k++) {
             output_element *= param.sizes[k];
         }
 
+        if (i < MAX_NETWORK_OUTPUT)
+            m_output_data_len[i] = output_element;
+
+#if USE_CREATE_BUFFER_FROM_HANDLE
+        stride = type_get_bytes(param.data_format);
         output_size = output_element * stride;
         output_size = GCVIP_ALIGN(output_size, 64);
         void *ptr = (void*)malloc_aligned_buffer(output_size, 64, 64);
@@ -397,45 +414,11 @@ unsigned int NetworkItem::get_memory_pool_size(void)
     }
 
     vip_query_network((vip_network)m_network, VIP_NETWORK_PROP_MEMORY_POOL_SIZE, &mem_pool_size);
-//    printf("memory pool size = %d byte\n", mem_pool_size);
 
     return mem_pool_size;
 }
 
-void *NetworkItem::create_memory_pool_buffer(unsigned int mem_pool_size)
-{
-    vip_status_e status = VIP_SUCCESS;
-    vip_buffer_create_params_t param;
-//    unsigned int mem_pool_size = 0;
-
-    if (m_network == VIP_NULL) {
-        printf("m_network is NULL. \n");
-        return nullptr;
-    }
-
-//    vip_query_network((vip_network)m_network, VIP_NETWORK_PROP_MEMORY_POOL_SIZE, &mem_pool_size);
-//    printf("memory pool size = %d byte\n", mem_pool_size);
-
-    memset(&param, 0, sizeof(param));
-    param.memory_type = VIP_BUFFER_MEMORY_TYPE_DEFAULT;
-    param.data_format = VIP_BUFFER_FORMAT_UINT8;
-    param.num_of_dims = 1;
-    param.sizes[0] = mem_pool_size;
-    param.quant_format = VIP_BUFFER_QUANTIZE_NONE;
-
-    /* Create a buffer, m_memory_pool_buffer */
-    status = vip_create_buffer(&param, sizeof(param), &g_mem_poolbuffer_obj);
-    if (status != VIP_SUCCESS) {
-        printf("fail to create memory pool buffer, status=%d\n", status);
-        return nullptr;
-    }
-
-    m_mem_pool_buffer = (void*)g_mem_poolbuffer_obj;
-
-    return m_mem_pool_buffer;
-}
-
-int NetworkItem::set_memory_pool_buffer(void *memory_pool_buffer_obj)
+int NetworkItem::set_memory_pool_buffer(void *memory_pool_buffer_ptr)
 {
     vip_status_e status = VIP_SUCCESS;
 
@@ -445,7 +428,7 @@ int NetworkItem::set_memory_pool_buffer(void *memory_pool_buffer_obj)
     }
 
     /* Specify the memory pool buffer m_memory_pool_buffer for network. */
-    status = vip_set_network((vip_network)m_network, VIP_NETWORK_PROP_SET_MEMORY_POOL, (vip_buffer)(memory_pool_buffer_obj));
+    status = vip_set_network((vip_network)m_network, VIP_NETWORK_PROP_SET_MEMORY_POOL, (vip_buffer)(memory_pool_buffer_ptr));
     if (status != VIP_SUCCESS) {
         printf("set memory_pool_buffer fail.\n");
         return -1;
@@ -526,7 +509,43 @@ ExitFunc:
     return (int)status;
 }
 
+
+int NetworkItem::get_network_input_buff_info(int buff_idx, void **input_buff_ptr, unsigned int *buff_size)
+{
+    int i = buff_idx;
+
+    if (buff_idx >= m_input_count) {
+        printf("buff_idx error, buff_idx(%d) >= m_input_count(%d).\n", buff_idx, m_input_count);
+        return -1;
+    }
+
+    /* get input buffer ptr and size. */
+    *input_buff_ptr = vip_map_buffer((vip_buffer)m_input_buffers[i]);
+    *buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
+    vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
+
+    return 0;
+}
+
+
 int NetworkItem::network_load_input_file(char **input_path)
+{
+    vip_status_e status = VIP_SUCCESS;
+    char *file_name;
+
+    /* Load input buffer data. */
+    printf("input_count: %d \n", m_input_count);
+    for (int i = 0; i < m_input_count; i++) {
+
+        file_name = input_path[i];
+
+        network_load_input_file_idx(file_name, i);
+    }
+
+    return status;
+}
+
+int NetworkItem::network_load_input_file_idx(char *input_path, int input_idx)
 {
     vip_status_e status = VIP_SUCCESS;
     void *data;
@@ -534,45 +553,48 @@ int NetworkItem::network_load_input_file(char **input_path)
     char *file_name;
     vip_uint32_t file_size;
     vip_uint32_t buff_size;
-    int i;
+    int i = input_idx;
+
+
+    if (input_idx >= m_input_count) {
+        printf("input_idx error, input_idx(%d) >= m_input_count(%d).\n", input_idx, m_input_count);
+        return -1;
+    }
 
     /* Load input buffer data. */
-    printf("input_count: %d \n", m_input_count);
-    for (i = 0; i < m_input_count; i++) {
-        file_type_e file_type;
-        file_name = input_path[i];
-        printf("input %d name: %s\n", i , file_name);
-        file_type = get_file_type(file_name);
+	file_type_e file_type;
+	file_name = input_path;
+	printf("input %d name: %s\n", i , file_name);
+	file_type = get_file_type(file_name);
 
-        switch(file_type)
-        {
-        	case NN_FILE_JPG:
-//        		file_data = (void *)db_preprocess(file_name, &file_size);
-        		break;
-            case NN_FILE_TENSOR:
-                file_data = (void *)get_tensor_data((vip_network)m_network, file_name, &file_size, i);
-                break;
-            case NN_FILE_BINARY:
-                file_data = (void *)get_binary_data(file_name, &file_size);
-                break;
-            case NN_FILE_TEXT:
-                file_data = (void *)get_tensor_data((vip_network)m_network, file_name, &file_size, i);
-                break;
-            default:
-                printf("error input file type\n");
-                break;
-        }
+	switch(file_type)
+	{
+		case NN_FILE_JPG:
+			//file_data = (void *)image_preprocess(file_name, &file_size);
+			break;
+		case NN_FILE_TENSOR:
+			file_data = (void *)get_tensor_data((vip_network)m_network, file_name, &file_size, i);
+			break;
+		case NN_FILE_BINARY:
+			file_data = (void *)get_binary_data(file_name, &file_size);
+			break;
+		case NN_FILE_TEXT:
+			file_data = (void *)get_tensor_data((vip_network)m_network, file_name, &file_size, i);
+			break;
+		default:
+			printf("error input file type\n");
+			break;
+	}
 
-        data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
-        buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
-        vip_memcpy((unsigned char *)data, (unsigned char *)file_data, buff_size > file_size ? file_size : buff_size);
-        vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
+	data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
+	buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
+	vip_memcpy((unsigned char *)data, (unsigned char *)file_data, buff_size > file_size ? file_size : buff_size);
+	vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
 
-        if (file_data != VIP_NULL) {
-            free(file_data);
-            file_data = VIP_NULL;
-        }
-    }
+	if (file_data != VIP_NULL) {
+		free(file_data);
+		file_data = VIP_NULL;
+	}
 
     return status;
 }
@@ -594,6 +616,28 @@ int NetworkItem::network_load_input_buffer(void *input_data, unsigned int input_
     return status;
 }
 
+int NetworkItem::network_load_input_buffer_idx(void *input_data, unsigned int input_size, int input_idx)
+{
+    vip_status_e status = VIP_SUCCESS;
+    void *data;
+
+    vip_uint32_t buff_size;
+    int i = input_idx;
+
+    if (input_idx >= m_input_count) {
+        printf("input_idx error, input_idx(%d) >= m_input_count(%d).\n", input_idx, m_input_count);
+        return -1;
+    }
+
+    /* Load input buffer data. */
+    data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
+    buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
+    vip_memcpy((unsigned char *)data, (unsigned char *)input_data, buff_size > input_size ? input_size : buff_size);
+    vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
+
+    return status;
+}
+
 int NetworkItem::network_load_input_yuv_buffer(void *yuv_data, int w, int h)
 {
     vip_status_e status = VIP_SUCCESS;
@@ -609,7 +653,7 @@ int NetworkItem::network_load_input_yuv_buffer(void *yuv_data, int w, int h)
     /* Load input y buffer data. */
 	data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
 	buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
-	vip_memcpy((unsigned char *)data, y_data, static_cast<int>(buff_size) > input_size ? input_size : buff_size);
+	vip_memcpy((unsigned char *)data, y_data, buff_size > input_size ? input_size : buff_size);
 	vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
 
 
@@ -619,8 +663,38 @@ int NetworkItem::network_load_input_yuv_buffer(void *yuv_data, int w, int h)
 	input_size =  w * h / 2;
 	data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
 	buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
-	vip_memcpy((unsigned char *)data, uv_data, static_cast<int>(buff_size) > input_size ? input_size : buff_size);
+	vip_memcpy((unsigned char *)data, uv_data, buff_size > input_size ? input_size : buff_size);
 	vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
+
+    return status;
+}
+
+int NetworkItem::network_load_input_yuv_file(char **input_path, int w, int h)
+{
+    vip_status_e status = VIP_SUCCESS;
+    void *data;
+    void *yuv_data = VIP_NULL;
+    char *file_name;
+    vip_uint32_t file_size;
+    int i = 0;
+
+    /* Load input buffer data. */
+    file_name = input_path[i];
+    printf("input %d name: %s\n", i , file_name);
+
+
+    yuv_data = (void *)get_binary_data(file_name, &file_size);
+
+    if (file_size != w * h * 3/2) {
+        printf("yuv file is not yuv420(nv12 or nv21) \n");
+    }
+
+    network_load_input_yuv_buffer(yuv_data, w, h);
+
+    if (yuv_data != VIP_NULL) {
+        free(yuv_data);
+        yuv_data = VIP_NULL;
+    }
 
     return status;
 }
@@ -698,16 +772,11 @@ float** NetworkItem::get_output(float **output_float, save_file_type_e save_type
 						 &param.data_format);
 		data_format = param.data_format;
 		stride = type_get_bytes(data_format);
-		vip_query_output((vip_network)m_network, j, VIP_BUFFER_PROP_NUM_OF_DIMENSION,
-						 &param.num_of_dims);
 		vip_query_output((vip_network)m_network, j, VIP_BUFFER_PROP_FIXED_POINT_POS,
 						 &param.quant_data.dfp.fixed_point_pos);
 		output_fp = param.quant_data.dfp.fixed_point_pos;
-		vip_query_output((vip_network)m_network, j, VIP_BUFFER_PROP_SIZES_OF_DIMENSION, param.sizes);
 
-		for (k = 0; k < param.num_of_dims; k++) {
-			output_element *= param.sizes[k];
-		}
+		output_element = m_output_data_len[j];
 		output_size = output_element * stride;
 
 		out_data = vip_map_buffer((vip_buffer)m_output_buffers[j]);
@@ -742,7 +811,7 @@ float** NetworkItem::get_output(float **output_float, save_file_type_e save_type
 		else {
 			float fp_data = 0.0;
 			vip_uint8_t *data = (vip_uint8_t*)out_data;
-			for (int i = 0; i < static_cast<int>(output_element); i++) {
+			for (int i = 0; i < output_element; i++) {
 				if (data_format == VIP_BUFFER_FORMAT_INT8) {
 					if (quant_format == VIP_BUFFER_QUANTIZE_DYNAMIC_FIXED_POINT) {
                         fp_data = int8_to_fp32(*data, output_fp);
@@ -829,16 +898,12 @@ void NetworkItem::get_output_fp_nocopy(output_info_s *outputs_info, save_file_ty
                          &param.data_format);
         data_format = param.data_format;
         stride = type_get_bytes(data_format);
-        vip_query_output((vip_network)m_network, j, VIP_BUFFER_PROP_NUM_OF_DIMENSION,
-                         &param.num_of_dims);
+
         vip_query_output((vip_network)m_network, j, VIP_BUFFER_PROP_FIXED_POINT_POS,
                          &param.quant_data.dfp.fixed_point_pos);
         output_fp = param.quant_data.dfp.fixed_point_pos;
-        vip_query_output((vip_network)m_network, j, VIP_BUFFER_PROP_SIZES_OF_DIMENSION, param.sizes);
 
-        for (k = 0; k < param.num_of_dims; k++) {
-            output_element *= param.sizes[k];
-        }
+        output_element = m_output_data_len[j];
         output_size = output_element * stride;
 
         out_data = vip_map_buffer((vip_buffer)m_output_buffers[j]);
@@ -858,12 +923,14 @@ void NetworkItem::get_output_fp_nocopy(output_info_s *outputs_info, save_file_ty
             /* memcpy(output_float[j], out_data, output_size); */
 
             outputs_info[j].ptr = (float*)out_data;
-            outputs_info[j].size = output_element;
+            outputs_info[j].length = output_element;
         }
         else {
             printf("not support this format %d, please use get_output() .\n", data_format);
             break;
         }
+
+        vip_unmap_buffer((vip_buffer)m_output_buffers[j]);
     }
 
     return ;
