@@ -28,13 +28,18 @@ set(PROJECTNAME "mpc")
 IF (WIN32)
     MAKE_BINARY_OBJECT(${PROJECT_SOURCE_DIR}/../mpsdk/event_def.h)
     ADD_LIBRARY(${PROJECTNAME} SHARED ${SRC_LIST} ${CMAKE_BINARY_DIR}/event_def.h.o)
-    TARGET_LINK_LIBRARIES(${PROJECTNAME} pthread rt dl zmq crypto)
+    TARGET_LINK_LIBRARIES(${PROJECTNAME} pthread rt dl zmq crypto opencv_core opencv_highgui opencv_imgcodecs)
     set_target_properties(${PROJECTNAME} PROPERTIES SOVERSION ${MPC_VERSION})
+    target_include_directories(${PROJECTNAME} PUBLIC ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/include/opencv4)
 elseif(UNIX)
     MAKE_BINARY_OBJECT(${PROJECT_SOURCE_DIR}/../mpsdk/event_def.h)
     ADD_LIBRARY(${PROJECTNAME} SHARED ${SRC_LIST} ${CMAKE_BINARY_DIR}/event_def.h.o)
-    TARGET_LINK_LIBRARIES(${PROJECTNAME} pthread rt dl zmq crypto)
+    TARGET_LINK_LIBRARIES(${PROJECTNAME} pthread rt dl zmq crypto opencv_core opencv_highgui opencv_imgcodecs)
     set_target_properties(${PROJECTNAME} PROPERTIES SOVERSION ${MPC_VERSION})
+    target_include_directories(${PROJECTNAME} 
+    PUBLIC 
+    ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/include/opencv4
+    ${TOP_CMAKE_DIR}/third_party/)
     message("BUILD_DEBUG ${BUILD_DEBUG}")
     if(BUILD_DEBUG)
       ADD_CUSTOM_COMMAND(TARGET mpc
