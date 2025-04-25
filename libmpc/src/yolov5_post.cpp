@@ -1,24 +1,12 @@
-#include <opencv2/core/core.hpp>
-#include <opencv2/highgui/highgui.hpp>
-#include <opencv2/imgproc/imgproc.hpp>
+#include "yolov5_post.h"
 #include <iostream>
 #include <stdio.h>
 #include <vector>
 #include <cmath>
 #include <chrono>
-
 #include "model_config.h"
 
 using namespace std;
-
-
-struct Object
-{
-    cv::Rect_<float> rect;
-    int label;
-    float prob;
-};
-
 
 static inline float sigmoid(float x)
 {
@@ -52,9 +40,7 @@ static void qsort_descent_inplace(std::vector<Object>& objects, int left, int ri
 
         if (i <= j)
         {
-            // swap
             std::swap(objects[i], objects[j]);
-
             i++;
             j--;
         }
@@ -81,13 +67,12 @@ static void qsort_descent_inplace(std::vector<Object>& objects)
     qsort_descent_inplace(objects, 0, objects.size() - 1);
 }
 
-static void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<int>& picked, float nms_threshold, bool agnostic = false)
+static void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<int>& picked, float nms_threshold, bool agnostic)
 {
     picked.clear();
-
     const int n = objects.size();
-
     std::vector<float> areas(n);
+    
     for (int i = 0; i < n; i++)
     {
         areas[i] = objects[i].rect.area();
@@ -96,19 +81,14 @@ static void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<in
     for (int i = 0; i < n; i++)
     {
         const Object& a = objects[i];
-
         int keep = 1;
+        
         for (int j = 0; j < (int)picked.size(); j++)
         {
             const Object& b = objects[picked[j]];
-
-//            if (!agnostic && a.label != b.label)
-//                continue;
-
-            // intersection over union
             float inter_area = intersection_area(a, b);
             float union_area = areas[i] + areas[picked[j]] - inter_area;
-            // float IoU = inter_area / union_area
+            
             if (inter_area / union_area > nms_threshold)
                 keep = 0;
         }
@@ -128,6 +108,7 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
     int feat_h = letterbox_rows / stride;
     int cls_num = CLASS_NUM;
     int anchor_group;
+    
     if (stride == 8)
         anchor_group = 1;
     if (stride == 16)
@@ -136,13 +117,9 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
         anchor_group = 3;
 
     float deprob_threshold = desigmoid(prob_threshold);
-    //cout << "deprob_threshold: " << deprob_threshold << endl;
-
     int feat_size = feat_w * feat_h;
     int feat_size_cls_5 = feat_size * (cls_num + 5);
-
     float *feat_ptr = (float*)feat;
-
 
     cv::Mat anchor_0 = cv::Mat((cls_num + 5), feat_size, CV_32FC1, feat_ptr);
     cv::Mat anchor_1 = cv::Mat((cls_num + 5), feat_size, CV_32FC1, feat_ptr + feat_size_cls_5);
@@ -151,7 +128,6 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
     cv::transpose(anchor_0, anchor_0);
     cv::transpose(anchor_1, anchor_1);
     cv::transpose(anchor_2, anchor_2);
-
 
     float *anchor_data[3] = {(float*)anchor_0.data, (float*)anchor_1.data, (float*)anchor_2.data};
 
@@ -163,30 +139,26 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
             int w_cls_5 =  w * (cls_num + 5);
             for (int a = 0; a <= anchor_num - 1; a++)
             {
-                //process cls score
                 int class_index = 0;
                 float class_score = -FLT_MAX;
                 int a_idx = h_feat_w_cls_5 + w_cls_5;
                 const float *feat_ptr = anchor_data[a] + a_idx + 4;
+                
                 for (int s = 0; s <= cls_num - 1; s++)
                 {
-                    if (/*score*/ *(feat_ptr + s + 1) > class_score)
+                    if (*(feat_ptr + s + 1) > class_score)
                     {
                         class_index = s;
-                        class_score = *(feat_ptr + s + 1);  //score;
+                        class_score = *(feat_ptr + s + 1);
                     }
                 }
-                //process box score
+                
                 float box_score = *feat_ptr;
-
-                /* sigmoid -> (0,1), sigmoid(x1)*sigmoid(x2) < sigmoid(x1) or sigmoid(x2), 20220826 penng */
-#if 0
-                float final_score = sigmoid(box_score) * sigmoid(class_score);
-#else
                 float final_score = 0.0f;
+                
                 if (box_score >= deprob_threshold && class_score >= deprob_threshold)
                     final_score = sigmoid(box_score) * sigmoid(class_score);
-#endif
+                
                 if (final_score >= prob_threshold)
                 {
                     int loc_idx = a_idx;
@@ -222,33 +194,14 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
 static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, float **output)
 {
     std::chrono::steady_clock::time_point Tbegin, Tend;
-
     Tbegin = std::chrono::steady_clock::now();
 
-#if 0
-    int feat_size = CLASS_NUM + 5;
-    int size0 = 1*3*feat_size*(LETTERBOX_ROWS/8 )*(LETTERBOX_COLS/8 );
-    int size1 = 1*3*feat_size*(LETTERBOX_ROWS/16)*(LETTERBOX_COLS/16);
-    int size2 = 1*3*feat_size*(LETTERBOX_ROWS/32)*(LETTERBOX_COLS/32);
-    std::vector<float>  p8_data(output[0], &output[0][size0]);
-    std::vector<float> p16_data(output[1], &output[1][size1]);
-    std::vector<float> p32_data(output[2], &output[2][size2]);
-
-    const float  *p8_data_ptr =  p8_data.data();
-    const float *p16_data_ptr = p16_data.data();
-    const float *p32_data_ptr = p32_data.data();
-#else
-    const float  *p8_data_ptr = output[0];
+    const float *p8_data_ptr = output[0];
     const float *p16_data_ptr = output[1];
     const float *p32_data_ptr = output[2];
-#endif
 
-
-    // set default letterbox size
     int letterbox_rows = LETTERBOX_ROWS;
     int letterbox_cols = LETTERBOX_COLS;
-
-    /* postprocess */
     const float prob_threshold = SCORE_THRESHOLD;
     const float nms_threshold = NMS_THRESHOLD;
 
@@ -261,14 +214,13 @@ static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, fl
     proposals.insert(proposals.end(), objects32.begin(), objects32.end());
     generate_proposals_rt(16, p16_data_ptr, prob_threshold, objects16, letterbox_cols, letterbox_rows);
     proposals.insert(proposals.end(), objects16.begin(), objects16.end());
-    generate_proposals_rt( 8,  p8_data_ptr, prob_threshold, objects8, letterbox_cols, letterbox_rows);
+    generate_proposals_rt(8, p8_data_ptr, prob_threshold, objects8, letterbox_cols, letterbox_rows);
     proposals.insert(proposals.end(), objects8.begin(), objects8.end());
 
     qsort_descent_inplace(proposals);
     std::vector<int> picked;
     nms_sorted_bboxes(proposals, picked, nms_threshold);
 
-    /* yolov5 draw the result */
     float scale_letterbox;
     int resize_rows;
     int resize_cols;
@@ -290,8 +242,8 @@ static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, fl
     float ratio_y = (float)bgr.cols / resize_cols;
 
     int count = picked.size();
-
     objects.resize(count);
+    
     for (int i = 0; i < count; i++)
     {
         objects[i] = proposals[picked[i]];
@@ -317,10 +269,7 @@ static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, fl
     }
 
     Tend = std::chrono::steady_clock::now();
-    float f = std::chrono::duration_cast <std::chrono::milliseconds> (Tend - Tbegin).count();
-
-//    std::cout << "post process time : " << f << " ms" << std::endl;
-
+    float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
     fprintf(stderr, "detection num: %d\n", count);
 
     return 0;
@@ -336,12 +285,12 @@ static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
     for (size_t i = 0; i < objects.size(); i++)
     {
         const Object& obj = objects[i];
-
-        fprintf(stderr, "%2d: %3.0f%%, [%4.0f, %4.0f, %4.0f, %4.0f], %s\n", obj.label, obj.prob * 100, obj.rect.x,
-                obj.rect.y, obj.rect.x + obj.rect.width, obj.rect.y + obj.rect.height, g_classes_name[obj.label].c_str());
+        fprintf(stderr, "%2d: %3.0f%%, [%4.0f, %4.0f, %4.0f, %4.0f], %s\n", 
+                obj.label, obj.prob * 100, obj.rect.x, obj.rect.y, 
+                obj.rect.x + obj.rect.width, obj.rect.y + obj.rect.height, 
+                g_classes_name[obj.label].c_str());
 
         cv::rectangle(image, obj.rect, cv::Scalar(255, 0, 0));
-
         char text[256];
         sprintf(text, "%s %.1f%%", g_classes_name[obj.label].c_str(), obj.prob * 100);
 
@@ -350,28 +299,25 @@ static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
 
         int x = obj.rect.x;
         int y = obj.rect.y - label_size.height - baseLine;
-        if (y < 0)
-            y = 0;
+        if (y < 0) y = 0;
         if (x + label_size.width > image.cols)
             x = image.cols - label_size.width;
 
-        cv::rectangle(image, cv::Rect(cv::Point(x, y), cv::Size(label_size.width, label_size.height + baseLine)),
-                      cv::Scalar(255, 255, 255), -1);
+        cv::rectangle(image, cv::Rect(cv::Point(x, y), 
+                     cv::Size(label_size.width, label_size.height + baseLine)),
+                     cv::Scalar(255, 255, 255), -1);
 
-        cv::putText(image, text, cv::Point(x, y + label_size.height), cv::FONT_HERSHEY_SIMPLEX, 0.5,
-                    cv::Scalar(0, 0, 0));
+        cv::putText(image, text, cv::Point(x, y + label_size.height), 
+                   cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0));
     }
 
     cv::imwrite("output_yolov5.png", image);
-
     Tend = std::chrono::steady_clock::now();
-    float f = std::chrono::duration_cast <std::chrono::milliseconds> (Tend - Tbegin).count();
-
+    float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
     std::cout << "draw objects time : " << f << " ms" << std::endl;
 }
 
-
-cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
+static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
 {
     std::chrono::steady_clock::time_point Tbegin, Tend;
     Tbegin = std::chrono::steady_clock::now();
@@ -381,41 +327,36 @@ cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
     for (size_t i = 0; i < objects.size(); i++)
     {
         const Object& obj = objects[i];
-
-        // Mask the object area (fill with black)
         cv::rectangle(image, obj.rect, cv::Scalar(0, 0, 0), cv::FILLED);
     }
 
     Tend = std::chrono::steady_clock::now();
-    float f = std::chrono::duration_cast <std::chrono::milliseconds> (Tend - Tbegin).count();
-
+    float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
     std::cout << "mask objects time : " << f << " ms" << std::endl;
     
     return image;
 }
 
-int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image)
+int yolov5_postprocess(const char *imagepath, float **output, std::vector<unsigned char>& out_image)
 {
-//	printf("yolov5_postprocess.cpp run. \n");
+    cv::Mat m = cv::imread(imagepath, 1);
+    if (m.empty()) {
+        fprintf(stderr, "cv::imread %s failed\n", imagepath);
+        return -1;
+    }
 
-	cv::Mat m = cv::imread(imagepath, 1);
-//	cv::Mat m = cv::imread("./dog.jpg", 1);
-	if (m.empty()) {
-		fprintf(stderr, "cv::imread %s failed\n", imagepath);
-		return -1;
-	}
-
-
-	std::vector<Object> objects;
-//	detect_yolov5(m, objects, output);
-
-	detect_yolov5_rt(m, objects, output);
-
-	// draw_objects(m, objects);
-
-    out_image = mask_objects(m, objects);
+    std::vector<Object> objects;
+    detect_yolov5_rt(m, objects, output);
+    cv::Mat masked_image = mask_objects(m, objects);
+    
+    // Convert cv::Mat to vector<uchar>
+    if (masked_image.isContinuous()) {
+        out_image.assign(masked_image.data, masked_image.data + masked_image.total() * masked_image.channels());
+    } else {
+        cv::Mat continuous;
+        masked_image.copyTo(continuous);
+        out_image.assign(continuous.data, continuous.data + continuous.total() * continuous.channels());
+    }
 
     return 0;
 }
-
-

@@ -1,16 +1,19 @@
 #include "network_init.h"
-#include <stdio.h>
-#include "network_init.h"
 #include "npulib.h"
 #include "model_config.h"
+
 #include <opencv2/highgui/highgui.hpp>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <vector>
+#include <string>
+#include <algorithm>  // for std::find
+#include <iostream>   // for std::cerr
 
 extern int yolov5_preprocess_no_copy(const char* imagepath, void* buff_ptr, unsigned int buff_size);
-extern int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image);
+extern int yolov5_postprocess(const char *imagepath, float **output, std::vector<uchar>& out_image);
 
 Yolov5Network::Yolov5Network(const char* model_path, unsigned int malloc_mbyte) {
     initialized_ = false;
@@ -49,57 +52,107 @@ Yolov5Network::~Yolov5Network() {
         delete[] output_data_;
     }
 
-    if (yolov5_) {
-        delete yolov5_;
-    }
+    delete yolov5_;
 }
 
 bool Yolov5Network::isInitialized() const {
     return initialized_;
 }
 
-bool Yolov5Network::runOnSubImages(const std::vector<cv::Mat>& sub_images,
+bool Yolov5Network::runOnSubImages(const std::vector<std::vector<uchar>>& sub_image_data,
                                    const std::vector<int>& black_indices,
-                                   const char* original_image_path,
-                                   cv::Mat& final_result) {
-    if (!initialized_ || sub_images.empty()) return false;
+                                   const std::vector<uchar>& original_image_data,
+                                   std::vector<uchar>& final_result_data) {
+    if (!initialized_ || sub_image_data.empty()) return false;
 
-    std::vector<cv::Mat> result_images(9);
+    std::vector<std::vector<uchar>> result_images(9);
 
-    for (size_t i = 0; i < sub_images.size(); ++i) {
+    for (size_t i = 0; i < sub_image_data.size(); ++i) {
+        // Convert vector<uchar> to cv::Mat (from byte vector to image)
+        cv::Mat sub_image = cv::imdecode(sub_image_data[i], cv::IMREAD_COLOR); 
+        if (sub_image.empty()) {
+            return false;
+        }
+
+        // Process the image
         std::string temp_img = "temp_sub_image.jpg";
-        cv::imwrite(temp_img, sub_images[i]);
-
+        cv::imwrite(temp_img, sub_image);
         yolov5_preprocess_no_copy(temp_img.c_str(), input_buffer_ptr_, input_buffer_size_);
 
-        if (yolov5_->network_input_output_set() != 0 ||
-            yolov5_->network_run() != 0) {
+        if (yolov5_->network_input_output_set() != 0 || yolov5_->network_run() != 0) {
+            remove(temp_img.c_str());
             return false;
         }
 
         yolov5_->get_output(output_data_);
 
-        cv::Mat sub_result;
+        std::vector<uchar> sub_result;
         yolov5_postprocess(temp_img.c_str(), output_data_, sub_result);
 
-        result_images[black_indices[i] - 1] = sub_result.clone();
+        result_images[black_indices[i] - 1] = sub_result;
         remove(temp_img.c_str());
     }
 
-    // 合成最终图像
-    cv::Mat origin = cv::imread(original_image_path);
+    // Convert the original image data to cv::Mat
+    cv::Mat origin = cv::imdecode(original_image_data, cv::IMREAD_COLOR);
     if (origin.empty()) return false;
 
-    std::vector<cv::Mat> final_parts(9);
+    std::vector<std::vector<uchar>> final_parts(9);
     for (int i = 0; i < 9; ++i) {
         if (std::find(black_indices.begin(), black_indices.end(), i + 1) != black_indices.end()) {
-            final_parts[i] = result_images[i].clone();
+            final_parts[i] = result_images[i];
         } else {
             cv::Rect roi(i * 320, 0, 320, 272);
-            final_parts[i] = origin(roi).clone();
+            cv::Mat part = origin(roi).clone();
+            final_parts[i] = mat_to_vector(part);
         }
     }
 
+    // Concatenate the result (back to cv::Mat before encoding)
+    cv::Mat final_result;
     cv::hconcat(final_parts, final_result);
+
+    // Convert the final result cv::Mat back to std::vector<uchar>
+    cv::imencode(".jpg", final_result, final_result_data);  // Encoding final result into a vector<uchar>
+    
     return true;
+}
+
+std::vector<uchar> mat_to_vector(const cv::Mat& img) {
+    std::vector<uchar> buf;
+    std::vector<int> params = {cv::IMWRITE_JPEG_QUALITY, 95};
+    cv::imencode(".jpg", img, buf, params);
+    return buf;
+}
+
+cv::Mat vector_to_mat(const std::vector<uchar>& img_vec) {
+    return cv::imdecode(img_vec, cv::IMREAD_COLOR);
+}
+
+std::vector<std::vector<uchar>> extract_sub_images_from_vector(const std::vector<uchar>& img_vec, const std::vector<int>& black_indices) {
+    cv::Mat img = cv::imdecode(img_vec, cv::IMREAD_COLOR);
+
+    if (img.empty()) {
+        std::cerr << "[Error] Cannot decode image from vector" << std::endl;
+        return {};
+    }
+
+    const int sub_width = 320;
+    const int sub_height = 272;
+
+    std::vector<std::vector<uchar>> sub_images_bytes;
+    for (int idx : black_indices) {
+        int x_start = (idx - 1) * sub_width;
+        if (x_start >= 0 && x_start + sub_width <= img.cols) {
+            cv::Rect roi(x_start, 0, sub_width, sub_height);
+            cv::Mat sub_img = img(roi).clone();
+
+            // Convert the sub-image to a byte vector
+            std::vector<uchar> sub_img_bytes;
+            cv::imencode(".jpg", sub_img, sub_img_bytes);  // or another format like ".png"
+            sub_images_bytes.push_back(sub_img_bytes);
+        }
+    }
+
+    return sub_images_bytes;
 }

@@ -13,10 +13,11 @@ public:
 
     bool isInitialized() const;
 
-    bool runOnSubImages(const std::vector<cv::Mat>& sub_images,
+    // Updated function signature to accept std::vector<uchar> for sub-image data and final result
+    bool runOnSubImages(const std::vector<std::vector<uchar>>& sub_image_data,
                         const std::vector<int>& black_indices,
-                        const char* original_image_path,
-                        cv::Mat& final_result);
+                        const std::vector<uchar>& original_image_data,
+                        std::vector<uchar>& final_result_data);
 
 private:
     void* input_buffer_ptr_;
@@ -27,5 +28,12 @@ private:
     class NetworkItem* yolov5_;
     bool initialized_;
 };
+
+// Utility functions for conversion between cv::Mat and std::vector<uchar>
+std::vector<uchar> mat_to_vector(const cv::Mat& img);
+cv::Mat vector_to_mat(const std::vector<uchar>& img_vec);
+
+// Function to extract sub-images from the vector representation of the image
+std::vector<std::vector<uchar>> extract_sub_images_from_vector(const std::vector<uchar>& img_vec, const std::vector<int>& black_indices);
 
 #endif // NETWORK_INIT_H
