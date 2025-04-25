@@ -185,15 +185,15 @@ public:
             return {};
         }
 
-        Yolov5Network network("/oem/mowpack/ai_model/data_masking.nb");
-        if (!network.isInitialized()) {
+       
+        if (!isInitialized()) {
             std::cerr << "Failed to initialize YOLOv5 network.\n";
             return {};
         }
 
         // 5. Run inference on sub-images
         std::vector<uchar> final_result_data;
-        if (!network.runOnSubImages(sub_images, black_indices, img_vec, final_result_data)) {
+        if (!runOnSubImages(sub_images, black_indices, img_vec, final_result_data)) {
             std::cerr << "[Error] YOLOv5 processing failed.\n";
             return {};
         }
