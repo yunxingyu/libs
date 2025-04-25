@@ -337,26 +337,26 @@ static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objec
     return image;
 }
 
-int yolov5_postprocess(const char *imagepath, float **output, std::vector<unsigned char>& out_image)
+int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image)
 {
-    cv::Mat m = cv::imread(imagepath, 1);
-    if (m.empty()) {
-        fprintf(stderr, "cv::imread %s failed\n", imagepath);
-        return -1;
-    }
+//	printf("yolov5_postprocess.cpp run. \n");
 
-    std::vector<Object> objects;
-    detect_yolov5_rt(m, objects, output);
-    cv::Mat masked_image = mask_objects(m, objects);
-    
-    // Convert cv::Mat to vector<uchar>
-    if (masked_image.isContinuous()) {
-        out_image.assign(masked_image.data, masked_image.data + masked_image.total() * masked_image.channels());
-    } else {
-        cv::Mat continuous;
-        masked_image.copyTo(continuous);
-        out_image.assign(continuous.data, continuous.data + continuous.total() * continuous.channels());
-    }
+	cv::Mat m = cv::imread(imagepath, 1);
+//	cv::Mat m = cv::imread("./dog.jpg", 1);
+	if (m.empty()) {
+		fprintf(stderr, "cv::imread %s failed\n", imagepath);
+		return -1;
+	}
+
+
+	std::vector<Object> objects;
+//	detect_yolov5(m, objects, output);
+
+	detect_yolov5_rt(m, objects, output);
+
+	// draw_objects(m, objects);
+
+    out_image = mask_objects(m, objects);
 
     return 0;
 }
