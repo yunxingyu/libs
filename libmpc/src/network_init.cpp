@@ -117,9 +117,9 @@ public:
             std::string temp_img = "temp_sub_image.jpg";
             cv::imwrite(temp_img, sub_images[i]);
 
-            std::cout << "Preprocessing sub-image " << i << "...\n";
+            // std::cout << "Preprocessing sub-image " << i << "...\n";
             yolov5_preprocess_no_copy(temp_img.c_str(), input_buffer_ptr_, input_buffer_size_);
-            std::cout << "Preprocessing done for sub-image " << i << ".\n";
+            // std::cout << "Preprocessing done for sub-image " << i << ".\n";
 
             if (yolov5_->network_input_output_set() != 0 ||
                 yolov5_->network_run() != 0) {
@@ -130,9 +130,9 @@ public:
             yolov5_->get_output(output_data_);
             
             cv::Mat sub_result;
-            std::cout << "Postprocessing sub-image " << i << "...\n";
+            // std::cout << "Postprocessing sub-image " << i << "...\n";
             yolov5_postprocess(temp_img.c_str(), output_data_, sub_result);
-            std::cout << "Postprocessing done for sub-image " << i << ".\n";
+            // std::cout << "Postprocessing done for sub-image " << i << ".\n";
 
             result_images[black_indices[i] - 1] = sub_result.clone();
             remove(temp_img.c_str());
@@ -152,9 +152,9 @@ public:
             }
         }
 
-        std::cout << "Concatenating final parts...\n";
+        // std::cout << "Concatenating final parts...\n";
         cv::hconcat(final_parts, final_result);
-        std::cout << "Concatenation done. Final result ready.\n";
+        // std::cout << "Concatenation done. Final result ready.\n";
 
         return true;
     }
@@ -193,7 +193,7 @@ public:
             std::cerr << "[Error] YOLOv5 processing failed.\n";
             return {};
         }
-        cv::imwrite("runOnSubImages_output.jpg", final_result_data);
+        // cv::imwrite("runOnSubImages_output.jpg", final_result_data);
         // 6. Return the processed image data
         std::vector<uint8_t> final_output =  mat_to_vector(final_result_data);
 
