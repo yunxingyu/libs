@@ -15,7 +15,7 @@
 #include <opencv2/core/core.hpp>
 using uchar = uint8_t;
 extern int yolov5_preprocess_no_copy(const char *imagepath, void *buff_ptr, unsigned int buff_size);
-extern int yolov5_postprocess(const char *imagepath, float **output, std::vector<uchar> &out_image);
+extern int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image);
 // Utility functions for conversion between cv::Mat and std::vector<uchar>
 std::vector<uchar> mat_to_vector(const cv::Mat &img);
 cv::Mat vector_to_mat(const std::vector<uchar> &img_vec);
@@ -135,7 +135,7 @@ public:
 
             yolov5_->get_output(output_data_);
 
-            std::vector<uchar> sub_result;
+            cv::Mat sub_result;
             yolov5_postprocess(temp_img.c_str(), output_data_, sub_result);
 
             result_images[black_indices[i] - 1] = sub_result;

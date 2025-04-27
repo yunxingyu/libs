@@ -35,6 +35,6 @@ static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, fl
 static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
 
 // Main postprocessing function
-int yolov5_postprocess(const char *imagepath, float **output, std::vector<unsigned char>& out_image);
+int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image);
 
 #endif // YOLOV5_POSTPROCESS_H
