@@ -230,8 +230,10 @@ int NetworkItem::network_create(const char *model_file, unsigned int network_id)
     }
 
     ret = network_create_io_buffer();
-    if (ret != 0)
+    if (ret != 0) {
         return ret;
+    }
+        
 
 	#if defined (__linux__)
 	TimeEnd(1);
@@ -304,7 +306,7 @@ int NetworkItem::network_create_io_buffer(void)
 
 #if USE_CREATE_BUFFER_FROM_HANDLE
         stride = type_get_bytes(param.data_format);
-        for (k = 0; k < param.num_of_dims; k++) {
+        for (k = 0; k < (int)param.num_of_dims; k++) {
             input_element *= param.sizes[k];
         }
 
@@ -375,7 +377,7 @@ int NetworkItem::network_create_io_buffer(void)
                 printf(", none-quant\n");
         }
 
-        for (k = 0; k < param.num_of_dims; k++) {
+        for (k = 0; k < (int)param.num_of_dims; k++) {
             output_element *= param.sizes[k];
         }
 
@@ -653,7 +655,7 @@ int NetworkItem::network_load_input_yuv_buffer(void *yuv_data, int w, int h)
     /* Load input y buffer data. */
 	data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
 	buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
-	vip_memcpy((unsigned char *)data, y_data, buff_size > input_size ? input_size : buff_size);
+	vip_memcpy((unsigned char *)data, y_data, buff_size > (uint32_t)input_size ? input_size : buff_size);
 	vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
 
 
@@ -663,7 +665,7 @@ int NetworkItem::network_load_input_yuv_buffer(void *yuv_data, int w, int h)
 	input_size =  w * h / 2;
 	data = vip_map_buffer((vip_buffer)m_input_buffers[i]);
 	buff_size = vip_get_buffer_size((vip_buffer)m_input_buffers[i]);
-	vip_memcpy((unsigned char *)data, uv_data, buff_size > input_size ? input_size : buff_size);
+	vip_memcpy((unsigned char *)data, uv_data, buff_size > (uint32_t)input_size ? input_size : buff_size);
 	vip_unmap_buffer((vip_buffer)m_input_buffers[i]);
 
     return status;
@@ -672,7 +674,7 @@ int NetworkItem::network_load_input_yuv_buffer(void *yuv_data, int w, int h)
 int NetworkItem::network_load_input_yuv_file(char **input_path, int w, int h)
 {
     vip_status_e status = VIP_SUCCESS;
-    void *data;
+    // void *data;
     void *yuv_data = VIP_NULL;
     char *file_name;
     vip_uint32_t file_size;
@@ -685,7 +687,7 @@ int NetworkItem::network_load_input_yuv_file(char **input_path, int w, int h)
 
     yuv_data = (void *)get_binary_data(file_name, &file_size);
 
-    if (file_size != w * h * 3/2) {
+    if ((int)file_size != w * h * 3/2) {
         printf("yuv file is not yuv420(nv12 or nv21) \n");
     }
 
@@ -735,7 +737,7 @@ float** NetworkItem::get_output(float **output_float, save_file_type_e save_type
 	char out_name[255] = {'\0'};
 	void *out_data = VIP_NULL;
 	vip_int32_t j = 0;
-	vip_uint32_t k = 0;
+	// vip_uint32_t k = 0;
 	vip_int32_t data_format = 0;
 	vip_uint32_t stride = 1;
 	vip_int32_t output_fp  = 0;
@@ -811,7 +813,7 @@ float** NetworkItem::get_output(float **output_float, save_file_type_e save_type
 		else {
 			float fp_data = 0.0;
 			vip_uint8_t *data = (vip_uint8_t*)out_data;
-			for (int i = 0; i < output_element; i++) {
+			for (size_t i = 0; i < output_element; i++) {
 				if (data_format == VIP_BUFFER_FORMAT_INT8) {
 					if (quant_format == VIP_BUFFER_QUANTIZE_DYNAMIC_FIXED_POINT) {
                         fp_data = int8_to_fp32(*data, output_fp);
@@ -867,7 +869,7 @@ void NetworkItem::get_output_fp_nocopy(output_info_s *outputs_info, save_file_ty
     char out_name[255] = {'\0'};
     void *out_data = VIP_NULL;
     vip_int32_t j = 0;
-    vip_uint32_t k = 0;
+    // vip_uint32_t k = 0;
     vip_int32_t data_format = 0;
     vip_uint32_t stride = 1;
     vip_int32_t output_fp  = 0;

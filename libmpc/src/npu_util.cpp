@@ -426,7 +426,9 @@ static unsigned short  fp32_to_bfp16_rtne(float in)
     /*
     Convert a float point to bfloat16, with round-nearest-to-even as rounding method.
     */
-    vip_uint32_t fp32 = *((unsigned int *) &in);
+    // vip_uint32_t fp32 = *((unsigned int *) &in);
+    vip_uint32_t fp32;
+    memcpy(&fp32, &in, sizeof(fp32));
     unsigned short  out;
 
     vip_uint32_t lsb = (fp32 >> 16) & 1;    /* Least significant bit of resulting bfloat. */

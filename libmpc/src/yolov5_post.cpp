@@ -269,53 +269,53 @@ static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, fl
     }
 
     Tend = std::chrono::steady_clock::now();
-    float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
+    // float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
     fprintf(stderr, "detection num: %d\n", count);
 
     return 0;
 }
 
-static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
-{
-    std::chrono::steady_clock::time_point Tbegin, Tend;
-    Tbegin = std::chrono::steady_clock::now();
+// static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
+// {
+//     std::chrono::steady_clock::time_point Tbegin, Tend;
+//     Tbegin = std::chrono::steady_clock::now();
 
-    cv::Mat image = bgr.clone();
+//     cv::Mat image = bgr.clone();
 
-    for (size_t i = 0; i < objects.size(); i++)
-    {
-        const Object& obj = objects[i];
-        fprintf(stderr, "%2d: %3.0f%%, [%4.0f, %4.0f, %4.0f, %4.0f], %s\n", 
-                obj.label, obj.prob * 100, obj.rect.x, obj.rect.y, 
-                obj.rect.x + obj.rect.width, obj.rect.y + obj.rect.height, 
-                g_classes_name[obj.label].c_str());
+//     for (size_t i = 0; i < objects.size(); i++)
+//     {
+//         const Object& obj = objects[i];
+//         fprintf(stderr, "%2d: %3.0f%%, [%4.0f, %4.0f, %4.0f, %4.0f], %s\n", 
+//                 obj.label, obj.prob * 100, obj.rect.x, obj.rect.y, 
+//                 obj.rect.x + obj.rect.width, obj.rect.y + obj.rect.height, 
+//                 g_classes_name[obj.label].c_str());
 
-        cv::rectangle(image, obj.rect, cv::Scalar(255, 0, 0));
-        char text[256];
-        sprintf(text, "%s %.1f%%", g_classes_name[obj.label].c_str(), obj.prob * 100);
+//         cv::rectangle(image, obj.rect, cv::Scalar(255, 0, 0));
+//         char text[256];
+//         sprintf(text, "%s %.1f%%", g_classes_name[obj.label].c_str(), obj.prob * 100);
 
-        int baseLine = 0;
-        cv::Size label_size = cv::getTextSize(text, cv::FONT_HERSHEY_SIMPLEX, 0.5, 1, &baseLine);
+//         int baseLine = 0;
+//         cv::Size label_size = cv::getTextSize(text, cv::FONT_HERSHEY_SIMPLEX, 0.5, 1, &baseLine);
 
-        int x = obj.rect.x;
-        int y = obj.rect.y - label_size.height - baseLine;
-        if (y < 0) y = 0;
-        if (x + label_size.width > image.cols)
-            x = image.cols - label_size.width;
+//         int x = obj.rect.x;
+//         int y = obj.rect.y - label_size.height - baseLine;
+//         if (y < 0) y = 0;
+//         if (x + label_size.width > image.cols)
+//             x = image.cols - label_size.width;
 
-        cv::rectangle(image, cv::Rect(cv::Point(x, y), 
-                     cv::Size(label_size.width, label_size.height + baseLine)),
-                     cv::Scalar(255, 255, 255), -1);
+//         cv::rectangle(image, cv::Rect(cv::Point(x, y), 
+//                      cv::Size(label_size.width, label_size.height + baseLine)),
+//                      cv::Scalar(255, 255, 255), -1);
 
-        cv::putText(image, text, cv::Point(x, y + label_size.height), 
-                   cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0));
-    }
+//         cv::putText(image, text, cv::Point(x, y + label_size.height), 
+//                    cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0));
+//     }
 
-    cv::imwrite("output_yolov5.png", image);
-    Tend = std::chrono::steady_clock::now();
-    float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
-    std::cout << "draw objects time : " << f << " ms" << std::endl;
-}
+//     cv::imwrite("output_yolov5.png", image);
+//     Tend = std::chrono::steady_clock::now();
+//     float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
+//     std::cout << "draw objects time : " << f << " ms" << std::endl;
+// }
 
 static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
 {
