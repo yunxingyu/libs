@@ -34,26 +34,26 @@ elseif(UNIX)
   MAKE_BINARY_OBJECT(${PROJECT_SOURCE_DIR}/../mpsdk/event_def.h)
   ADD_LIBRARY(${PROJECTNAME} SHARED ${SRC_LIST} ${CMAKE_BINARY_DIR}/event_def.h.o)
 
-  target_link_directories(
-    ${PROJECTNAME}
-    PUBLIC
-    ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/lib/${PLATFORM_NAME}
-    ${TOP_CMAKE_DIR}/third_party/npu/lib_aarch64
-  )
-  list(APPEND THIRD_PARTY_LIBS
-    opencv_core.so # ${OpenCV_LIBRARIES}
-    opencv_imgcodecs.so
-    opencv_imgproc.so
-    opencv_highgui.so
-    VIPlite.so
-    VIPuser.so
-  )
-  TARGET_LINK_LIBRARIES(${PROJECTNAME} pthread rt dl zmq crypto ${THIRD_PARTY_LIBS})
+  # target_link_directories(
+  #   ${PROJECTNAME}
+  #   PUBLIC
+  #   ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/lib/${PLATFORM_NAME}
+  #   ${TOP_CMAKE_DIR}/third_party/npu/lib_aarch64
+  # )
+  # list(APPEND THIRD_PARTY_LIBS
+  #   opencv_core.so # ${OpenCV_LIBRARIES}
+  #   opencv_imgcodecs.so
+  #   opencv_imgproc.so
+  #   opencv_highgui.so
+  #   VIPlite.so
+  #   VIPuser.so
+  # )
+  TARGET_LINK_LIBRARIES(${PROJECTNAME} pthread rt dl zmq crypto)
   set_target_properties(${PROJECTNAME} PROPERTIES SOVERSION ${MPC_VERSION})
-  target_include_directories(${PROJECTNAME}
-    PUBLIC
-    ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/include/opencv4
-    ${TOP_CMAKE_DIR}/third_party/npu/include)
+  # target_include_directories(${PROJECTNAME}
+  #   PUBLIC
+  #   ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/include/opencv4
+  #   ${TOP_CMAKE_DIR}/third_party/npu/include)
   message("BUILD_DEBUG ${BUILD_DEBUG}")
 
   if(BUILD_DEBUG)

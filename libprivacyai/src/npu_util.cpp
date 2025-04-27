@@ -10,7 +10,7 @@
 extern "C"{
 #endif
 
-#include "npu_util.h"
+#include "privacyai/npu_util.h"
 
 
 #define MAX_DIMENSION_NUMBER    4

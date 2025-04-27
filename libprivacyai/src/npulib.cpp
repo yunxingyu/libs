@@ -12,8 +12,8 @@
 extern "C"{
 #endif
 
-#include "npu_util.h"
-#include "npulib.h"
+#include "privacyai/npu_util.h"
+#include "privacyai/npulib.h"
 
 
 //#define MAX_SUPPORT_RUN_NETWORK   128

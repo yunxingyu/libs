@@ -1,10 +1,10 @@
-#include "yolov5_post.h"
+#include "privacyai/yolov5_post.h"
 #include <iostream>
 #include <stdio.h>
 #include <vector>
 #include <cmath>
 #include <chrono>
-#include "model_config.h"
+#include "privacyai/model_config.h"
 
 using namespace std;
 

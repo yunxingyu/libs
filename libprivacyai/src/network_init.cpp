@@ -1,6 +1,6 @@
-#include "network_init.h"
-#include "model_config.h"
-#include "npulib.h"
+#include "privacyai/network_init.h"
+#include "privacyai/model_config.h"
+#include "privacyai/npulib.h"
 
 #include <algorithm> // for std::find
 #include <iostream>  // for std::cerr

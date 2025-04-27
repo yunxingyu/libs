@@ -7,7 +7,7 @@
 #include <string.h>
 #include <math.h>
 
-#include "model_config.h"
+#include "privacyai/model_config.h"
 
 
 #include <opencv2/opencv.hpp>
