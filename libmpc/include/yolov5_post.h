@@ -31,7 +31,7 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
 static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, float **output);
 
 // Visualization functions
-static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
+// static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
 static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
 
 // Main postprocessing function
