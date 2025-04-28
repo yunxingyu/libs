@@ -11,5 +11,9 @@ TRY_ADD_SUBDIRECTORY(mqtt_c)
 
 # LDROBOT's libmpc(mowpack common lib)
 TRY_ADD_SUBDIRECTORY(libmpc)
-TRY_ADD_SUBDIRECTORY(libprivacyai)
+
+if(PLATFORM_mr527)
+    TRY_ADD_SUBDIRECTORY(libprivacyai)
+endif()
+
 
