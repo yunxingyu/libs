@@ -59,6 +59,11 @@ typedef struct {
     uint32_t systick_ms;      ///> 数据的时间戳
 } RobotProtocolHeader;
 
+typedef struct {
+    bool not_ignore_inmap_plane_ai_obstacle; // < 是否忽略平面障碍物 [0-1] (0:忽略 1:不忽略)
+    int obstacle_avoid_lelvel; ///< 障碍物避让等级 [0-2] (0:灵敏度低 1:灵敏度中 2:灵敏度高) 
+}ModObstacleAvoidCtl;
+
 #define ADDR_ID_ALL                0x00   ///< 广播ID
 #define ADDR_ID_SOC                0x01   ///< 算法板ID
 #define ADDR_ID_MAINBOARD          0x02   ///< 底盘驱动板ID
