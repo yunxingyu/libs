@@ -188,6 +188,7 @@ typedef enum {
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
+    EV_APP_DELETE_SUB_REGION,                  // app删除子区域
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -423,6 +424,9 @@ typedef enum {
     EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
     EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
     EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
+    EV_DELETE_SUB_REGION,                      // 删除子地图
+    EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
+    EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
