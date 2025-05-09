@@ -176,6 +176,7 @@ typedef struct {
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 #define MOD_ID_SECURITY_PROTECTOR_FB  0x53   // 安防模块 [ModSecurityProtectorFb]
 #define MOD_ID_FIRE_PROTECT_FB    	  0x54   // 打火数据上行[ModFireProtectFB]
+#define MOD_ID_FILL_LIGHT_FB          0x55   // 补光灯状态[ModFillLightFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
