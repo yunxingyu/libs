@@ -413,6 +413,8 @@ typedef enum {
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
     EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
+    EV_NAVI_REQUEST_REGION_ID,               // 请求机器当前所在区域ID
+    EV_NAVI_RESPOND_REGION_ID,               // 应答机器当前所在区域ID
     
     EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
     EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界
