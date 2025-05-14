@@ -4,6 +4,7 @@
 #include "map_data.h"
 #include <vector>
 #include "navi_stat.h"
+#include <map>
 
 class NaviMap
 {
@@ -47,6 +48,8 @@ public:
 
     bool UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset = false);
     bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
+    bool UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges, bool all_reset = false);
+    bool GetElecBridgePathFromShm(std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
 
     bool DeleteRemoteMapAndElecBridgeFromShm();
 

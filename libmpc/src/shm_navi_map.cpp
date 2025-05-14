@@ -66,6 +66,7 @@ NaviMap::NaviMap() {
     offset += sizeof(Point2D);
 
     charger_point_ptr_ = shm_->Ptr<Point2D>(offset);
+    *elec_bridge_path_len_ = 0;
 }
 
 NaviMap::~NaviMap() {
@@ -168,6 +169,107 @@ bool NaviMap::GetElecBridgePathFromShm(std::vector<Point2D> &path_points) {
 
     path_points.resize(*elec_bridge_path_len_);
     memcpy(path_points.data(), elec_bridge_path_point_ptr_, *elec_bridge_path_len_ * sizeof(Point2D));
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges, bool all_reset) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    uint32_t input_byte_len = 0;
+    uint32_t all_point_size = 0;
+    for (const auto& bridge : elec_bridges) {
+        input_byte_len += sizeof(int32_t);//id
+        input_byte_len += sizeof(int32_t);//point size
+        input_byte_len += bridge.second.size() * sizeof(std::pair<int32_t, int32_t>);//points
+        all_point_size += bridge.second.size();
+    }
+    //LOGD("raw elec shm size = %d, add point size:%d, add shm size:%d", *elec_bridge_path_len_, all_point_size, input_byte_len);
+
+    //elec_bridge_path_len_表示字节长度
+    char* dest_ptr = reinterpret_cast<char*>(elec_bridge_path_point_ptr_);
+    if (all_reset) {
+        if (all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE) {
+            LOGE("Input electronic bridge path exceeds the limit!");
+            spin_lock_->unlock();
+            return false;
+        } else {
+            int addLen = 0;
+            for (const auto& bridge : elec_bridges) {
+                memcpy(dest_ptr + addLen, &bridge.first, sizeof(int32_t));
+                addLen += sizeof(int32_t);
+                int32_t point_size = bridge.second.size();
+                memcpy(dest_ptr + addLen, &point_size, sizeof(int32_t));
+                addLen += sizeof(int32_t);
+                memcpy(dest_ptr + addLen, bridge.second.data(), point_size * sizeof(std::pair<int32_t, int32_t>));
+                addLen += point_size * sizeof(std::pair<int32_t, int32_t>);
+            }
+            *elec_bridge_path_len_ = input_byte_len;
+        }
+    } else {
+        if ((*elec_bridge_path_len_) / 8 + all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE) {
+            LOGE("Input electronic bridge path exceeds the limit!");
+            spin_lock_->unlock();
+            return false;
+        } else {
+            int addLen = *elec_bridge_path_len_;
+            for (const auto& bridge : elec_bridges) {
+                memcpy(dest_ptr + addLen, &bridge.first, sizeof(int32_t));
+                addLen += sizeof(int32_t);
+                int32_t point_size = bridge.second.size();
+                memcpy(dest_ptr + addLen, &point_size, sizeof(int32_t));
+                addLen += sizeof(int32_t);
+                memcpy(dest_ptr + addLen, bridge.second.data(), point_size * sizeof(std::pair<int32_t, int32_t>));
+                addLen += point_size * sizeof(std::pair<int32_t, int32_t>);
+            }
+            //memcpy((reinterpret_cast<const char*>(elec_bridge_path_point_ptr_) + *elec_bridge_path_len_), path_points.data(), input_byte_len * sizeof(Point2D));
+            *elec_bridge_path_len_ += input_byte_len;
+        }
+    }
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetElecBridgePathFromShm(std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (*elec_bridge_path_len_ == 0) {
+        // LOGD("No electronic bridge stored in Shm!");
+        spin_lock_->unlock();
+        return false;
+    }
+
+    uint32_t readLength = 0;
+    int32_t id, point_size;
+    const char* src_ptr = reinterpret_cast<const char*>(elec_bridge_path_point_ptr_);
+    while (1) {
+        if (readLength + 8 >= *elec_bridge_path_len_) {
+            break;
+        }
+
+        memcpy(&id, src_ptr + readLength, sizeof(int32_t));
+        readLength += sizeof(int32_t);
+        memcpy(&point_size, src_ptr + readLength, sizeof(int32_t));
+        readLength += sizeof(int32_t);
+        //LOGD("find one bridge id:%d, point size:%d", id, point_size);
+        if (readLength + point_size * sizeof(std::pair<int32_t, int32_t>) > *elec_bridge_path_len_) {
+            break;
+        }
+
+        const auto* points_src = reinterpret_cast<const std::pair<int32_t, int32_t>*>(src_ptr + readLength);
+        std::vector<std::pair<int32_t, int32_t>> path_points(points_src, points_src + point_size);
+        readLength += point_size * sizeof(std::pair<int32_t, int32_t>);
+        
+        elec_bridges.emplace(id, std::move(path_points));
+    }
 
     spin_lock_->unlock();
     return true;
