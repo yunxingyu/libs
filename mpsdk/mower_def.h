@@ -22,6 +22,7 @@ DECLARE_ENUM(MowStatus, "",
     MS_CAMERA_CLEAN,
     MS_GO_TARGET_POINT,
     MS_MOW_BORDER,
+    MS_MOW_AUTO_ZONE,
     MS_CNT
 )
 

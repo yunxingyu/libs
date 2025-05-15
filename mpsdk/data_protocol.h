@@ -1577,6 +1577,7 @@ enum MowType {
     MOW_AREA,    ///< 区域割草
     MOW_POINT,   ///< 定点割草
     MOW_BORDER,  ///< 骑线割草
+    MOW_AUTO_ZONE, ///< 自动分区割草
     MOW_MAX_TYPE,
 };
 
