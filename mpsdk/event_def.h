@@ -139,6 +139,7 @@ typedef enum {
     
     EV_4G_CONNECTED,                           // 4G已连接
     EV_4G_DISCONNECTED,                        // 4G已断开
+    EV_4G_CONNECTING,                          // 4G连接中
     EV_GPS_CONNECTED,                          // GPS已连接
     EV_GPS_CONNECTING,                         // GPS连接中
     EV_GPS_DISCONNECTED,                       // GPS已断开
@@ -190,6 +191,7 @@ typedef enum {
     EV_APP_PIN_VERIFICATION,                   // 请求校验pin码事件
     EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
     EV_PIN_PROTECT,                            // PIN码保护
+    EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -350,6 +352,7 @@ typedef enum {
     EV_PERCEP_FRONT_RIGHT_DIRTY,               // 前视右侧摄像头脏污
     EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
     EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
+    EV_PERCEP_STEREO_DIRTY,                    // 前视双目相机遮挡
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,

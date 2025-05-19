@@ -58,6 +58,7 @@ typedef struct {
 
 #define FOUR_G_ON   1
 #define FOUR_G_OFF  2
+#define FOUR_G_SHAN 3
 
 #define GPS_ON   1
 #define GPS_OFF  2
@@ -105,6 +106,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BT_CONNECTING,                              0, BEEP_S_CNT(0), "P002", ICON(0, 0, 0, 0, BLE_SHAN, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_BT_DISCONNECTED,                            0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, BLE_OFF, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_4G_CONNECTED,                               0, BEEP_S_CNT(2), "", ICON(0, FOUR_G_ON, 0, 0, 0, 0), HOLD_LONG, 0, "")),
+    INIT_MAP(EE_ITEM(EV_4G_CONNECTING,                              0, BEEP_S_CNT(0), "", ICON(0, FOUR_G_SHAN, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_4G_DISCONNECTED,                            0, BEEP_S_CNT(0), "", ICON(0, FOUR_G_OFF, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_GPS_CONNECTED,                              0, BEEP_S_CNT(2), "", ICON(0, 0, GPS_ON, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_GPS_CONNECTING,                             0, BEEP_S_CNT(0), "", ICON(0, 0, GPS_SHAN, 0, 0, 0), HOLD_LONG, 0, "")),
@@ -291,6 +293,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     4, BEEP_S_CNT(4), "E506", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E506")),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    4, BEEP_S_CNT(4), "E507", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E507")),
     INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     4, BEEP_S_CNT(4), "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY,                        0, BEEP_S_CNT(0), "E600", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E600")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, BEEP_S_CNT(0), "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E605")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, BEEP_S_CNT(0), "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, BEEP_S_CNT(0), "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
