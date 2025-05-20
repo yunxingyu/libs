@@ -29,6 +29,8 @@ private:
 
     // 能否结束建电子桥的标志位
     bool create_elebridge_done_;
+    // 能否开始建电子桥的标志位
+    bool create_elebridge_start_;
 
     // 骑线
     uint32_t* ride_id_ = 0;
@@ -64,6 +66,9 @@ public:
 
     bool UpdateIfAccAvailable(bool can_acc);
     bool GetIfAccAvailable(bool &can_acc);
+
+    bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
+    bool GetCreateElecBridgeStart(bool &create_ebridge_start);
 
     bool UpdateCreateElecBridgeDone(bool create_ebridge_done);
     bool GetCreateElecBridgeDone(bool &create_ebridge_done);
