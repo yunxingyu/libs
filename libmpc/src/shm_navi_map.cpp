@@ -10,7 +10,7 @@
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
-                                      + sizeof(bool) *  2                // has_remote_map_
+                                      + sizeof(bool) *  3                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -51,6 +51,9 @@ NaviMap::NaviMap() {
     offset += sizeof(bool);
 
     can_acc_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    create_elebridge_done_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     remote_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
@@ -373,6 +376,31 @@ bool NaviMap::GetIfAccAvailable(bool &can_acc) {
     }
     spin_lock_->lock();
     can_acc = *can_acc_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateCreateElecBridgeDone(bool create_ebridge_done) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (create_ebridge_done ^ create_elebridge_done_) {
+        LOGD("UpdateCreateElecBridgeDone | create_ebridge_done = %d", create_ebridge_done);
+    }
+    create_elebridge_done_ = create_ebridge_done;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetCreateElecBridgeDone(bool &create_ebridge_done) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    create_ebridge_done = create_elebridge_done_;
     spin_lock_->unlock();
     return true;
 }
