@@ -189,6 +189,10 @@ typedef enum {
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
+
+    EV_APP_START_REMOTE_CTRL_BUILD_BRIDGE,     // 启动遥控电子桥
+    EV_APP_STOP_REMOTE_CTRL_BUILD_BRIDGE,      // 停止遥控电子桥
+    EV_APP_PAUSE_REMOTE_CTRL_BUILD_BRIDGE,     // 暂停遥控电子桥
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
