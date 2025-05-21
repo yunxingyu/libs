@@ -176,13 +176,15 @@ typedef struct {
 #define MOD_ID_RTK_MOBILE_FB          0x52   // RTK移动站数据模块 [ModRtkMobileFb]
 #define MOD_ID_SECURITY_PROTECTOR_FB  0x53   // 安防模块 [ModSecurityProtectorFb]
 #define MOD_ID_FIRE_PROTECT_FB    	  0x54   // 打火数据上行[ModFireProtectFB]
+#define MOD_ID_BATTERY_DEBUG_FB    	  0x55   // 电池调试信息上行[ModBatteryDebugFb]
+#define MOD_ID_FILL_LIGHT_FB          0x56   // 补光灯状态[ModFillLightFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
 #define MOD_ID_UIBOARD_INFO_FB        0x62   // UI板信息模块 [ModUiBoardInfoFb]
 #define MOD_ID_VSLAM_INFO_FB          0x63   // VSLAM状态信息[ModVslamInfoFb]
 #define MOD_ID_MAINBOARD_FACTORY_COMPLETED_FB 0x64 // 主板半成品测试标志上行
-
+#define MOD_ID_COLLISION_CALI_FB     0x65  // 底板无碰撞标定模块上行	
 
 // 0x80 ~ 0xFF 下行 控制和反馈
 #define MOD_ID_CHASSIS_CTL            0x80   // 底盘控制指令模块 [ModChassisCtl]
@@ -223,6 +225,7 @@ typedef struct {
 #define MOD_ID_MAINBOARD_FACTORY_COMPLETED_CTL 0xA5 // 主板半成品测试标志下行
 #define MOD_ID_FACTORY_DATA_CTL       0xA6   // 工厂数据上传下发 [ModFactoryDataHead]
 #define MOD_ID_FACTORY_MODE_CTL       0xA7   // 上位机控制机器工厂/用户模式 [0:用户，1:工厂]
+#define MOD_ID_COLLISION_CALI_CTL     0xA8	 // 底板无碰撞标定模块下行
 typedef uint8_t ModMainboardFactoryCompletedCtlFb; // 0:未完成 1:完成; 
 typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
@@ -582,43 +585,61 @@ typedef struct {
 
     #define IS_ONPILE(BatteryFb) (BatteryFb.charge_IsOnPile)
 typedef struct {
-    uint8_t charge_status;        ///< 充电状态  (0:无状态 1:正在充电 2：充满 3：禁止/停止充电)
-    uint16_t charge_voltage;      ///< 充电电压
-    uint8_t battery_status;       ///< 电池状态  显示电池的电量
-    uint16_t battery_voltage;     ///< 电池电压
-    uint8_t real_battery_level;   ///< 电池电量  显示电量计的电量
-    uint8_t charge_IsOnPile;      /// 是否上桩   0 未上桩  1 上桩
-    int8_t battery_temp;          ///< 电池温度
-    uint8_t charge_i_level;       ///< 充电电流控制状态
-    uint16_t bat_a_voltage;       // 电池a 电压
-    uint16_t bat_b_voltage;       // 电池a 电压
+    uint8_t charge_status;      ///< 充电状态  (0:无状态 1:正在充电 2：充满 3：禁止/停止充电)
+    uint16_t charge_voltage;    ///< 充电电压
+    uint8_t battery_status;     ///< 电池状态  显示电池的电量
+    uint16_t battery_voltage;   ///< 电池电压
+    uint8_t real_battery_level; ///< 电池电量  显示电量计的电量
+    uint8_t charge_IsOnPile;    /// 是否上桩   0 未上桩  1 上桩
+    uint8_t power_off_status;   // 桩断电状态
+    uint8_t charge_is_inplace;  /// 充电桩已到位
+    uint16_t real_bat_capacity; // 电池实际总容量mAh
+    uint16_t bat_capacity;      // 电池理论总容量mAh
+} ModBatteryFb;                 ///< 电池模块
+
+typedef struct {
+    int8_t battery_temp;    ///< 电池温度 (旧，已废弃)
+    uint8_t charge_i_level; ///< 充电电流控制状态
+    uint16_t bat_a_voltage; // 电池a 电压
+    uint16_t bat_b_voltage; // 电池a 电压
     uint16_t real_bat_a_level;
     uint16_t real_bat_b_level;
     uint8_t bat_a_level;
     uint8_t bat_b_level;
     uint16_t sum_real_bat_level;
     uint8_t sum_bat_level;
-    uint8_t bat_a_charge_chip_status;   // 电池状态
+    uint8_t bat_a_charge_chip_status; // 电池状态
     uint8_t bat_b_charge_chip_status;
-    bool battery_a_exist;
-    bool battery_b_exist;
-    bool bat_a_prochotb;   // 电池保护状态
-    bool bat_b_prochotb;
-    bool charge_bat_a_low_temp;   // 大于10°C为0，小于10°C为1
-    bool charge_bat_a_high_temp;
-    bool charge_bat_b_low_temp;   // 大于10°C为0，小于10°C为1
-    bool charge_bat_b_high_temp;
-    uint8_t power_off_status;
-    uint32_t bat_capacity;            // 电池总容量mAh
-    uint32_t bat_a_capacity;          // 当前电池a的容量mAh
-    uint32_t bat_b_capacity;          // 当前电池b的容量mAh
-    uint16_t bat_a_r;                 // 当前电池a的内阻mΩ
-    uint16_t bat_b_r;                 // 当前电池a的内阻mΩ
-    uint16_t bat_a_charge_full_vol;   // 当前电池A充满时的电压mV
-    uint16_t bat_b_charge_full_vol;   // 当前电池A充满时的电压mV
+    uint8_t battery_a_exist;
+    uint8_t battery_b_exist;
+    uint8_t bat_a_prochotb; // 电池保护状态
+    uint8_t bat_b_prochotb;
+    uint8_t charge_bat_a_low_temp; // 大于10°C为0，小于10°C为1
+    uint8_t charge_bat_a_high_temp;
+    uint8_t charge_bat_b_low_temp; // 大于10°C为0，小于10°C为1
+    uint8_t charge_bat_b_high_temp;
+
+    uint32_t bat_a_capacity;        // 当前电池a的容量mAh
+    uint32_t bat_b_capacity;        // 当前电池b的容量mAh
+    uint16_t bat_a_r;               // 当前电池a的内阻mΩ
+    uint16_t bat_b_r;               // 当前电池a的内阻mΩ
+    uint16_t bat_a_charge_full_vol; // 当前电池A充满时的电压mV
+    uint16_t bat_b_charge_full_vol; // 当前电池A充满时的电压mV
     int8_t bat_a_temp;
     int8_t bat_b_temp;
-} ModBatteryFb;   ///< 电池模块
+    int32_t bat_a_cal_current_mA;   // 计算电流
+    int32_t bat_b_cal_current_mA;   // 计算电流
+    float bat_a_current_A;          // 实际采集电流
+    float bat_b_current_A;          // 实际采集电流
+    uint16_t bat_charge_low_vol_a;  // 充电过程3秒不充时电压
+    uint16_t bat_charge_low_vol_b;  // 充电过程3秒不充时电压
+    int8_t charge_ntc_state;        // 充电极片NTC状态
+    uint16_t bat_charge_det_vol_a;  // 电池a充电与不充电的压差
+    uint16_t bat_charge_det_vol_b;  // 电池b充电与不充电的压差
+    int8_t bat_charge_gpio_state_a; // 充电GPIO状态
+    int8_t bat_charge_gpio_state_b; // 充电GPIO状态
+
+} ModBatteryDebugFb; ///< 电池调试信息mod 用于多电池情况 慢包
 
 typedef struct {       ///<
     uint8_t hours;     ///< 小时
