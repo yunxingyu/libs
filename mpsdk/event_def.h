@@ -192,6 +192,7 @@ typedef enum {
     EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
     EV_PIN_PROTECT,                            // PIN码保护
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
+    EV_APP_DELETE_SUB_REGION,                  // app删除子区域
     EV_START_AUTO_ZONE_MOW_CMD,                // 开始自动分区割草
     EV_STOP_AUTO_ZONE_MOW_CMD,                 // 停止自动分区割草
     // info event end
@@ -432,6 +433,9 @@ typedef enum {
     EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
     EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
     EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
+    EV_DELETE_SUB_REGION,                      // 删除子地图
+    EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
+    EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
