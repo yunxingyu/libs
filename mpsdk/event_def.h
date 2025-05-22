@@ -192,6 +192,10 @@ typedef enum {
     EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
     EV_PIN_PROTECT,                            // PIN码保护
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
+
+    EV_APP_INIT_REMOTE_CTRL_BUILD_BRIDGE,      // 初始化遥控电子桥
+    EV_APP_START_REMOTE_CTRL_BUILD_BRIDGE,     // 开始遥控电子桥
+    EV_APP_STOP_REMOTE_CTRL_BUILD_BRIDGE,      // 停止遥控电子桥
     EV_APP_DELETE_SUB_REGION,                  // app删除子区域
     EV_START_AUTO_ZONE_MOW_CMD,                // 开始自动分区割草
     EV_STOP_AUTO_ZONE_MOW_CMD,                 // 停止自动分区割草
@@ -325,6 +329,9 @@ typedef enum {
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
     EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
     EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
+    EV_BUILD_BRIDGE_START,                     // 开始建电子桥
+    EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
+    EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
     EV_MOW_STATUS_CHANGE,                      // 割草状态改变
     // task event end
     EV_TASK_EVENT_END,
@@ -415,6 +422,11 @@ typedef enum {
     EV_NAVI_MAP_EXTEND_NEAR_LIMIT,              // 扩图接近距离限制
     EV_NAVI_MAP_EXTEND_OUT_LIMIT,               // 扩图超过距离限制
     EV_NAVI_RESUME_TASK_FAIL,                   // 任务恢复失败
+    EV_NAVI_CREATE_EBRIDGE_SUCCESS,             // 创建电子桥成功
+    EV_NAVI_CREATE_EBRIDGE_FAIL,                // 创建电子桥失败
+    EV_NAVI_DELETE_EBRIDGE,                     // 删除电子桥
+    EV_NAVI_END_CREATE_EBGIDGE,                 // 结束创建电子桥
+    EV_DELETE_SUB_REGION,                       // 删除子区域
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外

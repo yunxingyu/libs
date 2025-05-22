@@ -381,6 +381,10 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef ELEC_BRIDGE_FILE_DIR
+    #define ELEC_BRIDGE_FILE_DIR "/userdata/mp_data/maps/elec_bridge.json"
+#endif
+
 #ifndef RTK_EPHEMERIS_FILE_DIR
     #define RTK_EPHEMERIS_FILE_DIR "/userdata/mp_data/rtk_ephemeris"
 #endif

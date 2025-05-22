@@ -4,6 +4,7 @@
 #include "map_data.h"
 #include <vector>
 #include "navi_stat.h"
+#include <map>
 
 class NaviMap
 {
@@ -26,6 +27,11 @@ private:
     // acc
     bool* can_acc_;
 
+    // 能否结束建电子桥的标志位
+    bool* create_elebridge_done_;
+    // 能否开始建电子桥的标志位
+    bool* create_elebridge_start_;
+
     // 骑线
     uint32_t* ride_id_ = 0;
 
@@ -47,6 +53,8 @@ public:
 
     bool UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset = false);
     bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
+    bool UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges, bool all_reset = false);
+    bool GetElecBridgePathFromShm(std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
 
     bool DeleteRemoteMapAndElecBridgeFromShm();
 
@@ -58,6 +66,12 @@ public:
 
     bool UpdateIfAccAvailable(bool can_acc);
     bool GetIfAccAvailable(bool &can_acc);
+
+    bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
+    bool GetCreateElecBridgeStart(bool &create_ebridge_start);
+
+    bool UpdateCreateElecBridgeDone(bool create_ebridge_done);
+    bool GetCreateElecBridgeDone(bool &create_ebridge_done);
 
     bool SetRideId(uint32_t ride_id);
     bool GetRideId(uint32_t &ride_id);

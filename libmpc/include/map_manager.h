@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string>
 #include <vector>
+#include <map>
 
 namespace map_manager {
 
@@ -19,6 +20,9 @@ bool deleteMapFromFile(const std::string &map_file_name);
 bool loadNaviMapFromFile(const std::string &map_file_name, MapParam &navi_map_info, std::vector<uint8_t> &navi_map);
 bool saveNaviMapToFile(const std::string &map_file_name, const MapParam &navi_map_info, const std::vector<uint8_t> &navi_map);
 bool deleteNaviMapFromFile(const std::string &map_file_name);
+bool saveElecBridgeToFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
+bool loadElecBridgeFromFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
+//bool deleteElecBridgeFromFile(const std::string &file_name);
 
 bool loadAreaFromFile(const std::string &map_file_name, std::vector<Area> &area_info);
 bool saveAreaToFile(const std::string &map_file_name, const std::vector<Area> &area_info);
