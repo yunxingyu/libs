@@ -189,6 +189,8 @@ typedef enum {
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
+    EV_START_AUTO_ZONE_MOW_CMD,                // 开始自动分区割草
+    EV_STOP_AUTO_ZONE_MOW_CMD,                 // 停止自动分区割草
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -319,6 +321,7 @@ typedef enum {
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
     EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
     EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
+    EV_MOW_STATUS_CHANGE,                      // 割草状态改变
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -414,6 +417,8 @@ typedef enum {
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
     EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
+    EV_NAVI_REQUEST_REGION_ID,               // 请求机器当前所在区域ID
+    EV_NAVI_RESPOND_REGION_ID,               // 应答机器当前所在区域ID
     
     EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
     EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界

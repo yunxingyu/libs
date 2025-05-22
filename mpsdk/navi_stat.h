@@ -46,6 +46,7 @@ typedef enum : uint8_t {
     NAVI_RECORD_MAP,        ///< 标记地图
     NAVI_RECORD_FORBID,     ///< 标记禁区
     NAVI_ACTIVE_FORBID,     ///< 激活禁区
+    NAVI_MOW_REGION,      ///< 分区割草
     NAVI_MOW_MAX
 } NaviSubMode;
 
