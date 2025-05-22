@@ -28,9 +28,9 @@ private:
     bool* can_acc_;
 
     // 能否结束建电子桥的标志位
-    bool create_elebridge_done_;
+    bool* create_elebridge_done_;
     // 能否开始建电子桥的标志位
-    bool create_elebridge_start_;
+    bool* create_elebridge_start_;
 
     // 骑线
     uint32_t* ride_id_ = 0;

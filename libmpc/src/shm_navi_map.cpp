@@ -389,10 +389,10 @@ bool NaviMap::UpdateCreateElecBridgeDone(bool create_ebridge_done) {
         return false;
     }
     spin_lock_->lock();
-    if (create_ebridge_done ^ create_elebridge_done_) {
+    if (create_ebridge_done ^ *create_elebridge_done_) {
         LOGD("UpdateCreateElecBridgeDone | create_ebridge_done = %d", create_ebridge_done);
     }
-    create_elebridge_done_ = create_ebridge_done;
+    *create_elebridge_done_ = create_ebridge_done;
     spin_lock_->unlock();
     return true;
 }
@@ -403,7 +403,7 @@ bool NaviMap::GetCreateElecBridgeDone(bool &create_ebridge_done) {
         return false;
     }
     spin_lock_->lock();
-    create_ebridge_done = create_elebridge_done_;
+    create_ebridge_done = *create_elebridge_done_;
     spin_lock_->unlock();
     return true;
 }
@@ -414,10 +414,10 @@ bool NaviMap::UpdateCreateElecBridgeStart(bool create_ebridge_start) {
         return false;
     }
     spin_lock_->lock();
-    if (create_ebridge_start ^ create_elebridge_start_) {
+    if (create_ebridge_start ^ *create_elebridge_start_) {
         LOGD("UpdateCreateElecBridgeStart | create_ebridge_start = %d", create_ebridge_start);
     }
-    create_elebridge_start_ = create_ebridge_start;
+    *create_elebridge_start_ = create_ebridge_start;
     spin_lock_->unlock();
     return true;
 }
@@ -428,7 +428,7 @@ bool NaviMap::GetCreateElecBridgeStart(bool &create_ebridge_start) {
         return false;
     }
     spin_lock_->lock();
-    create_ebridge_start = create_elebridge_start_;
+    create_ebridge_start = *create_elebridge_start_;
     spin_lock_->unlock();
     return true;
 }
