@@ -107,6 +107,7 @@ inline bool IsWorkingState(MowStatus status) {
         case MowStatus::MS_GO_TARGET_POINT:
         case MowStatus::MS_REMOTE_CTRL:
         case MowStatus::MS_MOW_BORDER:
+        case MowStatus::MS_MOW_AUTO_ZONE:
             return true;
         default:
             return false;
