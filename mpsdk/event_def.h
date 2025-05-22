@@ -445,7 +445,6 @@ typedef enum {
     EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
     EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
     EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
-    EV_DELETE_SUB_REGION,                      // 删除子地图
     EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
     EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     // navigator event end
