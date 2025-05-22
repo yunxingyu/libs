@@ -188,6 +188,9 @@ typedef enum {
     EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
+    EV_APP_PIN_VERIFICATION,                   // 请求校验pin码事件
+    EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
+    EV_PIN_PROTECT,                            // PIN码保护
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
     EV_START_AUTO_ZONE_MOW_CMD,                // 开始自动分区割草
     EV_STOP_AUTO_ZONE_MOW_CMD,                 // 停止自动分区割草
