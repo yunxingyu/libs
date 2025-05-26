@@ -427,6 +427,7 @@ typedef enum {
     EV_NAVI_DELETE_EBRIDGE,                     // 删除电子桥
     EV_NAVI_END_CREATE_EBGIDGE,                 // 结束创建电子桥
     EV_DELETE_SUB_REGION,                       // 删除子区域
+    EV_NAVI_END_EDIT_MAP_BORDER,              // 结束编辑地图边界
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
