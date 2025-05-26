@@ -48,6 +48,7 @@ typedef enum : uint8_t {
     NAVI_ACTIVE_FORBID,     ///< 激活禁区
     NAVI_RECORD_ELECBRIDGE, ///< 建电子桥
     NAVI_MOW_REGION,      ///< 分区割草
+    NAVI_EDIT_BORDER,     ///< 编辑边界
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -87,6 +88,7 @@ typedef enum : uint8_t {
     BACK_ALONG_WALL,       // 沿墙后退
     BACK_TRANS,            // DWA后退
     REMOTE_CREATE_ELECBRIDGE, // 遥控建电子桥
+    EDIT_BORDER,          // 编辑边界
 } NaviShowMode;
 
 typedef enum : uint8_t {

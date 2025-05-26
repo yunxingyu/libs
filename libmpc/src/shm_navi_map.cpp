@@ -10,7 +10,7 @@
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
-                                      + sizeof(bool) *  4                // has_remote_map_
+                                      + sizeof(bool) *  5                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -57,6 +57,9 @@ NaviMap::NaviMap() {
     offset += sizeof(bool);
 
     create_elebridge_start_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    is_robot_on_border_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     remote_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
@@ -429,6 +432,31 @@ bool NaviMap::GetCreateElecBridgeStart(bool &create_ebridge_start) {
     }
     spin_lock_->lock();
     create_ebridge_start = *create_elebridge_start_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateIsRobotOnBorder(bool is_robot_on_border) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (is_robot_on_border ^ *is_robot_on_border_) {
+        LOGD("UpdateIsRobotOnBorder | is_robot_on_border = %d", is_robot_on_border);
+    }
+    *is_robot_on_border_ = is_robot_on_border;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetIsRobotOnBorder(bool &is_robot_on_border) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    is_robot_on_border = *is_robot_on_border_;
     spin_lock_->unlock();
     return true;
 }
