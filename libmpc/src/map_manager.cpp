@@ -715,8 +715,9 @@ bool deleteNaviMapFromFile(const std::string &map_name) {
  * @param {string} &map_name 电子桥文件名
  * @return {bool} 是否成功
  */
-bool saveElecBridgeToFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges) {
+bool saveElecBridgeToFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>> elec_bridges) {
     std::string file_name_loc = file_name;
+    LOGD("Saving elec bridge: %s", elec_bridges.size());
 
     // 检查导航地图名称
     if (file_name_loc == "") {
