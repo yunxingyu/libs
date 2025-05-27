@@ -483,6 +483,8 @@
 // 系统信息文件
 #define SYS_INFO_FILE "/userdata/mp_data/system_info.json"
 
+#define OTA_ON_CHARGER_FLAG  "/userdata/mp_data/ota_on_charger_flag"
+
 //保存内存中的文件到falsh中的脚本文件
 #define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/scripts/save_all_to_flash.sh"
 
