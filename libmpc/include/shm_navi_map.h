@@ -33,7 +33,8 @@ private:
     bool* create_elebridge_start_;
 
     //编辑边界时机器是否在边界上的标志位
-    bool* is_robot_on_border_;
+    bool* edit_border_start_;
+    bool* edit_border_end_;
 
     // 骑线
     uint32_t* ride_id_ = 0;
@@ -76,8 +77,10 @@ public:
     bool UpdateCreateElecBridgeDone(bool create_ebridge_done);
     bool GetCreateElecBridgeDone(bool &create_ebridge_done);
 
-    bool UpdateIsRobotOnBorder(bool is_robot_on_border);
-    bool GetIsRobotOnBorder(bool &is_robot_on_border);
+    bool UpdateEditBorderStart(bool is_robot_on_border);
+    bool GetEditBorderStart(bool &is_robot_on_border);
+    bool UpdateEditBorderEnd(bool is_robot_on_border);
+    bool GetEditBorderEnd(bool &is_robot_on_border);
 
     bool SetRideId(uint32_t ride_id);
     bool GetRideId(uint32_t &ride_id);
