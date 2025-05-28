@@ -134,6 +134,9 @@ bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
 }
 
 bool NaviMap::UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset) {
+    LOGD("have to use the new interface, save.");
+    return false;
+
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
@@ -164,6 +167,9 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points,
 }
 
 bool NaviMap::GetElecBridgePathFromShm(std::vector<Point2D> &path_points) {
+    LOGD("have to use the new interface, read.");
+    return false;
+
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
@@ -197,7 +203,8 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std:
         input_byte_len += bridge.second.size() * sizeof(std::pair<int32_t, int32_t>);//points
         all_point_size += bridge.second.size();
     }
-    //LOGD("raw elec shm size = %d, add point size:%d, add shm size:%d", *elec_bridge_path_len_, all_point_size, input_byte_len);
+    LOGD("raw elec shm size = %d, add point size:%d, add shm size:%d, bridge size:%d", 
+        *elec_bridge_path_len_, all_point_size, input_byte_len, elec_bridges.size());
 
     //elec_bridge_path_len_表示字节长度
     char* dest_ptr = reinterpret_cast<char*>(elec_bridge_path_point_ptr_);
@@ -239,6 +246,7 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std:
             *elec_bridge_path_len_ += input_byte_len;
         }
     }
+    LOGD("update elec shm size = %d", *elec_bridge_path_len_);
     spin_lock_->unlock();
     return true;
 }
@@ -251,7 +259,7 @@ bool NaviMap::GetElecBridgePathFromShm(std::map<int32_t, std::vector<std::pair<i
     spin_lock_->lock();
 
     if (*elec_bridge_path_len_ == 0) {
-        // LOGD("No electronic bridge stored in Shm!");
+        LOGD("No electronic bridge stored in Shm!");
         spin_lock_->unlock();
         return false;
     }
