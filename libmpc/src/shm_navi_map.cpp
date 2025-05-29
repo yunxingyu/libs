@@ -465,3 +465,11 @@ bool NaviMap::GetRideId(uint32_t &ride_id) {
     spin_lock_->unlock();
     return true;
 }
+
+bool NaviMap::SetAdaptiveMowHeading(uint8_t heading) {
+    return false;
+}
+
+bool NaviMap::GetAdaptiveMowHeading(uint8_t &heading) {
+    return false;
+}
