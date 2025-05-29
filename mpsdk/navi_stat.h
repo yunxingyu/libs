@@ -138,6 +138,8 @@ struct Area{
     uint16_t zigzag_max_line_speed;  ///< 弓子最大线速度 [mm/s] 最大350mm/s
     uint16_t zigzag_max_angle_speed; ///< 弓子最大角速度 [毫弧度/s]
     uint8_t clean_order;            // 是一次任务中的第几个区域，0表示第一个区域，1表示第二个区域，以此类推
+    bool visual_ignore_obstacle_switch; ///< 视觉避障开关，1：开启，0：关闭
+    uint8_t obstacle_avoid_level;    ///< 避障等级 0：低等级避障，1：中等级避障，2：高等级避障
     std::vector<std::pair<int32_t, int32_t>> points; ///< 区域点坐标，一般为矩形4个点[mm]
 
     Area() {
