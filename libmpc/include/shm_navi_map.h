@@ -75,6 +75,9 @@ public:
 
     bool SetRideId(uint32_t ride_id);
     bool GetRideId(uint32_t &ride_id);
+
+    bool SetAdaptiveMowHeading(uint8_t heading);
+    bool GetAdaptiveMowHeading(uint8_t &heading);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
