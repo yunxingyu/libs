@@ -207,6 +207,7 @@ typedef enum {
     EV_APP_STOP_GO_EDIT_MAP_POINT,             // 停止前往地图编辑点
     EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
     EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
+    EV_APP_SET_EDIT_MAP_REGION,                // 编辑边界完成选取设置
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
