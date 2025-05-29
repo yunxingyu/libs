@@ -19,6 +19,7 @@ typedef enum : uint8_t {
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
     SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
     SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
+    SPT_CREATE_ELECBRIDGE,      // 创建电子桥轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
