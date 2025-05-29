@@ -92,6 +92,7 @@ typedef enum {
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
     EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
     EV_UI_CUTTER_DONE,                         // 刀盘高度调整
+    EV_HOME_KEY_LONG_PRESS_3S,                 // HOME键长按3秒
     
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
