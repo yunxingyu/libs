@@ -49,6 +49,7 @@ typedef enum : uint8_t {
     NAVI_RECORD_ELECBRIDGE, ///< 建电子桥
     NAVI_MOW_REGION,      ///< 分区割草
     NAVI_EDIT_BORDER,     ///< 编辑边界
+    NAVI_TARGET_MODE_EDIT_NORDER,  ///< 编辑边界的定点到达
     NAVI_MOW_MAX
 } NaviSubMode;
 
