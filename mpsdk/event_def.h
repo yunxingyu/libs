@@ -203,7 +203,7 @@ typedef enum {
     EV_APP_START_EDIT_MAP,                     // 开始边界编辑地图
     EV_APP_EDIT_MAP_DONE,                      // 完成边界编辑地图
     EV_APP_STOP_EDIT_MAP,                      // 停止边界编辑地图
-    EV_APP_START_GO_EDIT_MAP_POIN,             // 前往地图编辑点，参数{x:"0",y:"0"}
+    EV_APP_START_GO_EDIT_MAP_POINT,             // 前往地图编辑点，参数{x:"0",y:"0"}
     EV_APP_STOP_GO_EDIT_MAP_POINT,             // 停止前往地图编辑点
     EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
     EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
@@ -342,6 +342,8 @@ typedef enum {
     EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
     EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
     EV_MOW_STATUS_CHANGE,                      // 割草状态改变
+    EV_EDIT_MAP_START,                         // 开始编辑地图
+    EV_EDIT_MAP_DONE,                          // 编辑地图完成
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
