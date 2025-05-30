@@ -336,7 +336,7 @@ typedef enum {
     EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
     EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
     EV_MOW_STATUS_CHANGE,                      // 割草状态改变
-    EV_CHARGING_START,                         // 开始充电
+    EV_CHARGING_DETECT,                        // 检测到充电信号
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
