@@ -118,7 +118,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BATTERY_LESS_15P,                           0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, BAT_BAT_SHAN), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_BATTERY_LESS_5P,                            0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, BAT_LOW_SHAN), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_FINISH,                                 0, BEEP_S_CNT(1), "W003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_CHARGING,                                   0, BEEP_S_CNT(0), "S013", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
+    INIT_MAP(EE_ITEM(EV_CHARGING_START,                             0, BEEP_S_CNT(0), "S013", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DONE,                      0, BEEP_S_CNT(2), "S021", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_SUCCESS,          0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_EXIT_DORMANT,                               0, BEEP_S_CNT(0), "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
