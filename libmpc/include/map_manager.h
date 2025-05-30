@@ -22,6 +22,7 @@ bool saveNaviMapToFile(const std::string &map_file_name, const MapParam &navi_ma
 bool deleteNaviMapFromFile(const std::string &map_file_name);
 bool saveElecBridgeToFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>> elec_bridges);
 bool loadElecBridgeFromFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
+void filterBadElecBridgePoint(std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
 //bool deleteElecBridgeFromFile(const std::string &file_name);
 
 bool loadAreaFromFile(const std::string &map_file_name, std::vector<Area> &area_info);
