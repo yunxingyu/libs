@@ -58,7 +58,8 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         3 * sizeof(GridMapInfo) +
         m_localmapSize * sizeof(GridWithHeight) +
         m_globalmapSize * sizeof(OccupancyGrid) +
-        m_blockmapSize * sizeof(BlockGrid);
+        m_blockmapSize * sizeof(BlockGrid) + 
+        sizeof(uint8_t);
 
     //
     shm_ = new SharedMemory(SHM_PERCEPTIONMAP_FILE, share_mem_size_);
@@ -70,6 +71,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_Map_local_ptr = nullptr;
         m_Map_global_ptr = nullptr;
         m_Map_block_ptr = nullptr;
+        m_navi_state_ptr = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -83,6 +85,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_Map_local_ptr = nullptr;
         m_Map_global_ptr = nullptr;
         m_Map_block_ptr = nullptr;
+        m_navi_state_ptr = nullptr;
         return;
     }
 
