@@ -92,6 +92,7 @@ typedef enum {
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
     EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
     EV_UI_CUTTER_DONE,                         // 刀盘高度调整
+    EV_HOME_KEY_LONG_PRESS_3S,                 // HOME键长按3秒
     
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -203,11 +204,13 @@ typedef enum {
     EV_APP_START_EDIT_MAP,                     // 开始边界编辑地图
     EV_APP_EDIT_MAP_DONE,                      // 完成边界编辑地图
     EV_APP_STOP_EDIT_MAP,                      // 停止边界编辑地图
-    EV_APP_START_GO_EDIT_MAP_POINT,             // 前往地图编辑点，参数{x:"0",y:"0"}
+    EV_APP_START_GO_EDIT_MAP_POINT,            // 前往地图编辑点，参数{x:"0",y:"0"}
     EV_APP_STOP_GO_EDIT_MAP_POINT,             // 停止前往地图编辑点
     EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
     EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
     EV_APP_SET_EDIT_MAP_REGION,                // 编辑边界完成选取设置
+    EV_APP_WRITE_DRC_LOG,                      // 在桩记录drc日志
+    EV_CLEAN_MODE_CMD,                         // 清洁模式
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
