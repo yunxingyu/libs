@@ -99,6 +99,8 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     m_Map_global_ptr = shm_->Ptr<OccupancyGrid>(offset);
     offset += sizeof(OccupancyGrid) * m_globalmapSize;
     m_Map_block_ptr = shm_->Ptr<BlockGrid>(offset);
+    offset += sizeof(BlockGrid) * m_blockmapSize;
+    m_navi_state_ptr = shm_->Ptr<uint8_t>(offset);
 
     // 初始化
     *m_Info_local_ptr = m_Info_local;
@@ -505,6 +507,30 @@ bool ShmPerceptionMap::getAreaMapFromGlobalMapFromShm(MapData &global_map) const
         }
     }
 
+    spin_lock_->unlock();
+    return true;
+}
+
+// 读取规控状态
+bool ShmPerceptionMap::getNaviState(uint8_t &state) const {
+    if (nullptr == shm_) {
+        LOGE("ShmPerceptionMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    state = *m_navi_state_ptr;
+    spin_lock_->unlock();
+    return true;
+}
+
+// 更新规控状态
+bool ShmPerceptionMap::updateNaviState(uint8_t state) {
+    if (nullptr == shm_) {
+        LOGE("ShmPerceptionMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    *m_navi_state_ptr = state;
     spin_lock_->unlock();
     return true;
 }
