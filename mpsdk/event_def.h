@@ -347,6 +347,7 @@ typedef enum {
     EV_MOW_STATUS_CHANGE,                      // 割草状态改变
     EV_EDIT_MAP_START,                         // 开始编辑地图
     EV_EDIT_MAP_DONE,                          // 编辑地图完成
+    EV_EDIT_MAP_FAIL,                          // 编辑地图失败
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
