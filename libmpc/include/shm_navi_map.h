@@ -35,6 +35,8 @@ private:
     // 骑线
     uint32_t* ride_id_ = 0;
 
+    //自适应割草角度
+    uint8_t* adaptive_mow_heading_;
 
 public:
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
