@@ -69,7 +69,7 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t);
 
     elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
-    offset += sizeof(Point2D);
+    offset += (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D));
 
     charger_point_ptr_ = shm_->Ptr<Point2D>(offset);
     *elec_bridge_path_len_ = 0;
@@ -206,7 +206,8 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std:
     //elec_bridge_path_len_表示字节长度
     char* dest_ptr = reinterpret_cast<char*>(elec_bridge_path_point_ptr_);
     if (all_reset) {
-        if (all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE) {
+        if (all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE 
+            || input_byte_len > (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D))) {
             LOGE("Input electronic bridge path exceeds the limit!");
             spin_lock_->unlock();
             return false;
@@ -224,7 +225,8 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std:
             *elec_bridge_path_len_ = input_byte_len;
         }
     } else {
-        if ((*elec_bridge_path_len_) / 8 + all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE) {
+        if ((*elec_bridge_path_len_) / 8 + all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE
+            || (*elec_bridge_path_len_ + input_byte_len) > (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D))) {
             LOGE("Input electronic bridge path exceeds the limit!");
             spin_lock_->unlock();
             return false;
