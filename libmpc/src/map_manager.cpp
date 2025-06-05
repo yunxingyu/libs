@@ -732,6 +732,8 @@ bool saveElecBridgeToFile(const std::string &file_name, std::map<int, std::vecto
         file_name_loc = std::string(MAP_FILE_DIR) + '/' + file_name_loc;
     }
 
+    filterBadElecBridgePoint(elec_bridges);
+
     // 写导航地图配置文件
     Json::Value all_bridges_json;
     for (const auto& oneBridge : elec_bridges) {
@@ -797,6 +799,7 @@ bool loadElecBridgeFromFile(const std::string &file_name,
         return false;
     }
 
+    std::map<int, std::vector<std::pair<int32_t, int32_t>>> raw_bridges;
     Json::Value bridges_array = elec_bridge_json["elec_bridges"];
     for (const auto& bridge : bridges_array) {
         // 解析电子桥ID
@@ -812,10 +815,49 @@ bool loadElecBridgeFromFile(const std::string &file_name,
                 points.emplace_back(point["x"].asInt(), point["y"].asInt());
             }
         }
-        elec_bridges[bridge_id] = points;
+        raw_bridges[bridge_id] = points;
     }
 
+    filterBadElecBridgePoint(raw_bridges);
+    elec_bridges = raw_bridges;
+
     return true;
+}
+
+void filterBadElecBridgePoint(std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges) {
+    for (auto& oneBridge : elec_bridges) {
+        LOGD("filter one elec bridge, id: %d, raw point size:%d", oneBridge.first, oneBridge.second.size());
+        std::vector<std::pair<int32_t, int32_t>>& points = oneBridge.second;
+        if ((int)points.size() <= 2) {
+            for (auto iter = points.begin(); iter!= points.end();) {
+                if (iter->first >= 1e6 || iter->second >= 1e6) {
+                    LOGD("delete elec bridge point:[%d, %d]", iter->first, iter->second);
+                    iter = points.erase(iter);
+                } else {
+                    iter++;
+                }
+            }
+        } else {
+            for (auto iter = points.begin(); iter != points.end();) {
+                float minDist = 2000;
+                for (auto iter2 = points.begin(); iter2!= points.end(); iter2++) {
+                    if (iter != iter2) {
+                        float dist = std::sqrt((iter->first - iter2->first) * (iter->first - iter2->first) 
+                            + (iter->second - iter2->second) * (iter->second - iter2->second));
+                        minDist = std::min(minDist, dist);
+                    }
+                }
+
+                if (minDist > 1000) {
+                    LOGD("filter one elec bridge, delete one point:[%d, %d]", iter->first, iter->second);
+                    iter = points.erase(iter);
+                } else {
+                    iter++;
+                }
+            }
+        } 
+        LOGD("filter one elec bridge, id: %d, after point size:%d", oneBridge.first, oneBridge.second.size());
+    }
 }
 
 // bool deleteElecBridgeFromFile(const std::string &file_name) {
