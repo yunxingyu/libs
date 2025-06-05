@@ -202,6 +202,9 @@ typedef enum {
     EV_STOP_AUTO_ZONE_MOW_CMD,                 // 停止自动分区割草
     EV_APP_WRITE_DRC_LOG,                      // 在桩记录drc日志
     EV_CLEAN_MODE_CMD,                         // 清洁模式
+    EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
+    EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
+
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
