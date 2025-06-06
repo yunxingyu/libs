@@ -158,6 +158,8 @@ struct Area{
         zigzag_max_line_speed = 0;
         zigzag_max_angle_speed = 0;
         clean_order = 0;
+        visual_ignore_obstacle_switch = 1;
+        obstacle_avoid_level = 1;
     }
     
     ///< 反序列化
@@ -180,6 +182,10 @@ struct Area{
         ptr += sizeof(uint16_t);
         memcpy(&clean_order, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
+        memcpy(&visual_ignore_obstacle_switch, ptr, sizeof(bool));
+        ptr += sizeof(bool);
+        memcpy(&obstacle_avoid_level, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
 
         uint32_t vectorSize = 0;
         memcpy(&vectorSize, ptr, sizeof(uint32_t));
@@ -199,7 +205,8 @@ struct Area{
     uint32_t GetBinSize() {
         uint32_t size = sizeof(AreaType) + sizeof(uint16_t) +  sizeof(uint8_t) + sizeof(uint8_t) +
                         sizeof(uint8_t) + sizeof(uint16_t) + sizeof(uint16_t) +
-                        sizeof(uint16_t) + sizeof(uint8_t) + sizeof(uint32_t) +
+                        sizeof(uint16_t) + sizeof(uint8_t) + sizeof(bool) +
+                        sizeof(uint8_t) + sizeof(uint32_t) +
                         points.size() * sizeof(std::pair<int32_t, int32_t>);
         return size;
     }
@@ -228,6 +235,10 @@ struct Area{
         memcpy(ptr, &zigzag_max_angle_speed, sizeof(uint16_t));
         ptr += sizeof(uint16_t);
         memcpy(ptr, &clean_order, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(ptr, &visual_ignore_obstacle_switch, sizeof(bool));
+        ptr += sizeof(bool);
+        memcpy(ptr, &obstacle_avoid_level, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         uint32_t vectorSize = points.size();
         memcpy(ptr, &vectorSize, sizeof(uint32_t));
