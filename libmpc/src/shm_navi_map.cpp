@@ -14,7 +14,8 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
-                                      + sizeof(Point2D);  // charger_point_ptr_
+                                      + sizeof(Point2D)  // charger_point_ptr_
+                                      + sizeof(uint8_t);  // adaptive_mow_heading_
 
 NaviMap::NaviMap() {
     shm_ = new SharedMemory(SHM_NAVIMAP_FILE, share_mem_size_);
@@ -75,10 +76,17 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t);
 
     elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
+    
     offset += (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D));
 
     charger_point_ptr_ = shm_->Ptr<Point2D>(offset);
+    offset += sizeof(Point2D);
+
+    adaptive_mow_heading_ = shm_->Ptr<uint8_t>(offset);
+    offset += sizeof(uint8_t);
+    
     *elec_bridge_path_len_ = 0;
+    *adaptive_mow_heading_ = 255;
 }
 
 NaviMap::~NaviMap() {
@@ -520,5 +528,31 @@ bool NaviMap::GetRideId(uint32_t &ride_id) {
     spin_lock_->lock();
     ride_id = *ride_id_;
     spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::SetAdaptiveMowHeading(uint8_t heading) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    *adaptive_mow_heading_ = heading;
+    LOGD("set adaptive mow heading: %d", *adaptive_mow_heading_);
+    spin_lock_->unlock();
+
+    return true;
+}
+
+bool NaviMap::GetAdaptiveMowHeading(uint8_t &heading) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    heading = *adaptive_mow_heading_;
+    //LOGD("get adaptive mow heading: %d", *adaptive_mow_heading_);
+    spin_lock_->unlock();
+
     return true;
 }
