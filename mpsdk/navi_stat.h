@@ -20,6 +20,7 @@ typedef enum : uint8_t {
     SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
     SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
     SPT_CREATE_ELECBRIDGE,      // 创建电子桥轨迹类型
+    SPT_EDIT_BORDER,            // 边界编辑轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
@@ -49,6 +50,8 @@ typedef enum : uint8_t {
     NAVI_ACTIVE_FORBID,     ///< 激活禁区
     NAVI_RECORD_ELECBRIDGE, ///< 建电子桥
     NAVI_MOW_REGION,      ///< 分区割草
+    NAVI_EDIT_BORDER,     ///< 编辑边界
+    NAVI_TARGET_MODE_EDIT_BORDER,  ///< 编辑边界的定点到达
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -88,6 +91,7 @@ typedef enum : uint8_t {
     BACK_ALONG_WALL,       // 沿墙后退
     BACK_TRANS,            // DWA后退
     REMOTE_CREATE_ELECBRIDGE, // 遥控建电子桥
+    EDIT_BORDER,          // 编辑边界
 } NaviShowMode;
 
 typedef enum : uint8_t {

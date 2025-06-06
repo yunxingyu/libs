@@ -10,7 +10,7 @@
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam)                // remote_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
-                                      + sizeof(bool) *  4                // has_remote_map_
+                                      + sizeof(bool) *  6                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -60,6 +60,12 @@ NaviMap::NaviMap() {
     create_elebridge_start_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
+    edit_border_start_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    edit_border_end_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
     remote_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
     offset += sizeof(MapParam);
 
@@ -70,7 +76,8 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t);
 
     elec_bridge_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
-    offset += ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D);
+    
+    offset += (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D));
 
     charger_point_ptr_ = shm_->Ptr<Point2D>(offset);
     offset += sizeof(Point2D);
@@ -212,7 +219,8 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std:
     //elec_bridge_path_len_表示字节长度
     char* dest_ptr = reinterpret_cast<char*>(elec_bridge_path_point_ptr_);
     if (all_reset) {
-        if (all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE) {
+        if (all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE 
+            || input_byte_len > (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D))) {
             LOGE("Input electronic bridge path exceeds the limit!");
             spin_lock_->unlock();
             return false;
@@ -230,7 +238,8 @@ bool NaviMap::UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std:
             *elec_bridge_path_len_ = input_byte_len;
         }
     } else {
-        if ((*elec_bridge_path_len_) / 8 + all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE) {
+        if ((*elec_bridge_path_len_) / 8 + all_point_size > ELEC_BRIDGE_PATH_MAX_SIZE
+            || (*elec_bridge_path_len_ + input_byte_len) > (ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D))) {
             LOGE("Input electronic bridge path exceeds the limit!");
             spin_lock_->unlock();
             return false;
@@ -443,6 +452,55 @@ bool NaviMap::GetCreateElecBridgeStart(bool &create_ebridge_start) {
     }
     spin_lock_->lock();
     create_ebridge_start = *create_elebridge_start_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateEditBorderStart(bool is_robot_on_border) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (is_robot_on_border ^ *edit_border_start_) {
+        LOGD("UpdateIsRobotOnBorder | is_robot_on_border = %d", is_robot_on_border);
+    }
+    *edit_border_start_ = is_robot_on_border;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetEditBorderStart(bool &is_robot_on_border) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    is_robot_on_border = *edit_border_start_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateEditBorderEnd(bool is_robot_on_border) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (is_robot_on_border ^ *edit_border_end_) {
+        LOGD("UpdateEditBorderEnd | is_robot_on_border = %d", is_robot_on_border);
+    }
+    *edit_border_end_ = is_robot_on_border;
+    spin_lock_->unlock();
+    return true;
+}
+bool NaviMap::GetEditBorderEnd(bool &is_robot_on_border) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    is_robot_on_border = *edit_border_end_;
     spin_lock_->unlock();
     return true;
 }
