@@ -84,8 +84,9 @@ NaviMap::NaviMap() {
 
     adaptive_mow_heading_ = shm_->Ptr<uint8_t>(offset);
     offset += sizeof(uint8_t);
-
+    
     *elec_bridge_path_len_ = 0;
+    *adaptive_mow_heading_ = 255;
 }
 
 NaviMap::~NaviMap() {
