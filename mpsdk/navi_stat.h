@@ -19,6 +19,8 @@ typedef enum : uint8_t {
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
     SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
     SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
+    SPT_CREATE_ELECBRIDGE,      // 创建电子桥轨迹类型
+    SPT_EDIT_BORDER,            // 边界编辑轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
@@ -46,6 +48,10 @@ typedef enum : uint8_t {
     NAVI_RECORD_MAP,        ///< 标记地图
     NAVI_RECORD_FORBID,     ///< 标记禁区
     NAVI_ACTIVE_FORBID,     ///< 激活禁区
+    NAVI_RECORD_ELECBRIDGE, ///< 建电子桥
+    NAVI_MOW_REGION,      ///< 分区割草
+    NAVI_EDIT_BORDER,     ///< 编辑边界
+    NAVI_TARGET_MODE_EDIT_BORDER,  ///< 编辑边界的定点到达
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -84,6 +90,8 @@ typedef enum : uint8_t {
     BACK_EACAPE,           // 脱困后退
     BACK_ALONG_WALL,       // 沿墙后退
     BACK_TRANS,            // DWA后退
+    REMOTE_CREATE_ELECBRIDGE, // 遥控建电子桥
+    EDIT_BORDER,          // 编辑边界
 } NaviShowMode;
 
 typedef enum : uint8_t {
@@ -130,22 +138,28 @@ struct Area{
     AreaType area_type;              ///< 区域类型
     uint16_t area_id;                 ///< 区域id
     uint8_t clean_times;             ///< 该区域第几次清扫
-    uint8_t mow_heading;             ///< 割草方向[0°, 180°), 超出值域则使用自适应角度
+    uint8_t enable_adaptive_heading; ///< 自适应割草方向开关，1：开启，0：关闭
+    uint8_t mow_heading;             ///< 割草方向[0°, 180°]
     uint16_t zigzag_gap;              ///< 弓子间距 [mm]
     uint16_t zigzag_max_line_speed;  ///< 弓子最大线速度 [mm/s] 最大350mm/s
     uint16_t zigzag_max_angle_speed; ///< 弓子最大角速度 [毫弧度/s]
     uint8_t clean_order;            // 是一次任务中的第几个区域，0表示第一个区域，1表示第二个区域，以此类推
+    bool visual_ignore_obstacle_switch; ///< 视觉避障开关，1：开启，0：关闭
+    uint8_t obstacle_avoid_level;    ///< 避障等级 0：低等级避障，1：中等级避障，2：高等级避障
     std::vector<std::pair<int32_t, int32_t>> points; ///< 区域点坐标，一般为矩形4个点[mm]
 
     Area() {
         area_type = NEED_MOW_AREA;
         area_id = -1;
         clean_times = -1;
+        enable_adaptive_heading = 0;
         mow_heading = 0;
         zigzag_gap = 0;
         zigzag_max_line_speed = 0;
         zigzag_max_angle_speed = 0;
         clean_order = 0;
+        visual_ignore_obstacle_switch = 1;
+        obstacle_avoid_level = 1;
     }
     
     ///< 反序列化
@@ -156,6 +170,8 @@ struct Area{
         ptr += sizeof(uint16_t);
         memcpy(&clean_times, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
+        memcpy(&enable_adaptive_heading, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(&mow_heading, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         memcpy(&zigzag_gap, ptr, sizeof(uint16_t));
@@ -165,6 +181,10 @@ struct Area{
         memcpy(&zigzag_max_angle_speed, ptr, sizeof(uint16_t));
         ptr += sizeof(uint16_t);
         memcpy(&clean_order, ptr, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(&visual_ignore_obstacle_switch, ptr, sizeof(bool));
+        ptr += sizeof(bool);
+        memcpy(&obstacle_avoid_level, ptr, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
 
         uint32_t vectorSize = 0;
@@ -183,9 +203,10 @@ struct Area{
 
     ///< 获取长度
     uint32_t GetBinSize() {
-        uint32_t size = sizeof(AreaType) + sizeof(uint16_t) +  sizeof(uint8_t) + 
+        uint32_t size = sizeof(AreaType) + sizeof(uint16_t) +  sizeof(uint8_t) + sizeof(uint8_t) +
                         sizeof(uint8_t) + sizeof(uint16_t) + sizeof(uint16_t) +
-                        sizeof(uint16_t) + sizeof(uint8_t) + sizeof(uint32_t) +
+                        sizeof(uint16_t) + sizeof(uint8_t) + sizeof(bool) +
+                        sizeof(uint8_t) + sizeof(uint32_t) +
                         points.size() * sizeof(std::pair<int32_t, int32_t>);
         return size;
     }
@@ -203,6 +224,8 @@ struct Area{
         ptr += sizeof(uint16_t);
         memcpy(ptr, &clean_times, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
+        memcpy(ptr, &enable_adaptive_heading, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
         memcpy(ptr, &mow_heading, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         memcpy(ptr, &zigzag_gap, sizeof(uint16_t));
@@ -212,6 +235,10 @@ struct Area{
         memcpy(ptr, &zigzag_max_angle_speed, sizeof(uint16_t));
         ptr += sizeof(uint16_t);
         memcpy(ptr, &clean_order, sizeof(uint8_t));
+        ptr += sizeof(uint8_t);
+        memcpy(ptr, &visual_ignore_obstacle_switch, sizeof(bool));
+        ptr += sizeof(bool);
+        memcpy(ptr, &obstacle_avoid_level, sizeof(uint8_t));
         ptr += sizeof(uint8_t);
         uint32_t vectorSize = points.size();
         memcpy(ptr, &vectorSize, sizeof(uint32_t));

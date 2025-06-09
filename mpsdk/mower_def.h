@@ -2,6 +2,8 @@
 
 #include "enum_reflect.h"
 #include <atomic>
+#include <array>
+
 DECLARE_ENUM(MowStatus, "",
     MS_IDLE,
     MS_PAUSE,
@@ -22,6 +24,7 @@ DECLARE_ENUM(MowStatus, "",
     MS_CAMERA_CLEAN,
     MS_GO_TARGET_POINT,
     MS_MOW_BORDER,
+    MS_MOW_AUTO_ZONE,
     MS_CNT
 )
 
@@ -30,6 +33,10 @@ typedef enum {
     MS_SUB_AUTO_BUILD_MAP,
     MS_SUB_REMOTE_BUILD_MAP,
     MS_SUB_REMOTE_BUILD_FORBID,
+    MS_SUB_REMOTE_BUILD_BRIDGE,
+    MS_SUB_EDIT_MAP,
+    MS_SUB_GO_EDIT_MAP_POINT,
+    MS_SUB_FREE_CTRL,
     MS_SUB_MAX,
 } MOWER_SUB_STATUS;
 
@@ -93,3 +100,20 @@ typedef struct {
 
 
 #pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
+
+inline bool IsWorkingState(MowStatus status) {
+    switch (status) {
+        case MowStatus::MS_MOW:
+        case MowStatus::MS_MOW_ZONE:
+        case MowStatus::MS_MOW_POINT:
+        case MowStatus::MS_BUILD_MAP:
+        case MowStatus::MS_BACK_TO_CHARGER:
+        case MowStatus::MS_GO_TARGET_POINT:
+        case MowStatus::MS_REMOTE_CTRL:
+        case MowStatus::MS_MOW_BORDER:
+        case MowStatus::MS_MOW_AUTO_ZONE:
+            return true;
+        default:
+            return false;
+    }
+}
