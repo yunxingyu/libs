@@ -5,6 +5,13 @@
 #include "shared_memory.h"
 #include <vector>
 
+// 定义导航与感知信息交互shm, uint8_t承载8位状态信息，方便后续扩展
+#define NAVI_ELEC_BRIDGE_MODE       1   // 第一位: 规控是否处于通过电子桥的模式
+#define NAVI_ENABLE_LEFT_CAMERA     2   // 第二位: 左相机是否启用
+#define NAVI_INSIDE_REMOTE_MAP      4   // 第三位: 是否在遥控地图内部；Y: 地图内部；N: 边界45cm环带或边界外
+#define NAVI_SENSITIVITY_MODE_A     8   // 第四、五位: 灵敏度模式，共四个等级，规则如下：
+#define NAVI_SENSITIVITY_MODE_B     16  // 四五位同时为0：默认中；四五位同时为1：关；四1五0：低灵敏度；四0五1：高灵敏度
+
 class ShmPerceptionMap {
 private:
     SharedMemory *shm_;   ///< 共享内存
@@ -26,6 +33,8 @@ private:
     int m_localmapSize;
     int m_globalmapSize;
     int m_blockmapSize;
+    
+    uint8_t *m_navi_state_ptr;
 
 public:
     bool saveMap(std::string pathname, std::string savename); // 出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -56,6 +65,10 @@ public:
     // 读取区域
     // 输入导航地图类型MapData，遍历物理位置，得到全局地图的编码字段obstacles_，通过OccupancyGrid里面的函数手动解码
     bool getAreaMapFromGlobalMapFromShm(MapData &global_map) const;
+
+    // 读取规控状态
+    bool getNaviState(uint8_t &state) const;
+    bool updateNaviState(uint8_t state);
 };
 
 #define SHM_PERCEPTIONMAP ShmPerceptionMap::GetInstance()

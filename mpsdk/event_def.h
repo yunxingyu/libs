@@ -92,6 +92,7 @@ typedef enum {
     EV_UI_SCREEN_CTL,                          // 驱动数码管显示
     EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
     EV_UI_CUTTER_DONE,                         // 刀盘高度调整
+    EV_HOME_KEY_LONG_PRESS_3S,                 // HOME键长按3秒
     
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -139,6 +140,7 @@ typedef enum {
     
     EV_4G_CONNECTED,                           // 4G已连接
     EV_4G_DISCONNECTED,                        // 4G已断开
+    EV_4G_CONNECTING,                          // 4G连接中
     EV_GPS_CONNECTED,                          // GPS已连接
     EV_GPS_CONNECTING,                         // GPS连接中
     EV_GPS_DISCONNECTED,                       // GPS已断开
@@ -190,6 +192,32 @@ typedef enum {
     EV_APP_SET_CUSTOM_AREA,                    // app修改划区
     EV_APP_DARK_MODE_ENTER,                    // 进入夜间模式
     EV_APP_DARK_MODE_EXIT,                     // 退出夜间模式
+    EV_APP_PIN_VERIFICATION,                   // 请求校验pin码事件
+    EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
+    EV_PIN_PROTECT,                            // PIN码保护
+    EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
+
+    EV_APP_INIT_REMOTE_CTRL_BUILD_BRIDGE,      // 初始化遥控电子桥
+    EV_APP_START_REMOTE_CTRL_BUILD_BRIDGE,     // 开始遥控电子桥
+    EV_APP_STOP_REMOTE_CTRL_BUILD_BRIDGE,      // 停止遥控电子桥
+    EV_APP_DELETE_SUB_REGION,                  // app删除子区域
+    EV_START_AUTO_ZONE_MOW_CMD,                // 开始自动分区割草
+    EV_STOP_AUTO_ZONE_MOW_CMD,                 // 停止自动分区割草
+    EV_APP_INIT_EDIT_MAP,                      // 初始化边界编辑地图任务
+    EV_APP_START_EDIT_MAP,                     // 开始边界编辑地图
+    EV_APP_EDIT_MAP_DONE,                      // 完成边界编辑地图
+    EV_APP_STOP_EDIT_MAP,                      // 停止边界编辑地图
+    EV_APP_START_GO_EDIT_MAP_POINT,            // 前往地图编辑点，参数{x:"0",y:"0"}
+    EV_APP_STOP_GO_EDIT_MAP_POINT,             // 停止前往地图编辑点
+    EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
+    EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
+    EV_APP_SET_EDIT_MAP_REGION,                // 编辑边界完成选取设置
+    EV_APP_WRITE_DRC_LOG,                      // 在桩记录drc日志
+    EV_CLEAN_MODE_CMD,                         // 清洁模式
+    EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
+    EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
+    EV_IOT_START,                              // iot起来事件
+
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -324,6 +352,14 @@ typedef enum {
     EV_DARK_GO_CHARGER_RESUME_MOW,             // 夜间模式回充继续工作
     EV_SCHEDULE_AREA_NOT_EXIST,                // 预约区域不存在
     EV_ACTIVE_MOW_REGION,                      // 激活割草区域
+    EV_BUILD_BRIDGE_START,                     // 开始建电子桥
+    EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
+    EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
+    EV_MOW_STATUS_CHANGE,                      // 割草状态改变
+    EV_EDIT_MAP_START,                         // 开始编辑地图
+    EV_EDIT_MAP_DONE,                          // 编辑地图完成
+    EV_EDIT_MAP_FAIL,                          // 编辑地图失败
+    EV_CHARGING_DETECT,                        // 检测到充电信号
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -354,6 +390,7 @@ typedef enum {
     EV_PERCEP_FRONT_RIGHT_DIRTY,               // 前视右侧摄像头脏污
     EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
     EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
+    EV_PERCEP_STEREO_DIRTY,                    // 前视双目相机遮挡
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -412,12 +449,20 @@ typedef enum {
     EV_NAVI_MAP_EXTEND_NEAR_LIMIT,              // 扩图接近距离限制
     EV_NAVI_MAP_EXTEND_OUT_LIMIT,               // 扩图超过距离限制
     EV_NAVI_RESUME_TASK_FAIL,                   // 任务恢复失败
+    EV_NAVI_CREATE_EBRIDGE_SUCCESS,             // 创建电子桥成功
+    EV_NAVI_CREATE_EBRIDGE_FAIL,                // 创建电子桥失败
+    EV_NAVI_DELETE_EBRIDGE,                     // 删除电子桥
+    EV_NAVI_END_CREATE_EBGIDGE,                 // 结束创建电子桥
+    EV_DELETE_SUB_REGION,                       // 删除子区域
+    EV_NAVI_END_EDIT_MAP_BORDER,              // 结束编辑地图边界
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
     EV_NAVI_RESPOND_OUT_OF_REMOTE_REGION,      // 应答机器是否在遥控地图外（true：外，false：内）
     EV_NAVI_REQUEST_SAFETY_FENCE,              // 请求机器是否在安全栅栏内
     EV_NAVI_RESPOND_SAFETY_FENCE,              // 应答机器是否在安全栅栏内（true：内，false：外） 
+    EV_NAVI_REQUEST_REGION_ID,               // 请求机器当前所在区域ID
+    EV_NAVI_RESPOND_REGION_ID,               // 应答机器当前所在区域ID
     
     EV_MARK_RIDABLE_BORDER_START,              // 开始标记可骑行边界
     EV_MARK_RIDABLE_BORDER_STOP,               // 停止标记可骑行边界
@@ -428,6 +473,8 @@ typedef enum {
     EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
     EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
     EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
+    EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
+    EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================

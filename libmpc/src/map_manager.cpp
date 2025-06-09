@@ -711,6 +711,160 @@ bool deleteNaviMapFromFile(const std::string &map_name) {
 }
 
 /**
+ * @brief 保存电子桥到文件
+ * @param {string} &map_name 电子桥文件名
+ * @return {bool} 是否成功
+ */
+bool saveElecBridgeToFile(const std::string &file_name, std::map<int, std::vector<std::pair<int32_t, int32_t>>> elec_bridges) {
+    std::string file_name_loc = file_name;
+    LOGD("Saving elec bridge: %d", elec_bridges.size());
+
+    // 检查导航地图名称
+    if (file_name_loc == "") {
+        struct tm *local_time = GetSystemLocalTime();
+        std::stringstream ss;
+        ss << std::put_time(local_time, "%Y-%m-%d_%H-%M-%S"); // 格式为 "年-月-日_时-分-秒"
+        file_name_loc = ss.str();
+    }
+
+    // 检查路径
+    if (file_name_loc[0] != '/') {
+        file_name_loc = std::string(MAP_FILE_DIR) + '/' + file_name_loc;
+    }
+
+    filterBadElecBridgePoint(elec_bridges);
+
+    // 写导航地图配置文件
+    Json::Value all_bridges_json;
+    for (const auto& oneBridge : elec_bridges) {
+        Json::Value bridge;
+        bridge["id"] = oneBridge.first;
+        
+        Json::Value points_array;
+        for (const auto& ele : oneBridge.second) {
+            Json::Value point;
+            point["x"] = ele.first;
+            point["y"] = ele.second;
+            points_array.append(point);
+        }
+        bridge["points"] = points_array;
+        all_bridges_json.append(bridge);
+    }
+
+    Json::Value elec_bridges_json;
+    elec_bridges_json["elec_bridges"] = all_bridges_json;
+
+    file_name_loc += ".json";
+    LOGD("Saving elec bridge file: %s", file_name_loc.c_str());
+    std::ofstream fout;
+    fout.open(file_name_loc, std::ios::binary);
+    if (!fout.is_open()) {
+        LOGE("Failed to open file: %s", file_name_loc.c_str());
+        return false;
+    }
+    std::string bridge_str;
+    JsoncppParseRead::ParseJsonToString(bridge_str, elec_bridges_json);
+    LOGD("save size: %d", bridge_str.size());
+    //LOGD("save config: %s", bridge_str.c_str());
+    fout.write(bridge_str.c_str(), bridge_str.size());
+    fout.close();
+
+    return true;
+}
+
+bool loadElecBridgeFromFile(const std::string &file_name,
+                           std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges) {
+    std::string file_name_loc = file_name;
+
+    // 路径处理
+    if (file_name_loc[0] != '/') {
+        file_name_loc = std::string(MAP_FILE_DIR) + '/' + file_name_loc;
+    }
+
+    // 添加.json扩展名
+    if (file_name_loc.substr(file_name_loc.find_last_of('.') + 1) != "json") {
+        file_name_loc += ".json";
+    }
+
+    LOGD("Loading elec bridge: %s", file_name_loc.c_str());
+    Json::Value elec_bridge_json;
+    if (!readFileToJson(file_name_loc, elec_bridge_json)) {
+        LOGE("Failed to read file to json!");
+        return false;
+    }
+
+    // 检查电子桥节点是否存在
+    if (!elec_bridge_json.isMember("elec_bridges")) {
+        LOGE("Missing elec_bridges node in config");
+        return false;
+    }
+
+    std::map<int, std::vector<std::pair<int32_t, int32_t>>> raw_bridges;
+    Json::Value bridges_array = elec_bridge_json["elec_bridges"];
+    for (const auto& bridge : bridges_array) {
+        // 解析电子桥ID
+        if (!bridge.isMember("id") || !bridge.isMember("points")) {
+            LOGE("Invalid bridge structure");
+            continue;
+        }
+        
+        int bridge_id = bridge["id"].asInt();
+        std::vector<std::pair<int32_t, int32_t>> points;
+        for (const auto& point : bridge["points"]) {
+            if (point.isMember("x") && point.isMember("y")) {
+                points.emplace_back(point["x"].asInt(), point["y"].asInt());
+            }
+        }
+        raw_bridges[bridge_id] = points;
+    }
+
+    filterBadElecBridgePoint(raw_bridges);
+    elec_bridges = raw_bridges;
+
+    return true;
+}
+
+void filterBadElecBridgePoint(std::map<int, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges) {
+    for (auto& oneBridge : elec_bridges) {
+        LOGD("filter one elec bridge, id: %d, raw point size:%d", oneBridge.first, oneBridge.second.size());
+        std::vector<std::pair<int32_t, int32_t>>& points = oneBridge.second;
+        if ((int)points.size() <= 2) {
+            for (auto iter = points.begin(); iter!= points.end();) {
+                if (iter->first >= 1e6 || iter->second >= 1e6) {
+                    LOGD("delete elec bridge point:[%d, %d]", iter->first, iter->second);
+                    iter = points.erase(iter);
+                } else {
+                    iter++;
+                }
+            }
+        } else {
+            for (auto iter = points.begin(); iter != points.end();) {
+                float minDist = 2000;
+                for (auto iter2 = points.begin(); iter2!= points.end(); iter2++) {
+                    if (iter != iter2) {
+                        float dist = std::sqrt((iter->first - iter2->first) * (iter->first - iter2->first) 
+                            + (iter->second - iter2->second) * (iter->second - iter2->second));
+                        minDist = std::min(minDist, dist);
+                    }
+                }
+
+                if (minDist > 1000) {
+                    LOGD("filter one elec bridge, delete one point:[%d, %d]", iter->first, iter->second);
+                    iter = points.erase(iter);
+                } else {
+                    iter++;
+                }
+            }
+        } 
+        LOGD("filter one elec bridge, id: %d, after point size:%d", oneBridge.first, oneBridge.second.size());
+    }
+}
+
+// bool deleteElecBridgeFromFile(const std::string &file_name) {
+//     return true;
+// }
+
+/**
  * @brief 加载区域配置
  * @param {string} &config_file_name 配置文件名
  * @param {vector<Area>} &area_info 区域信息

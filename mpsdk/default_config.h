@@ -213,16 +213,16 @@
     #define ZMQ_EVENT_BUS_PUSH_URL "tcp://127.0.0.1:27788"
 #endif
 
-#ifndef ZMQ_EVENT_BUS_PULL_URL
-    #define ZMQ_EVENT_BUS_PULL_URL "tcp://*:27788"
+#ifndef ZMQ_EVENT_BUS_PULL_URL  //18031. 关闭外部端口
+    #define ZMQ_EVENT_BUS_PULL_URL "tcp://127.0.0.1:27788"
 #endif
 
 #ifndef ZMQ_EVENT_BUS_SUB_URL
     #define ZMQ_EVENT_BUS_SUB_URL "tcp://127.0.0.1:27789"
 #endif
 
-#ifndef ZMQ_EVENT_BUS_PUB_URL
-    #define ZMQ_EVENT_BUS_PUB_URL "tcp://*:27789"
+#ifndef ZMQ_EVENT_BUS_PUB_URL  //18031. 关闭外部端口
+    #define ZMQ_EVENT_BUS_PUB_URL "tcp://127.0.0.1:27789"
 #endif
 
 #ifndef ZMQ_LOG_PUSH_URL
@@ -230,7 +230,7 @@
 #endif
 
 #ifndef ZMQ_LOG_PULL_URL
-    #define ZMQ_LOG_PULL_URL "tcp://*:27790"
+    #define ZMQ_LOG_PULL_URL "tcp://127.0.0.1:27790"
 #endif
 
 #ifndef ZMQ_MONITOR_PUB_URL
@@ -381,6 +381,10 @@
     #define MAP_FILE_DIR "/userdata/mp_data/maps"
 #endif
 
+#ifndef ELEC_BRIDGE_FILE_DIR
+    #define ELEC_BRIDGE_FILE_DIR "/userdata/mp_data/maps/elec_bridge.json"
+#endif
+
 #ifndef RTK_EPHEMERIS_FILE_DIR
     #define RTK_EPHEMERIS_FILE_DIR "/userdata/mp_data/rtk_ephemeris"
 #endif
@@ -478,6 +482,8 @@
 
 // 系统信息文件
 #define SYS_INFO_FILE "/userdata/mp_data/system_info.json"
+
+#define OTA_ON_CHARGER_FLAG  "/userdata/mp_data/ota_on_charger_flag"
 
 //保存内存中的文件到falsh中的脚本文件
 #define SAVE_TMP_TO_FLASH_FILE    "/data/mowpack/scripts/save_all_to_flash.sh"

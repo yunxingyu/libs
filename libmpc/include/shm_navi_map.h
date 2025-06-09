@@ -4,6 +4,7 @@
 #include "map_data.h"
 #include <vector>
 #include "navi_stat.h"
+#include <map>
 
 class NaviMap
 {
@@ -26,9 +27,20 @@ private:
     // acc
     bool* can_acc_;
 
+    // 能否结束建电子桥的标志位
+    bool* create_elebridge_done_;
+    // 能否开始建电子桥的标志位
+    bool* create_elebridge_start_;
+
+    //编辑边界时机器是否在边界上的标志位
+    bool* edit_border_start_;
+    bool* edit_border_end_;
+
     // 骑线
     uint32_t* ride_id_ = 0;
 
+    //自适应割草角度
+    uint8_t* adaptive_mow_heading_;
 
 public:
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -47,6 +59,8 @@ public:
 
     bool UpdateElecBridgePathToShm(const std::vector<Point2D> &path_points, bool all_reset = false);
     bool GetElecBridgePathFromShm(std::vector<Point2D> &path_points);
+    bool UpdateElecBridgePathToShm(const std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges, bool all_reset = false);
+    bool GetElecBridgePathFromShm(std::map<int32_t, std::vector<std::pair<int32_t, int32_t>>>& elec_bridges);
 
     bool DeleteRemoteMapAndElecBridgeFromShm();
 
@@ -59,8 +73,22 @@ public:
     bool UpdateIfAccAvailable(bool can_acc);
     bool GetIfAccAvailable(bool &can_acc);
 
+    bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
+    bool GetCreateElecBridgeStart(bool &create_ebridge_start);
+
+    bool UpdateCreateElecBridgeDone(bool create_ebridge_done);
+    bool GetCreateElecBridgeDone(bool &create_ebridge_done);
+
+    bool UpdateEditBorderStart(bool is_robot_on_border);
+    bool GetEditBorderStart(bool &is_robot_on_border);
+    bool UpdateEditBorderEnd(bool is_robot_on_border);
+    bool GetEditBorderEnd(bool &is_robot_on_border);
+
     bool SetRideId(uint32_t ride_id);
     bool GetRideId(uint32_t &ride_id);
+
+    bool SetAdaptiveMowHeading(uint8_t heading);
+    bool GetAdaptiveMowHeading(uint8_t &heading);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
