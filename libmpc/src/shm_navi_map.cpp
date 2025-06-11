@@ -24,6 +24,8 @@ NaviMap::NaviMap() {
         LOGE("creat NaviMap sharememory failed \n");
         remote_map_param_ptr_ = nullptr;
         remote_map_data_ptr_ = nullptr;
+        seg_map_data_ptr_ = nullptr;
+        seg_map_param_ptr_ = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -32,6 +34,8 @@ NaviMap::NaviMap() {
         LOGE("creat NaviMap sharememory size failed\n");
         remote_map_param_ptr_ = nullptr;
         remote_map_data_ptr_ = nullptr;
+        seg_map_data_ptr_ = nullptr;
+        seg_map_param_ptr_ = nullptr;
         delete shm_;
         shm_ = nullptr;
         return;
@@ -169,7 +173,7 @@ bool NaviMap::updateSegMapToShm(const MapData &seg_map) {
 
     *seg_map_param_ptr_ = seg_map.GetMapParam();
     *segmap_size_ = seg_map.MapSize();
-    LOGD("remote map size = %d", *segmap_size_);
+    LOGD("segmap map size = %d", *segmap_size_);
 
     std::copy(seg_map.GetMapDataPtr(), seg_map.GetMapDataPtr() + *segmap_size_, seg_map_data_ptr_);
 
@@ -363,8 +367,10 @@ bool NaviMap::DeleteRemoteMapAndElecBridgeFromShm() {
     spin_lock_->lock();
 
     memset(remote_map_data_ptr_, 0, MAP_MAX_SIZE * sizeof(uint8_t));
+    memset(seg_map_data_ptr_, 0, MAP_MAX_SIZE * sizeof(uint8_t));
     memset(elec_bridge_path_point_ptr_, 0, ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D));
     *size_ = 0;
+    *segmap_size_ = 0;
     *elec_bridge_path_len_ = 0;
     *has_remote_map_ = false;
 
@@ -607,7 +613,7 @@ bool NaviMap::GetAdaptiveMowHeading(uint8_t &heading) {
     return true;
 }
 
-uint8_t NaviMap::GetCurID(uint32_t px, uint32_t py) {
+uint8_t NaviMap::GetCurID(int32_t px, int32_t py) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return -1;
@@ -617,15 +623,18 @@ uint8_t NaviMap::GetCurID(uint32_t px, uint32_t py) {
         return -1;  
     }
     spin_lock_->lock();
-    // id = remote_map_param_ptr_->GetId();
     Pose2D pose(px / 1000.0, py / 1000.0, 0);
+    LOGD("GetCurID | pose: (%.2f, %.2f)", pose.x, pose.y);
     int x = (*seg_map_param_ptr_).x2idx(pose.x);
     int y = (*seg_map_param_ptr_).y2idx(pose.y);
 
+    LOGD("(*seg_map_param_ptr_).width_ = %d, (*seg_map_param_ptr_).height_ = %d", 
+        (*seg_map_param_ptr_).width_, (*seg_map_param_ptr_).height_);
+
     int index = x + y * (*seg_map_param_ptr_).width_;
     int id = seg_map_data_ptr_[index];
-    LOGD("GetCurID | x: %d, y: %d, index: %d, id: %d", x, y, index, id);
+    LOGD("GetCurID | x: %d, y: %d, id: %d", x, y, id);
 
     spin_lock_->unlock();
-    return true;
+    return id;
 }

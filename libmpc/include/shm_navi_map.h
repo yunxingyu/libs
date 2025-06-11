@@ -95,7 +95,7 @@ public:
     bool SetAdaptiveMowHeading(uint8_t heading);
     bool GetAdaptiveMowHeading(uint8_t &heading);
 
-    uint8_t GetCurID(uint32_t x, uint32_t y);
+    uint8_t GetCurID(int32_t x, int32_t y);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
