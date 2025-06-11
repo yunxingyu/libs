@@ -346,6 +346,7 @@ typedef enum {
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
     EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
     EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
+    EV_DUAL_CAMERA_DIRTY_ERROR,                // 双目相机脏污事件
     EV_BUILD_BRIDGE_START,                     // 开始建电子桥
     EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
     EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
