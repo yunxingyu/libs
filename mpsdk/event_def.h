@@ -2,7 +2,8 @@
 #pragma once
 
 /**
- * @brief 添加事件按照"EVENT_ID,  // 注释”格式，不要在注释中写入以“EV_”开头的字符串
+ * @brief 添加事件按照"EVENT_ID,  
+ * // 注释”格式，不要在注释中写入以“EV_”开头的字符串，不要在注释中携带"{}"字符
  */
 
 typedef enum {
@@ -204,7 +205,7 @@ typedef enum {
     EV_APP_START_EDIT_MAP,                     // 开始边界编辑地图
     EV_APP_EDIT_MAP_DONE,                      // 完成边界编辑地图
     EV_APP_STOP_EDIT_MAP,                      // 停止边界编辑地图
-    EV_APP_START_GO_EDIT_MAP_POINT,            // 前往地图编辑点，参数{x:"0",y:"0"}
+    EV_APP_START_GO_EDIT_MAP_POINT,            // 前往地图编辑点
     EV_APP_STOP_GO_EDIT_MAP_POINT,             // 停止前往地图编辑点
     EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
     EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
@@ -345,6 +346,7 @@ typedef enum {
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
     EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
     EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
+    EV_DUAL_CAMERA_DIRTY_ERROR,                // 双目相机脏污事件
     EV_BUILD_BRIDGE_START,                     // 开始建电子桥
     EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
     EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
