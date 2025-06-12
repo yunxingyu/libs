@@ -8,10 +8,11 @@
 #define ELEC_BRIDGE_PATH_MAX_SIZE 4 * std::sqrt(EXTEND_MAX_AREA) * std::ceil(1 / (DEFAULT_RESOLUTION)) // 5cm一个点，一米20个点，总电子桥长暂定400m
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
-                                      + sizeof(MapParam)                // remote_map_param_ptr_
+                                      + sizeof(MapParam) * 2               // remote_map_param_ptr_ + seg_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
+                                      + sizeof(uint32_t)                 // segmap_size_
                                       + sizeof(bool) *  6                // has_remote_map_
-                                      + MAP_MAX_SIZE * sizeof(uint8_t)  // remote_map_data_ptr_
+                                      + MAP_MAX_SIZE * sizeof(uint8_t) * 2  // remote_map_data_ptr_ + seg_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
@@ -23,6 +24,8 @@ NaviMap::NaviMap() {
         LOGE("creat NaviMap sharememory failed \n");
         remote_map_param_ptr_ = nullptr;
         remote_map_data_ptr_ = nullptr;
+        seg_map_data_ptr_ = nullptr;
+        seg_map_param_ptr_ = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -31,6 +34,8 @@ NaviMap::NaviMap() {
         LOGE("creat NaviMap sharememory size failed\n");
         remote_map_param_ptr_ = nullptr;
         remote_map_data_ptr_ = nullptr;
+        seg_map_data_ptr_ = nullptr;
+        seg_map_param_ptr_ = nullptr;
         delete shm_;
         shm_ = nullptr;
         return;
@@ -40,6 +45,9 @@ NaviMap::NaviMap() {
     size_t offset = sizeof(std::atomic_bool);
 
     size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    segmap_size_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
     ride_id_ = shm_->Ptr<uint32_t>(offset);
@@ -71,6 +79,12 @@ NaviMap::NaviMap() {
 
     remote_map_data_ptr_ = shm_->Ptr<uint8_t>(offset);
     offset += MAP_MAX_SIZE * sizeof(uint8_t);
+
+    seg_map_data_ptr_ = shm_->Ptr<uint8_t>(offset);
+    offset += MAP_MAX_SIZE * sizeof(uint8_t);
+
+    seg_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
+    offset += sizeof(MapParam);
 
     elec_bridge_path_len_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
@@ -139,6 +153,46 @@ bool NaviMap::getRemoteMapFromShm(MapData &remote_map) {
         return false;
     } else {
         remote_map = MapData(*remote_map_param_ptr_, remote_map_data_ptr_);
+    }
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::updateSegMapToShm(const MapData &seg_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (seg_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("Exceed! seg_map map size: %d, Exceeds limit: %d", seg_map.MapSize(), MAP_MAX_SIZE);
+        spin_lock_->unlock();
+        return false;
+    }
+
+    *seg_map_param_ptr_ = seg_map.GetMapParam();
+    *segmap_size_ = seg_map.MapSize();
+    LOGD("segmap map size = %d", *segmap_size_);
+
+    std::copy(seg_map.GetMapDataPtr(), seg_map.GetMapDataPtr() + *segmap_size_, seg_map_data_ptr_);
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::getSegMapFromShm(MapData &seg_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (*segmap_size_ == 0) {
+        spin_lock_->unlock();
+        return false;
+    } else {
+        seg_map = MapData(*seg_map_param_ptr_, seg_map_data_ptr_);
     }
     spin_lock_->unlock();
     return true;
@@ -313,8 +367,10 @@ bool NaviMap::DeleteRemoteMapAndElecBridgeFromShm() {
     spin_lock_->lock();
 
     memset(remote_map_data_ptr_, 0, MAP_MAX_SIZE * sizeof(uint8_t));
+    memset(seg_map_data_ptr_, 0, MAP_MAX_SIZE * sizeof(uint8_t));
     memset(elec_bridge_path_point_ptr_, 0, ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D));
     *size_ = 0;
+    *segmap_size_ = 0;
     *elec_bridge_path_len_ = 0;
     *has_remote_map_ = false;
 
@@ -555,4 +611,30 @@ bool NaviMap::GetAdaptiveMowHeading(uint8_t &heading) {
     spin_lock_->unlock();
 
     return true;
+}
+
+uint8_t NaviMap::GetCurID(int32_t px, int32_t py) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return -1;
+    }
+    if (segmap_size_ == 0) {
+        LOGD("No segment map available");
+        return -1;  
+    }
+    spin_lock_->lock();
+    Pose2D pose(px / 1000.0, py / 1000.0, 0);
+    LOGD("GetCurID | pose: (%.2f, %.2f)", pose.x, pose.y);
+    int x = (*seg_map_param_ptr_).x2idx(pose.x);
+    int y = (*seg_map_param_ptr_).y2idx(pose.y);
+
+    LOGD("(*seg_map_param_ptr_).width_ = %d, (*seg_map_param_ptr_).height_ = %d", 
+        (*seg_map_param_ptr_).width_, (*seg_map_param_ptr_).height_);
+
+    int index = x + y * (*seg_map_param_ptr_).width_;
+    int id = seg_map_data_ptr_[index];
+    LOGD("GetCurID | x: %d, y: %d, id: %d", x, y, id);
+
+    spin_lock_->unlock();
+    return id;
 }
