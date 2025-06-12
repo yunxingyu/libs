@@ -353,6 +353,7 @@ typedef enum {
     EV_DARK_GO_CHARGER_RESUME_MOW,             // 夜间模式回充继续工作
     EV_SCHEDULE_AREA_NOT_EXIST,                // 预约区域不存在
     EV_ACTIVE_MOW_REGION,                      // 激活割草区域
+    EV_DUAL_CAMERA_DIRTY_ERROR,                // 双目相机脏污事件
     EV_BUILD_BRIDGE_START,                     // 开始建电子桥
     EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
     EV_ERROR_MAP_BRIDGE_FAIL,                  // 电子桥建立失败
