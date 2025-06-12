@@ -190,6 +190,9 @@ typedef enum {
     EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
+    EV_APP_SET_CUSTOM_AREA,                    // app修改划区
+    EV_APP_DARK_MODE_ENTER,                    // 进入夜间模式
+    EV_APP_DARK_MODE_EXIT,                     // 退出夜间模式
     EV_APP_PIN_VERIFICATION,                   // 请求校验pin码事件
     EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
     EV_PIN_PROTECT,                            // PIN码保护
@@ -346,6 +349,10 @@ typedef enum {
     EV_LOW_BATTERY_REMOTE_CTRL,                // 遥控电量低
     EV_CHARGING_SPARK_ERROR,                   // 充电桩打火的错误
     EV_EXIT_SILENT_RESUME_MOW,                 // 退出勿扰继续割草
+    EV_TIME_ZONE_MOW_CAN_NOT_DO,               // 预约划区无法执行
+    EV_DARK_GO_CHARGER_RESUME_MOW,             // 夜间模式回充继续工作
+    EV_SCHEDULE_AREA_NOT_EXIST,                // 预约区域不存在
+    EV_ACTIVE_MOW_REGION,                      // 激活割草区域
     EV_DUAL_CAMERA_DIRTY_ERROR,                // 双目相机脏污事件
     EV_BUILD_BRIDGE_START,                     // 开始建电子桥
     EV_BUILD_BRIDGE_DONE,                      // 电子桥建立完成
