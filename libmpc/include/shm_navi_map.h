@@ -45,6 +45,10 @@ private:
     //自适应割草角度
     uint8_t* adaptive_mow_heading_;
 
+    // 无效骑线段
+    uint32_t* invalid_ride_ids_len_ = 0;
+    uint32_t *invalid_ride_ids_;
+
 public:
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
     // bool loadMap(std::string ymlfilename); //读取yml文件
@@ -96,6 +100,9 @@ public:
     bool GetAdaptiveMowHeading(uint8_t &heading);
 
     uint8_t GetCurID(int32_t x, int32_t y);
+
+    bool SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids);
+    bool GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids);
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()
