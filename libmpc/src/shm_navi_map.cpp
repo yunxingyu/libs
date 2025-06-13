@@ -6,6 +6,7 @@
 
 #define MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)) // 10000平，一个栅格5cm
 #define ELEC_BRIDGE_PATH_MAX_SIZE 4 * std::sqrt(EXTEND_MAX_AREA) * std::ceil(1 / (DEFAULT_RESOLUTION)) // 5cm一个点，一米20个点，总电子桥长暂定400m
+#define RIDE_ID_MAX_NUM 1000 // 骑线段最大数量
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam) * 2               // remote_map_param_ptr_ + seg_map_param_ptr_
@@ -16,7 +17,8 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
-                                      + sizeof(uint8_t);  // adaptive_mow_heading_
+                                      + sizeof(uint8_t)  // adaptive_mow_heading_
+                                      + sizeof(uint32_t) * (RIDE_ID_MAX_NUM + 1); // invalid_ride_ids_ + invalid_ride_ids_len_
 
 NaviMap::NaviMap() {
     shm_ = new SharedMemory(SHM_NAVIMAP_FILE, share_mem_size_);
@@ -98,9 +100,16 @@ NaviMap::NaviMap() {
 
     adaptive_mow_heading_ = shm_->Ptr<uint8_t>(offset);
     offset += sizeof(uint8_t);
+
+    invalid_ride_ids_len_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    invalid_ride_ids_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t) * RIDE_ID_MAX_NUM;
     
     *elec_bridge_path_len_ = 0;
     *adaptive_mow_heading_ = 255;
+    *invalid_ride_ids_len_ = 0;
 }
 
 NaviMap::~NaviMap() {
@@ -637,4 +646,38 @@ uint8_t NaviMap::GetCurID(int32_t px, int32_t py) {
 
     spin_lock_->unlock();
     return id;
+}
+
+bool NaviMap::SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    
+    uint32_t input_ids_len = invalid_ride_ids.size();
+    LOGD("SetInvalidRideIds | invalid_ride_ids size: %d", input_ids_len);
+    if (input_ids_len > RIDE_ID_MAX_NUM) {
+        LOGE("Input invalid_ride_ids exceeds the limit!");
+        input_ids_len = RIDE_ID_MAX_NUM;
+    } 
+    memcpy(invalid_ride_ids_, invalid_ride_ids.data(), input_ids_len * sizeof(uint32_t));
+    *invalid_ride_ids_len_ = input_ids_len;
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    invalid_ride_ids.resize(*invalid_ride_ids_len_);
+    memcpy(invalid_ride_ids.data(), invalid_ride_ids_, *invalid_ride_ids_len_ * sizeof(uint32_t));
+
+    spin_lock_->unlock();
+    return true;
 }
