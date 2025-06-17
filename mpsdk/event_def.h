@@ -402,7 +402,8 @@ typedef enum {
     EV_CHECK_CAN_START_MOW,                    // 检测是否能开启割草
     EV_NAVI_BACK_TO_CHARGER_SUCCESS,           // 回充成功
     EV_NAVI_BACK_TO_CHARGER_NEARNESS,          // 回充到充电桩附近，下桩点
-    EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充失败
+    EV_NAVI_BACK_TO_CHARGER_FAIL,              // 回充导航失败
+    EV_ALIGN_TO_CHARGER_FAIL,                  // 对准充电桩失败
     EV_RESET_NAVI_MAP,                         // 重置规控的地图
     EV_RESET_PATH,                             // 重置路径
     EV_NAVI_MOW_DONE,                          // 割草完成
