@@ -3,6 +3,9 @@
 #include "system_utils.h"
 #include "string_utils.h"
 #include "ld_log.h"
+#include "date_time.h"
+#include "shm_navi_map.h"
+#include "default_config.h"
 #include <vector>
 
 MultipleMapManager* MultipleMapManager::mInstance = nullptr;
@@ -22,7 +25,7 @@ MultipleMapManager::MultipleMapManager()
     // if (!FileDirectoryExists(CLEANPACK_RECORDS_MAPS_DIR)) {
     //     CreateFileDirectory(CLEANPACK_RECORDS_MAPS_DIR);
     // }
-    // LoadMapsFromFilePath();
+    LoadMapsInfo(MULTI_MAP_DIR);
     // CheckMaps();
 }
 
@@ -37,7 +40,7 @@ bool MultipleMapManager::LoadMapsInfo(const std::string path) {
         return false;
     }
 
-    //std::lock_guard<std::mutex> lock(mMapsInfoJsonMutex);
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
 
     Json::Value maps_info_json;
     std::string maps_info_file = path + "/map_list.json";
@@ -50,26 +53,6 @@ bool MultipleMapManager::LoadMapsInfo(const std::string path) {
     ResetMapsInfoJson(maps_info_json);
     return true;
 }
-
-// bool MultipleMapManager::LoadMapsFromFilePath(const std::string path)
-// {
-//     if (path.empty()) {
-//         return false;
-//     }
-
-//     std::lock_guard<std::mutex> lock(mMapsInfoJsonMutex);
-
-//     Json::Value mapsInfoJson;
-//     std::string mapsInfoFile = path + "/maps_info.json";
-//     bool result              = JsoncppParseRead::ReadFileToJson(mapsInfoFile, mapsInfoJson);
-//     if (!result) {
-//         return false;
-//     }
-//     LOGD("mapsInfoJson:%s", mapsInfoJson["maps"].toStyledString().c_str());
-
-//     ResetMapsInfoJson(mapsInfoJson);
-//     return true;
-// }
 
 void MultipleMapManager::SaveMapsInfoToFile(const std::string path)
 {
@@ -91,6 +74,7 @@ void MultipleMapManager::ResetMapsInfoJson(Json::Value& inJson)
     }
 
     maps_info_json_ = std::move(inJson);
+
 }
 
 bool MultipleMapManager::ResetMaps(const std::string path)
@@ -120,7 +104,36 @@ bool MultipleMapManager::ResetMaps(const std::string path)
 }
 
 bool MultipleMapManager::PackCurrentMap(std::string &file, int id) {
-    return true;
+    bool ret = false;
+    if (!SHM_NAVIMAP->ExistRemoteMap()) {
+        LOGW("No map in machine");
+        return ret;
+    }
+    uint8_t map_num = GetMapsNum();
+    uint8_t pack_id = 0;
+    if (id == -1) {
+        pack_id = map_num;
+    } else {
+        if (id > (map_num -1)) {
+            LOGD("Illegl map id, pack map id:%d > map num :%d", id, map_num -1);
+            return ret;
+        }
+        pack_id = id;
+    }
+    // 调用打包地图脚本
+    uint64_t save_start_time = NowMs();
+    char cmd[128];
+    snprintf(cmd, sizeof(cmd), "sh %s", SAVE_MULTI_MAP_FILE);
+    int pack_ret = system(cmd);
+    LOGD("Do cmd:%s, cost time:%d", cmd, NowMs() - save_start_time);
+    if (pack_ret == 0) {
+        LOGD("map %d pack successfull!", pack_id);
+        ret = true;
+    } else {
+        LOGD("map %d pack fail, pack ret:%d!", pack_id, pack_ret);
+        ret = false;
+    }
+    return ret;
 }
 
 
@@ -304,8 +317,10 @@ bool MultipleMapManager::LoadMap(uint8_t id) const
 //     return false;
 // }
 
-
-
+uint8_t MultipleMapManager::GetMapsNum() {
+    uint8_t map_num = 0;
+    return map_num;
+}
 
 Json::Value MultipleMapManager::GetMultipleMapInfo() const
 {

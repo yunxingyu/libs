@@ -17,6 +17,12 @@ public:
     void ResetMapsInfoJson(Json::Value& inJson);
     bool ResetMaps(const std::string path);
     /**
+     * @brief 获取本地多地图张数
+     * 
+     * @return uint8_t
+     */
+    uint8_t GetMapsNum();
+    /**
      * @brief 
      * 
      * @param file 
@@ -34,4 +40,5 @@ private:
     MultipleMapManager();
     ~MultipleMapManager();
     Json::Value maps_info_json_;
+    std::mutex maps_info_mutex_;
 };

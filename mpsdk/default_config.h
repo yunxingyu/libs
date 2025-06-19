@@ -413,6 +413,12 @@
 #define MOWPACK_FIRMWARE_DIR  "/userdata/mp_data/mowpack_firmware/"
 #endif
 
+// 多地图的目录
+#define MULTI_MAP_DIR  "/userdata/mp_data/maps/"
+
+// 多地图列表目录
+#define MULTI_MAP_LIST_INFO  MULTI_MAP_DIR "map_list_info.json"
+
 #ifndef MUSIC_FILE_DIR
 #define MUSIC_FILE_DIR "/tmp/music"
 #endif
@@ -490,6 +496,9 @@
 
 //恢复出厂设置的脚本文件
 #define FACTORY_RESET_FILE        "/data/mowpack/scripts/factory_reset.sh"
+
+//打包多地图的脚本文件
+#define SAVE_MULTI_MAP_FILE   "/data/mowpack/scripts/save_multi_map.sh"
 
 //（读）/oem/bin/sys_data/:记录多个传感器坐标与车体坐标系的结构外参
 #define SENSOR_EXTRINSICS_FILE "/oem/bin/sys_data/sensor_extrinsics.json"
