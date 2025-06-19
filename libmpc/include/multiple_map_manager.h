@@ -16,7 +16,15 @@ public:
     void SaveMapsInfoToFile(const std::string path);
     void ResetMapsInfoJson(Json::Value& inJson);
     bool ResetMaps(const std::string path);
-    bool PackCurrentMap(std::string &file, uint8_t id);
+    /**
+     * @brief 
+     * 
+     * @param file 
+     * @param id -1，保存新地图调用 
+     * @return true 
+     * @return false 
+     */
+    bool PackCurrentMap(std::string &file, int id = -1);
     bool SaveCurrentMap();
     bool DeleteMap(uint8_t id);
     bool LoadMap(uint8_t id) const;
