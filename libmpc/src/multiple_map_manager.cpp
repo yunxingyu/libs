@@ -119,7 +119,7 @@ bool MultipleMapManager::ResetMaps(const std::string path)
     return true;
 }
 
-bool MultipleMapManager::PackCurrentMap(std::string &file, uint8_t id) {
+bool MultipleMapManager::PackCurrentMap(std::string &file, int id) {
     return true;
 }
 
