@@ -378,3 +378,42 @@ std::string SystemUtils::getBootReason() {
 
     return bootReason.empty() ? "No boot reason found." : bootReason;
 }
+
+int SystemUtils::system_ex(const char * command)
+{
+#ifndef _WINDOWS
+    FILE* fp;
+    int res = -1;
+    char buf[1024];
+    LOGD("system_cmd cmd:[%s]", command);
+    
+    uint64_t startTick = GetCurrentTickMs();
+    if(command == NULL) {
+        LOGD("system_ex: command is NULL");
+        return -1;
+    }
+    
+    fp = popen(command, "r");
+    if(fp == NULL) {
+        perror("popen");
+        LOGD("popen error: %s", strerror(errno));
+        return -1;
+    }
+    else
+    {
+        while(fgets(buf, sizeof(buf), fp))
+        {
+            LOGD("%s", buf);
+        }
+        
+        res = pclose(fp);
+        LOGD("popen res is:%d", res);
+        if(res != -1) {
+            LOGD("system_ex cmd:[%s], result:[%d] runtime:[%d ms]", command, WEXITSTATUS(res), GetCurrentTickMs() - startTick); 
+        }
+    }
+    return res;
+#else
+    return -1;
+#endif
+}
