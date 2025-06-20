@@ -9,19 +9,28 @@
 #define MULTI_MAP_MANAGER MultipleMapManager::Instance()
 
 struct PackMapInfo {
-    int id;
-    uint64_t time_stamp;
+    int id = -1;
+    uint64_t time_stamp = 0;
     std::string map_id;
     std::string map_file_name;
     std::string md5;
     PackMapInfo() {
-        id = -1;
-        time_stamp = 0;
     }
-    
+    PackMapInfo(const Json::Value & map_info_json) {
+        id = map_info_json.get("id", -1).asInt();
+        time_stamp = map_info_json.get("time_stamp", 0).asUInt64();
+        map_id = map_info_json["map_id"].asString();
+        map_file_name = map_info_json["map_file_name"].asString();
+        md5 = map_info_json["md5"].asString();
+    }
     Json::Value toJson() const {
-        Json::Value Json;
-        return Json;
+        Json::Value json;
+        json["id"] = id;
+        json["time_stamp"] = static_cast<Json::UInt64>(time_stamp);
+        json["map_id"] = map_id;
+        json["map_file_name"] = map_file_name;
+        json["md5"] = md5;
+        return json;
     }
 };
 
@@ -33,7 +42,6 @@ public:
     MultipleMapManager& operator=(const MultipleMapManager&) = delete;
     bool LoadMapsInfo(const std::string path);
     void SaveMapsInfoToFile(const std::string path);
-    void ResetMapsInfoJson(Json::Value& inJson);
     bool ResetMaps(const std::string path);
     /**
      * @brief 获取本地多地图张数
@@ -52,10 +60,11 @@ public:
     bool PackCurrentMap(std::string &file, int id = -1);
     int SaveCurrentMap();
     int DeleteMap(uint8_t id);
-    bool LoadMap(uint8_t id) const;
-    Json::Value GetMultipleMapInfo() const;
+    int LoadMap(uint8_t id);
+    Json::Value GetMultipleMapInfo();
 private:
     void UpdateMapsInfo();
+    bool CheckMaps(std::string path);
 private:
     static MultipleMapManager* mInstance;
     MultipleMapManager();

@@ -23,11 +23,9 @@ MultipleMapManager* MultipleMapManager::Instance()
 
 MultipleMapManager::MultipleMapManager()
 {
-    // mMapsInfoJson.clear();
-    // mMapsJson.clear();
-    // if (!FileDirectoryExists(CLEANPACK_RECORDS_MAPS_DIR)) {
-    //     CreateFileDirectory(CLEANPACK_RECORDS_MAPS_DIR);
-    // }
+    if (!FileUtils::FileDirExists(MULTI_MAP_DIR)) {
+        FileUtils::CreateDir(MULTI_MAP_DIR);
+    }
     LoadMapsInfo(MULTI_MAP_DIR);
     Json::Value sn_json; 
     if (JsoncppParseRead::ReadFileToJson(MACHINE_INFO_FILE, sn_json)) {
@@ -36,31 +34,40 @@ MultipleMapManager::MultipleMapManager()
     if (sn_json.isMember("sn") && sn_json["sn"].isString()) {
         sn_str_ = sn_json["sn"].asString();
     }
-    // CheckMaps();
+    CheckMaps(MULTI_MAP_DIR);
 }
 
 MultipleMapManager::~MultipleMapManager()
 {
-    // mMapsInfoJson.clear();
-    // mMapsJson.clear();
+  
 }
 
 bool MultipleMapManager::LoadMapsInfo(const std::string path) {
     if (path.empty()) {
         return false;
     }
-
+    // TODO: 是否需要加锁
     std::lock_guard<std::mutex> lock(maps_info_mutex_);
-
-    Json::Value maps_info_json;
+   
     std::string maps_info_file = path + "/map_list.json";
-    bool result              = JsoncppParseRead::ReadFileToJson(maps_info_file, maps_info_json);
+    bool result              = JsoncppParseRead::ReadFileToJson(maps_info_file, maps_info_json_);
     if (!result) {
         return false;
     }
-    LOGD("maps_info_json:%s", maps_info_json.toStyledString().c_str());
-
-    ResetMapsInfoJson(maps_info_json);
+    // TODO:如果文件不存在，map info json如何定义
+    LOGD("maps_info_json_:%s", maps_info_json_.toStyledString().c_str());
+    if (!maps_info_json_.isMember("map_list") || !maps_info_json_["map_list"].isArray()) {
+        return false;
+    }
+    for(uint32_t i = 0; i < maps_info_json_["map_list"].size(); i++) {
+        // TODO,这里json的合法性
+        PackMapInfo pack_map_info = PackMapInfo(maps_info_json_["map_list"][i]);
+        if (pack_map_info.id < 0) {
+            LOGW("wrong id");
+            continue;
+        }
+        maps_[pack_map_info.id] = pack_map_info;
+    }
     return true;
 }
 
@@ -76,16 +83,6 @@ void MultipleMapManager::SaveMapsInfoToFile(const std::string path)
     //ZmqMgr->PostEvent(EID_I_LOCAL_MULTI_MAP_CHANGE, "local multi map change");
 }
 
-void MultipleMapManager::ResetMapsInfoJson(Json::Value& inJson)
-{
-    if (inJson.isObject() == false) {
-        LOGW("Input json is not a object");
-        return;
-    }
-
-    maps_info_json_ = std::move(inJson);
-
-}
 
 bool MultipleMapManager::ResetMaps(const std::string path)
 {
@@ -103,17 +100,17 @@ bool MultipleMapManager::ResetMaps(const std::string path)
     //ZmqMgr->PostEvent(EID_I_LOCAL_MULTI_MAP_CHANGE, "local multi map change");
     std::string filePath = path + "/map_list.json";
 
-    const char mapsJson[] = "{\"maps\":[]}";
+    const char mapsJson[] = "{\"map_list\":[]}";
     FileUtils::WriteBinaryFile(filePath.c_str(), mapsJson, strlen(mapsJson));
 
     Json::Value empty_json(Json::objectValue);
-    ResetMapsInfoJson(empty_json);
+    maps_info_json_ = empty_json;
 
     LOGD("Reset Maps Done.");
     return true;
 }
 
-bool MultipleMapManager::PackCurrentMap(std::string &file, int id) {
+bool MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     bool ret = false;
     if (!SHM_NAVIMAP->ExistRemoteMap()) {
         LOGW("No map in machine");
@@ -131,14 +128,15 @@ bool MultipleMapManager::PackCurrentMap(std::string &file, int id) {
         pack_id = id;
     }
     pack_map_info_.id = pack_id;
+    std::ostringstream oss;
+    oss << "map_" << "sn_str_" << "_" << pack_id;
+    std::string map_file_name = oss.str();
+    file_path = PACK_MAP_DIR + pack_map_info_.map_file_name;
+    pack_map_info_.map_file_name = map_file_name;
     // 调用打包地图脚本
-    std::string pack_cmd_map = StringUtils::format("sh %s  %s" SAVE_MULTI_MAP_FILE, PACK_MAP_DIR, );
-    uint64_t save_start_time = NowMs();
-    char cmd[128];
-    snprintf(cmd, sizeof(cmd), "sh %s", SAVE_MULTI_MAP_FILE);
-    int pack_ret = system(cmd);
-    LOGD("Do cmd:%s, cost time:%d", cmd, NowMs() - save_start_time);
-    if (pack_ret == 0) {
+    std::string pack_map_cmd = StringUtils::format("sh %s  %s" SAVE_MULTI_MAP_FILE, PACK_MAP_DIR, map_file_name.c_str());
+    int pack_ret = SystemUtils::system_ex(pack_map_cmd.c_str());
+    if (pack_ret >= 0) {
         LOGD("map %d pack successfull!", pack_id);
         ret = true;
     } else {
@@ -169,14 +167,14 @@ int MultipleMapManager::SaveCurrentMap() {
     char *md5out = md5.digestFile(map_file_name.c_str());
     pack_map_info_.md5 = md5out;
     std::string cmd = StringUtils::format("cp  %s %s && sync", map_file_name.c_str(), MULTI_MAP_DIR);
-    int ret = system_ex(cmd.c_str());
-    if (ret >= 0) {
+    int ret = SystemUtils::system_ex(cmd.c_str());
+    if (ret == 0) {
         maps_[pack_map_info_.id] = pack_map_info_;
         UpdateMapsInfo();
-        LOGD("Multiap %s save success", file_name.c_str());
+        LOGD("Multiap %s save success", map_file_name.c_str());
         return 0;
     } else {
-        LOGD("Multiap %s save fail file", file_name.c_str());
+        LOGD("Multiap %s save fail file", map_file_name.c_str());
         return -3;
     }
     return 0;
@@ -194,71 +192,41 @@ int MultipleMapManager::DeleteMap(uint8_t id)
     return 0;
 }
 
-bool MultipleMapManager::LoadMap(uint8_t id) const
+int MultipleMapManager::LoadMap(uint8_t id)
 {
-    // std::lock_guard<std::mutex> lock(mMapsInfoJsonMutex);
-
-    // if (mapId == 0) {
-    //     GetCurrentMapId(mapId);
-    // }
-
-    // std::string dirPath = StringUtils::format("%s/%llu/", CLEANPACK_RECORDS_MAPS_DIR, mapId);
-
-    // for (uint32_t index = 0; index < mMapsJson.size(); index++) {
-    //     if (mMapsJson[index]["mapId"].asUInt64() == mapId) {
-    //         //remove backmap
-    //         if (FileDirectoryExists(dirPath)) {
-    //             std::string cmd = StringUtils::format("rm -r %s", dirPath.c_str());
-    //             system_ex(cmd.c_str());
-    //         }
-
-    //         // update MapsJson to MapsJson.json
-    //         Json::Value deletaJson;
-    //         mMapsJson.removeIndex(index, &deletaJson);
-    //         LOGD("mMapsJson:%s", mMapsJson.toStyledString().c_str());
-    //         SaveMapsInfoToFile();
-    //         return true;
-    //     }
-    // }
-    return false;
+    int ret = -1;
+    // 检查地图 ID 是否存在
+    if (maps_.find(id) == maps_.end()) {
+        LOGW("Map ID %d not found!", id);
+        return -1;
+    }
+    std::string map_file_name;
+    map_file_name = maps_[id].map_file_name;
+    std::string map_file_path = MULTI_MAP_DIR + map_file_name;
+    if (!FileUtils::FileDirExists(map_file_path.c_str())) {
+        return -2;
+    }
+    
+    // 调用还原地图脚本
+    std::string recover_map_cmd = StringUtils::format("sh %s  %s" RECOVER_MAP_FILE, map_file_path);
+    int recover_ret = SystemUtils::system_ex(recover_map_cmd.c_str());
+    if (recover_ret == 0) {
+        LOGD("map %s recover successfull!", map_file_path.c_str());
+        ret = 0;
+    } else {
+        LOGD("map %s recover fail, recover ret:%d!", map_file_path.c_str(), recover_ret);
+        ret = recover_ret;
+    }
+    return ret;
 }
-
-
-
-// bool MultipleMapManager::FindMapIsExistFromMapId(uint64_t mapId)
-// {
-//     std::lock_guard<std::mutex> lock(mMapsInfoJsonMutex);
-
-//     for (uint32_t index = 0; index < mMapsJson.size(); index++) {
-//         if (mMapsJson[index]["mapId"].asUInt64() == mapId) {
-//             return true;
-//         }
-//     }
-//     return false;
-// }
 
 uint8_t MultipleMapManager::GetMapsNum() {
-    uint8_t map_num = 0;
-    return map_num;
+    return maps_.size();
 }
 
-Json::Value MultipleMapManager::GetMultipleMapInfo() const
+Json::Value MultipleMapManager::GetMultipleMapInfo()
 {
-    // std::lock_guard<std::mutex> lock(mMapsInfoJsonMutex);
-    // Json::Value mapsInfoJson;
-    // mapsInfoJson["maps"] = Json::Value(Json::arrayValue);
-
-    // for (uint32_t index = 0; index < mMapsJson.size(); index++) {
-    //     Json::Value mapInfo;
-    //     mapInfo["mapId"]      = mMapsJson[index]["mapId"];
-    //     mapInfo["tag"]        = mMapsJson[index]["tag"];
-    //     mapInfo["updateTime"] = mMapsJson[index]["updateTime"];
-    //     mapInfo["usageCounter"] = mMapsJson[index]["usageCounter"];
-    //     mapInfo["usageTime"]  = mMapsJson[index]["usageTime"];
-    //     mapInfo["record"]     = mMapsJson[index]["record"];
-    //     mapsInfoJson["maps"].append(mapInfo);
-    // }
-
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
     return maps_info_json_;
 }
 
@@ -271,40 +239,20 @@ Json::Value MultipleMapManager::GetMultipleMapInfo() const
  * @return true 
  * @return false 
  */
-// bool MultipleMapManager::CheckMaps(std::string path)
-// {
-//     if (path.empty()) {
-//         return false;
-//     }
+bool MultipleMapManager::CheckMaps(std::string path)
+{
+    if (path.empty()) {
+        return false;
+    }
 
-//     std::string filePath = path + "/maps_info.json";
-
-//     if (!FileDirectoryExists(path)) {
-//         return true;
-//     }
-
-//     std::string mapidlist = "";
-//     for (uint32_t index = 0; index < mMapsJson.size(); index++) {
-//         if(mapidlist.size()==0) {
-//             mapidlist = StringUtils::format("%llu", mMapsJson[index]["mapId"].asUInt());
-//         } else {
-//             mapidlist.append(StringUtils::format("|%llu", mMapsJson[index]["mapId"].asUInt()));
-//         }
-//     }
-
-//     LOGD("mapid list:[%s]",mapidlist.c_str());
-
-//     std::string cmd = StringUtils::format("find -type d -name \"[0-9]*\" | grep -v -E '%s' | xargs rm -rf", mapidlist.c_str());
-//     system_ex(cmd.c_str());
-    
-//     LOGD("Check Maps Done. cmd:[%s]",cmd.c_str());
-//     return true;
-// }
+    std::string filePath = path + "/map_list.json";
+    return true;
+}
 
 void MultipleMapManager::UpdateMapsInfo() {
     Json::Value map_list(Json::arrayValue); // 使用数组存储所有地图
     int index = 0;
-    for (const auto& [id, map_info] : maps_) {
+    for (auto& [id, map_info] : maps_) {
         map_info.id = index++;
         Json::Value entry = map_info.toJson();
         map_list.append(entry);     // 添加到数组

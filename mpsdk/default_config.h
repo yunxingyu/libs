@@ -414,7 +414,7 @@
 #endif
 
 // 多地图的目录
-#define MULTI_MAP_DIR  "/userdata/mp_data/maps/"
+#define MULTI_MAP_DIR  "/userdata/mp_data/multi_maps/"
 
 // 多地图列表目录
 #define MULTI_MAP_LIST_INFO  MULTI_MAP_DIR "map_list_info.json"
@@ -459,6 +459,8 @@
 // 产测模式文件
 #define FACTORY_TESTING_FILE "/oem/bin/factory_testing"
 
+#define MACHINE_INFO_FILE  "/oem/bin/sys_data/factory/machine_info.json"
+
 #define TIMING_CONFIG      "/tmp/run/config/time_setting.json" //时间设置的文件
 
 #define AREA_SETTING       "/tmp/run/config/area_setting.json" //区域设置的文件
@@ -499,6 +501,9 @@
 
 //打包多地图的脚本文件
 #define SAVE_MULTI_MAP_FILE   "/data/mowpack/scripts/save_multi_map.sh"
+
+//还原多地图脚本文件
+#define RECOVER_MAP_FILE  "/data/mowpack/scripts/recover_multi_map.sh"
 
 //（读）/oem/bin/sys_data/:记录多个传感器坐标与车体坐标系的结构外参
 #define SENSOR_EXTRINSICS_FILE "/oem/bin/sys_data/sensor_extrinsics.json"
