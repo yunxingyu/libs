@@ -26,6 +26,10 @@ MultipleMapManager::MultipleMapManager()
     if (!FileUtils::FileDirExists(MULTI_MAP_DIR)) {
         FileUtils::CreateDir(MULTI_MAP_DIR);
     }
+
+    Json::Value map_list(Json::arrayValue); // 使用数组存储所有地图
+    maps_info_json_["map_list"] = map_list;
+
     LoadMapsInfo(MULTI_MAP_DIR);
     Json::Value sn_json; 
     if (JsoncppParseRead::ReadFileToJson(MACHINE_INFO_FILE, sn_json)) {
@@ -42,23 +46,27 @@ MultipleMapManager::~MultipleMapManager()
   
 }
 
-bool MultipleMapManager::LoadMapsInfo(const std::string path) {
+bool MultipleMapManager::LoadMapsInfo(const std::string& path) {
     if (path.empty()) {
         return false;
     }
-    // TODO: 是否需要加锁
     std::lock_guard<std::mutex> lock(maps_info_mutex_);
-   
+
     std::string maps_info_file = path + "/map_list.json";
-    bool result              = JsoncppParseRead::ReadFileToJson(maps_info_file, maps_info_json_);
+    Json::Value read_map_json;
+    bool result              = JsoncppParseRead::ReadFileToJson(maps_info_file, read_map_json);
     if (!result) {
         return false;
     }
-    // TODO:如果文件不存在，map info json如何定义
+
     LOGD("maps_info_json_:%s", maps_info_json_.toStyledString().c_str());
     if (!maps_info_json_.isMember("map_list") || !maps_info_json_["map_list"].isArray()) {
+        LOGE("Invalid maps info file structure: %s", maps_info_file.c_str());
         return false;
     }
+    maps_info_json_ = read_map_json;
+
+    maps_.clear();
     for(uint32_t i = 0; i < maps_info_json_["map_list"].size(); i++) {
         // TODO,这里json的合法性
         PackMapInfo pack_map_info = PackMapInfo(maps_info_json_["map_list"][i]);
@@ -90,7 +98,7 @@ bool MultipleMapManager::ResetMaps(const std::string path)
         return false;
     }
 
-    //std::lock_guard<std::mutex> lock(mMapsInfoJsonMutex);
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
 
     if (FileUtils::FileDirExists(path.c_str())) {
         std::string cmd = StringUtils::format("rm -r %s/*", path.c_str());
@@ -110,26 +118,26 @@ bool MultipleMapManager::ResetMaps(const std::string path)
     return true;
 }
 
-bool MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
-    bool ret = false;
+int MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
+    int ret = -1;
     if (!SHM_NAVIMAP->ExistRemoteMap()) {
         LOGW("No map in machine");
-        return ret;
+        return -1;
     }
-    uint8_t map_num = GetMapsNum();
-    int pack_id = 1;
-    if (id == -1) {
-        pack_id = map_num;
+    uint8_t map_count  = GetMapsCount();
+    int target_id = id;
+    if (target_id  == -1) {
+        target_id  = map_count;
     } else {
-        if (id > (map_num -1)) {
-            LOGD("Illegl map id, pack map id:%d > map num :%d", id, map_num -1);
-            return ret;
+        if (target_id >= map_count -1) {
+            LOGD("Illegl map id, pack map id:%d >= map count :%d", target_id, map_count);
+            return -2;
         }
-        pack_id = id;
     }
-    pack_map_info_.id = pack_id;
+    pack_map_info_.id = target_id;
+
     std::ostringstream oss;
-    oss << "map_" << "sn_str_" << "_" << pack_id;
+    oss << "map_" << "sn_str_" << "_" << target_id;
     std::string map_file_name = oss.str();
     file_path = PACK_MAP_DIR + pack_map_info_.map_file_name;
     pack_map_info_.map_file_name = map_file_name;
@@ -137,11 +145,11 @@ bool MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     std::string pack_map_cmd = StringUtils::format("sh %s  %s" SAVE_MULTI_MAP_FILE, PACK_MAP_DIR, map_file_name.c_str());
     int pack_ret = SystemUtils::system_ex(pack_map_cmd.c_str());
     if (pack_ret >= 0) {
-        LOGD("map %d pack successfull!", pack_id);
-        ret = true;
+        LOGD("map %d pack successfull!", target_id);
+        ret = 0;
     } else {
-        LOGD("map %d pack fail, pack ret:%d!", pack_id, pack_ret);
-        ret = false;
+        LOGD("map %d pack fail, pack ret:%d!", target_id, pack_ret);
+        ret = -3;
     }
     return ret;
 }
@@ -163,6 +171,8 @@ int MultipleMapManager::SaveCurrentMap() {
         return -2;
     }
 
+    pack_map_info_.map_id = std::to_string(SHM_NAVIMAP->GetRemoteMapId());
+
     MD5 md5;
     char *md5out = md5.digestFile(map_file_name.c_str());
     pack_map_info_.md5 = md5out;
@@ -182,9 +192,10 @@ int MultipleMapManager::SaveCurrentMap() {
 
 int MultipleMapManager::DeleteMap(uint8_t id)
 {
-    uint8_t map_num = GetMapsNum();
-    if (id > (map_num -1)) {
-        LOGD("Illegl map id, delete map id:%d > map num :%d", id, map_num -1);
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
+    uint8_t map_count = GetMapsCount();
+    if (id >= map_count) {
+        LOGD("Illegl map id, delete map id:%d >= map count :%d", id, map_count);
         return 1;
     }
     maps_.erase(id);
@@ -195,6 +206,8 @@ int MultipleMapManager::DeleteMap(uint8_t id)
 int MultipleMapManager::LoadMap(uint8_t id)
 {
     int ret = -1;
+
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
     // 检查地图 ID 是否存在
     if (maps_.find(id) == maps_.end()) {
         LOGW("Map ID %d not found!", id);
@@ -220,7 +233,7 @@ int MultipleMapManager::LoadMap(uint8_t id)
     return ret;
 }
 
-uint8_t MultipleMapManager::GetMapsNum() {
+uint8_t MultipleMapManager::GetMapsCount() {
     return maps_.size();
 }
 
@@ -252,11 +265,15 @@ bool MultipleMapManager::CheckMaps(std::string path)
 void MultipleMapManager::UpdateMapsInfo() {
     Json::Value map_list(Json::arrayValue); // 使用数组存储所有地图
     int index = 0;
+    std::map<int, PackMapInfo> new_maps;
     for (auto& [id, map_info] : maps_) {
-        map_info.id = index++;
+        map_info.id  = index;
+        new_maps[index] = map_info;
+        index++;
         Json::Value entry = map_info.toJson();
         map_list.append(entry);     // 添加到数组
     }
+    maps_ = new_maps;
     maps_info_json_["map_list"] = map_list;
     SaveMapsInfoToFile(MULTI_MAP_DIR);
 }

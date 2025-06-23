@@ -40,7 +40,7 @@ public:
     static MultipleMapManager* Instance();
     MultipleMapManager(const MultipleMapManager&) = delete;
     MultipleMapManager& operator=(const MultipleMapManager&) = delete;
-    bool LoadMapsInfo(const std::string path);
+    bool LoadMapsInfo(const std::string &path);
     void SaveMapsInfoToFile(const std::string path);
     bool ResetMaps(const std::string path);
     /**
@@ -48,7 +48,7 @@ public:
      * 
      * @return uint8_t
      */
-    uint8_t GetMapsNum();
+    uint8_t GetMapsCount();
     /**
      * @brief 
      * 
@@ -57,7 +57,7 @@ public:
      * @return true 
      * @return false 
      */
-    bool PackCurrentMap(std::string &file, int id = -1);
+    int PackCurrentMap(std::string &file, int id = -1);
     int SaveCurrentMap();
     int DeleteMap(uint8_t id);
     int LoadMap(uint8_t id);
