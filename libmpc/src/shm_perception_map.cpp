@@ -72,6 +72,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_Map_global_ptr = nullptr;
         m_Map_block_ptr = nullptr;
         m_navi_state_ptr = nullptr;
+        m_camera_occu_info_ptr = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -86,6 +87,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_Map_global_ptr = nullptr;
         m_Map_block_ptr = nullptr;
         m_navi_state_ptr = nullptr;
+        m_camera_occu_info_ptr = nullptr;
         return;
     }
 
@@ -104,6 +106,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     m_Map_block_ptr = shm_->Ptr<BlockGrid>(offset);
     offset += sizeof(BlockGrid) * m_blockmapSize;
     m_navi_state_ptr = shm_->Ptr<uint8_t>(offset);
+    m_camera_occu_info_ptr = shm_->Ptr<ShmCameraOccuStatus>(offset + sizeof(uint8_t));
 
     // 初始化
     *m_Info_local_ptr = m_Info_local;
@@ -534,6 +537,29 @@ bool ShmPerceptionMap::updateNaviState(uint8_t state) {
     }
     spin_lock_->lock();
     *m_navi_state_ptr = state;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool ShmPerceptionMap::updateCameraOccuInfo(ShmCameraOccuStatus camera_occu_info) {
+    if (nullptr == shm_) {
+        LOGE("ShmPerceptionMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    // 让指针指向共享内存中 CameraOccuInfo 的位置
+    *m_camera_occu_info_ptr = camera_occu_info;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool ShmPerceptionMap::getCameraOccuInfo(ShmCameraOccuStatus &info) const {
+    if (nullptr == shm_) {
+        LOGE("ShmPerceptionMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    info = *m_camera_occu_info_ptr;
     spin_lock_->unlock();
     return true;
 }
