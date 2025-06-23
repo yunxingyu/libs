@@ -218,6 +218,7 @@ typedef enum {
     EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
     EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
     EV_IOT_START,                              // iot起来事件
+    EV_UPDATE_RTK_POINT_COLLECTION,            // RTK埋点数据更新事件
 
     // info event end
     EV_INFO_EVENT_END,    
