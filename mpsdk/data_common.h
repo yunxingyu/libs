@@ -352,6 +352,11 @@ typedef struct {
     int rtk_base_score;             // 基站分数
     int rtk_lora_age[5];            // lora龄期个数:[0]:0-3,[1]:4-7,[2]:8-15,[3]:16-29;[4]30+
     int rtk_sat_num[3];             // 卫星数：[0]:流动站,[1]:基站,[2]:公共
+    double rtk_sta_cnt_pct[2];      // rtk状态个数所占比例
+    double rtk_fix_ence_pct[4];     // 固定解置信度个数所占比例
+    double rtk_diff_age_pct[9];     // rtk差分龄期个数所占比例
+    double rtk_lora_sta_pct[2];     // lora状态值个数所占比例
+    double rtk_lora_age_pct[5];     // lora龄期个数所占比例
 } RtkDataPointCollection;           // RTK埋点数据
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
