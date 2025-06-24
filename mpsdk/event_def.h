@@ -362,6 +362,7 @@ typedef enum {
     EV_EDIT_MAP_DONE,                          // 编辑地图完成
     EV_EDIT_MAP_FAIL,                          // 编辑地图失败
     EV_CHARGING_DETECT,                        // 检测到充电信号
+    EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
