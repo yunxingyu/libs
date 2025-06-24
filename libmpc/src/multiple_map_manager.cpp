@@ -32,7 +32,7 @@ MultipleMapManager::MultipleMapManager()
 
     LoadMapsInfo(MULTI_MAP_DIR);
     Json::Value sn_json; 
-    if (JsoncppParseRead::ReadFileToJson(MACHINE_INFO_FILE, sn_json)) {
+    if (!JsoncppParseRead::ReadFileToJson(MACHINE_INFO_FILE, sn_json)) {
         LOGE("Parse Json file fail:%s", MACHINE_INFO_FILE);
     }
     if (sn_json.isMember("sn") && sn_json["sn"].isString()) {
@@ -59,7 +59,7 @@ bool MultipleMapManager::LoadMapsInfo(const std::string& path) {
         return false;
     }
 
-    LOGD("maps_info_json_:%s", maps_info_json_.toStyledString().c_str());
+    LOGD("maps_info_json_:%s", read_map_json.toStyledString().c_str());
     if (!maps_info_json_.isMember("map_list") || !maps_info_json_["map_list"].isArray()) {
         LOGE("Invalid maps info file structure: %s", maps_info_file.c_str());
         return false;
@@ -120,10 +120,10 @@ bool MultipleMapManager::ResetMaps(const std::string path)
 
 int MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     int ret = -1;
-    if (!SHM_NAVIMAP->ExistRemoteMap()) {
-        LOGW("No map in machine");
-        return -1;
-    }
+    // if (!SHM_NAVIMAP->ExistRemoteMap()) {
+    //     LOGW("Pack map no map in machine");
+    //     return -1;
+    // }
     uint8_t map_count  = GetMapsCount();
     int target_id = id;
     if (target_id  == -1) {
@@ -137,12 +137,12 @@ int MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     pack_map_info_.id = target_id;
 
     std::ostringstream oss;
-    oss << "map_" << "sn_str_" << "_" << target_id;
+    oss << "map_" << sn_str_ << "_" << target_id;
     std::string map_file_name = oss.str();
-    file_path = PACK_MAP_DIR + pack_map_info_.map_file_name;
+    file_path = PACK_MAP_DIR + map_file_name;
     pack_map_info_.map_file_name = map_file_name;
     // 调用打包地图脚本
-    std::string pack_map_cmd = StringUtils::format("sh %s  %s" SAVE_MULTI_MAP_FILE, PACK_MAP_DIR, map_file_name.c_str());
+    std::string pack_map_cmd = StringUtils::format("sh %s %s  %s", SAVE_MULTI_MAP_FILE, PACK_MAP_DIR, map_file_name.c_str());
     int pack_ret = SystemUtils::system_ex(pack_map_cmd.c_str());
     if (pack_ret >= 0) {
         LOGD("map %d pack successfull!", target_id);
@@ -217,11 +217,12 @@ int MultipleMapManager::LoadMap(uint8_t id)
     map_file_name = maps_[id].map_file_name;
     std::string map_file_path = MULTI_MAP_DIR + map_file_name;
     if (!FileUtils::FileDirExists(map_file_path.c_str())) {
+        LOGD("File not exist %s", map_file_path.c_str());
         return -2;
     }
     
     // 调用还原地图脚本
-    std::string recover_map_cmd = StringUtils::format("sh %s  %s" RECOVER_MAP_FILE, map_file_path);
+    std::string recover_map_cmd = StringUtils::format("sh %s %s", RECOVER_MAP_FILE, map_file_path.c_str());
     int recover_ret = SystemUtils::system_ex(recover_map_cmd.c_str());
     if (recover_ret == 0) {
         LOGD("map %s recover successfull!", map_file_path.c_str());
