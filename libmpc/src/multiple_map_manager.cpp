@@ -120,10 +120,10 @@ bool MultipleMapManager::ResetMaps(const std::string path)
 
 int MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     int ret = -1;
-    // if (!SHM_NAVIMAP->ExistRemoteMap()) {
-    //     LOGW("Pack map no map in machine");
-    //     return -1;
-    // }
+    if (!SHM_NAVIMAP->ExistRemoteMap()) {
+        LOGW("Pack map no map in machine");
+        return -1;
+    }
     uint8_t map_count  = GetMapsCount();
     int target_id = id;
     if (target_id  == -1) {
