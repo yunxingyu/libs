@@ -583,7 +583,17 @@ typedef struct {
     uint8_t status;     ///< 定位状态
 } ModGpsFb;
 
-    #define IS_ONPILE(BatteryFb) (BatteryFb.charge_IsOnPile)
+#define IS_ONPILE(BatteryFb) (BatteryFb.charge_IsOnPile)
+typedef enum {
+    CHARGE_INIT = 0,                    // 未上桩
+    CHARGE_PILE_CONTACT,                // 接触桩，充电中 (上桩)
+    CHARGE_FULL_STOP,                   // 充满，停止充电，供电 (上桩)
+    CHARGE_STOP_TO_COMMN,               // 停止充电，通信(上桩)
+    CHARGE_STOP_COMMN_WAIT24V,          // 停止通信,等待24V，恢复充电状态 (可能未上桩 )
+    CHARGE_STOP_WAIT_TEMP,              // 温度异常等待温度正常后启动充电 保持不通信状态(上桩)
+    CHARGE_STOP_WAIT_ELECTRODE_TEMP,    // 打火后等待温度正常后启动充电
+    CHARGE_NULL,
+} ModChargeState_Type;
 typedef struct {
     uint8_t charge_status;      ///< 充电状态  (0:无状态 1:正在充电 2：充满 3：禁止/停止充电)
     uint16_t charge_voltage;    ///< 充电电压
