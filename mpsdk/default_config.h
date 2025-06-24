@@ -417,7 +417,7 @@
 #define MULTI_MAP_DIR  "/userdata/mp_data/multi_maps/"
 
 // 多地图列表目录
-#define MULTI_MAP_LIST_INFO  MULTI_MAP_DIR "map_list_info.json"
+#define MULTI_MAP_LIST_INFO "/userdata/mp_data/multi_maps/map_list.json"
 
 #ifndef MUSIC_FILE_DIR
 #define MUSIC_FILE_DIR "/tmp/music"
