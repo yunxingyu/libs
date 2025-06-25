@@ -14,10 +14,19 @@
 
 typedef struct {
     bool valid = false; // 是否有效
-    int sideleft = 0; // 左侧摄像头    0-非遮挡 1-遮挡 2-透明遮挡
-    int middleleft = 0; // 中间左侧摄像头
-    int middleright = 0; // 中间右侧摄像头
-    int sideright = 0; // 右侧摄像头
+    int side_left = 0; // 左侧摄像头    0-非遮挡 1-遮挡 2-透明遮挡
+    int side_left_event = 0;  // 左侧摄像头事件 0-无事件 1-有事件
+    int side_left_count = 0; // 左侧摄像头遮挡次数
+    int middle_left = 0; // 中间左侧摄像头
+    int middle_left_event = 0;
+    int middle_left_count = 0; // 中间左侧摄像头遮挡次数
+    int middle_right = 0; // 中间右侧摄像头
+    int middle_right_event = 0;
+    int middle_right_count = 0; // 中间右侧摄像头遮挡次数
+    int side_right = 0; // 右侧摄像头
+    int side_right_event = 0;
+    int side_right_count = 0; // 右侧摄像头遮挡次数
+    bool lightstatus = false; // 灯光状态 true-开 false-关
 } ShmCameraOccuStatus;
 
 class ShmPerceptionMap {
