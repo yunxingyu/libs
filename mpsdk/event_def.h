@@ -218,6 +218,10 @@ typedef enum {
     EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
     EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
     EV_IOT_START,                              // iot起来事件
+    EV_START_MOW_CHARGER_REGION_CMD,           // 开始割窝边草
+    EV_STOP_MOW_CHARGER_REGION_CMD,            // 停止割窝边草
+    EV_CHANGE_CHARGER_MOW_HEIGHT,              // 更改割窝边草的刀盘高度
+    EV_CHANGE_CHARGER_MOW_COUNT,               // 更改割窝边草的割草次数
 
     // info event end
     EV_INFO_EVENT_END,    
