@@ -218,7 +218,7 @@ bool JsonKeyPath::Set(const char *key_path, const char *key, cJSON *value) {
     // printf("%s\n",str);
     // str = cJSON_Print(parent_node);
     // printf("p:%s\n",str);
-    if (node) {
+    if (node && key && value) {
         cJSON_ReplaceItemInObject(node, key, value);
     } else if (parent_node) {
         if (key_path[0] != '/') return false;
