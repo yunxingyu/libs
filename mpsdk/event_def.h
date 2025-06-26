@@ -217,7 +217,7 @@ typedef enum {
     EV_APP_START_EDIT_MAP,                     // 开始边界编辑地图
     EV_APP_EDIT_MAP_DONE,                      // 完成边界编辑地图
     EV_APP_STOP_EDIT_MAP,                      // 停止边界编辑地图
-    EV_APP_START_GO_EDIT_MAP_POINT,            // 前往地图编辑点
+    EV_APP_START_GO_EDIT_MAP_POINT,            // 前往地图编辑点，参数
     EV_APP_STOP_GO_EDIT_MAP_POINT,             // 停止前往地图编辑点
     EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
     EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
@@ -227,6 +227,7 @@ typedef enum {
     EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
     EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
     EV_IOT_START,                              // iot起来事件
+	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
 
     // info event end
     EV_INFO_EVENT_END,    
