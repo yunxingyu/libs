@@ -278,3 +278,58 @@ void MultipleMapManager::UpdateMapsInfo() {
     maps_info_json_["map_list"] = map_list;
     SaveMapsInfoToFile(MULTI_MAP_DIR);
 }
+
+int MultipleMapManager::ParaseMap(uint8_t id) {
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
+    // 检查地图 ID 是否存在
+    if (maps_.find(id) == maps_.end()) {
+        LOGW("Map ID %d not found!", id);
+        return -1;
+    }
+
+    std::string map_file_name;
+    map_file_name = maps_[id].map_file_name;
+    std::string map_file_path = MULTI_MAP_DIR + map_file_name;
+    if (!FileUtils::FileDirExists(map_file_path.c_str())) {
+        LOGD("File not exist %s", map_file_path.c_str());
+        return -2;
+    }
+
+    std::string map_temp_dir = "/tmp/unpack_map_tmp";
+    if (FileUtils::FileDirExists(map_temp_dir.c_str()) == false) {
+        if(FileUtils::CreateDir(map_temp_dir.c_str()) == false) {
+            return -3;
+        }
+    }
+
+    // 调用还原地图脚本
+    char command[512] = {0};
+    snprintf(command, sizeof(command), "cd %s && tar -zxvf %s -C %s", MULTI_MAP_DIR, map_file_path.c_str(), map_temp_dir.c_str());
+    LOGD("%s", command);
+    system(command);
+
+    return 0;
+}
+
+bool MultipleMapManager::CheckMapId(uint8_t id) {
+    std::lock_guard<std::mutex> lock(maps_info_mutex_);
+    // 检查地图 ID 是否存在
+    if (maps_.find(id) == maps_.end()) {
+        LOGW("Map ID %d not found!", id);
+        return false;
+    }
+
+    std::string back_map_id;
+    back_map_id = maps_[id].map_id;
+
+    uint64_t map_id = SHM_NAVIMAP->GetRemoteMapId();
+    std::string map_id_str = std::to_string(map_id);
+    LOGD("back_map_id:%s, map_id_str:%s", back_map_id.c_str(), map_id_str.c_str());
+
+    if (back_map_id == map_id_str) {
+        LOGD("same");
+        return true;
+    }
+
+    return false;
+}

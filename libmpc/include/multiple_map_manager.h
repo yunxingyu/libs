@@ -62,6 +62,23 @@ public:
     int DeleteMap(uint8_t id);
     int LoadMap(uint8_t id);
     Json::Value GetMultipleMapInfo();
+
+    /**
+     * @brief 解析备份地图到临时目录
+     * 
+     * @param id 
+     * @return int 
+     */
+    int ParaseMap(uint8_t id = 0);
+
+    /**
+     * @brief 校验当前map_id与还原map_id是否相同
+     * 
+     * @param id 
+     * @return true 
+     * @return false 
+     */
+    bool CheckMapId(uint8_t id = 0);
 private:
     void UpdateMapsInfo();
     bool CheckMaps(std::string path);
