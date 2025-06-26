@@ -222,6 +222,13 @@ typedef enum {
     EV_UPDATE_4G_MODULE_SOFT_REBOOT,           // 4G模块软重启埋点数据更新事件
 	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
     EV_UPDATE_DATA_POINT_COLLECTION_SUCCESS,   // 云端埋点数据文件更新成功
+    EV_START_MOW_CHARGER_REGION_CMD,           // 开始割窝边草
+    EV_STOP_MOW_CHARGER_REGION_CMD,            // 停止割窝边草
+    EV_CHANGE_CHARGER_MOW_HEIGHT,              // 更改割窝边草的刀盘高度
+    EV_CHANGE_CHARGER_MOW_COUNT,               // 更改割窝边草的割草次数
+	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
+    EV_SET_MOW_NEST_CMD,                       // 设置全局配置窝边草功能开关
+    EV_CHANGE_CHARGER_MOW_MODE,                // 更改割窝边草的割草模式
 
     // info event end
     EV_INFO_EVENT_END,    

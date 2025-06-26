@@ -488,6 +488,33 @@ namespace perception_map {
 
         FrameMsg frameMsg_; // 当前帧信息
         std::vector<std::vector<std::array<float, 3>>> pixel2DTo3DMap; // 2D到3D的映射表
+        // int pysicsXYToLocalMapXYMap[300][300];
+        // std::vector<int> pysicsXYToLocalMapXYMap; // 3D到2D的映射表
+        // int pysicsXYToLocalMapXYMap[300][300]; // 3D到2D的映射表
+        int (*pysicsXYToLocalMapXYMap)[300];
+
+        bool pysicsXYToLocalMapXYMap_isInited_ = false;
+
+        void initliaze()
+        {
+            stepLength_ = para_local_step;    // 0.01m
+            widthMeter_ = para_local_width;   // 3m
+            heightMeter_ = para_local_height; // 3m
+            width_ = widthMeter_ / stepLength_;
+            height_ = heightMeter_ / stepLength_;
+            size_ = width_ * height_;
+            maxsize_ = size_;                        // 计算一次就固定大小
+            mapLeftTop_.x = -float(widthMeter_) / 2; // X向右
+            mapLeftTop_.y = float(heightMeter_) / 2; // Y向上
+        }
+
+        ~GridMapInfo()
+        {
+            if (pysicsXYToLocalMapXYMap_isInited_)
+            {
+                delete[] pysicsXYToLocalMapXYMap;
+            }
+        }
 
         inline int get1DIndex(int r, int c) const {
             return (r * width_ + c);
@@ -506,6 +533,33 @@ namespace perception_map {
                                                 0.f});
                 }
             }
+        }
+
+        void GeneratepysicsXYToLocalMapXYMap() {
+            if (pysicsXYToLocalMapXYMap_isInited_)
+            {
+                return ;
+            }
+            pysicsXYToLocalMapXYMap = new int[300][300];
+            // pysicsXYToLocalMapXYMap.resize(height_*width_);
+            for (float x = 0; x < heightMeter_; x+=para_local_step)
+            {
+                for (float y = 0; y < widthMeter_; y+=para_local_step)
+                {
+                    float robot_x = -1000, robot_y = -1000;
+                    int local_map_r = -1000, local_map_c = -1000, local_map_index = -1000;
+                    robot_x = heightMeter_/2 -  x;
+                    robot_y = widthMeter_/2  -  y;
+                    if (getIndex(robot_x,robot_y, local_map_r, local_map_c))
+                    {
+                        local_map_index = local_map_r * width_ + local_map_c;
+
+                    }
+                    pysicsXYToLocalMapXYMap[(int)(x/10)][(int)(y/10)] = local_map_index;
+                    
+                }
+            }
+            pysicsXYToLocalMapXYMap_isInited_ = true;
         }
 
         // 输入物理位置获得像素位置

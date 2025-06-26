@@ -25,6 +25,7 @@ DECLARE_ENUM(MowStatus, "",
     MS_GO_TARGET_POINT,
     MS_MOW_BORDER,
     MS_MOW_AUTO_ZONE,
+    MS_MOW_CHARGER_REGION,
     MS_CNT
 )
 
@@ -112,6 +113,7 @@ inline bool IsWorkingState(MowStatus status) {
         case MowStatus::MS_REMOTE_CTRL:
         case MowStatus::MS_MOW_BORDER:
         case MowStatus::MS_MOW_AUTO_ZONE:
+        case MowStatus::MS_MOW_CHARGER_REGION:
             return true;
         default:
             return false;
