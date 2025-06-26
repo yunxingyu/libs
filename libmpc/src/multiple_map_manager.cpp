@@ -129,7 +129,7 @@ int MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     if (target_id  == -1) {
         target_id  = map_count;
     } else {
-        if (target_id >= map_count -1) {
+        if (target_id >= map_count) {
             LOGD("Illegl map id, pack map id:%d >= map count :%d", target_id, map_count);
             return -2;
         }
@@ -163,7 +163,7 @@ int MultipleMapManager::SaveCurrentMap() {
         return -1;
     }
 
-    pack_map_info_.time_stamp = NowMs();
+    pack_map_info_.time_stamp = (int32_t)GetSystemTickSec();
 
     std::string map_file_name = PACK_MAP_DIR + pack_map_info_.map_file_name;
     if (!FileUtils::FileExist(map_file_name)) {
@@ -193,13 +193,25 @@ int MultipleMapManager::SaveCurrentMap() {
 int MultipleMapManager::DeleteMap(uint8_t id)
 {
     std::lock_guard<std::mutex> lock(maps_info_mutex_);
-    uint8_t map_count = GetMapsCount();
-    if (id >= map_count) {
-        LOGD("Illegl map id, delete map id:%d >= map count :%d", id, map_count);
-        return 1;
+    
+    // 检查地图 ID 是否存在
+    if (maps_.find(id) == maps_.end()) {
+        LOGW("Map ID %d not found!", id);
+        return -1;
     }
+
+    std::string map_file_name;
+    map_file_name = maps_[id].map_file_name;
+    std::string map_file_path = MULTI_MAP_DIR + map_file_name;
+    if (!FileUtils::FileDirExists(map_file_path.c_str())) {
+        LOGD("File not exist %s", map_file_path.c_str());
+        return -2;
+    }
+
     maps_.erase(id);
     UpdateMapsInfo();
+    // 删除地图文件
+    FileUtils::RemoveFile(map_file_path);
     return 0;
 }
 
