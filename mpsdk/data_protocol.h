@@ -178,6 +178,7 @@ typedef struct {
 #define MOD_ID_FIRE_PROTECT_FB    	  0x54   // 打火数据上行[ModFireProtectFB]
 #define MOD_ID_BATTERY_DEBUG_FB    	  0x55   // 电池调试信息上行[ModBatteryDebugFb]
 #define MOD_ID_FILL_LIGHT_FB          0x56   // 补光灯状态[ModFillLightFb]
+#define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x57  // 相机污渍维修检测[ModOccuCheckInfo]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
@@ -668,6 +669,7 @@ typedef struct {
     uint16_t max_mow_area;
     uint8_t is_support_4g;
     uint8_t charge_adapt;
+    uint8_t battery_count;
 } ModProductInfoFb;
 
 typedef union {
@@ -1622,6 +1624,7 @@ typedef struct {
 } ModRainSensorFb;
 
 typedef struct {
+    bool is_init;
     uint8_t camera_status;   ///< 摄像头状态，0：全部正常，//bit 0:左；bit 1:左中；bit 2:右中；bit 3:右， 0：采集成功，
                              ///< 1：采集不成功
 } ModCameraStatusFb;
@@ -1655,8 +1658,8 @@ typedef struct {
 } RTKbase_ota_progress;
 
 typedef struct {
-    uint16_t RTKlorabase_version;   // RTK基站版本号  （暂未定义）
-    uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息  （暂未定义）
+    uint16_t RTKlorabase_version;   // RTK基站版本号
+    uint16_t RTKlorabase_ERRORcode; // RTK基站的错误信息
     char sn[16];                    // SN信息  16字节结构体
     char RTK_base_version[10];      // RTK基站模块版本号，连接基站后获取
     char RTK_mobile_version[10];    // RTK移动站模块版本号，初始化后获取
@@ -1671,6 +1674,7 @@ typedef struct {
     RTKbase_fixpos_data fix_pos;
     RTKbase_workinfor work_info;
     RTKbase_ota_progress ota_progress;
+    uint64_t systick_ms;            // lora数据时间戳
 } ModRtkDebugFb;
 
 typedef struct {
