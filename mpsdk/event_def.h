@@ -223,6 +223,8 @@ typedef enum {
     EV_CHANGE_CHARGER_MOW_HEIGHT,              // 更改割窝边草的刀盘高度
     EV_CHANGE_CHARGER_MOW_COUNT,               // 更改割窝边草的割草次数
 	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
+    EV_SET_MOW_NEST_CMD,                       // 设置全局配置窝边草功能开关
+    EV_CHANGE_CHARGER_MOW_MODE,                // 更改割窝边草的割草模式
 
     // info event end
     EV_INFO_EVENT_END,    
