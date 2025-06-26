@@ -221,6 +221,7 @@ typedef enum {
     EV_UPDATE_RTK_POINT_COLLECTION,            // RTK埋点数据更新事件
     EV_UPDATE_4G_MODULE_SOFT_REBOOT,           // 4G模块软重启埋点数据更新事件
 	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
+    EV_UPDATE_DATA_POINT_COLLECTION_SUCCESS,   // 云端埋点数据文件更新成功
 
     // info event end
     EV_INFO_EVENT_END,    
