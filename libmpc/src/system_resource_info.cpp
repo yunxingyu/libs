@@ -15,12 +15,13 @@
 const static std::unordered_map<std::string, bool> node_name_map = {
     {"carrier", true}, {"vslam", true}, {"sensor_node", true}, {"mpnav", true}, {"mpmt", true}, {"iot", true}, {"zhub", true}, {"fusionP", true}, {"mptask", true}, {"ui", true}, {"./mpm", true}};
 
-SystemResInfo::SystemResInfo(/* args */) {
-    FourGStart();
+
+SystemResInfo::SystemResInfo(){
+    //FourGStart();
 }
 
 SystemResInfo::~SystemResInfo() {
-    FourGStop();
+    //FourGStop();
 }
 
 bool SystemResInfo::CommandExecution(const std::string &command, const std::string &modes, std::string &exec_result) {
@@ -375,15 +376,16 @@ bool SystemResInfo::FourGStart(void) {
     if (tcsetattr(four_g_fd_, TCSANOW, &options) != 0) {
         LOGE("Setting serial error");
     }
-
+    m_4gfd_open_ = true;
     return true;
 }
 
 bool SystemResInfo::FourGStop(void) {
     if (four_g_fd_ != 0) {
         close(four_g_fd_);
+        four_g_fd_ = 0;
     }
-
+    m_4gfd_open_ = false;
     return true;
 }
 
@@ -585,11 +587,38 @@ bool SystemResInfo::UpdataRssiInfo(void) {
         LOGE("GetWifiRssi failed");
     }
 
-    ret = Get4GRssi();
-    if (!ret) {
-        LOGE("Get4GRssi failed");
+    if (Get4gFdIsOpen()) {
+        ret = Get4GRssi();
+        if (!ret) {
+            LOGE("Get4GRssi failed");
+        }
     }
 
     shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
     return ret;
+}
+
+bool SystemResInfo::Open4gFd(bool bOpen) {
+    if (!m_opt4g_) {
+        LOGI("SystemResInfo. m_opt4g_ is false .... ");
+        return false;
+    }
+    if (bOpen) {
+        LOGI("SystemResInfo. open 4g fd");
+        return FourGStart();
+    } else {
+        LOGI("SystemResInfo. close 4g fd");
+        return FourGStop();
+    }
+}
+
+bool SystemResInfo::Get4gFdIsOpen(void) {
+    if (m_opt4g_) {
+        return false;
+    }
+    return m_4gfd_open_;
+}
+
+void SystemResInfo::Use4GFd(){
+    m_opt4g_ = true;
 }
