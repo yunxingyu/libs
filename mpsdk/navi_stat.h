@@ -13,7 +13,6 @@ typedef enum : uint8_t {
     SPT_NORMAL = 0,             // 通用轨迹类型（转场轨迹）
     SPT_ZIGZAG,                 // 弓字割草轨迹
     SPT_REAL_WALL_FOLLOW,       // 沿边轨迹类型
-    SPT_CHARGER_AREA_MOW,       // 窝边草轨迹类型
     SPT_USER_AREA_TRANSITION,   // 区域转场轨迹类型（电子桥）
     SPT_DEAL_ERROR,             // 错误处理轨迹类型
     SPT_FIND_CHARGER,           // 回充轨迹类型
@@ -22,6 +21,7 @@ typedef enum : uint8_t {
     SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
     SPT_CREATE_ELECBRIDGE,      // 创建电子桥轨迹类型
     SPT_EDIT_BORDER,            // 边界编辑轨迹类型
+    SPT_CHARGER_AREA_MOW,       // 窝边草轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
