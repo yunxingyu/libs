@@ -38,12 +38,15 @@ typedef enum {
     EV_LOG,                                    // 日志消息
     EV_SAVE_EVENT_STATISTIC,                   // 保存事件统计信息
     EV_SAVE_CONFIG_TO_NVS,                     // 保存配置到FLASH
-    EV_SHORT_ROCEVER,                          // 短抬起恢复
-    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
-    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+    EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
+    EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
+    EV_MAINTENANCE_ENTER,                      // 进入维修模式
+    EV_MAINTENANCE_EXIT,                       // 退出维修模式
+    EV_MAINTENANCE_CHECK,                      // 维修自检指令
+    EV_MAINTENANCE_CHECK_STATE,                // 维修自检状态
 
     // iot
-    EV_WIFI_CONFIG_RESET,                      // 重置WiFi
+    EV_WIFI_CONFIG_RESET = 1100,               // 重置WiFi
     EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
     EV_WIFI_STA_CONNECTING,                    // WIFI 连接路由器中
     EV_WIFI_STA_CONNECTED_FAIL,                // WIFI 连接路由器失败
@@ -94,7 +97,10 @@ typedef enum {
     EV_UI_SCREEN_ERROR_CLEAR,                  // 屏显错误清除
     EV_UI_CUTTER_DONE,                         // 刀盘高度调整
     EV_HOME_KEY_LONG_PRESS_3S,                 // HOME键长按3秒
-    
+    EV_MUSIC_ON,                               // 打开语音
+    EV_MUSIC_OFF,                              // 关闭语音
+    EV_VOLUME_CTRL,                            // 音量控制
+
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
     EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
@@ -107,13 +113,8 @@ typedef enum {
     EV_RAIN_END,                               // 感应到雨停了
     EV_FILL_LIGHT_CTRL,                        // 补光灯控制
     EV_WIPERS_CTRL,                            // 雨刮控制
-    EV_MUSIC_ON,                               // 打开语音
-    EV_MUSIC_OFF,                              // 关闭语音
-    EV_VOLUME_CTRL,                            // 音量控制
     EV_ANTI_LOSS_MODE_ON,                      // 打开防丢模式
     EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
-    EV_INDOOR_MODE_ENTER,                      // 进入室内测试模式
-    EV_INDOOR_MODE_EXIT,                       // 退出室内测试模式
     EV_RTK_POWER_CTL,                          // RTK电源控制
     EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
     EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
@@ -121,6 +122,9 @@ typedef enum {
     EV_LORA_HOPPING_CTRL,                      // lora跳频控制
     EV_MOWPACK_CONFIG_SET,                     // mowpack参数设置
     EV_MOWPACK_CONFIG_GET,                     // mowpack参数获取
+    EV_SHORT_ROCEVER,                          // 短抬起恢复
+    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
+    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
 
     // data_update
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
@@ -189,6 +193,11 @@ typedef enum {
     EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
     EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
     EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
+    EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
+    EV_MAINTENANCE_CHECK_4G_RESULT,            // 4G自检结果
+    EV_MAINTENANCE_MANUAL_SPEEKER,             // 喇叭检测
+    EV_MAINTENANCE_MANUAL_SCREEN_START,        // 显示屏检测开始
+    EV_MAINTENANCE_MANUAL_SCREEN_STOP,         // 显示屏检测停止
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
     EV_APP_SET_CUSTOM_AREA,                    // app修改划区
     EV_APP_DARK_MODE_ENTER,                    // 进入夜间模式
@@ -323,6 +332,7 @@ typedef enum {
     EV_CAMERA_NAVI_CIRCLE,                     // 相机清洁完成通知规控转圈
     EV_CAMERA_NAVI_CIRCLE_DONE,                // 转圈完成
     EV_CAMERA_CLEAN_TIMEOUT,                   // 相机清洁超时
+    EV_CAMERA_OCCU_CHECK,                      // 相机遮挡质检
 
     EV_APP_START_ACC_MAP,                      // 开始自动建图
     EV_BUILD_MAP_DONE,                         // 建图完成
@@ -373,6 +383,7 @@ typedef enum {
     EV_EDIT_MAP_DONE,                          // 编辑地图完成
     EV_EDIT_MAP_FAIL,                          // 编辑地图失败
     EV_CHARGING_DETECT,                        // 检测到充电信号
+    EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -650,6 +661,8 @@ typedef enum {
     EV_ERROR_RTK_NOT_PAIR,                     // RTK未进行配对
     EV_ERROR_RTK_QUAL_LOW,                     // RTK信号差
     EV_ERROR_RTK_BASE_SCORE_LOW,               // RTK基站打分低
+    EV_ERROR_RTK_FAILURE_TIMEOUT,              // RTK失效超时
+    EV_ERROR_RTK_FAILURE_TIMEOUT_RECOVERY,     // RTK失效超时恢复
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出

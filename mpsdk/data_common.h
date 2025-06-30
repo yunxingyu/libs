@@ -118,6 +118,9 @@ typedef enum {
     DEBUGERCMD_FINISH_BUILD_MAP,            // 完成建图
     DEBUGERCMD_RTK_INTERFERE_FACTORY_TEST = 20,  // RTK干扰工厂跑机测试
     DEBUGERCMD_LOG_UPLOAD_SWITCH,           // 日志上传开关
+    DEBUGERCMD_MAINTENANCE_ENTER,           // 进入维修模式
+    DEBUGERCMD_MAINTENANCE_EXIT,            // 推出维修模式
+    DEBUGERCMD_MAINTENANCE_CHECK,           // 维修自检指令
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
@@ -358,5 +361,22 @@ typedef struct {
     double rtk_lora_sta_pct[2];     // lora状态值个数所占比例
     double rtk_lora_age_pct[5];     // lora龄期个数所占比例
 } RtkDataPointCollection;           // RTK埋点数据
+
+typedef struct {
+    char check_state[256];
+} ModMaintenanceCheckFb;
+
+typedef struct {
+    int8_t left_side_camera_occu_status = 0;
+    int8_t left_middle_camera_occu_status = 0;
+    int8_t right_middle_camera_occu_status = 0;
+    int8_t right_side_camera_occu_status = 0;
+} ModOccuCheckInfo;
+
+typedef struct {
+    bool ping_result;       // ping结果，false失败，true通过
+    bool rssi_result;       // 4g rssi结果，false失败，true通过
+    int16_t four_g_rssi;    // 4g rssi
+} Check4GResult;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐

@@ -12,6 +12,27 @@
 #define NAVI_SENSITIVITY_MODE_A     8   // 第四、五位: 灵敏度模式，共四个等级，规则如下：
 #define NAVI_SENSITIVITY_MODE_B     16  // 四五位同时为0：默认中；四五位同时为1：关；四1五0：低灵敏度；四0五1：高灵敏度
 
+typedef struct {
+    bool valid = false; // 是否有效
+    int side_left = 0; // 左侧摄像头    0-非遮挡 1-遮挡 2-透明遮挡
+    int side_left_event = 0;  // 左侧摄像头事件 0-无事件 1-有事件
+    int side_left_count = 0; // 左侧摄像头遮挡次数
+    int side_left_working = 0; // 左侧摄像头工作状态 0-未工作 1-工作中
+    int middle_left = 0; // 中间左侧摄像头
+    int middle_left_event = 0;
+    int middle_left_count = 0; // 中间左侧摄像头遮挡次数
+    int middle_left_working = 0; // 中间左侧摄像头工作状态
+    int middle_right = 0; // 中间右侧摄像头
+    int middle_right_event = 0;
+    int middle_right_count = 0; // 中间右侧摄像头遮挡次数
+    int middle_right_working = 0; // 中间右侧摄像头工作状态
+    int side_right = 0; // 右侧摄像头
+    int side_right_event = 0;
+    int side_right_count = 0; // 右侧摄像头遮挡次数
+    int side_right_working = 0; // 右侧摄像头工作状态
+    bool lightstatus = false; // 灯光状态 true-开 false-关
+} ShmCameraOccuStatus;
+
 class ShmPerceptionMap {
 private:
     SharedMemory *shm_;   ///< 共享内存
@@ -35,6 +56,8 @@ private:
     int m_blockmapSize;
     
     uint8_t *m_navi_state_ptr;
+
+    ShmCameraOccuStatus *m_camera_occu_info_ptr; // 相机遮挡状态信息
 
 public:
     bool saveMap(std::string pathname, std::string savename); // 出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -69,6 +92,10 @@ public:
     // 读取规控状态
     bool getNaviState(uint8_t &state) const;
     bool updateNaviState(uint8_t state);
+
+    bool updateCameraOccuInfo(ShmCameraOccuStatus camera_occu_info);
+    bool getCameraOccuInfo(ShmCameraOccuStatus &camera_occu_info) const; // 获取相机遮挡状态信息
+
 };
 
 #define SHM_PERCEPTIONMAP ShmPerceptionMap::GetInstance()
