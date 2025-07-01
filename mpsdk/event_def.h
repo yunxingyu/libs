@@ -237,6 +237,7 @@ typedef enum {
     EV_CHANGE_CHARGER_MOW_COUNT,               // 更改割窝边草的割草次数
     EV_SET_MOW_NEST_CMD,                       // 设置全局配置窝边草功能开关
     EV_CHANGE_CHARGER_MOW_MODE,                // 更改割窝边草的割草模式
+    EV_FIERD_NEED_HANDLE,                      // 触发打火累计次数提醒用户清理充电桩
 
     // info event end
     EV_INFO_EVENT_END,    
