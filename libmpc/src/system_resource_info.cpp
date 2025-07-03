@@ -587,15 +587,21 @@ bool SystemResInfo::UpdataRssiInfo(void) {
         LOGE("GetWifiRssi failed");
     }
 
-    if (Get4gFdIsOpen()) {
-        ret = Get4GRssi();
-        if (!ret) {
-            LOGE("Get4GRssi failed");
-        }
-    }
+    // iot会调用 Set4GSSID来设置4G信号强度
+
+    // if (Get4gFdIsOpen()) {
+    //     ret = Get4GRssi();
+    //     if (!ret) {
+    //         LOGE("Get4GRssi failed");
+    //     }
+    // }
 
     shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
     return ret;
+}
+
+void SystemResInfo::Set4GRSSI(int rssi){
+    sys_inf_new_.rssi_info.four_g_rssi = rssi;
 }
 
 bool SystemResInfo::Open4gFd(bool bOpen) {
