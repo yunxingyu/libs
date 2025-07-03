@@ -385,6 +385,14 @@
     #define ELEC_BRIDGE_FILE_DIR "/userdata/mp_data/maps/elec_bridge.json"
 #endif
 
+#ifndef BLUETOOTH_MAP_DIR
+    #define BLUETOOTH_MAP_DIR "/userdata/mp_data/maps/bluetooth_map.bin"
+#endif
+
+#ifndef BLUETOOTH_BRIDGE_DIR
+    #define BLUETOOTH_BRIDGE_DIR "/userdata/mp_data/maps/bluetooth_bridge.bin"
+#endif
+
 #ifndef RTK_EPHEMERIS_FILE_DIR
     #define RTK_EPHEMERIS_FILE_DIR "/userdata/mp_data/rtk_ephemeris"
 #endif
