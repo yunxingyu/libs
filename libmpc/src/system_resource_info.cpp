@@ -595,13 +595,13 @@ bool SystemResInfo::UpdataRssiInfo(void) {
     //         LOGE("Get4GRssi failed");
     //     }
     // }
-
+    sys_inf_new_.rssi_info.four_g_rssi = four_g_rssi_;
     shm_mod_.SetModByID(MOD_ID_SYSTEM_INFO, &sys_inf_new_);
     return ret;
 }
 
 void SystemResInfo::Set4GRSSI(int rssi){
-    sys_inf_new_.rssi_info.four_g_rssi = rssi;
+    four_g_rssi_ = rssi;   
 }
 
 bool SystemResInfo::Open4gFd(bool bOpen) {
