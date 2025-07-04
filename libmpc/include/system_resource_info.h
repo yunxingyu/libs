@@ -43,6 +43,7 @@ private:
     SystemInfo_S sys_inf_new_;
     int four_g_fd_ = 0;
 
+    int four_g_rssi_ = 0;
     bool m_opt4g_ = false; // 是否需要操作4G模块
     bool m_4gfd_open_ = false; // 4G模块文件描述符是否打开
     /* data */
