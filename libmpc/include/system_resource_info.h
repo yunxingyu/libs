@@ -16,8 +16,10 @@ public:
     bool UpdataMowNetInfo(void);
     bool UpdataSysTempInfo(void);
 
-    // 注意：调用下面三个函数时要在同一线程。
+    void Set4GRSSI(int rssi); // iot节点调用。
     bool UpdataRssiInfo(void);
+
+    // 下面三个函数在2025.9月后可以删除。后期只在iot节点操作串口。这个类的和4G相关的接口可以删除。
     bool Open4gFd(bool bOpen);
     bool Get4gFdIsOpen(void);
     void Use4GFd(); // 这个一般只需要调用一次。只在iot中调用。
@@ -41,6 +43,7 @@ private:
     SystemInfo_S sys_inf_new_;
     int four_g_fd_ = 0;
 
+    int four_g_rssi_ = 0;
     bool m_opt4g_ = false; // 是否需要操作4G模块
     bool m_4gfd_open_ = false; // 4G模块文件描述符是否打开
     /* data */
