@@ -150,4 +150,12 @@ int system_cmd(const char* command);
  */
 std::string getBootReason();
 
+/**
+ * @brief 
+ * 
+ * @param command 
+ * @return int 
+ */
+int system_ex(const char * command);
+
 };   // namespace SystemUtils

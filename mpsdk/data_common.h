@@ -118,6 +118,9 @@ typedef enum {
     DEBUGERCMD_FINISH_BUILD_MAP,            // 完成建图
     DEBUGERCMD_RTK_INTERFERE_FACTORY_TEST = 20,  // RTK干扰工厂跑机测试
     DEBUGERCMD_LOG_UPLOAD_SWITCH,           // 日志上传开关
+    DEBUGERCMD_MAINTENANCE_ENTER,           // 进入维修模式
+    DEBUGERCMD_MAINTENANCE_EXIT,            // 推出维修模式
+    DEBUGERCMD_MAINTENANCE_CHECK,           // 维修自检指令
 } MowerDebugerCmd;
 
 typedef enum : uint8_t {
@@ -342,5 +345,38 @@ typedef struct {
     int protect_nums;           // 剩余可解锁次数
     uint64_t protect_time;      // 可以解锁pin码的时间 成功为0
 } CheckPinResult;
+
+typedef struct {
+    int rtk_sta_cnt[2];             // rtk状态个数：[0]:固定解,[1]:所有解
+    int rtk_fix_ence_cnt[4];        // 固定解置信度个数:[0]:0,[1]:1-3,[2]:4-6,[3]:7-9
+    int rtk_diff_age[9];            // rtk差分龄期个数:[0]:0-3,[1]:4-7,[2]:8-11,[3]:12-19,[4]:20-39,[5]:40-59,[6]:60-119,[7]:120-299,[8]:300+
+    int rtk_diff_age_time;          // 差分龄期超7s的持续时间大于2分钟的次数
+    int rtk_lora_sta_cnt[2];        // lora状态值个数:[0]:正常,[1]:异常
+    int rtk_base_score;             // 基站分数
+    int rtk_lora_age[5];            // lora龄期个数:[0]:0-3,[1]:4-7,[2]:8-15,[3]:16-29;[4]30+
+    int rtk_sat_num[3];             // 卫星数：[0]:流动站,[1]:基站,[2]:公共
+    double rtk_sta_cnt_pct[2];      // rtk状态个数所占比例
+    double rtk_fix_ence_pct[4];     // 固定解置信度个数所占比例
+    double rtk_diff_age_pct[9];     // rtk差分龄期个数所占比例
+    double rtk_lora_sta_pct[2];     // lora状态值个数所占比例
+    double rtk_lora_age_pct[5];     // lora龄期个数所占比例
+} RtkDataPointCollection;           // RTK埋点数据
+
+typedef struct {
+    char check_state[256];
+} ModMaintenanceCheckFb;
+
+typedef struct {
+    int8_t left_side_camera_occu_status = 0;
+    int8_t left_middle_camera_occu_status = 0;
+    int8_t right_middle_camera_occu_status = 0;
+    int8_t right_side_camera_occu_status = 0;
+} ModOccuCheckInfo;
+
+typedef struct {
+    bool ping_result;       // ping结果，false失败，true通过
+    bool rssi_result;       // 4g rssi结果，false失败，true通过
+    int16_t four_g_rssi;    // 4g rssi
+} Check4GResult;
 
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
