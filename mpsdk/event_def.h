@@ -465,7 +465,8 @@ typedef enum {
     EV_START_RECORD_USER_AREA_TRANSITION_PATH, // 开始遥控标记区域间转场路径
     EV_STOP_RECORD_USER_AREA_TRANSITION_PATH,  // 结束遥控标记区域间转场路径
     EV_NAVI_NODE_EXIT,                         // 导航节点退出
-    EV_NAVI_RELOCALIZATION_START,              // 机器开始重定位运动事件
+    EV_NAVI_SPOT_RELOCALIZATION_START,         // 机器开始定点重定位运动事件
+    EV_NAVI_RELOCALIZATION_START,              // 机器开始连续重定位运动事件
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
     EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
     EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
