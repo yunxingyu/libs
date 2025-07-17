@@ -95,6 +95,7 @@ typedef enum : uint8_t {
     REMOTE_CREATE_ELECBRIDGE, // 遥控建电子桥
     EDIT_BORDER,          // 编辑边界
     CHARGER_REGION_MOW,    // 窝边草
+    FC_FINAL_GO_DOCK,   // 回充最终导航
 } NaviShowMode;
 
 typedef enum : uint8_t {
