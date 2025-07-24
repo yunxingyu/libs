@@ -95,7 +95,7 @@
         #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
     #endif
     #ifndef FILL_LIGHT_GPIO_PIN
-        #define FILL_LIGHT_GPIO_PIN 265
+        #define FILL_LIGHT_GPIO_PIN 103
     #endif
     #ifndef PWM_MOTOR_POWER_GPIO_NAME
         #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
