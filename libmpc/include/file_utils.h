@@ -256,7 +256,7 @@ bool CheckUdiskInserted();
  * @return true 
  * @return false 
  */
-bool GetUdiskMountedPath(char *udisk_path, uint8_t udisk_path_len);
+bool GetUdiskMountedPath(char *udisk_path, uint16_t udisk_path_len);
 
 int GetDirectoryFileCnt(const char * dir);
 
