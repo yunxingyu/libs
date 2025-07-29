@@ -23,6 +23,9 @@ list(APPEND THIRD_PARTY_LIBS
     opencv_imgcodecs.so
     opencv_imgproc.so
     opencv_highgui.so
+    libjpeg.so.62
+    libz.so.1
+    libwebp.so.7
     VIPlite.so
     VIPuser.so
 )
