@@ -4,7 +4,7 @@
 
 #include <algorithm> // for std::find
 #include <iostream>  // for std::cerr
-#include <opencv2/highgui/highgui.hpp>
+#include <opencv2/highgui.hpp>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -8,14 +8,14 @@ target_include_directories(privacyai
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
 
     PRIVATE
-    $<BUILD_INTERFACE:${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/include/opencv4>
+    $<BUILD_INTERFACE:${TOP_CMAKE_DIR}/third_party/opencv-4.8.0/include/opencv4>
     $<BUILD_INTERFACE:${TOP_CMAKE_DIR}/third_party/npu/include>
 )
 
 target_link_directories(
     privacyai
     PUBLIC
-    ${TOP_CMAKE_DIR}/third_party/opencv-4.6.0/lib/${PLATFORM_NAME}
+    ${TOP_CMAKE_DIR}/third_party/opencv-4.8.0/lib/${PLATFORM_NAME}
     ${TOP_CMAKE_DIR}/third_party/npu/lib_aarch64
 )
 list(APPEND THIRD_PARTY_LIBS
@@ -37,6 +37,12 @@ message(STATUS "privacyai include dir: ${PROJECT_SOURCE_DIR}/include")
 # CXX_STANDARD 20
 # CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(privacyai PRIVATE FMT_HEADER_ONLY)
+
+# Disable SIMD optimizations for cross-platform compatibility
+if(WIN32)
+    target_compile_definitions(privacyai PRIVATE CV_DISABLE_OPTIMIZATION)
+    target_compile_definitions(privacyai PRIVATE OPENCV_DISABLE_SIMD)
+endif()
 
 if(UNIX AND BUILD_DEBUG)
     add_custom_command(TARGET privacyai
