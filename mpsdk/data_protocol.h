@@ -107,7 +107,7 @@ typedef struct {
 #define MOD_ID_WIRE_POS_FB            0x0D   // 前定位传感器模块 [ModWirePosFb]
 #define MOD_ID_WIRE_PATROL_FB         0x0E   // 沿线传感器模块 [ModWirePatrolFb]
 #define MOD_ID_GPS_FB                 0x0F   // GPS传感器模块 [ModGpsFb]
-#define MOD_ID_BASE_INFO_FB           0x10   // 充电桩数据模块 [ModBaseInfoFb]
+#define MOD_ID_BOARD_CHARGEBASE_VERINFO_FB           0x10   // 充电桩数据模块 [ModBoardChargeBaseVerInfoFb]
 #define MOD_ID_INFO_FB                0x11   // 主板信息模块 [ModInfoFb]
 #define MOD_ID_CUTTER_LIFT_FB         0x12   // 刀盘升降模块 [ModCutterLiftFb]
 #define MOD_ID_MAP_FB                 0x13   // 地图数据
@@ -194,7 +194,7 @@ typedef struct {
 #define MOD_ID_MOTOR_CUTTER_CTL       0x83   // 刀盘电机控制指令模块 [ModMotorCutterCtl]
 #define MOD_ID_MOTOR_LIFT_CTL         0x84   // 抬升电机控制指令模块 [ModMotorLiftCtl]
 #define MOD_ID_NAVIGATOR_CTL          0x85   // 算法模块控制指令 [ModNavigatorCtl]
-#define MOD_ID_BASE_CONFIG_TARGET_CTL 0x86   // 充电桩控制指令 [ModBaseSendtagetCtl] (基站配置模块)
+#define MOD_ID_CHARGEBASE_SEND_TARGET_CTL 0x86   // 充电桩控制指令 [ModChargeBaseSendtagetCtl] (基站配置模块)
 #define MOD_ID_CUTTER_LIFT_CTL        0x87   // 刀盘升降控制模块 [ModCutterLiftCtl]
 #define MOD_ID_PARAM_CTL              0x88   // 底盘各个模块参数控制模块 [ModParamCtlFb]
 #define MOD_ID_HEART_CTL              0x89   // 心跳包模块
@@ -1111,30 +1111,25 @@ typedef struct {
                                   ///< 堵转保护控制开关，bit2: 短路保护控制开关, bit3: 过流保护控制开关)
 } ModParamCtl;
 
+// 充电桩信息模块（上行）
 typedef struct {
-    uint32_t baseSN;         ///<  基站码SN (产品号，生产日期，编号等)
-    uint8_t basetaget_ID;    ///<  基站配置ID
-    uint16_t tagetdata[4];   ///<  基站配置值 (最多支持4个)
-} ModBaseSendtagetCtl;       // 主板对充电板控制
+    uint32_t app_version;         ///< 大版本.发行版本.测试版本.用户定制版本
+    uint8_t boot_version;         ///< boot的版本号
+    char dev_sn[16];              ///< SN 硬件版本号在这里面 生产信息批次都在这里
+    uint16_t pack_num;            ///< 充电桩的包序号 通信用
+    uint8_t cur_sys_state;        ///< 当前系统状态机状态
+    uint16_t cur_sys_errorcode;   ///< 当前系统状态错误码
+    uint32_t mcu_systick;         ///< 充电桩MCU tick ms
+    uint8_t reserved[16];         ///< 备用数据
+} ModBoardChargeBaseVerInfoFb;    ///< 充电桩模块 信息
 
-// 基站信息数据包
+// 充电桩控制指令（下行）
 typedef struct {
-    char version[12];        ///< APP版本号   (字符串)
-    uint16_t boot_version;   ///< boot版本号 U16数字
-    uint16_t version_code;   /// 版本号 U16数字
-    uint32_t baseSN;         ///< 基站MCU tick/100
-    uint8_t basestate;       ///<  基站状态
-    uint8_t baseGND_state;   ///< 基站接地状态
-    uint16_t wireLenth;      ///< 断点测试总长 固定为10000
-    uint16_t wireCutPos;     ///< 断点测试数据
-
-    uint16_t wireCut_precision;      ///<  断点精度 10000为最大
-    uint16_t taget_yanxianpercent;   ///<  沿线占空比
-    uint16_t basepacknum;            ///< 基站的包序号bak0
-    uint16_t yanxian_Codeband;       ///< 沿线编码bak1
-    uint16_t dingwei_freband;        ///< 定位频道bak2
-    uint16_t bakCode;                ///< 备用数字 bak3
-} ModBaseInfoFb;                     ///< 基站模块 信息
+    uint32_t chargebase;       ///< 充电桩控制编码 0x12345678 为通信
+    uint8_t basetaget_ID;      ///< 充电桩配置ID  0 通信握手 1 重启 2 FUN1 3 FUN2
+    uint16_t pack_num;         ///< 发送包序号
+    uint16_t tagetdata[4];     ///< 充电桩配置值 (最多支持4个)
+} ModChargeBaseSendtagetCtl;   ///< 充电板控制
 
 typedef struct {
     int8_t FactorySN[16];
