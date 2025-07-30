@@ -31,7 +31,7 @@
       5.
       禁止使用类似于bool这种在不同的平台，不同语言，可能存在不同大小的定义，全部使用标准的，能够明确表明类型长度的类型。
     */
-    #define SDK_VERSION "SDKVER:00042"
+    #define SDK_VERSION "SDKVER:00100"
 
     #pragma pack(push, 1)   // 让编译器对这个结构作1字节对齐
 /*
@@ -250,7 +250,6 @@ typedef uint8_t ModNavigatorCtl;
 typedef uint8_t ModFactoryCtl;   // ==1 进入生产模式; ==0 退出生产模式
 typedef uint8_t ModHeartCtl;
 
-// transmap luojinhong
 typedef struct {
     uint64_t timestamp;
     // 0. 默认标志位状态FUSION_NODE_USED
@@ -270,28 +269,6 @@ typedef struct {
     int32_t trans_x; // mm
     int32_t trans_y; // mm
 } ModGlobalCoordinationTransFromFb;
-// typedef struct {
-//      uint64_t time_stamp;
-//      uint32_t sync_count;   ///<  脉冲计数
-//      int32_t trans_x;      ///x轴位置[mm]
-//      int32_t trans_y;      ///y轴位置[mm]
-//      int32_t trans_z;      ///z轴位置[mm]
-//      int16_t yaw;          ///yaw角度  [mrad]
-//      int16_t pitch;        ///pitch角度[mrad]
-//      int16_t roll;         ///roll角度 [mrad]
-//      int32_t global_yaw;   //角度里程计 yaw[mrad]
-//      int32_t global_pitch;  //角度里程计 pitch[mrad]
-//      int32_t global_roll;    //角度里程计 roll[mrad]
-//      uint8_t rtk_status;   ///rtk的定位状态，4为固定解cm级精度，5为浮点解dm级精度
-//      uint8_t chassis_status; ///轮速计的状态， 0:正常, 1：旋转打滑，2：平移打滑，3：旋转+平移打滑
-
-//     int32_t odom_x;    ///odom的x轴位置[mm]
-//     int32_t odom_y;    ///odom的y轴位置[mm]
-//     int16_t odom_yaw;   ///odom的偏航角[-180-180度]
-//     int32_t odom_global_yaw; ///角度里程计
-//     bool rtk_flag;     ///定位节点检测RTK的定位质量1：此时RTK信号良好，0:此时RTK信号不可用
-
-// } ModFusionPoseFb;
 
 typedef struct {
     uint8_t Charge_Err;              // 打火状态
@@ -527,6 +504,9 @@ typedef struct {
     uint8_t normalize_flag;      ///< 是否归一化了的标志位
 } ModWirePatrolFb;               ///< 沿线传感器模块， 同相位为正正，反相位为正负
 
+
+
+// 定义FOC 电机调试信息模块
 typedef struct {
 	uint8_t  hall_now;				///< 霍尔输出
 	uint8_t  temperature;			///< 电机温度
@@ -550,60 +530,13 @@ typedef struct {
 	uint16_t adc_zero_v;			///< V相电流零点adc采样值
 	uint16_t adc_zero_w;			///< W相电流零点adc采样值
 	uint16_t err_state;       		///< 电机故障代码
-} ModWheelLeftFb;					///< 驱动轮左电机结构体
+} MotorFocDebug;					///< 驱动轮左电机结构体
 
-typedef struct {
-	uint8_t  hall_now;				///< 霍尔输出
-	uint8_t  temperature;			///< 电机温度
-	int16_t  tar_speed;       		///< 目标速度
-	int16_t  cur_speed;       		///< 实际速度
-	int16_t  tar_current_d;   		///< 目标励磁电流
-    int16_t  cur_current_d;   		///< 实际励磁电流
-	int16_t  tar_current_q;   		///< 目标转矩电流
-    int16_t  cur_current_q;   		///< 实际转矩电流
-	int16_t  integral_speed;	 	///< 速度环积分
-	int16_t  integral_current_d;	///< 励磁电流环积分
-	int16_t  integral_current_q;	///< 转矩电流环积分
-	int16_t  current_u;				///< U相电流
-	int16_t  current_v;				///< V相电流
-	int16_t  current_w;				///< W相电流
-	uint16_t vm_voltage;			///< 母线电压
-	uint16_t pwm_out_u;				///< U相PWM占空比输出百分比
-	uint16_t pwm_out_v;				///< V相PWM占空比输出百分比
-	uint16_t pwm_out_w;				///< W相PWM占空比输出百分比
-	uint16_t adc_zero_u;			///< U相电流零点adc采样值
-	uint16_t adc_zero_v;			///< V相电流零点adc采样值
-	uint16_t adc_zero_w;			///< W相电流零点adc采样值
-	uint16_t err_state;       		///< 电机故障代码
-} ModWheelRightFb;           		///< 驱动轮右电机结构体
-
-typedef struct {
-	uint8_t  hall_now;				///< 霍尔输出
-	uint8_t  temperature;			///< 电机温度
-	int16_t  tar_speed;       		///< 目标速度
-	int16_t  cur_speed;       		///< 实际速度
-	int16_t  tar_current_d;   		///< 目标励磁电流
-    int16_t  cur_current_d;   		///< 实际励磁电流
-	int16_t  tar_current_q;   		///< 目标转矩电流
-    int16_t  cur_current_q;   		///< 实际转矩电流
-	int16_t  integral_speed;	 	///< 速度环积分
-	int16_t  integral_current_d;	///< 励磁电流环积分
-	int16_t  integral_current_q;	///< 转矩电流环积分
-	int16_t  current_u;				///< U相电流
-	int16_t  current_v;				///< V相电流
-	int16_t  current_w;				///< W相电流
-	uint16_t vm_voltage;			///< 母线电压
-	uint16_t pwm_out_u;				///< U相PWM占空比输出百分比
-	uint16_t pwm_out_v;				///< V相PWM占空比输出百分比
-	uint16_t pwm_out_w;				///< W相PWM占空比输出百分比
-	uint16_t adc_zero_u;			///< U相电流零点adc采样值
-	uint16_t adc_zero_v;			///< V相电流零点adc采样值
-	uint16_t adc_zero_w;			///< W相电流零点adc采样值
-	uint16_t err_state;       		///< 电机故障代码
-} ModMotorCutterFb;				    ///< 刀盘A电机结构体
-
-typedef ModMotorCutterFb ModMotorCutterAFb;
-typedef ModMotorCutterFb ModMotorCutterBFb;
+typedef MotorFocDebug ModMotorCutterFb;
+typedef MotorFocDebug ModWheelLeftFb;					///< 驱动轮左电机结构体
+typedef MotorFocDebug ModWheelRightFb;           		///< 驱动轮右电机结构体
+typedef MotorFocDebug ModMotorCutterAFb;				///< 刀盘A电机结构体
+typedef MotorFocDebug ModMotorCutterBFb;				///< 刀盘B电机结构体
 
 typedef struct {
 	int16_t  tar_height;      		///< 目标位置
@@ -1265,7 +1198,7 @@ typedef enum {
     FCT_4G_VERSION,             // 52 4G固件版本
     FCT_ROOT_PASSWD,            // 53 修改root用户密码
 } FctInfoCmdType;
-enum SimStatus : uint8_t {
+enum SimStatus {
     SIM_STATUS_UNREG = 0,   // 0 未注册-未搜索到运营商
     SIM_STATUS_REG_LOCAL,   // 1 已注册-归属地网络
     SIM_STATUS_TRYING,      // 2 尝试搜索网络
@@ -1292,6 +1225,8 @@ enum FactoryImuCalibrateCmd {
     FACTORY_IMU_CALIBRATE_LOAD_DATA,      // 15 加载数据(用于本地数据测试)
     FACTORY_IMU_CALIBRATE_SEND_RES_TO_BOARD, // 16发送结果
 };
+
+
 struct FactoryImuCalibrateResult {
     float wx0; // x轴零漂
     float wy0; // y轴零漂
@@ -1315,6 +1250,7 @@ struct FactoryImuCalibrateStd {
     float nz;
 };
 typedef struct FactoryImuCalibrateResult ModImuCalibrationCtl;
+
 typedef enum {
     FCT_4G_UNKNOWN = 0,
     FCT_4G_EUROPE,
@@ -1341,6 +1277,7 @@ typedef struct {
     uint16_t len;
     uint8_t data[128];
 } ModFactoryInfoCtl;
+
 enum FactoryDataCmd : int32_t {
         FACTORY_DATA_STATION_INFO = 0,
         FACTORY_DATA_RTK_FACTORY_CTL, // 1: 下发rtk干扰测试
@@ -1369,12 +1306,12 @@ struct FactoryExtrinsicCalibrationResult {
     uint8_t has_stereo_model;
     uint8_t left_right_camera_invert;
 };
-enum FactoryExtrinsicCalibrationErrorCode : int {
+enum FactoryExtrinsicCalibrationErrorCode  {
     FE_CALIBRATION_TIMEOUT = -1,
     FE_CALIBRATION_FILE_NOT_EXIST = -2,
     FE_CALIBRATION_FAIL = -3,
 };
-enum FactoryExtrinsicCalibrationRespType : int {
+enum FactoryExtrinsicCalibrationRespType  {
     FE_CALIBRATION_RESP_TYPE_SUCCESS = 0,
     FE_CALIBRATION_RESP_TYPE_ERROR = 1,
 };
@@ -1768,7 +1705,7 @@ typedef union {
         } work_state;
     } state;
     uint16_t data;
-} RTKbaseStateType;
+} RTKbaseErrorStateType;
 
 typedef enum {
     RTKBASE_MORD_RESET,         ///< 复位状态
@@ -1785,23 +1722,24 @@ typedef enum {
 
 
 typedef struct {
-    RTKbaseStateType rtk_base_state;       // RTK基站状态
-    RTKbaseimu_SensorData imudata;         // IMU 数据
-    uint16_t matchaddr;                    // lora 通信过滤地址
-    uint8_t lora_bak;                      // 备用字节
-    uint8_t rtk_base_work_mode;            // RTK基站的模式
-    uint8_t cur_lora_channel;              // 当前lora通道  和前一版本的结构体保持一个位置
-    uint8_t next_hf_lora_channel;          // 下一个跳频通道 0xFF无效
-    uint16_t hf_timeout;                   // 跳频超时时间  ms记超时后跳频
-    uint8_t rtkbase_infor[24];             // rtk基站的信息
-    uint8_t rtkbase_inforcmd_str[6];       // rtk基站信息包字符串描述含义
-    uint16_t boot_version;                 // 设备bootver
-    uint16_t app_version;                  // 设备appver
-    char sn[16];                           // SN信息  16字节结构体
-} ModRTKbase_heartbeat_data_st;            // 每隔一次RTK 数据传输一次心跳数据
+    RTKbaseErrorStateType cur_error_state;   // 当前错误码 及IMU 数据
+    RTKbaseimu_SensorData imudata;
+    uint16_t matchaddr;                   // lora 通信过滤地址
+    RtkWorkStateType rtk_work_state;      // RTK模块的工作状态
+    RTKbaseModeType rtk_base_work_mode;   // RTK基站的模式
+    uint8_t cur_lora_channel;             // 当前lora通道  和前一版本的结构体保持一个位置
+    uint8_t next_hf_lora_channel;         // 下一个跳频通道 0xFF无效
+    uint16_t hf_timeout;                  // 跳频超时时间  ms记超时后跳频
+    uint8_t rtkbase_infor[24];            // rtk基站的信息
+    uint8_t rtkbase_inforcmd_str[6];      // rtk基站信息包字符串描述含义
+    uint8_t RTKrebootinfor;               // 设备重启信息
+    uint8_t boot_version;                 // 设备bootver
+    uint16_t app_version;                 // 设备appver
+    char sn[16];                          // SN信息  16字节结构体
+} ModRTKbase_heartbeat_data_st;           // 每隔一次RTK 数据传输一次心跳数据
 
 typedef struct {
-    RTKbaseStateType rtk_base_state;       // RTK基站状态
+    RTKbaseErrorStateType curErrorState;   // 当前错误码 及IMU 数据
     RTKbaseimu_SensorData imudata;
     uint8_t LORAcfg[10];      // RTK配置信息
     uint32_t code_uid_crc;    /**< 代码校验码 */
@@ -1809,8 +1747,8 @@ typedef struct {
     uint8_t hardware_version; /**< 硬件版本号 */
     uint32_t manufacture_date;
     uint32_t manufacture_time;
-    int8_t sn[16];              // SN信息
-} ModRTKbase_old_heartbeat_data_st; // 每隔一次RTK 数据传输一次心跳数据
+    int8_t sn[16];                    // SN信息
+} ModRTKbase_old_heartbeat_data_st;   // 每隔一次RTK 数据传输一次心跳数据
 
 typedef struct {
     uint16_t matchaddr;         // lora 通信过滤地址
@@ -1909,11 +1847,12 @@ typedef struct {
     // 功能单元
     #define MOD_ID_GRASSCOLLECTION_HALL_FB 0X6D   // 集草框到位hall [ModGrassCollectionHallFb]
 
-#define MOD_ID_BOARD_UI_SPINKEY_FB 0X6E   // 集草框到位hall[ModBoardUiSpinKeyFb]
+	#define MOD_ID_BOARD_UI_SPINKEY_FB 0X6E   //旋转按键模块[ModBoardUiSpinKeyFb]
+    #define MOD_ID_BOARD_UI_KEY_FB 	0X73   	//UI板的按键模块[ModUIKeyFb]
     
     
-    
-    
+
+
 
     // 外扩模块参数获取函数
     #define MOD_ID_EXTERNPARAM_GET_FB 0X6F   // 外扩模块参数获取 [ModExternParamGetFb]
@@ -1923,14 +1862,21 @@ typedef struct {
     #define MOD_ID_MOTOR_CUTTER_B_FB    0X71   // 刀盘板B运行信息 [ModMotorCutterBFb]
     
 
+	#define MOD_ID_CHARGEIC_FB 0X72   // 充电IC调试信息[ModChargeIcInfFb]
+
+	
+// 最大  0x7F
+
     // 下行控制
     #define MOD_ID_CHARGEBASE_SEND_TARGET_CTL 0x86   // 充电桩控制指令 [ModChargeBaseSendtagetCtl] (充电桩配置模块)
 
     #define MOD_ID_BOARD_UI_CTL        0xAA   // UI板控制指令 [ModBoardUISendtagetCtl]
   
-#define MOD_ID_BOARD_COLLECTOR_CTL 0xAB   // 集草框板控制指令 [ModBoardCollectorSendtagetCtl]
+	#define MOD_ID_BOARD_COLLECTOR_CTL 0xAB   // 集草框板控制指令 [ModBoardCollectorSendtagetCtl]
 
-#define MOD_ID_BOARD_EXTERNPARAM_CTL 0xAC   // 板子配置 指令 [ModBoardExternParamCtl]
+	#define MOD_ID_BOARD_EXTERNPARAM_CTL 0xAC   // 板子配置 指令 [ModBoardExternParamCtl]
+
+// 最大 0xFF
 
 // 主板变更 =======================================================================================
 // 版本信息块
@@ -1941,6 +1887,37 @@ typedef struct {
     char dev_sn[16];        ///<  SN 硬件版本号在这里面 生产信息批次都在这里
     uint8_t reserved[8];    ///< 备用数据
 } ModBoardMainVerInfoFb;   ///< 主板配置信息模块
+
+// 增加充电IC信息 
+// 充电IC 信息 
+typedef struct {
+    uint16_t vbus;
+    uint16_t ibus;
+    uint16_t vbat;
+    uint16_t ibat;
+    uint16_t ntc;
+    uint8_t  chip_id;
+    uint8_t  chip_en;
+    uint8_t  chip_pstop;
+    uint8_t  i2c_status;
+    uint8_t  chip_status0;
+    uint8_t  chip_status1;
+} ChargeIcInfo;
+
+typedef struct {
+    ChargeIcInfo IC_A;    /* 芯片A */
+	ChargeIcInfo IC_B;    /* 芯片B */
+	ChargeIcInfo IC_C;    /* 芯片C */
+} ModChargeIcInfFb;
+
+typedef struct {
+	uint8_t start_key;    ///< 启动（电源）按键，1为触发按下，0为没有按下
+	uint32_t start_key_ft; ///<首次按下启动键时间戳
+	uint32_t start_key_lt; ///<上一次按下启动键时间戳
+} ModStartKeyFb;
+
+// 刀盘板变更内容  
+
 
 // 副MCU  ========================================================================================
 // 系统信息块
@@ -1999,17 +1976,18 @@ typedef struct {
 
 // UI板系统信息结构体 快包
 typedef struct {
-    uint8_t cur_sys_state;        // 当前系统状态机状态
-    uint16_t cur_sys_errorcode;   // 当前系统状态错误码
+    uint32_t Lora_Freq;             // 中心频率上传
+    uint32_t systick_time;          // 系统tick
 
-    uint32_t Lora_Freq;         // 中心频率上传
-    uint16_t loraCfgPackCode;   // lora配置的串号   只要串号对，就证明配置OK
+    uint16_t cur_sys_errorcode;     // 当前系统状态错误码
+    uint16_t loraCfgPackCode;       // lora配置的串号  只要串号对，就证明配置OK
+    uint16_t cur_UIShowFunCode;     // 当前UI显示的界面函数编号  只要UI显示号
+    uint16_t cur_UIShowPackCode;    // 当前UI显示的包序号  只要包序号一致，就证明显示已刷新OK
 
-    uint16_t cur_UIShowFunCode;    // 当前UI显示的界面函数编号  只要UI显示号
-    uint16_t cur_UIShowPackCode;   // 当前UI显示的包序号  只要包序号一致，就证明显示已刷新OK
-    uint8_t reserved[16];          ///< 备用数据
-
+    uint8_t cur_sys_state;          // 当前系统状态机状态
+    uint8_t reserved[16];           ///< 备用数据
 } ModBoardUiSysStateInfoFb;
+
 
 // UI板功能mod
 typedef struct {
@@ -2028,6 +2006,15 @@ typedef struct {
         CHIP_RESTART        = 0x04    // 重启
     } chip_state;                     // 当前芯片状态
 } ModBoardUiSpinKeyFb;
+
+typedef struct {
+    uint8_t mow_key;    ///< 割草按键，1为触发按下，0为没有按下
+    uint8_t back_key;   ///< 返回按键，1为触发按下，0为没有按下
+    uint8_t home_key;   ///< 回充按键，1为触发按下，0为没有按下
+	uint32_t mow_key_lt; ///<上一次按下割草键时间戳
+	uint32_t back_key_lt; ///<上一次按下返回键时间戳
+	uint32_t home_key_lt; ///<上一次按下回充键时间戳
+} ModUIKeyFb;
 
 // 下行 控制模块
 
@@ -2122,7 +2109,7 @@ typedef struct {
 // 下行
 
 typedef struct {
-    uint8_t sendcmd;   // 0：不控制，1：上升倒草，-1：下降复位
+    int8_t sendcmd;   // 0：不控制，1：上升倒草，-1：下降复位
     uint8_t pwm_set;   // 设置PWM；0，不设置，1，设置为自动控制，10~100，设置固定值控制。其他值不响应
     uint16_t protect_curr_thres_set;
     // 倒草电机堵转保护电流设置mA,0为不修改，1为自动检测，（500~10000）为设定固定值，其他值不响应
