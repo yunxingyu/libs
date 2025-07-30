@@ -67,6 +67,9 @@
     #ifndef CARRIER_MCU_SERIAL_PORT
         #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS6"
     #endif
+    #ifndef UI_BOARD_SERIAL_PORT
+        #define UI_BOARD_SERIAL_PORT "/dev/ttyAS3"
+    #endif
     #ifndef SENSOR_SYNC_GPIO_NAME
         #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
     #endif
@@ -281,6 +284,10 @@
 
 #ifndef LTE_SERIAL_BAUDRATE
     #define LTE_SERIAL_BAUDRATE 115200
+#endif
+
+#ifndef UI_BOARD_SERIAL_BAUDRATE
+    #define UI_BOARD_SERIAL_BAUDRATE 460800
 #endif
 
 //////////////////////////////////////////////////////////////
