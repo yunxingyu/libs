@@ -680,6 +680,7 @@ typedef struct {
     uint8_t is_support_4g;
     uint8_t charge_adapt;
     uint8_t battery_count;
+    uint16_t charge_voltage;
 } ModProductInfoFb;
 
 typedef union {
