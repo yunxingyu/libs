@@ -503,6 +503,7 @@ typedef enum {
     EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
     EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     EV_NAVI_UPDATE_RIDABLE_BORDER_PARAM,       // 更新骑线区域属性
+    EV_NAVI_MAP_LOAD_SUCCESS,                  // 地图加载完成
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
