@@ -1849,7 +1849,7 @@ typedef struct {
 
 	#define MOD_ID_BOARD_UI_SPINKEY_FB 0X6E   //旋转按键模块[ModBoardUiSpinKeyFb]
     #define MOD_ID_BOARD_UI_KEY_FB 	0X73   	//UI板的按键模块[ModUIKeyFb]
-    
+    #define MOD_ID_POWER_KEY_FB   0X74 	 	//主板的电源按键模块[ModPowerKeyFb]
     
 
 
@@ -1911,10 +1911,8 @@ typedef struct {
 } ModChargeIcInfFb;
 
 typedef struct {
-	uint8_t start_key;    ///< 启动（电源）按键，1为触发按下，0为没有按下
-	uint32_t start_key_ft; ///<首次按下启动键时间戳
-	uint32_t start_key_lt; ///<上一次按下启动键时间戳
-} ModStartKeyFb;
+	uint8_t power_key;    ///< 启动（电源）按键，1为触发按下，0为没有按下
+} ModPowerKeyFb;
 
 // 刀盘板变更内容  
 
@@ -2008,12 +2006,11 @@ typedef struct {
 } ModBoardUiSpinKeyFb;
 
 typedef struct {
-    uint8_t mow_key;    ///< 割草按键，1为触发按下，0为没有按下
-    uint8_t back_key;   ///< 返回按键，1为触发按下，0为没有按下
-    uint8_t home_key;   ///< 回充按键，1为触发按下，0为没有按下
-	uint32_t mow_key_lt; ///<上一次按下割草键时间戳
-	uint32_t back_key_lt; ///<上一次按下返回键时间戳
-	uint32_t home_key_lt; ///<上一次按下回充键时间戳
+    uint8_t mow_key;    	///< 割草按键，1为触发按下，0为没有按下
+    uint8_t back_key;   	///< 返回按键，1为触发按下，0为没有按下
+    uint8_t home_key;   	///< 回充按键，1为触发按下，0为没有按下
+	uint8_t spinkey_level;	///< 旋转按钮，当前按钮指向的档位
+	uint8_t spinkey_press;	///< 旋转按钮下压按键，1为触发按下，0为没有按下
 } ModUIKeyFb;
 
 // 下行 控制模块
@@ -2036,17 +2033,38 @@ typedef struct {
     uint8_t PayloadLength;      // 数据包长度，用于隐式包头
     uint16_t loraCfgPackCode;   // lora配置的串号
 } UIboardcmd_setlora;
-// 配置UI显示
-typedef struct {
-    uint8_t UIfun_id;       // UI 控件ID
-    void *UIfunContext[];   // UI显示内容结构体
-} UIboardcmd_setUI;
 
-//  配置 UI板功能的结构体  配置 lora设置，配置UI显示内容，配置UI板设置内容
+// LCD字体显示参数
 typedef struct {
-    uint8_t set_cmd_id;     // 设置命令ID
-    uint16_t setpackcode;   // 设置串号
-    void *Context[];        // 配置内容
+    uint16_t x;
+    uint16_t y;
+    uint32_t text_color;  // 字体颜色
+    uint32_t bg_color;
+    uint16_t str_len;     // 字符串实际长度
+	uint16_t language;   
+    char text[20];        // 字符串内容
+} FontDisplayParams;
+
+//控件ID枚举
+typedef enum {
+    FONT 	= 0,    ///< 文字
+    COLOR,     		///< 颜色
+    IMAGE,   		///< 图片
+    MENU,      		///< 菜单
+    FUNCTION,    	///< 功能
+    FUNCTION_TEXT,  ///< 功能文本
+} LcdCtrlType;
+
+// 完整mod下行数据包
+typedef struct {
+	uint16_t ctrl_id;		// 控件ID：0x01=文字, 0x02=颜色, 0x03=图片，0x04=直接显示菜单，0x05=直接显示功能
+	uint16_t color_id;  	// 显示颜色编号
+	uint16_t image_id;  	// 显示图片编号
+	uint16_t menu_id;    	// 显示菜单界面编号
+	uint16_t function_id; 	// 显示功能界面编号
+	char 	 fun_text[10]; 	// 显示功能界面文本 	
+	FontDisplayParams font; // 显示文字
+	
 } ModBoardUISendtagetCtl;
 
 // 外挂模块  ================================================================================
