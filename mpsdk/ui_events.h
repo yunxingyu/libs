@@ -299,6 +299,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, BEEP_S_CNT(0), "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_LEFT_DIRTY,                     0, BEEP_S_CNT(0), "E603", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_RIGHT_DIRTY,                    0, BEEP_S_CNT(0), "E604", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
+    INIT_MAP(EE_ITEM(EV_ERROR_STOP_KEY,                             0, BEEP_S_CNT(0), "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E700")), // 急停触发
     INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, BEEP_S_CNT(0), "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E700")), // 安规未解除
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
     INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E705")), // 离桩超时，用于debug
