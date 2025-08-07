@@ -429,6 +429,8 @@
     #define RTK_MOBILE_MODULE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_module_bins/"
 #endif
 
+#define CHARGER_FIRMWARE_PATH     UPDATE_PACKAGE_DIR "mcu_bins/charge_board_bins/"
+
 #ifndef UPDATE_BASE_RTK_MODULE_FLAG
     #define UPDATE_BASE_RTK_MODULE_FLAG  RTK_MOBILE_MODULE_FIRMWARE_PATH "update_base_rtk_module_flag"
 #endif
