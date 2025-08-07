@@ -1725,8 +1725,8 @@ typedef struct {
     RTKbaseErrorStateType cur_error_state;   // 当前错误码 及IMU 数据
     RTKbaseimu_SensorData imudata;
     uint16_t matchaddr;                   // lora 通信过滤地址
-    RtkWorkStateType rtk_work_state;      // RTK模块的工作状态
-    RTKbaseModeType rtk_base_work_mode;   // RTK基站的模式
+    uint8_t rtk_work_state;               // RTK模块的工作状态
+    uint8_t rtk_base_work_mode;           // RTK基站的模式
     uint8_t cur_lora_channel;             // 当前lora通道  和前一版本的结构体保持一个位置
     uint8_t next_hf_lora_channel;         // 下一个跳频通道 0xFF无效
     uint16_t hf_timeout;                  // 跳频超时时间  ms记超时后跳频
