@@ -347,20 +347,22 @@ typedef struct {
 } CheckPinResult;
 
 typedef struct {
-    int rtk_sta_cnt[2];             // rtk状态个数：[0]:固定解,[1]:所有解
-    int rtk_fix_ence_cnt[4];        // 固定解置信度个数:[0]:0,[1]:1-3,[2]:4-6,[3]:7-9
-    int rtk_diff_age[9];            // rtk差分龄期个数:[0]:0-3,[1]:4-7,[2]:8-11,[3]:12-19,[4]:20-39,[5]:40-59,[6]:60-119,[7]:120-299,[8]:300+
+    char start_time[20];            // 开始时间YYMMDDHHMMSS
+    char end_time[20];              // 结束时间YYMMDDHHMMSS
+    int rtk_sta_cnt[5];             // rtk状态个数：[0]:所有解, [1]:4固定解, [2]:5浮点解, [3]:2伪距差分解, [4]:1单点解
+    int rtk_fix_ence_cnt[4];        // 固定解置信度个数:[0]:0, [1]:1-3, [2]:4-6, [3]:7-9
+    int rtk_diff_age[6];            // rtk差分龄期个数:[0]:0-3, [1]:4-7, [2]:8-15, [3]:16-60, [4]:61-120, [5]:120+
     int rtk_diff_age_time;          // 差分龄期超7s的持续时间大于2分钟的次数
     int rtk_lora_sta_cnt[2];        // lora状态值个数:[0]:正常,[1]:异常
     int rtk_base_score;             // 基站分数
-    int rtk_lora_age[5];            // lora龄期个数:[0]:0-3,[1]:4-7,[2]:8-15,[3]:16-29;[4]30+
+    int rtk_lora_age[5];            // lora龄期个数:[0]:0-3,[1]:4-7,[2]:8-15,[3]:16-60;[4]60+
     int rtk_sat_num[3];             // 卫星数：[0]:流动站,[1]:基站,[2]:公共
-    double rtk_sta_cnt_pct[2];      // rtk状态个数所占比例
+    double rtk_sta_cnt_pct[4];      // rtk状态个数所占比例
     double rtk_fix_ence_pct[4];     // 固定解置信度个数所占比例
-    double rtk_diff_age_pct[9];     // rtk差分龄期个数所占比例
-    double rtk_lora_sta_pct[2];     // lora状态值个数所占比例
+    double rtk_diff_age_pct[6];     // rtk差分龄期个数所占比例
+    double rtk_lora_sta_pct[2];     // lora状态个数所占比例
     double rtk_lora_age_pct[5];     // lora龄期个数所占比例
-} RtkDataPointCollection;           // RTK埋点数据
+} ModRTKDataTagFb;                  // RTK埋点数据
 
 typedef struct {
     char check_state[256];
