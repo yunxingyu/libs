@@ -381,4 +381,20 @@ typedef struct {
     int16_t four_g_rssi;    // 4g rssi
 } Check4GResult;
 
+typedef union {
+    struct AdaptStatus_T {
+        uint8_t up : 1;          ///< 刀盘自适应上升
+        uint8_t stop : 1;        ///< 刀盘自适应停止
+        uint8_t stall : 1;       ///< 刀盘堵转
+        uint8_t stall_error : 1; ///< 刀盘堵转报错
+    } state;
+    uint8_t data;
+} AdaptStatusType;
+
+typedef struct {
+    AdaptStatusType adapt_status;
+    uint32_t adapt_height;
+    uint32_t control_height;
+} ModCutterAdaptFb;
+
 #pragma pack(pop)   // 取消1字节对齐，恢复为默认4字节对齐
