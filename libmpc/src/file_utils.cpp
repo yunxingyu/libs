@@ -546,7 +546,7 @@ bool FileUtils::CheckUdiskInserted() {
     return false; // 目录不存在
 }
 
-bool FileUtils::GetUdiskMountedPath(char *udisk_path, uint8_t udisk_path_len) {
+bool FileUtils::GetUdiskMountedPath(char *udisk_path, uint16_t udisk_path_len) {
         DIR *dir;
     struct dirent *entry;
 

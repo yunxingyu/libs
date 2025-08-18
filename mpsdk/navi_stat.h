@@ -54,6 +54,7 @@ typedef enum : uint8_t {
     NAVI_EDIT_BORDER,     ///< 编辑边界
     NAVI_TARGET_MODE_EDIT_BORDER,  ///< 编辑边界的定点到达
     NAVI_MOW_CHARGER_REGION, ///< 窝边草任务
+    NAVI_MOW_TARGET, ///< 定点割草任务
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -95,6 +96,8 @@ typedef enum : uint8_t {
     REMOTE_CREATE_ELECBRIDGE, // 遥控建电子桥
     EDIT_BORDER,          // 编辑边界
     CHARGER_REGION_MOW,    // 窝边草
+    FC_FINAL_GO_DOCK,   // 回充最终导航
+    MOW_TARGET,
 } NaviShowMode;
 
 typedef enum : uint8_t {

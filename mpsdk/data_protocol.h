@@ -179,6 +179,7 @@ typedef struct {
 #define MOD_ID_BATTERY_DEBUG_FB    	  0x55   // 电池调试信息上行[ModBatteryDebugFb]
 #define MOD_ID_FILL_LIGHT_FB          0x56   // 补光灯状态[ModFillLightFb]
 #define MOD_ID_ROBOT_CHECK_CAMERA_OCCU  0x57  // 相机污渍维修检测[ModOccuCheckInfo]
+#define MOD_ID_CUTTER_ADAPT_FB         0x58  // 刀盘自适应状态[ModCutterAdaptFb]
 
 #define MOD_ID_LORA_TESTDATE_FB       0x60   // lora 测试数据
 #define MOD_ID_MODPARAM_FB            0x61   // 模块参数上行 用来查看 底盘对应模块的 参数配置
@@ -680,6 +681,7 @@ typedef struct {
     uint8_t is_support_4g;
     uint8_t charge_adapt;
     uint8_t battery_count;
+    uint16_t charge_voltage;
 } ModProductInfoFb;
 
 typedef union {

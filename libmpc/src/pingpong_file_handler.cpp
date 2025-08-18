@@ -12,8 +12,8 @@ PingPongFileHandler::PingPongFileHandler(const char *file_dir, const char* file_
         }
     }
 
-    snprintf(file_dir_, sizeof(file_dir_), file_dir);
-    snprintf(file_name_, sizeof(file_name_), file_name);
+    snprintf(file_dir_, sizeof(file_dir_), "%s", file_dir);
+    snprintf(file_name_, sizeof(file_name_), "%s", file_name);
     max_file_size_ = max_file_size;
     max_file_nums_ = file_nums;
     is_valid_ = true;
@@ -31,7 +31,7 @@ PingPongFileHandler::PingPongFileHandler(const char *file_dir, const char* file_
         nums++;
     } else {
         for (int index = 0; index < nums; index++) {
-            snprintf(cur_file_name_, sizeof(cur_file_name_), file[index].c_str());
+            snprintf(cur_file_name_, sizeof(cur_file_name_), "%s", file[index].c_str());
             snprintf(cur_file_path_, sizeof(cur_file_path_), "%s/%s", file_dir_, cur_file_name_);
             if (strcmp(file[index].c_str() + strlen(file[index].c_str()) - 4, ".zip") != 0) {
                 break;
