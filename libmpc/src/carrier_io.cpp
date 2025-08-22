@@ -1,6 +1,8 @@
 #include <iostream>
 #include <cstring>
 #include "carrier_io.h"
+#include "data_common.h"
+#include "data_algorithm.h"
 #include "data_protocol.h"
 #include "event_bus.h"
 #include "default_config.h"
