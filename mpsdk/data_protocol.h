@@ -504,7 +504,47 @@ typedef struct {
     uint8_t normalize_flag;      ///< 是否归一化了的标志位
 } ModWirePatrolFb;               ///< 沿线传感器模块， 同相位为正正，反相位为正负
 
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度  [0.01%](主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针, 10000 = 100%)
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 上次报错次数
+} ModWheelLeftFb;
 
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度 (主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针) [0.01%]
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 本次报错次数
+} ModWheelRightFb;           //
+
+typedef struct {
+    int16_t cur_current;   ///< 电流
+    int16_t cur_speed;     ///< 速度
+    int16_t cur_pwm;   ///< 电机力度 (主动轮：正为往前，负为往后；刀盘：正为顺时针，负为逆时针) [0.01%]
+    int16_t tar_current;     ///< 目标电流
+    int16_t tar_speed;       ///< 目标速度
+    int16_t tar_pwm;         ///< 目标力度 [0.01%]
+    uint8_t work_state;      ///< 工作状态
+    uint8_t protect_state;   ///< 电机保护状态
+    uint8_t err_state;       ///< 电机报错状态
+    uint8_t cur_err_cnt;     ///< 本次报错次数
+    uint8_t last_err_cnt;    ///< 本次报错次数
+} ModMotorCutterFb;          //
 
 // 定义FOC 电机调试信息模块
 typedef struct {
@@ -532,9 +572,8 @@ typedef struct {
 	uint16_t err_state;       		///< 电机故障代码
 } MotorFocDebug;					///< 驱动轮左电机结构体
 
-typedef MotorFocDebug ModMotorCutterFb;
-typedef MotorFocDebug ModWheelLeftFb;					///< 驱动轮左电机结构体
-typedef MotorFocDebug ModWheelRightFb;           		///< 驱动轮右电机结构体
+// typedef MotorFocDebug ModWheelLeftFb;                ///< 驱动轮左电机结构体
+// typedef MotorFocDebug ModWheelRightFb;               ///< 驱动轮右电机结构体
 typedef MotorFocDebug ModMotorCutterAFb;				///< 刀盘A电机结构体
 typedef MotorFocDebug ModMotorCutterBFb;				///< 刀盘B电机结构体
 
