@@ -1,33 +1,76 @@
-stages:          # List of stages for jobs, and their order of execution
-#   - build
-  - lint
-#   - upload
-#   - release
+stages:
+  # - mr_check
+  # - build
+  # - test
+  - code_check
 
+# danger:
+#   stage: mr_check
+#   allow_failure: true
+#   only:
+#     - merge_requests
+#   script:
+#     - danger ci --failOnErrors --dangerfile="$CI_PROJECT_DIR/ci/dangerfile.js"
+#   tags:
+#     - danger-bot
 
+# build:
+#   stage: build
+#   script: bash ci/build.sh
+#   only:
+#     - merge_requests
+#     - master
+#   tags:
+#     - sonar
 
-check-job:
-  stage: lint
-  tags: 
-    - mowerpack-docker-runner
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-  variables:
-    CPP_CHECK_OUTPUT: cpp_check_output
+# auto_test:
+#   stage: test
+#   script: bash ci/gtest.sh
+#   only:
+#     - merge_requests
+#     - master
+#   tags:
+#     - sonar
+#   coverage: /^\s*lines:\s*\d+.\d+\%/
+#   artifacts:
+#     name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
+#     expire_in: 2 days
+#     reports:
+#       junit: unittest-reports/*.xml
+#       coverage_report:
+#         coverage_format: cobertura
+#         path: coverage-report.xml
+#   cache:
+#     paths:
+#       - unittest-reports/
+#       - coverage-report.xml
+
+sonar_preview:
+  stage: code_check
   script:
-    - apt-get update && apt-get install cppcheck git -y
-    - echo $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git fetch
-    - git branch -a
-    - git diff "remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --name-status
-    - mkdir ${CPP_CHECK_OUTPUT}
-    - echo "${CPP_CHECK_OUTPUT}/result.txt"
-    - python3 checkdiff.py "remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" "${CPP_CHECK_OUTPUT}/result.txt"
-    - ls
-  artifacts:
-    untracked: false
-    when: always
-    name: '${CPP_CHECK_OUTPUT}'
+    - bash ci/sonar_preview.sh
+  only:
+    - merge_requests
+  tags:
+    - sonar
+  cache:
     paths:
-      - "./${CPP_CHECK_OUTPUT}"
+      - unittest-reports/
+      - coverage-report.xml
 
+sonar_analyze:
+  stage: code_check
+  script:
+    - bash ci/sonar_analyze.sh
+  only:
+    - master
+    - develop
+    - /^release\/.*/
+    - /^master_.*/
+    - /^iteration_.*/
+  tags:
+    - sonar
+  cache:
+    paths:
+      - unittest-reports/
+      - coverage-report.xml
