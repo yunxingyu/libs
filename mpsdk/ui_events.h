@@ -286,19 +286,20 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_OVERCURRENT,                  4, BEEP_S_CNT(4), "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E440")),
     INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_SHORTPHASE,                   4, BEEP_S_CNT(4), "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E440")),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_DISCONNECT,                   4, BEEP_S_CNT(4), "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E501")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERVOLTAGE,                  4, BEEP_S_CNT(4), "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E502")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERVOLTAGE,                 4, BEEP_S_CNT(4), "E503", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E503")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERCURRENT,                  4, BEEP_S_CNT(4), "E504", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E504")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     4, BEEP_S_CNT(4), "E505", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E505")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     4, BEEP_S_CNT(4), "E506", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E506")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    4, BEEP_S_CNT(4), "E507", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E507")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     4, BEEP_S_CNT(4), "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E502")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    4, BEEP_S_CNT(4), "E503", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E503")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERVOLTAGE,                  4, BEEP_S_CNT(4), "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E504")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERVOLTAGE,                 4, BEEP_S_CNT(4), "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E505")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERCURRENT,                  4, BEEP_S_CNT(4), "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E506")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     4, BEEP_S_CNT(4), "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E507")),
     INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     4, BEEP_S_CNT(4), "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "")),
-    INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, BEEP_S_CNT(0), "E600", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E600")), // 摄像头异常,TODO:待分开
+    INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, BEEP_S_CNT(0), "E600", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E602")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, BEEP_S_CNT(0), "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E605")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, BEEP_S_CNT(0), "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, BEEP_S_CNT(0), "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_LEFT_DIRTY,                     0, BEEP_S_CNT(0), "E603", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_RIGHT_DIRTY,                    0, BEEP_S_CNT(0), "E604", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 0, "")),
+    INIT_MAP(EE_ITEM(EV_ERROR_STOP_KEY,                             0, BEEP_S_CNT(0), "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E700")), // 急停触发
     INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, BEEP_S_CNT(0), "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E700")), // 安规未解除
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_LONG, 3, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
     INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, BEEP_S_CNT(0), "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E705")), // 离桩超时，用于debug

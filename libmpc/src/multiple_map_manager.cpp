@@ -334,13 +334,16 @@ bool MultipleMapManager::CheckMapId(uint8_t id) {
     std::string back_map_id;
     back_map_id = maps_[id].map_id;
 
-    uint64_t map_id = SHM_NAVIMAP->GetRemoteMapId();
-    std::string map_id_str = std::to_string(map_id);
-    LOGD("back_map_id:%s, map_id_str:%s", back_map_id.c_str(), map_id_str.c_str());
+    if (SHM_NAVIMAP->ExistRemoteMap()) {
+        // TODO:获取id之前判断地图是否存在，导航删图没有清除mapid
+        uint64_t map_id = SHM_NAVIMAP->GetRemoteMapId();
+        std::string map_id_str = std::to_string(map_id);
+        LOGD("back_map_id:%s, map_id_str:%s", back_map_id.c_str(), map_id_str.c_str());
 
-    if (back_map_id == map_id_str) {
-        LOGD("same");
-        return true;
+        if (back_map_id == map_id_str) {
+            LOGD("same");
+            return true;
+        }
     }
 
     return false;
