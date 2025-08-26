@@ -484,6 +484,18 @@
     #define TASK_FILE_DIR "/userdata/mp_data/tasks"
 #endif
 
+#ifndef TOTAL_TASK_MOW_PATH_FILE
+    #define TOTAL_TASK_MOW_PATH_FILE "/userdata/mp_data/tasks/task_total_mow/path.bin"
+#endif
+
+#ifndef AREA_TASK_MOW_PATH_FILE
+    #define AREA_TASK_MOW_PATH_FILE "/userdata/mp_data/tasks/task_area_mow/path.bin"
+#endif
+
+#ifndef REGION_TASK_MOW_PATH_FILE
+    #define REGION_TASK_MOW_PATH_FILE "/userdata/mp_data/tasks/task_region_mow/path.bin"
+#endif
+
 #ifndef RTK_MODLUE_FIRMWARE_DIR
     #define RTK_MODLUE_FIRMWARE_DIR  "/userdata/mp_data/rtk_module_firmwares/"
 #endif
