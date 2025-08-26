@@ -583,7 +583,10 @@
 #define RTK_INIT_POSE_FILE   "/tmp/run/last_record/rtk_init_pose.json"     // rtk初始化位姿
 
 // 割草信息文件
-#define MOW_TASK_INFO "/tmp/run/last_record/mow_task_info.json"
+#define   TOTAL_MOW_INFO_PATH    "/tmp/run/last_record/mow_task_info.json"
+#define   CUSTOM_MOW_INFO_PATH   "/tmp/run/last_record/custom_mow_task_info.json" 
+#define   BORDER_MOW_INFO_PATH   "/tmp/run/last_record/border_mow_task_info.json"
+#define   AUTO_MOW_INFO_PATH     "/tmp/run/last_record/auto_mow_task_info.json"
 
 // 系统信息文件
 #define SYS_INFO_FILE "/userdata/mp_data/system_info.json"
