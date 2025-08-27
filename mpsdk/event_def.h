@@ -422,7 +422,7 @@ typedef enum {
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
-    //规控
+    //规控任务回复
     EV_NAVI_CONTROL,                           // 规控控制
     EV_NAVI_FORBID_AREA_UPDATE,                // 更新禁止区域
     EV_CHECK_CAN_START_MOW,                    // 检测是否能开启割草
@@ -447,6 +447,8 @@ typedef enum {
     EV_SAFETY_TEST,                            // 安规测试
     EV_SAFETY_TEST_DONE,                       // 安规测试完成
     EV_NAVI_GET_SIGNAL_MAP,                    // 上位机获取信号地图
+    EV_NAVI_GOTO_DUMPING_FAIL,                 // 导航到倒草点失败
+    EV_NAVI_MOW_SUSPEND_NO_DUMP_AREA,          // 无倒草区割草中止
     
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
@@ -509,6 +511,11 @@ typedef enum {
     EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     EV_NAVI_UPDATE_RIDABLE_BORDER_PARAM,       // 更新骑线区域属性
     EV_NAVI_MAP_LOAD_SUCCESS,                  // 地图加载完成
+    EV_NAVI_SET_DUMP_AREA,                     // 设置倒草区域
+    EV_NAVI_SET_DUMP_AREA_FAIL,                // 设置倒草区域失败
+    EV_NAVI_SET_DUMP_AREA_SUCCESS,             // 设置倒草区域成功
+    EV_NAVI_RELOAD_DUMP_AREA,                  // 请求刷新倒草区域
+
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================
