@@ -49,6 +49,25 @@ int32_t SensorSync::PushEncodeData(const ModSyncChassisPosFb *data) {
     return 0;
 }
 
+int32_t SensorSync::PushUiSyncData(const ModUiSyncSysTimeFb* data){
+    std::lock_guard<std::mutex> lock(ui_sync_queue_mutex_);
+    static uint32_t last_sync_count = 0;
+    if (data->sync_count == last_sync_count) {
+        return 0;
+    }
+    last_sync_count = data->sync_count;
+    SyncData sync_data;
+    sync_data.pulse_count = data->sync_count;
+    sync_data.pulse_time  = data->sync_start_time;
+    if (ui_sync_data_queue_.size() >= 10) {
+        ui_sync_data_queue_.pop();
+    }
+
+    ui_sync_data_queue_.push(sync_data);
+    return 0;
+}
+
+
 
 
 void SensorSync::FilterEncoderPulseTime(int64_t delta_t) { 
@@ -72,6 +91,26 @@ void SensorSync::FilterEncoderPulseTime(int64_t delta_t) {
     }
 }
 
+void SensorSync::FilterUiPulseTime(int64_t delta_t) {
+    static uint8_t filter_count = 0;
+    static int64_t last_delta_t = 0;
+    if (!is_get_ui_sync_time_) {
+        is_get_ui_sync_time_ = true;
+        ui_delta_us_         = delta_t;
+        last_delta_t         = delta_t;
+    }
+
+    if(abs(delta_t - last_delta_t) > 100) {
+        filter_count++;
+    }
+
+    if(filter_count > 20) {
+        filter_count = 0;
+        ui_delta_us_ = delta_t;
+        last_delta_t = delta_t;
+    }
+}
+
 SensorSync *SensorSync::GetInstance() {
    static SensorSync instance;
    return &instance;
@@ -84,6 +123,18 @@ int32_t SensorSync::GetEncoderTimeOffset(int64_t &time_offset) {
         return ret;
     }
     time_offset = encoder_delta_us_;
+    ret         = 0;
+    return ret;
+}
+
+int32_t SensorSync::GetUiTimeOffset(int64_t &time_offset) {
+    std::lock_guard<std::mutex> lock(ui_sync_queue_mutex_);
+    int32_t ret = -1;
+    if (!is_get_ui_sync_time_) {
+        return ret;
+    }
+
+    time_offset = ui_delta_us_;
     ret         = 0;
     return ret;
 }
@@ -113,10 +164,12 @@ int32_t SensorSync::GetCameraTimeStamp(uint32_t count, uint64_t& time_stamp) {
 }
 
 int32_t SensorSync::UpdateEncoderSyncTime(uint32_t count, uint64_t imu_sync_time_stamp) {
-    std::lock_guard<std::mutex> lock(encoder_queue_mutex_);
-    //队列查找
     int32_t ret = -1;
-    while(encoder_data_queue_.size() > 0) {
+    {
+        std::lock_guard<std::mutex> lock(encoder_queue_mutex_);
+        //队列查找
+        while(encoder_data_queue_.size() > 0) {
+                
             SyncData encoder_sync_data = encoder_data_queue_.front();
             //找到对应的count的帧
             uint32_t encoder_sync_count = encoder_sync_data.pulse_count;
@@ -134,6 +187,26 @@ int32_t SensorSync::UpdateEncoderSyncTime(uint32_t count, uint64_t imu_sync_time
                 encoder_data_queue_.pop();
                 continue;
             }
+        }
+    }
+    {
+        //std::lock_guard<std::mutuex> lock(ui_sync_queue_mutex_);
+        while(ui_sync_data_queue_.size() > 0) {
+            SyncData ui_sync_data = ui_sync_data_queue_.front();
+            uint32_t ui_sync_count = ui_sync_data.pulse_count;
+            if (ui_sync_count == count) {
+                int64_t  delta_time = imu_sync_time_stamp - ui_sync_data.pulse_time;
+                FilterUiPulseTime(delta_time);
+                ui_sync_data_queue_.pop();
+                ret = 0;
+                break;
+            } else if(ui_sync_count > count) {
+                break;
+            } else {
+                ui_sync_data_queue_.pop();
+                continue;
+            }
+        }
     }
     return ret;
 }
