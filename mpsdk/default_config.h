@@ -412,6 +412,13 @@
     #define SHM_ENCODE_QUEUE  "/tmp/shm/mp_encode_queue"
 #endif
 
+#ifndef SHM_LIDAR_IMU_QUEUE
+    #define SHM_LIDAR_IMU_QUEUE "/tmp/shm/mp_lidar_imu_queue"
+#endif
+
+#define SHM_LIDAR_QUEUE "/tmp/shm/mp_lidar_queue"
+
+
 #ifndef EVENT_STATISTIC_FILE
     #define EVENT_STATISTIC_FILE "/tmp/event_statistic.txt"
 #endif
