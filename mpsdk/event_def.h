@@ -388,6 +388,8 @@ typedef enum {
     EV_BUILD_OUT_DUMP_ZONE_START,              // 开始创建地图外倒草区域
     EV_DUMP_AREA_CHECK_OK,                     // 倒草区域检测合格
     EV_DUMP_AREA_CHECK_FAIL,                   // 倒草区域检测失败，带失败原因参数
+    EV_DUMP_GRASS_FINISH,                      // 倒草完成
+    EV_DUMP_GRASS_FAIL,                        // 倒草失败
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
