@@ -240,6 +240,8 @@ typedef enum {
     EV_FIERD_NEED_HANDLE,                      // 触发打火累计次数提醒用户清理充电桩
     EV_BUILD_OUT_DUMP_ZONE_CMD,                // 创建图外倒草区域
     EV_STOP_BUILD_DUMP_ZONE_CMD,               // 停止创建倒草区域
+    EV_DUMP_GRASS_CMD,                         // 一键倒草
+    EV_STOP_DUMP_GRASS_CMD,                    // 停止倒草
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
