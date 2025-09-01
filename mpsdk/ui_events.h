@@ -288,7 +288,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E506")),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E507")),
     INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 4, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E600", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E600")), // 摄像头异常,TODO:待分开
+    INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E600")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 0, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E605")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, 0, "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
