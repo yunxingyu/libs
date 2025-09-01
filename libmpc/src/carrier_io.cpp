@@ -145,3 +145,15 @@ uint8_t CarrierIo::GetCameraStatus() {
     mods.GetModByID(MOD_ID_CAMERA_STATUS_FB, &camera_status);
     return camera_status.camera_status;
 }
+
+bool CarrierIo::IsGrassBoxInPosition() {
+    ModGrassCollectionHallFb grass_collection_hall;
+    mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
+    return grass_collection_hall.state;
+}
+
+bool CarrierIo::IsGrassBagInPosition() {
+    ModGrassCollectionHallFb grass_collection_hall;
+    mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
+    return grass_collection_hall.state;
+}

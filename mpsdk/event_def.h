@@ -392,6 +392,7 @@ typedef enum {
     EV_DUMP_AREA_CHECK_FAIL,                   // 倒草区域检测失败，带失败原因参数
     EV_DUMP_GRASS_FINISH,                      // 倒草完成
     EV_DUMP_GRASS_FAIL,                        // 倒草失败
+    EV_GRASS_BOX_FULL,                         // 集草框满
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
