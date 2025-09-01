@@ -393,6 +393,7 @@ typedef enum {
     EV_DUMP_GRASS_FINISH,                      // 倒草完成
     EV_DUMP_GRASS_FAIL,                        // 倒草失败
     EV_GRASS_BOX_FULL,                         // 集草框满
+    EV_GRASS_COLLECTOR_BLOCKED,                // 集草器堵塞
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================

@@ -121,3 +121,17 @@ inline bool IsWorkingState(MowStatus status) {
             return false;
     }
 }
+
+inline bool IsMowStatus(MowStatus status) {
+    switch (status) {
+        case MowStatus::MS_MOW:
+        case MowStatus::MS_MOW_ZONE:
+        case MowStatus::MS_MOW_POINT:
+        case MowStatus::MS_MOW_BORDER:
+        case MowStatus::MS_MOW_AUTO_ZONE:
+        case MowStatus::MS_MOW_CHARGER_REGION:
+            return true;
+        default:
+            return false;
+    }
+}
