@@ -86,6 +86,20 @@ public:
     static bool SetIdleMode();
 
     /**
+     * @brief 设置集草框上升
+     * @return true 
+     * @return false 
+     */
+    static bool DumpUpCtrl();
+
+    /**
+     * @brief 设置集草框下降
+     * @return true 
+     * @return false 
+     */
+    static bool DumpDownCtrl();
+
+    /**
      * @brief 判断机器是否在桩
      * @return true 在桩
      * @return false 不在桩
