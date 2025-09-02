@@ -396,6 +396,12 @@ typedef enum {
     EV_GRASS_COLLECTOR_BLOCKED,                // 集草器堵塞
     EV_LIFT_UP_GRASS_BOX,                      // 升起集草框
     EV_RESET_DOWN_GRASS_BOX,                   // 下降基槽框
+    EV_GRASS_BOX_NOT_IN_POSITOIN,              // 集草框不在位
+    EV_GRASS_BOX_BAG_NOT_IN_POSITION,          // 集草袋不在位
+    EV_GRASS_BOX_PLUG_IN,                      // 集草框插入
+    EV_GRASS_BOX_PLUG_OUT,                     // 集草框取出
+    EV_GRASS_BAG_PLUG_IN,                      // 集草袋插入
+    EV_GRASS_BAG_PLUG_OUT,                     // 集草袋取出
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
