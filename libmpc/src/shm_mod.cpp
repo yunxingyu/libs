@@ -52,7 +52,7 @@ int32_t ShmMod::GetModByID(int16_t id, void *mod_data) {
             }
             return item->size;
         } else {
-            LOGE("item->size:%d item->id:%d id:%d ", item->size, item->id, id);
+            LOGE("item->size:%d item->id:0x%02X id:0x%02X", item->size, item->id, id);
         }
     } else {
         LOGE("index:%d mod_count_:%d ", index, mod_count_);
@@ -79,7 +79,7 @@ int32_t ShmMod::SetModByID(int16_t id, void *mod_data) {
             SPIN_UNLOCK(locker);
             return item->size;
         } else {
-            LOGE("item->size:%d item->id:%d id:%d ", item->size, item->id, id);
+            LOGE("item->size:%d item->id:0x%02X id:0x%02X", item->size, item->id, id);
         }
     } else {
         LOGE("index:%d mod_count_:%d ", index, mod_count_);
@@ -106,7 +106,7 @@ int32_t ShmMod::SetModByID(int16_t id, void *mod_data, uint32_t len) {
             SPIN_UNLOCK(locker);
             return item->size;
         } else {
-            LOGE("item->size:%d item->id:%x id:%x, len:%d", item->size, item->id, id, len);
+            LOGE("item->size:%d item->id:0x%02X id:%x, len:%d", item->size, item->id, id, len);
         }
     } else {
         LOGE("index:%d mod_count_:%d ", index, mod_count_);
