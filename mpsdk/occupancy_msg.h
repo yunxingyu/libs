@@ -6,6 +6,7 @@
 // Description: This file contains the implementation of perception map define
 
 // #include "../pointcloudfunctions/config_and_common.h"
+#include "data_common.h"
 #include "data_protocol.h"
 
 #include <math.h>

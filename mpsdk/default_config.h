@@ -486,6 +486,18 @@
     #define TASK_FILE_DIR "/userdata/mp_data/tasks"
 #endif
 
+#ifndef TOTAL_TASK_MOW_PATH_FILE
+    #define TOTAL_TASK_MOW_PATH_FILE "/userdata/mp_data/tasks/task_total_mow/path.bin"
+#endif
+
+#ifndef AREA_TASK_MOW_PATH_FILE
+    #define AREA_TASK_MOW_PATH_FILE "/userdata/mp_data/tasks/task_area_mow/path.bin"
+#endif
+
+#ifndef REGION_TASK_MOW_PATH_FILE
+    #define REGION_TASK_MOW_PATH_FILE "/userdata/mp_data/tasks/task_region_mow/path.bin"
+#endif
+
 #ifndef RTK_MODLUE_FIRMWARE_DIR
     #define RTK_MODLUE_FIRMWARE_DIR  "/userdata/mp_data/rtk_module_firmwares/"
 #endif
@@ -573,7 +585,10 @@
 #define RTK_INIT_POSE_FILE   "/tmp/run/last_record/rtk_init_pose.json"     // rtk初始化位姿
 
 // 割草信息文件
-#define MOW_TASK_INFO "/tmp/run/last_record/mow_task_info.json"
+#define   TOTAL_MOW_INFO_PATH    "/tmp/run/last_record/mow_task_info.json"
+#define   CUSTOM_MOW_INFO_PATH   "/tmp/run/last_record/custom_mow_task_info.json" 
+#define   BORDER_MOW_INFO_PATH   "/tmp/run/last_record/border_mow_task_info.json"
+#define   AUTO_MOW_INFO_PATH     "/tmp/run/last_record/auto_mow_task_info.json"
 
 // 系统信息文件
 #define SYS_INFO_FILE "/userdata/mp_data/system_info.json"

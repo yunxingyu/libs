@@ -470,7 +470,7 @@ typedef enum {
     EV_NAVI_SPOT_RELOCALIZATION_START,         // 机器开始定点重定位运动事件
     EV_NAVI_RELOCALIZATION_START,              // 机器开始连续重定位运动事件
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
-    EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
+    EV_NAVI_SAVE_TASK_INFO,                   // 保存总任务信息
     EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
     EV_NAVI_CMD_WHEEL_SPEED,                   // 设置规控速度
     EV_REMOTE_CLEAR_PATH_DONE,                 // 遥控清除路径完成
@@ -502,6 +502,7 @@ typedef enum {
     EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
     EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
     EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
+    EV_NAVI_LOCALIZATION_WARN_FASTER,          // 定位警告加速,10min报警
     EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
     EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     EV_NAVI_UPDATE_RIDABLE_BORDER_PARAM,       // 更新骑线区域属性
@@ -617,6 +618,7 @@ typedef enum {
     EV_ERROR_CAMERA_FRONT_RIGHT,               // 前视右侧摄像头硬件错误
     EV_ERROR_CAMERA_EDGE_LEFT,                 // 左延边摄像头硬件错误
     EV_ERROR_CAMERA_EDGE_RIGHT,                // 右延边摄像头硬件错误
+    EV_ERROR_STOP_KEY,                         // 急停错误
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
