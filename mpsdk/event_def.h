@@ -238,6 +238,7 @@ typedef enum {
     EV_SET_MOW_NEST_CMD,                       // 设置全局配置窝边草功能开关
     EV_CHANGE_CHARGER_MOW_MODE,                // 更改割窝边草的割草模式
     EV_FIERD_NEED_HANDLE,                      // 触发打火累计次数提醒用户清理充电桩
+    EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
 
     // info event end
     EV_INFO_EVENT_END,    
@@ -384,6 +385,7 @@ typedef enum {
     EV_EDIT_MAP_FAIL,                          // 编辑地图失败
     EV_CHARGING_DETECT,                        // 检测到充电信号
     EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
+    EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
