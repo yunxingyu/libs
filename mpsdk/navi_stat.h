@@ -57,6 +57,7 @@ typedef enum : uint8_t {
     NAVI_MOW_TARGET, ///< 定点割草任务
     NAVI_RECORD_DUMP_AREA, ///< 标记倒草区域任务
     NAVI_GOTO_DUMPING,      ///< 前往倒草
+    NAVI_RECORD_DUMP_REGION, ///< 创建倒草点
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -100,6 +101,7 @@ typedef enum : uint8_t {
     CHARGER_REGION_MOW,    // 窝边草
     FC_FINAL_GO_DOCK,   // 回充最终导航
     CHECK_DUMP_REGION,     // 倒草区域检查
+    CREATE_DUMP_REGION,    // 标记倒草点
     MOW_TARGET,
 } NaviShowMode;
 

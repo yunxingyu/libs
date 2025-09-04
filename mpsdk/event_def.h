@@ -222,6 +222,7 @@ typedef enum {
     EV_GO_EDIT_MAP_POINT_SUCCESS,              // 编辑地图定点到达成功
     EV_GO_EDIT_MAP_POINT_FAIL,                 // 编辑地图定点到达失败
     EV_APP_SET_EDIT_MAP_REGION,                // 编辑边界完成选取设置
+    EV_APP_SET_CREATE_DUMP_REGION_END,         // 结束创建草地点
     EV_APP_WRITE_DRC_LOG,                      // 在桩记录drc日志
     EV_CLEAN_MODE_CMD,                         // 清洁模式
     EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
