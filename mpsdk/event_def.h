@@ -465,6 +465,8 @@ typedef enum {
     EV_NAVI_GET_SIGNAL_MAP,                    // 上位机获取信号地图
     EV_NAVI_GOTO_DUMPING_FAIL,                 // 导航到倒草点失败
     EV_NAVI_MOW_SUSPEND_NO_DUMP_AREA,          // 无倒草区割草中止
+    EV_NAVI_DUMP_GRASS_SUCCESS,                // 倒草成功
+    EV_NAVI_DUMP_GRASS_FAIL,                   // 倒草失败
     
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
