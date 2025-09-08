@@ -67,6 +67,9 @@
     #ifndef CARRIER_MCU_SERIAL_PORT
         #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS6"
     #endif
+    #ifndef UI_BOARD_SERIAL_PORT
+        #define UI_BOARD_SERIAL_PORT "/dev/ttyAS3"
+    #endif
     #ifndef SENSOR_SYNC_GPIO_NAME
         #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
     #endif
@@ -95,7 +98,7 @@
         #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
     #endif
     #ifndef FILL_LIGHT_GPIO_PIN
-        #define FILL_LIGHT_GPIO_PIN 265
+        #define FILL_LIGHT_GPIO_PIN 103
     #endif
     #ifndef PWM_MOTOR_POWER_GPIO_NAME
         #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
@@ -264,7 +267,7 @@
 #endif
 
 #ifndef MAIN_BOARD_SERIAL_BAUDRATE
-    #define MAIN_BOARD_SERIAL_BAUDRATE 230400
+    #define MAIN_BOARD_SERIAL_BAUDRATE 460800
 #endif
 
 #ifndef MCU_BOARD_SERIAL_BAUDRATE
@@ -281,6 +284,10 @@
 
 #ifndef LTE_SERIAL_BAUDRATE
     #define LTE_SERIAL_BAUDRATE 115200
+#endif
+
+#ifndef UI_BOARD_SERIAL_BAUDRATE
+    #define UI_BOARD_SERIAL_BAUDRATE 460800
 #endif
 
 //////////////////////////////////////////////////////////////
@@ -404,6 +411,13 @@
 #ifndef SHM_ENCODE_QUEUE
     #define SHM_ENCODE_QUEUE  "/tmp/shm/mp_encode_queue"
 #endif
+
+#ifndef SHM_LIDAR_IMU_QUEUE
+    #define SHM_LIDAR_IMU_QUEUE "/tmp/shm/mp_lidar_imu_queue"
+#endif
+
+#define SHM_LIDAR_QUEUE "/tmp/shm/mp_lidar_queue"
+
 
 #ifndef EVENT_STATISTIC_FILE
     #define EVENT_STATISTIC_FILE "/tmp/event_statistic.txt"

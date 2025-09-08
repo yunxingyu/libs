@@ -100,6 +100,7 @@ typedef enum {
     EV_MUSIC_ON,                               // 打开语音
     EV_MUSIC_OFF,                              // 关闭语音
     EV_VOLUME_CTRL,                            // 音量控制
+    EV_UI_CTRL_MOD,                            // UI板Mod控制
 
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
