@@ -30,6 +30,16 @@ DECLARE_ENUM(MowStatus, "",
     MS_CNT
 )
 
+
+typedef enum {
+   BUILD_MAP_MANUAL,
+   BUILD_MAP_AUTO,
+   BUILD_FORBOD,
+   BUILD_BRIDGE,
+   BUILD_EDIT_MAP,
+   BUILD_OUT_DUMP_ZONE,
+} MS_SUB_TASK;
+
 typedef enum {
     MS_SUB_NULL,
     MS_SUB_AUTO_BUILD_MAP,
