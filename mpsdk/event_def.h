@@ -532,7 +532,7 @@ typedef enum {
     EV_NAVI_SET_DUMP_AREA,                     // 设置倒草区域
     EV_NAVI_SET_DUMP_AREA_FAIL,                // 设置倒草区域失败
     EV_NAVI_SET_DUMP_AREA_SUCCESS,             // 设置倒草区域成功
-    EV_NAVI_RELOAD_DUMP_AREA,                  // 请求刷新倒草区域
+    EV_APP_UPDATE_DUMP_AREA,                  // 更新倒草区域
 
     // navigator event end
     EV_NAVI_EVENT_END,
