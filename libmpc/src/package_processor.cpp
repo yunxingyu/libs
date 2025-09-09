@@ -349,7 +349,7 @@ void PackageProcessor::GetCheckFailData() {
             break;
         }
 
-        LOGE("GetCheckFailData, mod_len:%d", mod_len);
+        LOGE("GetCheckFailData, mod_id:%d, mod_len:%d", mod_id, mod_len);
         switch (mod_id) {
         case MOD_ID_SYNC_CARRIER_POS_FB:
             odo = *(ModSyncChassisPosFb *)mod_data;
