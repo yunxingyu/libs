@@ -88,7 +88,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_POWR_ON,                                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_USER_SHUTDOWN,                              0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
     INIT_MAP(EE_ITEM(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
-    INIT_MAP(EE_ITEM(EV_FACTORY_RESET_SUCCESS,                      0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_FACTORY_RESET_SUCCESS,                      0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_SUCCESS,                        0, 0, "P003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_RESET,                          0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTED_SUCCESS,                 0, 0, "", ICON(BK_ON, 0, 0, WIFI_ON, 0, 0), HOLD_NONE, 0, "")),
@@ -113,8 +113,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BATTERY_LESS_15P,                           0, 0, "", ICON(0, 0, 0, 0, 0, BAT_BAT_SHAN), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BATTERY_LESS_5P,                            0, 0, "", ICON(0, 0, 0, 0, 0, BAT_LOW_SHAN), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_FINISH,                                 0, 0, "W003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_CHARGING,                                   0, 0, "S013", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DONE,                      0, 0, "S021", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_CHARGING,                                   0, 1, "S013", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DONE,                      0, 1, "S021", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_SUCCESS,          0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_EXIT_DORMANT,                               0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ENTER_SILENT_MODE,                          0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -129,7 +129,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 0, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 0, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_IDLE_TIMEOUT_10MIN,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_SLEEP_TIMEOUT_1HOUR,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -163,12 +163,12 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_FIND_ROBOT_SUCCESS,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_START,                          0, 0, "W015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_STOP,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL,                            0, 0, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E304")),
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL,                            0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E304")),
     INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
     //INIT_MAP(EE_ITEM(EV_TRY_POWEROFF_ON_CHARGER,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
     INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
-    INIT_MAP(EE_ITEM(EV_LOW_BATTERY_FIND_CHARGER,                   0, 0, "S008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_LOW_BATTERY_FIND_CHARGER,                   0, 2, "S008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_TOO_LOW_BATTERY_TO_MOW,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_NO_CONDITION,              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_OPT,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -180,26 +180,26 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NOINPUT_TIMEOUT_5MIN,                       0, 0, "", ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PIN_ERROR,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
     INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTED_FAIL,                    0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_CAN_NOT_DO_SCHEDULE_ON_WORK,                0, 0, "W005", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_MOW_START,                                  0, 0, "W006", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_CAN_NOT_DO_SCHEDULE_ON_WORK,                0, 2, "W005", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_MOW_START,                                  0, 1, "W006", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_CAN_NOT_OPERATE_DURING_OTA,                 0, 0, "S015", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_MOW_PAUSED,                                 0, 0, "S017", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_MOW_RESUME,                                 0, 0, "S018", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_MOW_PAUSED,                                 0, 1, "S017", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_MOW_RESUME,                                 0, 1, "S018", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_END,                                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_POINT_MOW_START,                            0, 0, "W001", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_AREA_MOW_START,                             0, 0, "W007", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_SCHEDULE_MOW_START,                         0, 0, "W011", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_POINT_MOW_START,                            0, 1, "W001", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_AREA_MOW_START,                             0, 1, "W007", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_SCHEDULE_MOW_START,                         0, 1, "W011", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_SCHEDULE_AREA_MOW_START,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_START,                      0, 0, "W008", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_PAUSED,                     0, 0, "S017", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_START,                      0, 1, "W008", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_PAUSED,                     0, 1, "S017", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_RESUME,                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_END,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_CHARGE_OK_RESUME_MOW,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_START,                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_BUILD_MAP_DONE,                             0, 0, "C001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BUILD_MAP_DONE,                             0, 1, "C001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BUILD_FORBID_DONE,                          0, 0, "C003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_BUILD_MAP_START,                0, 0, "C008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_START_AUTO_BUILD_MAP_WARNNING,              0, 0, "C010", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 启动自动建图提醒
+    INIT_MAP(EE_ITEM(EV_START_AUTO_BUILD_MAP_WARNNING,              0, 1, "C010", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 启动自动建图提醒
     INIT_MAP(EE_ITEM(EV_AUTO_BUILD_MAP_START,                       0, 0, "C011", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_MOVE,                        0, 0, "C014", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 基站移动提醒
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_SLOPE,                       0, 0, "C014", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 基站移动提醒
@@ -207,44 +207,44 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     // INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,           0, 0, "C014", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 基站移动提醒
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOVED_NEED_DELETE_MAP,            0, 0, "C014", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 基站移动删除地图提醒
     INIT_MAP(EE_ITEM(EV_ANTI_LOSS_POSE_UPDATE,                      0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), 
-    INIT_MAP(EE_ITEM(EV_BUILD_MAP_START_FAIL_OFF_MAP,               0, 0, "C018", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 请在地图边界内启动扩建地图
+    INIT_MAP(EE_ITEM(EV_BUILD_MAP_START_FAIL_OFF_MAP,               0, 2, "C018", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 请在地图边界内启动扩建地图
     INIT_MAP(EE_ITEM(EV_GO_TARGET_POINT_START,                      0, 0, "S024", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 开始前往指定位置
-    INIT_MAP(EE_ITEM(EV_OTA_FIRMWARE_START,                         0, 0, "S025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 开始OTA固件升级
+    INIT_MAP(EE_ITEM(EV_OTA_FIRMWARE_START,                         0, 1, "S025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 开始OTA固件升级
     INIT_MAP(EE_ITEM(EV_ERROR_START_POINT_ON_CHARGER,               0, 0, "A023", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 桩上不能启动定点割草
     INIT_MAP(EE_ITEM(EV_OTA_FIRMWARE_UPGRADING,                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 升级中，语音S015，由于硬件走线问题会影响底板通讯，暂时关闭
     INIT_MAP(EE_ITEM(EV_FACTORY_ENTER,                              0, 0, "T001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FACTORY_EXIT,                               0, 0, "T002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ERROR_CLEARCODE,                            0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_ERROR_LOW_BATTERY_TO_DO_TASK,               0, 0, "A008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_MOW_CANNOT_ARRIVE,                          0, 0, "A013", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草区域不可达
+    INIT_MAP(EE_ITEM(EV_ERROR_LOW_BATTERY_TO_DO_TASK,               0, 2, "A008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_MOW_CANNOT_ARRIVE,                          0, 2, "A013", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草区域不可达
     INIT_MAP(EE_ITEM(EV_RAINING_GO_BACK_CHARGE,                     0, 0, "A015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨返回充电桩
-    INIT_MAP(EE_ITEM(EV_ERRO_RAIN_CAN_NOT_DO_TASK,                  0, 0, "A017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨不能启动任务
+    INIT_MAP(EE_ITEM(EV_ERRO_RAIN_CAN_NOT_DO_TASK,                  0, 2, "A017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨不能启动任务
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_QUAL_LOW,                         0, 0, "A026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // RTK信号差      
     INIT_MAP(EE_ITEM(EV_ENTER_CEC_MODE,                             0, 0, "",     ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 检测到CEC
     INIT_MAP(EE_ITEM(EV_ERROR_NO_MAP_START_GLOBAL_MOW,              0, 0, "E005", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无地图不能启动全局割草
-    INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_FAIL,                      0, 4, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件升级失败
-    INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,             0, 4, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件下载失败
-    INIT_MAP(EE_ITEM(EV_START_FORM_FORBID_AREA,                     0, 4, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 禁区不能启动割草
-    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_INTO_FORBID_AREA,                0, 0, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E025")), // 机器无法规划离开禁区
-    INIT_MAP(EE_ITEM(EV_ERROR_START_TASK_OUT_BOUNDARY_MAP,          0, 0, "E026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 界外不能启动任务
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_HARDWARE,                         0, 0, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK硬件异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 0, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E102")), // RTK通讯异常
-    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 0, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), // RTK初始化失败
+    INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_FAIL,                      0, 2, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件升级失败
+    INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,             0, 0, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件下载失败
+    INIT_MAP(EE_ITEM(EV_START_FORM_FORBID_AREA,                     0, 0, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 禁区不能启动割草
+    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_INTO_FORBID_AREA,                0, 2, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E025")), // 机器无法规划离开禁区
+    INIT_MAP(EE_ITEM(EV_ERROR_START_TASK_OUT_BOUNDARY_MAP,          0, 2, "E026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 界外不能启动任务
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_HARDWARE,                         0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK硬件异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E102")), // RTK通讯异常
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), // RTK初始化失败
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E104")), // RTK未配对
     INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 0, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E105")), // 主板通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 4, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E201")), // 碰撞传感器卡住
-    INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 4, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E202")), // IMU数据异常
-    INIT_MAP(EE_ITEM(EV_ERROR_SENSOR_LIFT,                          0, 4, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 设备悬空
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TURNOVER,                    0, 4, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 设备翻车
-    INIT_MAP(EE_ITEM(EV_LIFT_UP,                                    0, 4, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 工作中抱起设备或抱起状态下启动
-    INIT_MAP(EE_ITEM(EV_ERROR_BLADE_LOST_DAMAGED,                   0, 0, "E205", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀片丢失或者损坏
-    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_FAIL,                       0, 4, "E301", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E301")), // 回充失败
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TRAPPED,                     0, 4, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E302")), // 机器被困
-    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_PLAN_TRAPPED,                    0, 0, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E302")), // 机器无法规划离开困境
-    INIT_MAP(EE_ITEM(EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,             0, 0, "E303", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E303")), // 斜坡不能启动
-    INIT_MAP(EE_ITEM(EV_LOCALIZATION_ERROR,                         0, 4, "E305", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E305")), // 定位异常
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_MAP,                  0, 0, "E306", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E306")), // 机器出工作区域
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_SAFETY_FENCE,         0, 0, "A003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),     // 机器出安全栅栏
+    INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 3, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E201")), // 碰撞传感器卡住
+    INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 3, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E202")), // IMU数据异常
+    INIT_MAP(EE_ITEM(EV_ERROR_SENSOR_LIFT,                          0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 设备悬空
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TURNOVER,                    0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 设备翻车
+    INIT_MAP(EE_ITEM(EV_LIFT_UP,                                    0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 工作中抱起设备或抱起状态下启动
+    INIT_MAP(EE_ITEM(EV_ERROR_BLADE_LOST_DAMAGED,                   0, 3, "E205", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀片丢失或者损坏
+    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_FAIL,                       0, 3, "E301", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E301")), // 回充失败
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TRAPPED,                     0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E302")), // 机器被困
+    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_PLAN_TRAPPED,                    0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E302")), // 机器无法规划离开困境
+    INIT_MAP(EE_ITEM(EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,             0, 3, "E303", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E303")), // 斜坡不能启动
+    INIT_MAP(EE_ITEM(EV_LOCALIZATION_ERROR,                         0, 3, "E305", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E305")), // 定位异常
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_MAP,                  0, 3, "E306", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E306")), // 机器出工作区域
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_SAFETY_FENCE,         0, 10, "A003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),     // 机器出安全栅栏
     INIT_MAP(EE_ITEM(EV_ERROR_MAP_BUILD_FAIL,                       0, 0, "C002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 地图创建失败
     INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机过压
     INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_LACKVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机欠压
@@ -278,27 +278,27 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_HALL,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机霍尔异常
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_TEMP,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机温度异常
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERSPEED,                  0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机超速
-    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_OVERCURRENT,                  0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E440")),
-    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_SHORTPHASE,                   0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E440")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_DISCONNECT,                   0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E501")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERVOLTAGE,                  0, 4, "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E502")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERVOLTAGE,                 0, 4, "E503", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E503")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERCURRENT,                  0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E504")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E505")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E506")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E507")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 4, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_OVERCURRENT,                  0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E440")),
+    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_SHORTPHASE,                   0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E440")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_DISCONNECT,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E501")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERVOLTAGE,                  0, 0, "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E502")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERVOLTAGE,                 0, 0, "E503", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E503")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERCURRENT,                  0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E504")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E505")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E506")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E507")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 2, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E600")), // 摄像头异常,TODO:待分开
-    INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 0, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E605")), // 摄像头异常,TODO:待分开
-    INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, 0, "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_LEFT_DIRTY,                     0, 0, "E603", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_RIGHT_DIRTY,                    0, 0, "E604", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 5, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E605")), // 摄像头异常,TODO:待分开
+    INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, 2, "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, 2, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_LEFT_DIRTY,                     0, 2, "E603", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_RIGHT_DIRTY,                    0, 2, "E604", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ERROR_STOP_KEY,                             0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 急停触发
     INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 安规未解除
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
     INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E705")), // 离桩超时，用于debug
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 0, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), //下桩失败，下桩初始化RTK时被碰
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), //下桩失败，下桩初始化RTK时被碰
     INIT_MAP(EE_ITEM(EV_MOW_NODE_EXIT,                              0, 0, "T100", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 节点崩溃事件
     INIT_MAP(EE_ITEM(EV_CUTTER_UP,                                  0, 0, "T101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘上升提醒
     INIT_MAP(EE_ITEM(EV_CUTTER_DOWN,                                0, 0, "T102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘下降提醒
@@ -309,4 +309,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_PIN_PROTECT,                                0, 0, "A032", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // PIN码保护
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SPEEKER,                 0, 0, "A001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 喇叭检测，播放开机音乐
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SCREEN_START,            0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 显示屏检测开始
+    INIT_MAP(EE_ITEM(EV_CLEAN_NAVIMAP_DONE,                         0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 删除地图完成
+    INIT_MAP(EE_ITEM(EV_LOW_BATTERY_REMOTE_CTRL,                    0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 低电量不能遥控割草
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY,                        0, 3, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 前视双目相机遮挡
 };

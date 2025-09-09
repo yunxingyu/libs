@@ -100,6 +100,7 @@ typedef enum {
     EV_MUSIC_ON,                               // 打开语音
     EV_MUSIC_OFF,                              // 关闭语音
     EV_VOLUME_CTRL,                            // 音量控制
+    EV_UI_CTRL_MOD,                            // UI板Mod控制
 
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -244,6 +245,8 @@ typedef enum {
     EV_STOP_DUMP_GRASS_CMD,                    // 停止倒草
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
+    EV_CARRIER_CHARGE_CTRL_MOD,
+    EV_UPDATE_CHARGE_BOARD_FIRMWARE,
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
