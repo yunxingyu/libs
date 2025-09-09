@@ -246,6 +246,7 @@ typedef enum {
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
     EV_CARRIER_CHARGE_CTRL_MOD,
+    EV_UPDATE_CHARGE_BOARD_FIRMWARE,
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
