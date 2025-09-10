@@ -407,6 +407,7 @@ typedef enum {
     EV_GRASS_BOX_PLUG_OUT,                     // 集草框取出
     EV_GRASS_BAG_PLUG_IN,                      // 集草袋插入
     EV_GRASS_BAG_PLUG_OUT,                     // 集草袋取出
+    EV_MOW_PATH_ID_CHANGE,                     // 割草path_id改变
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
