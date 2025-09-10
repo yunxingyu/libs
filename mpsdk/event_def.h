@@ -387,6 +387,7 @@ typedef enum {
     EV_CHARGING_DETECT,                        // 检测到充电信号
     EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
+    EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
