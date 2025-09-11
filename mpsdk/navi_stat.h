@@ -22,6 +22,7 @@ typedef enum : uint8_t {
     SPT_CREATE_ELECBRIDGE,      // 创建电子桥轨迹类型
     SPT_EDIT_BORDER,            // 边界编辑轨迹类型
     SPT_CHARGER_AREA_MOW,       // 窝边草轨迹类型
+    SPT_DUMP_GRASS,             // 倒草轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
@@ -55,6 +56,8 @@ typedef enum : uint8_t {
     NAVI_TARGET_MODE_EDIT_BORDER,  ///< 编辑边界的定点到达
     NAVI_MOW_CHARGER_REGION, ///< 窝边草任务
     NAVI_MOW_TARGET, ///< 定点割草任务
+    NAVI_RECORD_DUMP_AREA, ///< 标记倒草区域任务
+    NAVI_GOTO_DUMPING,      ///< 前往倒草
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -97,7 +100,11 @@ typedef enum : uint8_t {
     EDIT_BORDER,          // 编辑边界
     CHARGER_REGION_MOW,    // 窝边草
     FC_FINAL_GO_DOCK,   // 回充最终导航
-    MOW_TARGET,
+    MOW_TARGET,            // 定点到达
+    CHECK_DUMP_REGION,     // 倒草区域检查
+    CREATE_DUMP_REGION,    // 标记倒草点
+    GOTO_DUMP_AREA,        // 前往倒草区域
+    DUMP_GRASS,            // 倒草
 } NaviShowMode;
 
 typedef enum : uint8_t {

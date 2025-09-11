@@ -86,6 +86,20 @@ public:
     static bool SetIdleMode();
 
     /**
+     * @brief 设置集草框上升
+     * @return true 
+     * @return false 
+     */
+    static bool DumpUpCtrl();
+
+    /**
+     * @brief 设置集草框下降
+     * @return true 
+     * @return false 
+     */
+    static bool DumpDownCtrl();
+
+    /**
      * @brief 判断机器是否在桩
      * @return true 在桩
      * @return false 不在桩
@@ -104,6 +118,21 @@ public:
      */
     static uint8_t GetCameraStatus();
 
+    /**
+     * @brief 判断集草框是否在位置
+     * 
+     * @return true 
+     * @return false 
+     */
+    static bool IsGrassBoxInPosition();
+
+    /**
+     * @brief 判断集草袋是否在位置
+     * 
+     * @return true 
+     * @return false 
+     */
+    static bool IsGrassBagInPosition();
  private:
     static ShmMod *shm_mod_;
 };
