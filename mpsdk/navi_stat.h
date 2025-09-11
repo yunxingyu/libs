@@ -16,13 +16,13 @@ typedef enum : uint8_t {
     SPT_USER_AREA_TRANSITION,   // 区域转场轨迹类型（电子桥）
     SPT_DEAL_ERROR,             // 错误处理轨迹类型
     SPT_FIND_CHARGER,           // 回充轨迹类型
-    SPT_DUMP_GRASS,             // 倒草轨迹类型
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
     SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
     SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
     SPT_CREATE_ELECBRIDGE,      // 创建电子桥轨迹类型
     SPT_EDIT_BORDER,            // 边界编辑轨迹类型
     SPT_CHARGER_AREA_MOW,       // 窝边草轨迹类型
+    SPT_DUMP_GRASS,             // 倒草轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
