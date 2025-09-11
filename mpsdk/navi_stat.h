@@ -16,6 +16,7 @@ typedef enum : uint8_t {
     SPT_USER_AREA_TRANSITION,   // 区域转场轨迹类型（电子桥）
     SPT_DEAL_ERROR,             // 错误处理轨迹类型
     SPT_FIND_CHARGER,           // 回充轨迹类型
+    SPT_DUMP_GRASS,             // 倒草轨迹类型
     SPT_REMOTE_CONTROL,         // 遥控轨迹类型
     SPT_REMOTE_FORBID_CONTROL,  // 遥控禁区轨迹类型
     SPT_RIDE_ON_BORDER,         // 骑线割草轨迹类型
@@ -55,6 +56,8 @@ typedef enum : uint8_t {
     NAVI_TARGET_MODE_EDIT_BORDER,  ///< 编辑边界的定点到达
     NAVI_MOW_CHARGER_REGION, ///< 窝边草任务
     NAVI_MOW_TARGET, ///< 定点割草任务
+    NAVI_RECORD_DUMP_AREA, ///< 标记倒草区域任务
+    NAVI_GOTO_DUMPING,      ///< 前往倒草
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -97,7 +100,11 @@ typedef enum : uint8_t {
     EDIT_BORDER,          // 编辑边界
     CHARGER_REGION_MOW,    // 窝边草
     FC_FINAL_GO_DOCK,   // 回充最终导航
-    MOW_TARGET,
+    MOW_TARGET,            // 定点到达
+    CHECK_DUMP_REGION,     // 倒草区域检查
+    CREATE_DUMP_REGION,    // 标记倒草点
+    GOTO_DUMP_AREA,        // 前往倒草区域
+    DUMP_GRASS,            // 倒草
 } NaviShowMode;
 
 typedef enum : uint8_t {

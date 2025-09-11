@@ -26,8 +26,20 @@ DECLARE_ENUM(MowStatus, "",
     MS_MOW_BORDER,
     MS_MOW_AUTO_ZONE,
     MS_MOW_CHARGER_REGION,
+    MS_MOW_DUMP_GRASS,
     MS_CNT
 )
+
+
+typedef enum {
+   MSST_NULL,
+   MSST_BUILD_MAP_MANUAL,
+   MSST_BUILD_MAP_AUTO,
+   MSST_BUILD_FORBOD,
+   MSST_BUILD_BRIDGE,
+   MSST_BUILD_EDIT_MAP,
+   MSST_BUILD_OUT_DUMP_ZONE,
+} MS_SUB_TASK;
 
 typedef enum {
     MS_SUB_NULL,
@@ -38,6 +50,7 @@ typedef enum {
     MS_SUB_EDIT_MAP,
     MS_SUB_GO_EDIT_MAP_POINT,
     MS_SUB_FREE_CTRL,
+    MS_SUB_BUILD_OUT_DUMP_ZONE,
     MS_SUB_MAX,
 } MOWER_SUB_STATUS;
 
@@ -111,6 +124,20 @@ inline bool IsWorkingState(MowStatus status) {
         case MowStatus::MS_BACK_TO_CHARGER:
         case MowStatus::MS_GO_TARGET_POINT:
         case MowStatus::MS_REMOTE_CTRL:
+        case MowStatus::MS_MOW_BORDER:
+        case MowStatus::MS_MOW_AUTO_ZONE:
+        case MowStatus::MS_MOW_CHARGER_REGION:
+            return true;
+        default:
+            return false;
+    }
+}
+
+inline bool IsMowStatus(MowStatus status) {
+    switch (status) {
+        case MowStatus::MS_MOW:
+        case MowStatus::MS_MOW_ZONE:
+        case MowStatus::MS_MOW_POINT:
         case MowStatus::MS_MOW_BORDER:
         case MowStatus::MS_MOW_AUTO_ZONE:
         case MowStatus::MS_MOW_CHARGER_REGION:

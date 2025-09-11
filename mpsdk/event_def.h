@@ -239,8 +239,14 @@ typedef enum {
     EV_SET_MOW_NEST_CMD,                       // 设置全局配置窝边草功能开关
     EV_CHANGE_CHARGER_MOW_MODE,                // 更改割窝边草的割草模式
     EV_FIERD_NEED_HANDLE,                      // 触发打火累计次数提醒用户清理充电桩
+    EV_BUILD_OUT_DUMP_ZONE_CMD,                // 创建图外倒草区域
+    EV_STOP_BUILD_DUMP_ZONE_CMD,               // 停止创建倒草区域
+    EV_DUMP_GRASS_CMD,                         // 一键倒草
+    EV_STOP_DUMP_GRASS_CMD,                    // 停止倒草
+    EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
+    EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
     EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
-
+    EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -386,8 +392,24 @@ typedef enum {
     EV_EDIT_MAP_FAIL,                          // 编辑地图失败
     EV_CHARGING_DETECT,                        // 检测到充电信号
     EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
-    EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
-    // task event end
+    EV_BUILD_OUT_DUMP_ZONE_START,              // 开始创建地图外倒草区域
+    EV_DUMP_AREA_CHECK_OK,                     // 倒草区域检测合格
+    EV_DUMP_AREA_CHECK_FAIL,                   // 倒草区域检测失败，带失败原因参数
+    EV_DUMP_GRASS_FINISH,                      // 倒草完成
+    EV_DUMP_GRASS_FAIL,                        // 倒草失败
+    EV_GRASS_BOX_FULL,                         // 集草框满
+    EV_GRASS_COLLECTOR_BLOCKED,                // 集草器堵塞
+    EV_LIFT_UP_GRASS_BOX,                      // 升起集草框
+    EV_RESET_DOWN_GRASS_BOX,                   // 下降基槽框
+    EV_ERROR_GRASS_BOX_NOT_IN_POSITION,        // 集草框不在位
+    EV_ERROR_GRASS_BAG_NOT_IN_POSITION,        // 集草袋不在位
+    EV_GRASS_BOX_PLUG_IN,                      // 集草框插入
+    EV_GRASS_BOX_PLUG_OUT,                     // 集草框取出
+    EV_GRASS_BAG_PLUG_IN,                      // 集草袋插入
+    EV_GRASS_BAG_PLUG_OUT,                     // 集草袋取出
+    EV_MOW_PATH_ID_CHANGE,                     // 割草path_id改变
+    EV_LONG_TIME_MOWING_NEED_DUMP_GRASS,       // 长时间割草需要倒草
+    // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
     EV_PERCEP_MAP_EVENT_START = 3000,
@@ -421,7 +443,7 @@ typedef enum {
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
-    //规控
+    //规控任务回复
     EV_NAVI_CONTROL,                           // 规控控制
     EV_NAVI_FORBID_AREA_UPDATE,                // 更新禁止区域
     EV_CHECK_CAN_START_MOW,                    // 检测是否能开启割草
@@ -446,6 +468,10 @@ typedef enum {
     EV_SAFETY_TEST,                            // 安规测试
     EV_SAFETY_TEST_DONE,                       // 安规测试完成
     EV_NAVI_GET_SIGNAL_MAP,                    // 上位机获取信号地图
+    EV_NAVI_GOTO_DUMPING_FAIL,                 // 导航到倒草点失败
+    EV_NAVI_MOW_SUSPEND_NO_DUMP_AREA,          // 无倒草区割草中止
+    EV_NAVI_DUMP_GRASS_SUCCESS,                // 倒草成功
+    EV_NAVI_DUMP_GRASS_FAIL,                   // 倒草失败
     
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
@@ -508,6 +534,11 @@ typedef enum {
     EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     EV_NAVI_UPDATE_RIDABLE_BORDER_PARAM,       // 更新骑线区域属性
     EV_NAVI_MAP_LOAD_SUCCESS,                  // 地图加载完成
+    EV_NAVI_SET_DUMP_AREA,                     // 设置倒草区域
+    EV_NAVI_SET_DUMP_AREA_FAIL,                // 设置倒草区域失败
+    EV_NAVI_SET_DUMP_AREA_SUCCESS,             // 设置倒草区域成功
+    EV_APP_UPDATE_DUMP_AREA,                  // 更新倒草区域
+
     // navigator event end
     EV_NAVI_EVENT_END,
     // ================================ VSLAM EVENTS =======================================

@@ -104,6 +104,30 @@ bool CarrierIo::SetChassisIdle() {
     return 0;
 }
 
+bool CarrierIo::DumpUpCtrl() {
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl)];
+    event_buf[0] = MOD_ID_BOARD_COLLECTOR_CTL;
+    ModBoardCollectorSendtagetCtl *collector_ctrl = (ModBoardCollectorSendtagetCtl *)(event_buf + sizeof(uint8_t));
+    collector_ctrl->sendcmd = 1;
+    collector_ctrl->pwm_set = 1;
+    collector_ctrl->protect_curr_thres_set = 0;
+    mods.SetModByID(MOD_ID_BOARD_COLLECTOR_CTL, collector_ctrl);
+    evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl));
+    return 0;
+}
+
+bool CarrierIo::DumpDownCtrl() {
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl)];
+    event_buf[0] = MOD_ID_BOARD_COLLECTOR_CTL;
+    ModBoardCollectorSendtagetCtl *collector_ctrl = (ModBoardCollectorSendtagetCtl *)(event_buf + sizeof(uint8_t));
+    collector_ctrl->sendcmd = -1;
+    collector_ctrl->pwm_set = 1;
+    collector_ctrl->protect_curr_thres_set = 0;
+    mods.SetModByID(MOD_ID_BOARD_COLLECTOR_CTL, collector_ctrl);
+    evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl));
+    return 0;
+}
+
 bool CarrierIo::IsOnCharger() { 
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
@@ -120,4 +144,18 @@ uint8_t CarrierIo::GetCameraStatus() {
     ModCameraStatusFb camera_status;
     mods.GetModByID(MOD_ID_CAMERA_STATUS_FB, &camera_status);
     return camera_status.camera_status;
+}
+
+bool CarrierIo::IsGrassBoxInPosition() {
+    ModGrassCollectionHallFb grass_collection_hall;
+    mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
+    return grass_collection_hall.state;
+    return true;
+}
+
+bool CarrierIo::IsGrassBagInPosition() {
+    ModGrassCollectionHallFb grass_collection_hall;
+    mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
+    return grass_collection_hall.state;
+    return true;
 }
