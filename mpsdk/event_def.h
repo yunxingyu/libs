@@ -307,7 +307,6 @@ typedef enum {
     EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // 固件下载成功
     EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // 固件下载失败
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
-    EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
 
     // remote_task
