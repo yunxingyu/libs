@@ -176,7 +176,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_LCD_FLUSH,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_HOME_ONOFF_KEY_PRESS,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_ONOFF_KEY_PRESS,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_SHORT_ROCEVER,                              0, 4, "A029", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_SHORT_ROCEVER,                              0, 101, "A029", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘恢复
     INIT_MAP(EE_ITEM(EV_NOINPUT_TIMEOUT_5MIN,                       0, 0, "", ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PIN_ERROR,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
     INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTED_FAIL,                    0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
