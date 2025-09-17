@@ -100,7 +100,6 @@ typedef enum {
     EV_MUSIC_ON,                               // 打开语音
     EV_MUSIC_OFF,                              // 关闭语音
     EV_VOLUME_CTRL,                            // 音量控制
-    EV_UI_CTRL_MOD,                            // UI板Mod控制
 
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -245,8 +244,10 @@ typedef enum {
     EV_STOP_DUMP_GRASS_CMD,                    // 停止倒草
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
-    EV_CARRIER_CHARGE_CTRL_MOD,
-    EV_UPDATE_CHARGE_BOARD_FIRMWARE,
+    EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
+    EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
+    EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
+
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
@@ -306,6 +307,9 @@ typedef enum {
     EV_DEBUGER_FIRMWARE_DOWNLOAD_START,        // 固件下载
     EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // 固件下载成功
     EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // 固件下载失败
+    EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
+    EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
+    EV_UPDATE_CUTTER_BOARD_FIRMWARE,           // 升级刀盘板MCU固件
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
