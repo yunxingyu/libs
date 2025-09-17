@@ -310,6 +310,7 @@ typedef enum {
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
     EV_UPDATE_CUTTER_BOARD_FIRMWARE,           // 升级刀盘板MCU固件
+    EV_UPDATE_COLLECTOR_BOARD_FIRMWARE,        // 升级集草板MCU固件
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
