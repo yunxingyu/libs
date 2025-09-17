@@ -699,6 +699,12 @@ typedef enum {
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
     EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
+
+    // monitor
+    EV_ROBOT_MAINTENANCE,                      // 设备维护功能数据统计上报；
+    EV_ROBOT_MAINTENANCE_START,                // 设备维护功能启动；
+    EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
+    EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     // max event id
     EV_MAX
 } EventEnum;
