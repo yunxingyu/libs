@@ -449,6 +449,12 @@
     #define UPDATE_BASE_RTK_MODULE_FLAG  RTK_MOBILE_MODULE_FIRMWARE_PATH "update_base_rtk_module_flag"
 #endif
 
+#define UI_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/ui_board_bins/"
+
+#define CUTTER_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/cutter_board_bins/"
+
+#define GRASS_COLLECT_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/grass_collect_board_bins/"
+
 //配置文件
 #ifndef JSON_CONFIG_NVS_FILE
     #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
