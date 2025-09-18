@@ -4,8 +4,8 @@
 #include "default_config.h"
 
 // 3 frame camer buffer,注意，尺寸有pad，并不一定跟实际分辨率算出来相等，多留一些
-#define CAMERA_ORIGIN_SHM_SIZE  (6175132)   // 3*(sync_cont + YUV_len(1072*1280/3*2)) + 100(head)
-#define CAMERA_HALF_SHM_SIZE    (1606000)   // 3*(sync_count + 1/4*YUV_len(1072*1280/3*2)) + 100(head)
+#define CAMERA_ORIGIN_SHM_SIZE  (9124840)   // 3*(sync_cont + YUV_len(1072*1280*3/2)) + 100(head)
+#define CAMERA_HALF_SHM_SIZE    (1606000)   // 3*(sync_count + 1/4*YUV_len(1072*1280*3/2)) + 100(head)
 #define CAMERA_QUARTER_SHM_SIZE (391792)    // 3*(sync_count + 1/16*YUV_len(1072*1280/3*2)) + 100(head)
 #define RTK_QUEUE_SIZE          (10)
 #define IMU_QUEUE_SIZE          (1000)
