@@ -247,6 +247,7 @@ typedef enum {
     EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
     EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
     EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
+    EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
 
     // info event end
     EV_INFO_EVENT_END,    
