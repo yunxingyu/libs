@@ -238,6 +238,7 @@ typedef enum {
     EV_SET_MOW_NEST_CMD,                       // 设置全局配置窝边草功能开关
     EV_CHANGE_CHARGER_MOW_MODE,                // 更改割窝边草的割草模式
     EV_FIERD_NEED_HANDLE,                      // 触发打火累计次数提醒用户清理充电桩
+    EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
 
     // info event end
     EV_INFO_EVENT_END,    
@@ -385,6 +386,7 @@ typedef enum {
     EV_CHARGING_DETECT,                        // 检测到充电信号
     EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
     EV_CAMERA_AND_RTK_ERROR,                   // 镜头异常且RTK历史覆盖面积小于90%，报错上报给app
+    EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     // task event end
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -469,7 +471,7 @@ typedef enum {
     EV_NAVI_SPOT_RELOCALIZATION_START,         // 机器开始定点重定位运动事件
     EV_NAVI_RELOCALIZATION_START,              // 机器开始连续重定位运动事件
     EV_NAVI_RELOCALIZATION_FINISH,             // 机器结束重定位运动事件
-    EV_NAVI_SAVE_TOTAL_TASK,                   // 保存总任务信息
+    EV_NAVI_SAVE_TASK_INFO,                   // 保存总任务信息
     EV_NAVI_SAVE_TASK_INFO_DONE,               // 保存任务信息成功
     EV_NAVI_CMD_WHEEL_SPEED,                   // 设置规控速度
     EV_REMOTE_CLEAR_PATH_DONE,                 // 遥控清除路径完成
@@ -501,6 +503,7 @@ typedef enum {
     EV_NAVI_IF_LEFT_ALONG_WALL,                // 此刻左沿边，开左相机。
     EV_NAVI_LOCALIZATION_WARN_ENABLE,          // 定位警告使能
     EV_NAVI_LOCALIZATION_WARN_DISABLE,         // 定位警告失能
+    EV_NAVI_LOCALIZATION_WARN_FASTER,          // 定位警告加速,10min报警
     EV_DELETE_SUB_REGION_DONE,                 // 删除子地图完成
     EV_DELETE_SUB_REGION_FAIL,                 // 删除子地图失败
     EV_NAVI_UPDATE_RIDABLE_BORDER_PARAM,       // 更新骑线区域属性
@@ -697,6 +700,12 @@ typedef enum {
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
     EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
+
+    // monitor
+    EV_ROBOT_MAINTENANCE,                      // 设备维护功能数据统计上报；
+    EV_ROBOT_MAINTENANCE_START,                // 设备维护功能启动；
+    EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
+    EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     // max event id
     EV_MAX
 } EventEnum;
