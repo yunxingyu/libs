@@ -385,6 +385,7 @@ typedef enum {
     EV_EDIT_MAP_FAIL,                          // 编辑地图失败
     EV_CHARGING_DETECT,                        // 检测到充电信号
     EV_LOAD_MAP,                               // 发送给各节点加载地图的事件
+    EV_CAMERA_AND_RTK_ERROR,                   // 镜头异常且RTK历史覆盖面积小于90%，报错上报给app
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     // task event end
     EV_TASK_EVENT_END,
