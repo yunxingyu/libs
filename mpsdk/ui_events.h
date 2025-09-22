@@ -228,9 +228,17 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_NAVI_INTO_FORBID_AREA,                0, 2, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E025")), // 机器无法规划离开禁区
     INIT_MAP(EE_ITEM(EV_ERROR_START_TASK_OUT_BOUNDARY_MAP,          0, 2, "E026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 界外不能启动任务
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_HARDWARE,                         0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK硬件异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_RTK_COMM,                    0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK基站RTK模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_IMU_COMM,                    0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK基站IMU模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_LORA_COMM,                0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // LORA移动站LORA模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_RTK_COMM,                  0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK移动站RTK模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,               0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK移动站RTK模块通讯超时
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E102")), // RTK通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_FAILURE_TIMEOUT,                  0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E102")), // RTK失效超时
     INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), // RTK初始化失败
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E104")), // RTK未配对
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), //下桩失败，下桩初始化RTK时被碰
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 4, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E104")), // RTK未配对
+    INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 4, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E104")), // LORA移动站未配对
     INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 0, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E105")), // 主板通讯异常
     INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 3, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E201")), // 碰撞传感器卡住
     INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 3, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E202")), // IMU数据异常
@@ -298,7 +306,6 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 安规未解除
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
     INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E705")), // 离桩超时，用于debug
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), //下桩失败，下桩初始化RTK时被碰
     INIT_MAP(EE_ITEM(EV_MOW_NODE_EXIT,                              0, 0, "T100", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 节点崩溃事件
     INIT_MAP(EE_ITEM(EV_CUTTER_UP,                                  0, 0, "T101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘上升提醒
     INIT_MAP(EE_ITEM(EV_CUTTER_DOWN,                                0, 0, "T102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘下降提醒
