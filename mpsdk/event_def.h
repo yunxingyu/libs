@@ -599,13 +599,14 @@ typedef enum {
     EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
     EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
     EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
-    EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
     EV_ERROR_BATTERY_OVERVOLTAGE,              // 电池过压保护
     EV_ERROR_BATTERY_UNDERVOLTAGE,             // 电池欠压保护
     EV_ERROR_BATTERY_OVERCURRENT,              // 电池过流
     EV_ERROR_BATTERY_CHARGING,                 // 电池充电保护
     EV_ERROR_BATTERY_OVERTEMP,                 // 电池温度过高
     EV_ERROR_BATTERY_UNDERTEMP,                // 电池温度过低
+    EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
+    EV_ERROR_BATTERY_NO_INSTALL,               // 电池未安装
     EV_ERROR_DOCK_CONMUNICATION,               // 充电桩通信错误
     EV_ERROR_DOCK_WIRE,                        // 充电桩导线错误
     EV_ERROR_DOCK_OVERCV,                      // 充电桩过流或过压保护
@@ -657,6 +658,7 @@ typedef enum {
     EV_ERROR_CAMERA_EDGE_LEFT,                 // 左延边摄像头硬件错误
     EV_ERROR_CAMERA_EDGE_RIGHT,                // 右延边摄像头硬件错误
     EV_ERROR_STOP_KEY,                         // 急停错误
+    EV_ERROR_PHYSICAL_KEY_OFF,                 // 物理开关被拔离异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
