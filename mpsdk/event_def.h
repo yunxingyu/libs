@@ -735,6 +735,7 @@ typedef enum {
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
     EV_MOWER_DEBUGGER_AREA_SET,
+    EV_MOWER_DEBUGGER_AREA_SET_RESPONSE,
     // max event id
     EV_MAX
 } EventEnum;
