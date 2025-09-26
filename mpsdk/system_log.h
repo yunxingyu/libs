@@ -26,6 +26,7 @@ enum class LogType : int8_t {
     RTK_LORA_MAP,      ///> rtk-lora信号图
     WIFI_4G_MAP,       ///> wifi-4g信号图
     MAINTENANCE_CHECK_STATE, ///> 维修自检状态
+    AREA_SET = 25,///> 割草区域操作
     Cnt,
 };
 
