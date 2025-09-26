@@ -27,6 +27,7 @@ enum class LogType : int8_t {
     WIFI_4G_MAP,       ///> wifi-4g信号图
     MAINTENANCE_CHECK_STATE, ///> 维修自检状态
     AREA_SET = 25,///> 割草区域操作
+    MCU_UPGRADE_PROGRESS,///> MCU升级进度
     Cnt,
 };
 
