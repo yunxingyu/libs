@@ -415,6 +415,7 @@ typedef enum {
     EV_GRASS_BAG_PLUG_OUT,                     // 集草袋取出
     EV_MOW_PATH_ID_CHANGE,                     // 割草path_id改变
     EV_LONG_TIME_MOWING_NEED_DUMP_GRASS,       // 长时间割草需要倒草
+    EV_CAMERA_AND_RTK_ERROR,                   // 镜头异常且RTK历史覆盖面积小于90%，报错上报给app
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -739,6 +740,12 @@ typedef enum {
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
     EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
+
+    // monitor
+    EV_ROBOT_MAINTENANCE,                      // 设备维护功能数据统计上报；
+    EV_ROBOT_MAINTENANCE_START,                // 设备维护功能启动；
+    EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
+    EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     // max event id
     EV_MAX
 } EventEnum;
