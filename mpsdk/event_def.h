@@ -303,9 +303,9 @@ typedef enum {
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
     EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
     EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
-    EV_DEBUGER_FIRMWARE_DOWNLOAD_START,        // 固件下载
-    EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // 固件下载成功
-    EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // 固件下载失败
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_START,        // Mower_Debuger固件下载
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // Mower_Debuger固件下载成功
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // Mower_Debuger固件下载失败
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
 
