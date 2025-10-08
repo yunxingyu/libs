@@ -605,7 +605,7 @@ int FileUtils::FindNewMcuBinFile(const char *path, const char *file_mark, int cu
 #ifdef _WINDOWS
     return -1;
 #else
-    char soft_ware_version[5] = {0};
+    char soft_ware_version[8] = {0};
     char hardware_version[5]  = {0};
     DIR *dir;
     struct dirent *ptr = nullptr;
@@ -616,6 +616,9 @@ int FileUtils::FindNewMcuBinFile(const char *path, const char *file_mark, int cu
             continue;
         if (ptr->d_type == 8) {
             if (memcmp(ptr->d_name, file_mark, strlen(file_mark)) == 0) {
+                if (strstr(ptr->d_name, "boot") != nullptr) {
+                    continue;
+                }
                 LOGD("Firmware name %s\n", ptr->d_name);
                 char *hardware_substr = strstr(ptr->d_name, "_h") + strlen("_h");
                 if (hardware_substr == nullptr) {

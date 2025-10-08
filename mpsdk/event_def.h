@@ -100,7 +100,6 @@ typedef enum {
     EV_MUSIC_ON,                               // 打开语音
     EV_MUSIC_OFF,                              // 关闭语音
     EV_VOLUME_CTRL,                            // 音量控制
-    EV_UI_CTRL_MOD,                            // UI板Mod控制
 
     // carrier
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
@@ -246,6 +245,9 @@ typedef enum {
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
     EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
+    EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
+    EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
+    EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
 
     // info event end
     EV_INFO_EVENT_END,    
@@ -308,6 +310,8 @@ typedef enum {
     EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // Mower_Debuger固件下载失败
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
+    EV_UPDATE_CUTTER_BOARD_FIRMWARE,           // 升级刀盘板MCU固件
+    EV_UPDATE_COLLECTOR_BOARD_FIRMWARE,        // 升级集草板MCU固件
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
@@ -595,13 +599,14 @@ typedef enum {
     EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
     EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
     EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
-    EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
     EV_ERROR_BATTERY_OVERVOLTAGE,              // 电池过压保护
     EV_ERROR_BATTERY_UNDERVOLTAGE,             // 电池欠压保护
     EV_ERROR_BATTERY_OVERCURRENT,              // 电池过流
     EV_ERROR_BATTERY_CHARGING,                 // 电池充电保护
     EV_ERROR_BATTERY_OVERTEMP,                 // 电池温度过高
     EV_ERROR_BATTERY_UNDERTEMP,                // 电池温度过低
+    EV_ERROR_BATTERY_DISCONNECT,               // 充电中电池异常
+    EV_ERROR_BATTERY_NO_INSTALL,               // 电池未安装
     EV_ERROR_DOCK_CONMUNICATION,               // 充电桩通信错误
     EV_ERROR_DOCK_WIRE,                        // 充电桩导线错误
     EV_ERROR_DOCK_OVERCV,                      // 充电桩过流或过压保护
@@ -653,6 +658,7 @@ typedef enum {
     EV_ERROR_CAMERA_EDGE_LEFT,                 // 左延边摄像头硬件错误
     EV_ERROR_CAMERA_EDGE_RIGHT,                // 右延边摄像头硬件错误
     EV_ERROR_STOP_KEY,                         // 急停错误
+    EV_ERROR_PHYSICAL_KEY_OFF,                 // 物理开关被拔离异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
