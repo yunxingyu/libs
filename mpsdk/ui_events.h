@@ -159,7 +159,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_PIN_RESET,                                  0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PIN_RESET_FAIR,                             0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FACTORYTEST,                                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_FIND_ROBOT,                                 0, 0, "A004", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_FIND_ROBOT,                                 0, 1, "A004", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIND_ROBOT_SUCCESS,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_START,                          0, 0, "W015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_STOP,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
