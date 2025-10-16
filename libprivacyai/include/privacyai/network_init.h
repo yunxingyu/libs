@@ -6,6 +6,18 @@
 #include <vector>
 #include <string>
 #include <memory>
+#include <opencv2/core/core.hpp>
+#include <opencv2/highgui.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+
+// #include "yolov5_post.h"
+
+struct Object
+{
+    cv::Rect_<float> rect;
+    int label;
+    float prob;
+};
 class Yolov5Network {
 public:
     Yolov5Network(std::string model_path, unsigned int malloc_mbyte = 10);

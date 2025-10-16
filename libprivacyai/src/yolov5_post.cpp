@@ -8,23 +8,23 @@
 
 using namespace std;
 
-static inline float sigmoid(float x)
+inline float sigmoid(float x)
 {
     return static_cast<float>(1.f / (1.f + exp(-x)));
 }
 
-static inline float desigmoid(float x)
+inline float desigmoid(float x)
 {
     return static_cast<float>(-log(1.f/x - 1.f));
 }
 
-static inline float intersection_area(const Object& a, const Object& b)
+inline float intersection_area(const Object& a, const Object& b)
 {
     cv::Rect_<float> inter = a.rect & b.rect;
     return inter.area();
 }
 
-static void qsort_descent_inplace(std::vector<Object>& objects, int left, int right)
+void qsort_descent_inplace(std::vector<Object>& objects, int left, int right)
 {
     int i = left;
     int j = right;
@@ -59,7 +59,7 @@ static void qsort_descent_inplace(std::vector<Object>& objects, int left, int ri
     }
 }
 
-static void qsort_descent_inplace(std::vector<Object>& objects)
+void qsort_descent_inplace(std::vector<Object>& objects)
 {
     if (objects.empty())
         return;
@@ -67,7 +67,7 @@ static void qsort_descent_inplace(std::vector<Object>& objects)
     qsort_descent_inplace(objects, 0, objects.size() - 1);
 }
 
-static void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<int>& picked, float nms_threshold, bool agnostic)
+void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<int>& picked, float nms_threshold, bool agnostic)
 {
     picked.clear();
     const int n = objects.size();
@@ -98,7 +98,7 @@ static void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<in
     }
 }
 
-static void generate_proposals_rt(int stride, const float* feat, float prob_threshold, std::vector<Object>& objects,
+void generate_proposals_rt(int stride, const float* feat, float prob_threshold, std::vector<Object>& objects,
                                int letterbox_cols, int letterbox_rows)
 {
     static float anchors[18] = {10, 13, 16, 30, 33, 23, 30, 61, 62, 45, 59, 119, 116, 90, 156, 198, 373, 326};
@@ -191,7 +191,7 @@ static void generate_proposals_rt(int stride, const float* feat, float prob_thre
     }
 }
 
-static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, float **output)
+int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, float **output)
 {
     std::chrono::steady_clock::time_point Tbegin, Tend;
     Tbegin = std::chrono::steady_clock::now();
@@ -317,7 +317,7 @@ static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, fl
 //     std::cout << "draw objects time : " << f << " ms" << std::endl;
 // }
 
-static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
+cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects)
 {
     std::chrono::steady_clock::time_point Tbegin, Tend;
     Tbegin = std::chrono::steady_clock::now();
@@ -328,16 +328,17 @@ static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objec
     {
         const Object& obj = objects[i];
         cv::rectangle(image, obj.rect, cv::Scalar(0, 0, 0), cv::FILLED);
+        std::cout << "mask objects drawing ... " << std::endl;
     }
 
-    Tend = std::chrono::steady_clock::now();
-    float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
-    std::cout << "mask objects time : " << f << " ms" << std::endl;
+    // Tend = std::chrono::steady_clock::now();
+    // float f = std::chrono::duration_cast<std::chrono::milliseconds>(Tend - Tbegin).count();
+    // std::cout << "mask objects time : " << f << " ms" << std::endl;
     
     return image;
 }
 
-int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image)
+int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image ,std::vector<Object>& objects)
 {
 //	printf("yolov5_postprocess.cpp run. \n");
 
@@ -349,10 +350,14 @@ int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image
 	}
 
 
-	std::vector<Object> objects;
+	// std::vector<Object> objects;
 //	detect_yolov5(m, objects, output);
 
 	detect_yolov5_rt(m, objects, output);
+    //打印objects看看是不是为空的
+    std::printf("yolov5_postprocess.cpp detect_yolov5_rt done. \n");
+    std::printf("objects size: %d \n", int(objects.size()));
+
 
 	// draw_objects(m, objects);
 
