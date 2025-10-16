@@ -14,27 +14,27 @@ struct Object
 };
 
 // Utility functions
-static inline float sigmoid(float x);
-static inline float desigmoid(float x);
-static inline float intersection_area(const Object& a, const Object& b);
+inline float sigmoid(float x);
+inline float desigmoid(float x);
+inline float intersection_area(const Object& a, const Object& b);
 
 // Sorting and NMS functions
-static void qsort_descent_inplace(std::vector<Object>& objects, int left, int right);
-static void qsort_descent_inplace(std::vector<Object>& objects);
-static void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<int>& picked, float nms_threshold, bool agnostic = false);
+void qsort_descent_inplace(std::vector<Object>& objects, int left, int right);
+void qsort_descent_inplace(std::vector<Object>& objects);
+void nms_sorted_bboxes(const std::vector<Object>& objects, std::vector<int>& picked, float nms_threshold, bool agnostic = false);
 
 // Proposal generation
-static void generate_proposals_rt(int stride, const float* feat, float prob_threshold, std::vector<Object>& objects,
+void generate_proposals_rt(int stride, const float* feat, float prob_threshold, std::vector<Object>& objects,
                                int letterbox_cols, int letterbox_rows);
 
 // Detection functions
-static int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, float **output);
+int detect_yolov5_rt(const cv::Mat& bgr, std::vector<Object>& objects, float **output);
 
 // Visualization functions
 // static void draw_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
-static cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
+cv::Mat mask_objects(const cv::Mat& bgr, const std::vector<Object>& objects);
 
 // Main postprocessing function
-int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image);
+int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image,std::vector<Object>& objects);
 
 #endif // YOLOV5_POSTPROCESS_H
