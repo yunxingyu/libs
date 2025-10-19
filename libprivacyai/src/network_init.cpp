@@ -15,7 +15,7 @@
 #include <opencv2/core/core.hpp>
 using uchar = uint8_t;
 extern int yolov5_preprocess_no_copy(const char *imagepath, void *buff_ptr, unsigned int buff_size);
-extern int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image);
+extern int yolov5_postprocess(const char *imagepath, float **output, cv::Mat &out_image,std::vector<Object>& objects);
 // Utility functions for conversion between cv::Mat and std::vector<uchar>
 std::vector<uchar> mat_to_vector(const cv::Mat &img);
 // cv::Mat vector_to_mat(const std::vector<uchar> &img_vec);
@@ -108,10 +108,15 @@ public:
     bool runOnSubImages(const std::vector<cv::Mat>& sub_images,
                                     const std::vector<int>& black_indices,
                                     cv::Mat& ori_img,
-                                    cv::Mat& final_result) {
+                                    cv::Mat& final_result
+                                ) {
         if (!initialized_ || sub_images.empty()) return false;
 
         std::vector<cv::Mat> result_images(9);
+
+        std::vector<Object> objects;
+        std::vector<Object> objects_all;
+        objects_all.clear();
 
         for (size_t i = 0; i < sub_images.size(); ++i) {
             std::string temp_img = "temp_sub_image.jpg";
@@ -131,11 +136,31 @@ public:
             
             cv::Mat sub_result;
             // std::cout << "Postprocessing sub-image " << i << "...\n";
-            yolov5_postprocess(temp_img.c_str(), output_data_, sub_result);
+            yolov5_postprocess(temp_img.c_str(), output_data_, sub_result , objects);
+            std::printf("runOnSubImages yolov5_postprocess done. \n");
+            std::printf("objects size: %d \n", int(objects.size()));
+
+            if(objects.size()>0){
+                objects_all.insert(objects_all.end(),objects.begin(),objects.end());
+                objects.clear();
+            }
             // std::cout << "Postprocessing done for sub-image " << i << ".\n";
 
             result_images[black_indices[i] - 1] = sub_result.clone();
             remove(temp_img.c_str());
+        }
+
+        if(objects_all.size()>0){
+            std::printf("come to draw the objects_all in runOnSubImages\n");
+            //把objects_all里的矩形以填充黑色的矩形的形式画到前三张图中
+            for(size_t i=0;i<3 && i<result_images.size();i++){
+                if(result_images[i].empty()) continue;
+                for(auto &obj:objects_all){
+                    cv::rectangle(result_images[i], obj.rect, cv::Scalar(0,0,0), -1);
+                }
+            }
+            objects = objects_all;
+            objects_all.clear();
         }
 
         // 合成最终图像
@@ -169,7 +194,7 @@ public:
         }
 
         // 2. Define black indices for sub-image extraction (adjust as needed)
-        std::vector<int> black_indices = {1, 2, 4, 5};
+        std::vector<int> black_indices = {1, 2, 3, 4, 5};
 
         // 3. Extract sub-images from the original image
         std::vector<cv::Mat> sub_images = extract_sub_images_from_vector(img_vec, black_indices);
