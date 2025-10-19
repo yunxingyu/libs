@@ -305,9 +305,9 @@ typedef enum {
     EV_UPDATE_MAIN_BORAD_FEEDBACK,             // 反馈底盘MCU固件升级进度
     EV_UPDATE_MCU_FIRMWARE_DONE,               // 子系统MCU固件升级完成
     EV_UPDATE_MCU_FIRMWARE_FAIL,               // 子系统MCU固件升级失败
-    EV_DEBUGER_FIRMWARE_DOWNLOAD_START,        // 固件下载
-    EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // 固件下载成功
-    EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // 固件下载失败
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_START,        // Mower_Debuger固件下载
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_SUCCESS,      // Mower_Debuger固件下载成功
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_FAIL,         // Mower_Debuger固件下载失败
     EV_UPDATE_CHARGE_BOARD_FIRMWARE,           // 升级充电桩板MCU固件
     EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
     EV_UPDATE_CUTTER_BOARD_FIRMWARE,           // 升级刀盘板MCU固件
@@ -741,12 +741,16 @@ typedef enum {
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
     EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
+    // ================================ MONITOR EVENTS ===========================================
+    EV_MOWER_DEBUGGER_AREA_SET,                // 支持上位机对割草区域操作；
+    EV_MOWER_DEBUGGER_AREA_SET_RESPONSE,       // 支持上位机对割草区域操作的应答；
 
     // monitor
     EV_ROBOT_MAINTENANCE,                      // 设备维护功能数据统计上报；
     EV_ROBOT_MAINTENANCE_START,                // 设备维护功能启动；
     EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
     EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
+    EV_DEBUGER_FIRMWARE_DOWNLOAD_PROGRESS,     // OTA固件下载进度；
     // max event id
     EV_MAX
 } EventEnum;
