@@ -295,6 +295,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E505")),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E506")),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E507")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_NO_INSTALL,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E508")),
     INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 2, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E600")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 5, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E605")), // 摄像头异常,TODO:待分开
@@ -304,6 +305,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_RIGHT_DIRTY,                    0, 2, "E604", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ERROR_STOP_KEY,                             0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 急停触发
     INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 安规未解除
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_KEY_OFF,                     0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 物理开关被拔离异常
+    INIT_MAP(EE_ITEM(EV_ERROR_UI_BOARD_COMM,                        0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // UI板通讯异常
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
     INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E705")), // 离桩超时，用于debug
     INIT_MAP(EE_ITEM(EV_MOW_NODE_EXIT,                              0, 0, "T100", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 节点崩溃事件
