@@ -45,37 +45,38 @@ typedef enum {
     EV_MAINTENANCE_CHECK,                      // 维修自检指令
     EV_MAINTENANCE_CHECK_STATE,                // 维修自检状态
 
-    // iot
-    EV_WIFI_CONFIG_RESET = 1100,               // 重置WiFi
-    EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
-    EV_WIFI_STA_CONNECTING,                    // WIFI 连接路由器中
-    EV_WIFI_STA_CONNECTED_FAIL,                // WIFI 连接路由器失败
-    EV_WIFI_STA_DISCONNECTED,                  // WIFI 路由器连接断开
-    EV_WIFI_AP_CREATE_SUCCESS,                 // WIFI AP设置成功
-    EV_WIFI_CONFIG_SUCCESS,                    // 配网成功
-    EV_WIFI_CONFIG_BEGIN,                      // 配网时APP给机器下发参数
-    EV_BT_CONNECTED,                           // 蓝牙已连接
-    EV_BT_CONNECTING,                          // 蓝牙连接中
-    EV_BT_DISCONNECTED,                        // 蓝牙已断开
-    EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
-    EV_BT_USER_ID,                             // 蓝牙用户ID
-    EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
-    EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
-    EV_AWS_IOT_CONNECT_SUCCEED,                // aws-iot服务器连接成功
-    EV_AWS_IOT_CONNECT_FAIL,                   // aws-iot服务器连接失败
-    EV_AWS_IOT_PUBLISH_TIMEOUT,                // aws-iot服务器数据推送超时
-
-    // battery
-    EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
-    EV_BATTERY_CHARGING,                       // 电池充电中
-    EV_BATTERY_FULL,                           // 电池充满
-    EV_BATTERY_MORE_80P,                       // 电池电量大于80%
-    EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
-    EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
-    EV_BATTERY_LOW,                            // 电池电量低
-    EV_BATTERY_EMPTY,                          // 电池电量空
+    // carrier
+    EV_CARRIER_EVENT_START = 1100,
+    EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
+    EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
+    EV_EXTENSION_BOARD_CTRL,                   // 拓展板控制事件(mod数据)
+    EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
+    EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
+    EV_LORA_PAIR_SUCCESS,                      // lora 配对成功
+    EV_LORA_PAIR_FAIL,                         // lora 配对失败
+    EV_RAIN,                                   // 感应到开始下雨
+    EV_RAIN_END,                               // 感应到雨停了
+    EV_FILL_LIGHT_CTRL,                        // 补光灯控制
+    EV_WIPERS_CTRL,                            // 雨刮控制
+    EV_ANTI_LOSS_MODE_ON,                      // 打开防丢模式
+    EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
+    EV_RTK_POWER_CTL,                          // RTK电源控制
+    EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
+    EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
+    EV_RTK_MODULE_CONFIG_CMD,                  // RTK模块配置命令
+    EV_LORA_HOPPING_CTRL,                      // lora跳频控制
+    EV_MOWPACK_CONFIG_SET,                     // mowpack参数设置
+    EV_MOWPACK_CONFIG_GET,                     // mowpack参数获取
+    EV_SHORT_ROCEVER,                          // 短抬起恢复
+    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
+    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+    EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
+    EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
+    EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
+    EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
 
     // ui
+    EV_UI_EVENT_START = 1200,
     EV_UI_START,                               // UI节点启动
     EV_ENTER_PIN,                              // 输入PIN码
     EV_PIN_RESET,                              // 重置PIN码
@@ -102,33 +103,46 @@ typedef enum {
     EV_MUSIC_ON,                               // 打开语音
     EV_MUSIC_OFF,                              // 关闭语音
     EV_VOLUME_CTRL,                            // 音量控制
+    EV_BATTERY_POWER_CHANGE,                   // 电池电量变化
+    EV_BATTERY_CHARGING,                       // 电池充电中
+    EV_BATTERY_FULL,                           // 电池充满
+    EV_BATTERY_MORE_80P,                       // 电池电量大于80%
+    EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
+    EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
+    EV_BATTERY_LOW,                            // 电池电量低
+    EV_BATTERY_EMPTY,                          // 电池电量空
+    EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
 
-    // carrier
-    EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
-    EV_CARRIER_CTRL_DATA,                      // 底盘控制事件(透传数据)
-    EV_EXTENSION_BOARD_CTRL,                   // 拓展板控制事件(mod数据)
-    EV_LORA_PATTERN_MODE,                      // lora 设置一般模式
-    EV_LORA_CONFIGURE_MODE,                    // lora 设置配置模式
-    EV_LORA_PAIR_SUCCESS,                      // lora 配对成功
-    EV_LORA_PAIR_FAIL,                         // lora 配对失败
-    EV_RAIN,                                   // 感应到开始下雨
-    EV_RAIN_END,                               // 感应到雨停了
-    EV_FILL_LIGHT_CTRL,                        // 补光灯控制
-    EV_WIPERS_CTRL,                            // 雨刮控制
-    EV_ANTI_LOSS_MODE_ON,                      // 打开防丢模式
-    EV_ANTI_LOSS_MODE_OFF,                     // 关闭防丢模式
-    EV_RTK_POWER_CTL,                          // RTK电源控制
-    EV_RTK_FACTORY_CTL,                        // RTK工厂数据控制
-    EV_RTK_MODULE_CLOD_START,                  // RTK模块冷启动
-    EV_RTK_MODULE_CONFIG_CMD,                  // RTK模块配置命令
-    EV_LORA_HOPPING_CTRL,                      // lora跳频控制
-    EV_MOWPACK_CONFIG_SET,                     // mowpack参数设置
-    EV_MOWPACK_CONFIG_GET,                     // mowpack参数获取
-    EV_SHORT_ROCEVER,                          // 短抬起恢复
-    EV_BAT_CHARGE_TEMP_LOW,                    // 电池充电低温异常
-    EV_BAT_CHARGE_TEMP_HIGH,                   // 电池充电高温异常
+    // iot
+    EV_IOT_EVENT_START = 1300,
+    EV_WIFI_CONFIG_RESET,                      // 重置WiFi
+    EV_WIFI_STA_CONNECTED_SUCCESS,             // WIFI 连接路由器成功
+    EV_WIFI_STA_CONNECTING,                    // WIFI 连接路由器中
+    EV_WIFI_STA_CONNECTED_FAIL,                // WIFI 连接路由器失败
+    EV_WIFI_STA_DISCONNECTED,                  // WIFI 路由器连接断开
+    EV_WIFI_AP_CREATE_SUCCESS,                 // WIFI AP设置成功
+    EV_WIFI_CONFIG_SUCCESS,                    // 配网成功
+    EV_WIFI_CONFIG_BEGIN,                      // 配网时APP给机器下发参数
+    EV_BT_CONNECTED,                           // 蓝牙已连接
+    EV_BT_CONNECTING,                          // 蓝牙连接中
+    EV_BT_DISCONNECTED,                        // 蓝牙已断开
+    EV_BT_DISTRIBUTION_NETWORK,                // 蓝牙请求配网
+    EV_BT_USER_ID,                             // 蓝牙用户ID
+    EV_BT_USER_DATA,                           // 蓝牙配网传递用户数据
+    EV_TIMER_NET_TIME_UPDATE,                  // 网络时间更新
+    EV_AWS_IOT_CONNECT_SUCCEED,                // aws-iot服务器连接成功
+    EV_AWS_IOT_CONNECT_FAIL,                   // aws-iot服务器连接失败
+    EV_AWS_IOT_PUBLISH_TIMEOUT,                // aws-iot服务器数据推送超时
+    EV_4G_CONNECTED,                           // 4G已连接
+    EV_4G_DISCONNECTED,                        // 4G已断开
+    EV_4G_CONNECTING,                          // 4G连接中
+    EV_GPS_CONNECTED,                          // GPS已连接
+    EV_GPS_CONNECTING,                         // GPS连接中
+    EV_GPS_DISCONNECTED,                       // GPS已断开
+    EV_IOT_START,                              // iot起来事件
 
     // data_update
+    EV_DATA_EVENT_START = 1400,
     EV_MODS_DATA_UPLOAD,                       // 上传mod数据
     EV_MAP_DATA_UPLOAD,                        // 上传地图数据
     EV_PATH_DATA_UPLOAD,                       // 上传路径数据
@@ -142,16 +156,24 @@ typedef enum {
     EV_BASE_INFO_UPLOAD,                       // 基站数据更新消息
     EV_LINE_LIDAR_DATA_UPLOAD,                 // 线激光数据更新
     EV_BREAKPOINT_POS_DATA_UPLOAD,             // 断点数据更新（断点坐标）
-    EV_SEND_ERRORSTR,                          // 发送错误码字符串
-    EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
-    
-    EV_4G_CONNECTED,                           // 4G已连接
-    EV_4G_DISCONNECTED,                        // 4G已断开
-    EV_4G_CONNECTING,                          // 4G连接中
-    EV_GPS_CONNECTED,                          // GPS已连接
-    EV_GPS_CONNECTING,                         // GPS连接中
-    EV_GPS_DISCONNECTED,                       // GPS已断开
-    
+    EV_PARAM_CTL,                              // 参数控制
+    EV_CUTTER_DOWN,                            // 刀盘下降提醒
+    EV_CUTTER_UP,                              // 刀盘上升提醒
+    EV_CUTTER_STOP,                            // 刀盘停止提醒
+    EV_NETWORK_QUALITY_BAD,                    // 网络状态很差
+    EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
+    EV_MAINTENANCE_CHECK_4G_RESULT,            // 4G自检结果
+    EV_MAINTENANCE_MANUAL_SPEEKER,             // 喇叭检测
+    EV_MAINTENANCE_MANUAL_SCREEN_START,        // 显示屏检测开始
+    EV_MAINTENANCE_MANUAL_SCREEN_STOP,         // 显示屏检测停止
+    EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
+    EV_UPDATE_RTK_POINT_COLLECTION,            // RTK埋点数据更新事件
+    EV_UPDATE_4G_MODULE_SOFT_REBOOT,           // 4G模块软重启埋点数据更新事件
+	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
+    EV_UPDATE_DATA_POINT_COLLECTION_SUCCESS,   // 云端埋点数据文件更新成功
+
+    // app
+    EV_APP_EVENT_START = 1500,
     EV_FACTORY_RESET_CMD,                      // 恢复出厂设置指令下发
     EV_START_MOW_CMD,                          // 开始割草的指令下发
     EV_PAUSE_MOW_CMD,                          // 暂停割草的指令下发
@@ -162,7 +184,6 @@ typedef enum {
     EV_START_CUSTOM_AREA_MOW_CMD,              // 划区割草的指令下发
     EV_STOP_CUSTIOM_AREA_MOW_CMD,              // 停止划区割草指令下发
     EV_APP_SET_SYSTEM_TIME,                    // APP设置系统时间
-    EV_MOW_NODE_EXIT,                          // 检测到有节点崩溃，发送事件播语音
     EV_START_BUILD_FORBID_CMD,                 // 启动遥控建禁区
     EV_STOP_BUILD_FORBID_CMD,                  // 停止遥控建禁区
     EV_PREPROCESS_BUILD_FORBID_CMD,            // 预处理遥控建禁区
@@ -175,11 +196,6 @@ typedef enum {
     EV_STOP_GO_TARGET_POINT_CMD,               // 到点运动结束的指令下发
     EV_UPDATE_TRACK_POINT,                     // 更新埋点数据mpmt发出
     EV_PAUSE_BUILD_MAP_CMD,                    // 暂停建图
-    EV_PARAM_CTL,                              // 参数控制
-    EV_CUTTER_DOWN,                            // 刀盘下降提醒
-    EV_CUTTER_UP,                              // 刀盘上升提醒
-    EV_CUTTER_STOP,                            // 刀盘停止提醒
-    EV_NETWORK_QUALITY_BAD,                    // 网络状态很差
     EV_REMOTE_CTRL_CMD,                        // app遥控命令
     EV_STOP_REMOTE_CTRL_CMD,                   // 停止遥控命令
     EV_MOW_COUNT_CHANGE,                       // 割草次数改变
@@ -188,18 +204,6 @@ typedef enum {
     EV_NEED_SET_SYSTEM_TIME,                   // 系统时间异常需要校时
     EV_APP_START_EDGE_LABEL_CMD,               // 开始骑线标记指令
     EV_APP_STOP_EDGE_LABEL_CMD,                // 停止骑线标记指令
-    
-    EV_START_BORDER_MOW_CMD,                   //开始骑线割草
-    EV_STOP_BORDER_MOW_CMD,                    //停止骑线割草
-    EV_MODIFY_RIDABLE_BORDER,                  // 修改可骑行边界
-    EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
-    EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
-    EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
-    EV_MAINTENANCE_CHECK_4G,                   // 4G自检指令
-    EV_MAINTENANCE_CHECK_4G_RESULT,            // 4G自检结果
-    EV_MAINTENANCE_MANUAL_SPEEKER,             // 喇叭检测
-    EV_MAINTENANCE_MANUAL_SCREEN_START,        // 显示屏检测开始
-    EV_MAINTENANCE_MANUAL_SCREEN_STOP,         // 显示屏检测停止
     EV_SET_MOW_RIDE_BORDER_CMD,                // 设置骑线开关
     EV_APP_SET_CUSTOM_AREA,                    // app修改划区
     EV_APP_DARK_MODE_ENTER,                    // 进入夜间模式
@@ -208,7 +212,12 @@ typedef enum {
     EV_RESULT_PIN_VERIFICATION,                // 校验pin码事件结果
     EV_PIN_PROTECT,                            // PIN码保护
     EV_APP_PERCEPTION_OBSTACLE_UPDATE,         // 感知障碍物配置更新
-
+    EV_START_BORDER_MOW_CMD,                   // 开始骑线割草
+    EV_STOP_BORDER_MOW_CMD,                    // 停止骑线割草
+    EV_MODIFY_RIDABLE_BORDER,                  // 修改可骑行边界
+    EV_TURN_ON_CUTTER_CMD,                     // 开启刀盘
+    EV_TURN_OFF_CUTTER_CMD,                    // 停止刀盘
+    EV_CHANGE_REMOTE_CTL_CUTTER_HEIGHT_CMD,    // 修改遥控刀片高度
     EV_APP_INIT_REMOTE_CTRL_BUILD_BRIDGE,      // 初始化遥控电子桥
     EV_APP_START_REMOTE_CTRL_BUILD_BRIDGE,     // 开始遥控电子桥
     EV_APP_STOP_REMOTE_CTRL_BUILD_BRIDGE,      // 停止遥控电子桥
@@ -228,11 +237,6 @@ typedef enum {
     EV_CLEAN_MODE_CMD,                         // 清洁模式
     EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
     EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
-    EV_IOT_START,                              // iot起来事件
-    EV_UPDATE_RTK_POINT_COLLECTION,            // RTK埋点数据更新事件
-    EV_UPDATE_4G_MODULE_SOFT_REBOOT,           // 4G模块软重启埋点数据更新事件
-	EV_REBOOT_ALGORITHM_BOARD,                 // 重启算法板
-    EV_UPDATE_DATA_POINT_COLLECTION_SUCCESS,   // 云端埋点数据文件更新成功
     EV_START_MOW_CHARGER_REGION_CMD,           // 开始割窝边草
     EV_STOP_MOW_CHARGER_REGION_CMD,            // 停止割窝边草
     EV_CHANGE_CHARGER_MOW_HEIGHT,              // 更改割窝边草的刀盘高度
@@ -246,11 +250,7 @@ typedef enum {
     EV_STOP_DUMP_GRASS_CMD,                    // 停止倒草
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
-    EV_CARRIER_CHARGE_CTRL_MOD,                // 充电桩控制事件(mod数据)
-    EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
-    EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
-    EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
-
+    
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================

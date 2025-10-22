@@ -155,7 +155,6 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_BEGIN,                          0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BT_DISTRIBUTION_NETWORK,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BT_USER_ID,                                 0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_SEND_ERRORSTR,                              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BASE_INFO_UPLOAD,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ENTER_PIN,                                  0, 0, "A007", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
     INIT_MAP(EE_ITEM(EV_PIN_RESET,                                  0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
