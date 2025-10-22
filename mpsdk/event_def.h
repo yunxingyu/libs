@@ -72,6 +72,8 @@ typedef enum {
     EV_BATTERY_MORE_80P,                       // 电池电量大于80%
     EV_BATTERY_LESS_15P,                       // 电池电量小于等于15%
     EV_BATTERY_LESS_5P,                        // 电池电量小于等于5%
+    EV_BATTERY_LOW,                            // 电池电量低
+    EV_BATTERY_EMPTY,                          // 电池电量空
 
     // ui
     EV_UI_START,                               // UI节点启动

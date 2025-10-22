@@ -62,8 +62,8 @@ typedef struct {
 #define BAT_AUTO     1
 #define BAT_FULL     2
 #define BAT_CHARG    3
-#define BAT_BAT_SHAN 4
-#define BAT_LOW_SHAN 5
+#define BAT_LOW      4
+#define BAT_EMPTY    5
 
 #define HOLD_NONE  0
 #define HOLD_LONG  1
@@ -110,8 +110,10 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BATTERY_CHARGING,                           0, 0, "", ICON(0, 0, 0, 0, 0, BAT_CHARG), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BATTERY_FULL,                               0, 0, "", ICON(0, 0, 0, 0, 0, BAT_FULL), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BATTERY_MORE_80P,                           0, 0, "", ICON(0, 0, 0, 0, 0, BAT_AUTO), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_BATTERY_LESS_15P,                           0, 0, "", ICON(0, 0, 0, 0, 0, BAT_BAT_SHAN), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_BATTERY_LESS_5P,                            0, 0, "", ICON(0, 0, 0, 0, 0, BAT_LOW_SHAN), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BATTERY_LESS_15P,                           0, 0, "", ICON(0, 0, 0, 0, 0, BAT_LOW), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BATTERY_LESS_5P,                            0, 0, "", ICON(0, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BATTERY_LOW,                                0, 0, "", ICON(0, 0, 0, 0, 0, BAT_LOW), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BATTERY_EMPTY,                              0, 0, "", ICON(0, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_FINISH,                                 0, 0, "W003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_CHARGING,                                   0, 1, "S013", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DONE,                      0, 1, "S021", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -164,7 +166,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_START,                          0, 0, "W015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_STOP,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL,                            0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E304")),
-    INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
+    INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 0, "8888")),
     //INIT_MAP(EE_ITEM(EV_TRY_POWEROFF_ON_CHARGER,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
     INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
