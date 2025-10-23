@@ -42,22 +42,22 @@ typedef struct {
 #define BK_ON  1
 #define BK_OFF 2
 
-#define WIFI_ON   1
-#define WIFI_OFF  2
-#define WIFI_SHAN 3
-#define WIFI_DONG 4
+#define WIFI_ON    1
+#define WIFI_OFF   2
+#define WIFI_BLINK 3
+#define WIFI_DONG  4
 
-#define BLE_ON   1
-#define BLE_OFF  2
-#define BLE_SHAN 3
+#define BLE_ON    1
+#define BLE_OFF   2
+#define BLE_BLINK 3
 
-#define FOUR_G_ON   1
-#define FOUR_G_OFF  2
-#define FOUR_G_SHAN 3
+#define FOUR_G_ON    1
+#define FOUR_G_OFF   2
+#define FOUR_G_BLINK 3
 
-#define GPS_ON   1
-#define GPS_OFF  2
-#define GPS_SHAN  3
+#define GPS_ON    1
+#define GPS_OFF   2
+#define GPS_BLINK 3
 
 #define BAT_AUTO     1
 #define BAT_FULL     2
@@ -92,19 +92,19 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_SUCCESS,                        0, 0, "P003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_RESET,                          0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTED_SUCCESS,                 0, 0, "", ICON(BK_ON, 0, 0, WIFI_ON, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTING,                        0, 0, "", ICON(0, 0, 0, WIFI_SHAN, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTING,                        0, 0, "", ICON(0, 0, 0, WIFI_BLINK, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_STA_DISCONNECTED,                      0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_AP_CREATE_SUCCESS,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_NETWORK_CONNECTED,                          0, 0, "", ICON(BK_ON, 0, 0, WIFI_ON, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_NETWORK_DISCONNECTED,                       0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BT_CONNECTED,                               0, 0, "P001", ICON(BK_ON, 0, 0, 0, BLE_ON, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_BT_CONNECTING,                              0, 0, "P002", ICON(0, 0, 0, 0, BLE_SHAN, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_BT_CONNECTING,                              0, 0, "P002", ICON(0, 0, 0, 0, BLE_BLINK, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BT_DISCONNECTED,                            0, 0, "", ICON(0, 0, 0, 0, BLE_OFF, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_4G_CONNECTED,                               0, 0, "", ICON(0, FOUR_G_ON, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_4G_CONNECTING,                              0, 0, "", ICON(0, FOUR_G_SHAN, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_4G_CONNECTING,                              0, 0, "", ICON(0, FOUR_G_BLINK, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_4G_DISCONNECTED,                            0, 0, "", ICON(0, FOUR_G_OFF, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_GPS_CONNECTED,                              0, 0, "", ICON(0, 0, GPS_ON, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_GPS_CONNECTING,                             0, 0, "", ICON(0, 0, GPS_SHAN, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_GPS_CONNECTING,                             0, 0, "", ICON(0, 0, GPS_BLINK, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_GPS_DISCONNECTED,                           0, 0, "", ICON(0, 0, GPS_OFF, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BATTERY_POWER_CHANGE,                       0, 0, "", ICON(0, 0, 0, 0, 0, BAT_AUTO), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BATTERY_CHARGING,                           0, 0, "", ICON(0, 0, 0, 0, 0, BAT_CHARG), HOLD_NONE, 0, "")),
