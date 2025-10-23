@@ -86,8 +86,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NULL,                                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BROADCAST,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_POWR_ON,                                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_USER_SHUTDOWN,                              0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
-    INIT_MAP(EE_ITEM(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
+    INIT_MAP(EE_ITEM(EV_USER_SHUTDOWN,                              0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
+    INIT_MAP(EE_ITEM(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
     INIT_MAP(EE_ITEM(EV_FACTORY_RESET_SUCCESS,                      0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_SUCCESS,                        0, 0, "P003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_RESET,                          0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
@@ -156,7 +156,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BT_DISTRIBUTION_NETWORK,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BT_USER_ID,                                 0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_BASE_INFO_UPLOAD,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_ENTER_PIN,                                  0, 0, "A007", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
+    INIT_MAP(EE_ITEM(EV_ENTER_PIN,                                  0, 0, "A007", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000")),
     INIT_MAP(EE_ITEM(EV_PIN_RESET,                                  0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PIN_RESET_FAIR,                             0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FACTORYTEST,                                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -164,11 +164,11 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_FIND_ROBOT_SUCCESS,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_START,                          0, 0, "W015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_REMOTE_CTRL_STOP,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL,                            0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E304")),
-    INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 0, "8888")),
-    //INIT_MAP(EE_ITEM(EV_TRY_POWEROFF_ON_CHARGER,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
-    INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "8888")),
-    INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL,                            0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
+    INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 3, "8888")),
+    //INIT_MAP(EE_ITEM(EV_TRY_POWEROFF_ON_CHARGER,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
+    INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
+    INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000")),
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_FIND_CHARGER,                   0, 2, "S008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_TOO_LOW_BATTERY_TO_MOW,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_NO_CONDITION,              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -179,7 +179,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_MOW_ONOFF_KEY_PRESS,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_SHORT_ROCEVER,                              0, 101, "A029", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘恢复
     INIT_MAP(EE_ITEM(EV_NOINPUT_TIMEOUT_5MIN,                       0, 0, "", ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_PIN_ERROR,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "0000")),
+    INIT_MAP(EE_ITEM(EV_PIN_ERROR,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000")),
     INIT_MAP(EE_ITEM(EV_WIFI_STA_CONNECTED_FAIL,                    0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_CAN_NOT_DO_SCHEDULE_ON_WORK,                0, 2, "W005", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_START,                                  0, 1, "W006", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -226,90 +226,90 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_FAIL,                      0, 2, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件升级失败
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,             0, 0, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件下载失败
     INIT_MAP(EE_ITEM(EV_START_FORM_FORBID_AREA,                     0, 0, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 禁区不能启动割草
-    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_INTO_FORBID_AREA,                0, 2, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E025")), // 机器无法规划离开禁区
+    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_INTO_FORBID_AREA,                0, 2, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E025")), // 机器无法规划离开禁区
     INIT_MAP(EE_ITEM(EV_ERROR_START_TASK_OUT_BOUNDARY_MAP,          0, 2, "E026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 界外不能启动任务
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_HARDWARE,                         0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK硬件异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_RTK_COMM,                    0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK基站RTK模块通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_IMU_COMM,                    0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK基站IMU模块通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_LORA_COMM,                0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // LORA移动站LORA模块通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_RTK_COMM,                  0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK移动站RTK模块通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,               0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E101")), // RTK移动站RTK模块通讯超时
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E102")), // RTK通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_FAILURE_TIMEOUT,                  0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E102")), // RTK失效超时
-    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), // RTK初始化失败
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E103")), //下桩失败，下桩初始化RTK时被碰
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 4, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E104")), // RTK未配对
-    INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 4, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E104")), // LORA移动站未配对
-    INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 0, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E105")), // 主板通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 3, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E201")), // 碰撞传感器卡住
-    INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 3, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E202")), // IMU数据异常
-    INIT_MAP(EE_ITEM(EV_ERROR_SENSOR_LIFT,                          0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 设备悬空
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TURNOVER,                    0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 设备翻车
-    INIT_MAP(EE_ITEM(EV_LIFT_UP,                                    0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E204")), // 工作中抱起设备或抱起状态下启动
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_HARDWARE,                         0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E101")), // RTK硬件异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_RTK_COMM,                    0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E101")), // RTK基站RTK模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_IMU_COMM,                    0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E101")), // RTK基站IMU模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_LORA_COMM,                0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E101")), // LORA移动站LORA模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_RTK_COMM,                  0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E101")), // RTK移动站RTK模块通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_RTK_TIMEOUT,               0, 4, "E101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E101")), // RTK移动站RTK模块通讯超时
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), // RTK通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_FAILURE_TIMEOUT,                  0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), // RTK失效超时
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), // RTK初始化失败
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), //下桩失败，下桩初始化RTK时被碰
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 4, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104")), // RTK未配对
+    INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 4, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104")), // LORA移动站未配对
+    INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 0, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E105")), // 主板通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 3, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E201")), // 碰撞传感器卡住
+    INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 3, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E202")), // IMU数据异常
+    INIT_MAP(EE_ITEM(EV_ERROR_SENSOR_LIFT,                          0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E204")), // 设备悬空
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TURNOVER,                    0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E204")), // 设备翻车
+    INIT_MAP(EE_ITEM(EV_LIFT_UP,                                    0, 3, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E204")), // 工作中抱起设备或抱起状态下启动
     INIT_MAP(EE_ITEM(EV_ERROR_BLADE_LOST_DAMAGED,                   0, 3, "E205", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀片丢失或者损坏
-    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_FAIL,                       0, 3, "E301", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E301")), // 回充失败
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TRAPPED,                     0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E302")), // 机器被困
-    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_PLAN_TRAPPED,                    0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E302")), // 机器无法规划离开困境
-    INIT_MAP(EE_ITEM(EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,             0, 3, "E303", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E303")), // 斜坡不能启动
-    INIT_MAP(EE_ITEM(EV_LOCALIZATION_ERROR,                         0, 3, "E305", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E305")), // 定位异常
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_MAP,                  0, 3, "E306", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E306")), // 机器出工作区域
+    INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_FAIL,                       0, 3, "E301", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E301")), // 回充失败
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TRAPPED,                     0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E302")), // 机器被困
+    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_PLAN_TRAPPED,                    0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E302")), // 机器无法规划离开困境
+    INIT_MAP(EE_ITEM(EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,             0, 3, "E303", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E303")), // 斜坡不能启动
+    INIT_MAP(EE_ITEM(EV_LOCALIZATION_ERROR,                         0, 3, "E305", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E305")), // 定位异常
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_MAP,                  0, 3, "E306", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E306")), // 机器出工作区域
     INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_SAFETY_FENCE,         0, 10, "A003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),     // 机器出安全栅栏
     INIT_MAP(EE_ITEM(EV_ERROR_MAP_BUILD_FAIL,                       0, 0, "C002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 地图创建失败
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机过压
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_LACKVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机欠压
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERCURRENT,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机过流
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_STALL,                         0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机堵转
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_PHASEOUT,                      0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机断相
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERVLOAD,                     0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机过载
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_BASEVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机基准电压异常
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_HALL,                          0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机霍尔异常
-    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERSPEED,                     0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E400")), // 左轮电机超速
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机过压
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_LACKVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机欠压
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERCURRENT,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机过流
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_STALL,                         0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机堵转
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_PHASEOUT,                      0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机断相
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERVLOAD,                     0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机过载
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_BASEVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机基准电压异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_HALL,                          0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机霍尔异常
-    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERSPEED,                     0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E410")), // 右轮电机超速
-    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STUCK,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E420")), // 升降电机卡住
-    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_OVERCURRENT,               0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E420")), // 升降电机过流保护
-    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STALL,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E420")), // 升降电机电机堵转保护
-    INIT_MAP(EE_ITEM(EV_ERROR_KIT_LIFT_MOTOR_ERR,                   0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E420")), // 升降电机开路或短路
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERVOLTAGE,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机过压
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,               0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机欠压
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERCURRENT,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机过流
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_STALL,                      0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机堵转
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_PHASEOUT,                   0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机断相
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERVLOAD,                  0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机过载
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_BASEVOLTAGE,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机基准电压异常
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_HALL,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机霍尔异常
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_TEMP,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机温度异常
-    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERSPEED,                  0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E430")), // 刀盘电机超速
-    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_OVERCURRENT,                  0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E440")),
-    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_SHORTPHASE,                   0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E440")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_DISCONNECT,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E501")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERVOLTAGE,                  0, 0, "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E502")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERVOLTAGE,                 0, 0, "E503", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E503")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERCURRENT,                  0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E504")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E505")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E506")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E507")),
-    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_NO_INSTALL,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E508")),
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机过压
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_LACKVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机欠压
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERCURRENT,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机过流
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_STALL,                         0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机堵转
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_PHASEOUT,                      0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机断相
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERVLOAD,                     0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机过载
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_BASEVOLTAGE,                   0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机基准电压异常
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_HALL,                          0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机霍尔异常
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_OVERSPEED,                     0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机超速
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机过压
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_LACKVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机欠压
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERCURRENT,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机过流
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_STALL,                         0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机堵转
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_PHASEOUT,                      0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机断相
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERVLOAD,                     0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机过载
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_BASEVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机基准电压异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_HALL,                          0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机霍尔异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERSPEED,                     0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机超速
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STUCK,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机卡住
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_OVERCURRENT,               0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机过流保护
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STALL,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机电机堵转保护
+    INIT_MAP(EE_ITEM(EV_ERROR_KIT_LIFT_MOTOR_ERR,                   0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机开路或短路
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERVOLTAGE,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过压
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,               0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机欠压
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERCURRENT,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过流
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_STALL,                      0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机堵转
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_PHASEOUT,                   0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机断相
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERVLOAD,                  0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过载
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_BASEVOLTAGE,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机基准电压异常
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_HALL,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机霍尔异常
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_TEMP,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机温度异常
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERSPEED,                  0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机超速
+    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_OVERCURRENT,                  0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")),
+    INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_SHORTPHASE,                   0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_DISCONNECT,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E501")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERVOLTAGE,                  0, 0, "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E502")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERVOLTAGE,                 0, 0, "E503", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E503")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERCURRENT,                  0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E504")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_CHARGING,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E505")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E506")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E507")),
+    INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_NO_INSTALL,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E508")),
     INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 2, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E600")), // 摄像头异常,TODO:待分开
-    INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 5, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E605")), // 摄像头异常,TODO:待分开
+    INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")), // 摄像头异常,TODO:待分开
+    INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 5, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E605")), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, 2, "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_RIGHT_DIRTY,                   0, 2, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_LEFT_DIRTY,                     0, 2, "E603", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_PERCEP_EDGE_RIGHT_DIRTY,                    0, 2, "E604", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_ERROR_STOP_KEY,                             0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 急停触发
-    INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 安规未解除
-    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_KEY_OFF,                     0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // 物理开关被拔离异常
-    INIT_MAP(EE_ITEM(EV_ERROR_UI_BOARD_COMM,                        0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E700")), // UI板通讯异常
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E705")), // 离桩超时，用于debug
+    INIT_MAP(EE_ITEM(EV_ERROR_STOP_KEY,                             0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E700")), // 急停触发
+    INIT_MAP(EE_ITEM(EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,          0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E700")), // 安规未解除
+    INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_KEY_OFF,                     0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E700")), // 物理开关被拔离异常
+    INIT_MAP(EE_ITEM(EV_ERROR_UI_BOARD_COMM,                        0, 0, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E700")), // UI板通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E704")), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E705")), // 离桩超时，用于debug
     INIT_MAP(EE_ITEM(EV_MOW_NODE_EXIT,                              0, 0, "T100", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 节点崩溃事件
     INIT_MAP(EE_ITEM(EV_CUTTER_UP,                                  0, 0, "T101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘上升提醒
     INIT_MAP(EE_ITEM(EV_CUTTER_DOWN,                                0, 0, "TF102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘下降提醒
