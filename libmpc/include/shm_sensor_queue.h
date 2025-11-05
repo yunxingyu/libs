@@ -100,6 +100,30 @@ class ShmSensorQueue {
 #define LIDAR_QUEUE_SIZE 5
 #define MAX_LIDAR_DATA_SIZE 1240000
 
+struct PointIRT
+{
+  float x;
+  float y;
+  float z;
+  uint8_t intensity;
+  uint16_t ring;
+  double timestamp;
+};
+template <typename T_Point>
+class PointCloudPacket
+{
+public:
+  typedef T_Point PointT;
+  typedef std::vector<PointT> VectorT;
+  double timestamp = 0.0;
+  uint32_t height = 0;    ///< Height of point cloud
+  uint32_t width = 0;     ///< Width of point cloud
+  
+  uint32_t seq = 0;           ///< Sequence number of message
+  VectorT points;
+};
+
+
 #pragma pack(push, 1)
 struct LidarPointDataXYZI {
     float x;
@@ -109,63 +133,101 @@ struct LidarPointDataXYZI {
 };
 
 struct LidarPointDataXYZIT : public LidarPointDataXYZI {
-    uint64_t timestamp;
+    double timestamp;
 };
-typedef struct {
-    uint8_t line_no;
-    uint16_t points_size;
-    LidarPointDataXYZIT points[600];
-} LidarSingleLineData;
-typedef struct {
-    LidarSingleLineData multi_line_data[12];
-} LidarMultiLineData;
 
 typedef struct {
-    uint64_t time_stamp;
-    int16_t accel_x;
-    int16_t accel_y;
-    int16_t accel_z;
-    int16_t gyro_x;
-    int16_t gyro_y;
-    int16_t gyro_z;
+    double time_stamp;  // Time in nanoseconds
+    float orientation_x;
+    float orientation_y;
+    float orientation_z;
+    float orientation_w;
+    float angular_velocity_x;
+    float angular_velocity_y;
+    float angular_velocity_z;
+    float linear_acceleration_x;
+    float linear_acceleration_y;
+    float linear_acceleration_z;
 } LidarImuData;
 
 #pragma pack(pop)
 class ShmLidarQueue {
 public:
-    ShmLidarQueue() {
-        lidar_shm_ = new ShmMpmcFrame(SHM_LIDAR_QUEUE, LIDAR_QUEUE_SIZE * sizeof(LidarMultiLineData));
+    ShmLidarQueue(uint32_t max_lidar_pack_size = MAX_LIDAR_DATA_SIZE) : max_lidar_pack_size_(max_lidar_pack_size) {
+        lidar_shm_ = new ShmMpmcFrame(SHM_LIDAR_QUEUE, LIDAR_QUEUE_SIZE * max_lidar_pack_size_);
         if (lidar_shm_ == nullptr) {
             LOGE("lidar shm create failed");
         }
     }
 
-    int32_t PushLidarPack(LidarMultiLineData &lidar_multi_line_data) {
-        int32_t ret = -1;
+    int32_t PushLidarPack(PointCloudPacket<PointIRT> &pointcloud) {
         if (lidar_shm_ == nullptr) {
             return -1;
         }
+        size_t points_bytes = pointcloud.points.size() * sizeof(PointIRT);
+        size_t total_bytes = sizeof(pointcloud.timestamp) + sizeof(pointcloud.height) +
+                            sizeof(pointcloud.width) + sizeof(pointcloud.seq) + points_bytes;
+        if (total_bytes > MAX_LIDAR_DATA_SIZE) {
+            LOGE("lidar data size is too large: %zu", total_bytes);
+            return -2;
+        }
+        uint8_t serial_point_data[MAX_LIDAR_DATA_SIZE] = {0};
+        int offset = 0;
+        memcpy(serial_point_data + offset, &pointcloud.timestamp, sizeof(pointcloud.timestamp));
+        offset += sizeof(pointcloud.timestamp);
+        memcpy(serial_point_data + offset, &pointcloud.height, sizeof(pointcloud.height));
+        offset += sizeof(pointcloud.height);
+        memcpy(serial_point_data + offset, &pointcloud.width, sizeof(pointcloud.width));
+        offset += sizeof(pointcloud.width);
+        memcpy(serial_point_data + offset, &pointcloud.seq, sizeof(pointcloud.seq));
+        offset += sizeof(pointcloud.seq);
+        uint32_t point_size = pointcloud.points.size();
+        memcpy(serial_point_data + offset, &point_size, sizeof(point_size));
+        offset += sizeof(point_size);
+        memcpy(serial_point_data + offset, pointcloud.points.data(), points_bytes);
+        offset += points_bytes;
+
         ShmMpmcFrame::Frame frame;
-        frame.head.len = sizeof(LidarMultiLineData);
-        frame.buffer = (uint8_t *)(&lidar_multi_line_data);
+        frame.head.len = offset;
+        frame.buffer = serial_point_data;
         frame.buffer_len = frame.head.len;
-        ret = lidar_shm_->PushFrame(frame, 1);
-        return ret;
+        return lidar_shm_->PushFrame(frame, 1);
     }
 
-    int32_t PopLidarPack(LidarMultiLineData &lidar_multi_line_data) {
+    int32_t PopLidarPack(PointCloudPacket<PointIRT> &pointcloud) {
         if (lidar_shm_ == nullptr) {
             LOGE("Invalid arguments: null shared memory or message pointer");
             return -1; // E_INVALID_ARG
         }
 
         ShmMpmcFrame::Frame frame;
-        frame.buffer = (uint8_t *)(&lidar_multi_line_data);
-        frame.buffer_len = sizeof(LidarMultiLineData);
+        uint8_t serial_point_data[MAX_LIDAR_DATA_SIZE] = {0};
+        frame.buffer = serial_point_data;
+        frame.buffer_len = MAX_LIDAR_DATA_SIZE;
         if (!lidar_shm_->PopFrame(frame)) {
             // LOGE("Failed to pop frame from shared memory");
             return -3;
         }
+        int offset = 0;
+        memcpy(&pointcloud.timestamp, serial_point_data + offset, sizeof(pointcloud.timestamp));
+        offset += sizeof(pointcloud.timestamp);
+        memcpy(&pointcloud.height, serial_point_data + offset, sizeof(pointcloud.height));
+        offset += sizeof(pointcloud.height);
+        memcpy(&pointcloud.width, serial_point_data + offset, sizeof(pointcloud.width));
+        offset += sizeof(pointcloud.width);
+        memcpy(&pointcloud.seq, serial_point_data + offset, sizeof(pointcloud.seq));
+        offset += sizeof(pointcloud.seq);
+        uint32_t points_size = 0;
+        memcpy(&points_size, serial_point_data + offset, sizeof(points_size));
+        offset += sizeof(points_size);
+        pointcloud.points.resize(points_size);
+        uint32_t points_bytes = points_size * sizeof(PointIRT);
+        if (points_bytes + offset > static_cast<uint32_t>(frame.head.len)) {       
+            LOGE("lidar data size is invalid: %u, %u", points_bytes + offset, frame.head.len);
+            return -4;
+        }
+        memcpy(pointcloud.points.data(), serial_point_data + offset, points_bytes);
+        offset += points_bytes;
         return 0;
     }
 
@@ -177,6 +239,7 @@ public:
 
 private:
     ShmMpmcFrame *lidar_shm_;
+    uint32_t max_lidar_pack_size_;
 };
 
 #define LIDAR_IMU_QUEUE_SIZE 1000
