@@ -9,8 +9,10 @@
 static int32_t g_event_info_init = false;
 static std::map<EV_ID,char*> g_event_id_to_str_map;
 static std::map<std::string, EV_ID> g_event_str_to_id_map;
+static std::mutex g_event_info_mutex_;
 
 static void InitEventInfo(void) {
+    std::lock_guard<std::mutex> lock(g_event_info_mutex_);
     extern unsigned char _binary_event_def_h_start[];
     extern unsigned char _binary_event_def_h_end[];
     if (!g_event_info_init) {
