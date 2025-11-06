@@ -419,6 +419,7 @@ typedef enum {
     EV_LONG_TIME_MOWING_NEED_DUMP_GRASS,       // 长时间割草需要倒草
     EV_CAMERA_AND_RTK_ERROR,                   // 镜头异常且RTK历史覆盖面积小于90%，报错上报给app
     EV_ACTIVE_MOW_AUTO_REGION,                 // 激活预约自动割草区域
+    EV_ERROR_BUILD_FORBID_FAIL,                // 禁区建立失败
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
