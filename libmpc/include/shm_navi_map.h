@@ -100,6 +100,7 @@ public:
     bool GetAdaptiveMowHeading(uint8_t &heading);
 
     uint8_t GetCurID(int32_t x, int32_t y);
+    bool GetCenterPoseByID(uint8_t target_id, Pose2D &center_pose);
 
     bool SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids);
     bool GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids);

@@ -648,6 +648,57 @@ uint8_t NaviMap::GetCurID(int32_t px, int32_t py) {
     return id;
 }
 
+bool NaviMap::GetCenterPoseByID(uint8_t target_id, Pose2D &center_pose) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist\n");
+        return false;
+    }
+    if (segmap_size_ == 0 || (*seg_map_param_ptr_).width_ <= 0 || (*seg_map_param_ptr_).height_ <= 0) {
+        LOGD("No segment map available");
+        return false;
+    }
+
+    spin_lock_->lock();
+
+    int width = (*seg_map_param_ptr_).width_;
+    int height = (*seg_map_param_ptr_).height_;
+    double sum_x = 0.0, sum_y = 0.0;
+    int count = 0;
+
+    // 遍历整个分区图
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            int index = x + y * width;
+            uint8_t id = seg_map_data_ptr_[index];
+            if (id == target_id) {
+                // 像素坐标 -> 世界坐标
+                double wx = (*seg_map_param_ptr_).idx2x(x);
+                double wy = (*seg_map_param_ptr_).idy2y(y);
+                sum_x += wx;
+                sum_y += wy;
+                count++;
+            }
+        }
+    }
+
+    if (count == 0) {
+        spin_lock_->unlock();
+        LOGW("GetCenterPoseByID | ID=%d not found in segment map", target_id);
+        return false;
+    }
+
+    // 求中心点
+    center_pose.x = sum_x / count;
+    center_pose.y = sum_y / count;
+    center_pose.SetPhi(0);
+
+    spin_lock_->unlock();
+
+    LOGD("GetCenterPoseByID | id=%d -> center (%.3f, %.3f)", target_id, center_pose.x, center_pose.y);
+    return true;
+}
+
+
 bool NaviMap::SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
