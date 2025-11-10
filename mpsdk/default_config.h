@@ -352,6 +352,10 @@
     #define SHM_PERCEPTION_LOG_FILE "/tmp/shm/perception_log"
 #endif
 
+#ifndef SHM_PERCEPTION_POINT_CLOUD_LOG_FILE
+    #define SHM_PERCEPTION_POINT_CLOUD_LOG_FILE "/tmp/shm/perception_point_cloud_log"
+#endif
+
 #ifndef SHM_PERCEPTION_CLOSE_LOOP_FILE
     #define SHM_PERCEPTION_CLOSE_LOOP_FILE "/tmp/shm/perception_close_loop"
 #endif
