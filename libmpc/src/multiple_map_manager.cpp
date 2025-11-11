@@ -144,7 +144,7 @@ int MultipleMapManager::PackCurrentMap(std::string &file_path, int id) {
     // 调用打包地图脚本
     std::string pack_map_cmd = StringUtils::format("sh %s %s  %s", SAVE_MULTI_MAP_FILE, PACK_MAP_DIR, map_file_name.c_str());
     int pack_ret = SystemUtils::system_ex(pack_map_cmd.c_str());
-    if (pack_ret >= 0) {
+    if (pack_ret == 0) {
         LOGD("map %d pack successfull!", target_id);
         ret = 0;
     } else {
