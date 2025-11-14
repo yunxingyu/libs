@@ -1,6 +1,5 @@
 #include "shm_navi_map.h"
 #include "default_config.h"
-#include "map_manager.h"
 #include <cstring>
 #include <iostream>
 #include <fstream>
