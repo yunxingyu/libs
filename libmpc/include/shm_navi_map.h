@@ -104,6 +104,7 @@ public:
 
     bool SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids);
     bool GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids);
+    bool LoadRemoteMapAndElecBridgeToShm();
 };
 
 #define SHM_NAVIMAP NaviMap::GetInstance()

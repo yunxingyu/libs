@@ -1,5 +1,6 @@
 #include "shm_navi_map.h"
 #include "default_config.h"
+#include "map_manager.h"
 #include <cstring>
 #include <iostream>
 #include <fstream>
@@ -730,5 +731,73 @@ bool NaviMap::GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids) {
     memcpy(invalid_ride_ids.data(), invalid_ride_ids_, *invalid_ride_ids_len_ * sizeof(uint32_t));
 
     spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::LoadRemoteMapAndElecBridgeToShm() {
+    std::string file_name = "remote_map";
+    if (!map_manager::isMapExist(file_name)) {
+        LOGD("No remote map in Flash!");
+        return false;
+    }
+    MapParam remote_map_info;
+    std::vector<uint8_t> remote_map_data;
+    if (!map_manager::loadNaviMapFromFile(file_name, remote_map_info, remote_map_data)) {
+        LOGD("Load Remote Map From Flash Failed!");
+        return false;
+    }
+    if (remote_map_info.width_*remote_map_info.height_ != (int) remote_map_data.size()) {
+        LOGE("Load Wrong Remote Map !");
+        return false;
+    }
+    MapData remote_map(remote_map_info);
+    uint8_t *remote_map_data_ptr = remote_map.GetMapDataPtr();
+    std::vector<Point2D> elec_bridge_points;
+    Point2D elec_bridge_point;
+
+    int index = 0;
+    for (int y = 0; y < remote_map_info.height_; ++y) {
+        for (int x = 0; x < remote_map_info.width_; ++x) {
+            index = x + y * remote_map_info.width_;
+            remote_map_data_ptr[index] = remote_map_data[index];
+            if (remote_map_data[index] != 255 && remote_map_data[index] & 64) {
+                // 电子桥
+                elec_bridge_point.x = (int) (remote_map_info.idx2x(x) * 1000);
+                elec_bridge_point.y = (int) (remote_map_info.idy2y(y) * 1000);
+                elec_bridge_points.push_back(elec_bridge_point);
+            }
+        }
+    }
+
+    // std::string elec_file_name = "elec_bridge";
+    // all_elec_bridges_.clear();
+    // if (!map_manager::loadElecBridgeFromFile(elec_file_name, all_elec_bridges_)) {
+    //     LOGD("Load Remote Bridge From Flash Failed!");
+    //     NAVIMAP_MANAGER->ReloadElecBridgeOfOldMap(remote_map);
+    //     LOGD("Old Map Ebridge, need to update remote map");
+    //     need_update_map_ = true;
+    //     evb_.SendEvent(EV_NAVI_CREATE_EBRIDGE_SUCCESS);
+    // }
+    uint32_t remote_map_mow_area = 0;
+    for (int y = 0; y < remote_map_info.height_; ++y) {
+        for (int x = 0; x < remote_map_info.width_; ++x) {
+            index = x + y * remote_map_info.width_;
+            if (remote_map_data[index] == 255 || remote_map_data[index] == 128 || remote_map_data[index] == 160) {
+                remote_map_mow_area++;
+            }
+        }
+    }
+
+    if (!SHM_NAVIMAP->updateRemoteMapToShm(remote_map,true)) {
+        return false;
+    }
+    if (!SHM_NAVIMAP->UpdateRemoteMapAreaToShm(remote_map_mow_area)) {
+        return false;
+    }
+    // if (!SHM_NAVIMAP->UpdateElecBridgePathToShm(elec_bridge_points)) {
+    // if (!SHM_NAVIMAP->UpdateElecBridgePathToShm(all_elec_bridges_, true)) {
+    //     return false;
+    // }
+
     return true;
 }
