@@ -732,3 +732,7 @@ bool NaviMap::GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids) {
     spin_lock_->unlock();
     return true;
 }
+
+bool NaviMap::Init() {
+    return true;
+}
