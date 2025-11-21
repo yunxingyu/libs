@@ -12,7 +12,7 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(MapParam) * 2               // remote_map_param_ptr_ + seg_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(uint32_t)                 // segmap_size_
-                                      + sizeof(bool) *  6                // has_remote_map_
+                                      + sizeof(bool) *  7                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t) * 2  // remote_map_data_ptr_ + seg_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -62,6 +62,9 @@ NaviMap::NaviMap() {
     offset += sizeof(bool);
 
     can_acc_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    reflex_action_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     create_elebridge_done_ = shm_->Ptr<bool>(offset);
@@ -468,6 +471,31 @@ bool NaviMap::GetIfAccAvailable(bool &can_acc) {
     }
     spin_lock_->lock();
     can_acc = *can_acc_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateIsReflexAction(bool reflex_action) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (reflex_action ^ *reflex_action_) {
+        LOGD("UpdateIfAccAvailable | can_acc = %d", reflex_action);
+    }
+    *reflex_action_ = reflex_action;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetIsReflexAction(bool &reflex_action) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    reflex_action = *reflex_action_;
     spin_lock_->unlock();
     return true;
 }
