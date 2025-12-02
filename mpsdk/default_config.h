@@ -457,7 +457,7 @@
 
 #define CUTTER_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/cutter_board_bins/"
 
-#define GRASS_COLLECT_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/grass_collect_board_bins/"
+#define GRASS_COLLECT_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/grass_collection_board_bins/"
 
 //配置文件
 #ifndef JSON_CONFIG_NVS_FILE
