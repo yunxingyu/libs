@@ -748,15 +748,15 @@ typedef enum {
     EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
+    EV_MONITOR_EVENT_START = 9000,             // monitor事件开始
     EV_MOWER_DEBUGGER_AREA_SET,                // 支持上位机对割草区域操作；
     EV_MOWER_DEBUGGER_AREA_SET_RESPONSE,       // 支持上位机对割草区域操作的应答；
-
-    // monitor
     EV_ROBOT_MAINTENANCE,                      // 设备维护功能数据统计上报；
     EV_ROBOT_MAINTENANCE_START,                // 设备维护功能启动；
     EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
     EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     EV_DEBUGER_FIRMWARE_DOWNLOAD_PROGRESS,     // OTA固件下载进度；
+    EV_MONITOR_EVENT_END,                      // monitor事件结束
     // max event id
     EV_MAX
 } EventEnum;
