@@ -30,8 +30,11 @@ private:
     // acc
     bool* can_acc_;
 
-      // 碰撞检测标志位
+    // 碰撞检测标志位
     bool* reflex_action_;
+
+    // 是否在倒草区内
+    bool* in_dump_region_;
 
     // 能否结束建电子桥的标志位
     bool* create_elebridge_done_;
@@ -87,6 +90,9 @@ public:
 
     bool UpdateIsReflexAction(bool reflex_action);
     bool GetIsReflexAction(bool &reflex_action);
+
+    bool UpdateIfInsideDumpRegion(bool in_dump_region);
+    bool GetIfInsideDumpRegion(bool &in_dump_region);
 
     bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
     bool GetCreateElecBridgeStart(bool &create_ebridge_start);
