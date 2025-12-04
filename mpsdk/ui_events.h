@@ -323,4 +323,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_CLEAN_NAVIMAP_DONE,                         0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 删除地图完成
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_REMOTE_CTRL,                    0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 低电量不能遥控割草
     INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY,                        0, 3, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 前视双目相机遮挡
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_DUMP_AREA_TO_DO_WORK,              0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无倒草区无法工作
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_AND_SHIELD_TO_DO_WORK,   0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草无集草器
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,              0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无集草袋无法工作
+    INIT_MAP(EE_ITEM(EV_GRASS_BOX_FULL,                             0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 草框满
 };

@@ -118,13 +118,13 @@ public:
      */
     static uint8_t GetCameraStatus();
 
-    /**
-     * @brief 判断集草框是否在位置
-     * 
-     * @return true 
-     * @return false 
-     */
-    static bool IsGrassBoxInPosition();
+    // /**
+    //  * @brief 判断集草框是否在位置
+    //  * 
+    //  * @return true 
+    //  * @return false 
+    //  */
+    // static bool IsGrassBoxInPosition();
 
     /**
      * @brief 判断集草袋是否在位置
@@ -133,6 +133,14 @@ public:
      * @return false 
      */
     static bool IsGrassBagInPosition();
+
+    /**
+     * @brief 判断挡草版是否在位置
+     * 
+     * @return true 
+     * @return false 
+     */
+    static bool IsGrassShieldInPosition();
  private:
     static ShmMod *shm_mod_;
 };

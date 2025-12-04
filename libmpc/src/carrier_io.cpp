@@ -146,16 +146,20 @@ uint8_t CarrierIo::GetCameraStatus() {
     return camera_status.camera_status;
 }
 
-bool CarrierIo::IsGrassBoxInPosition() {
-    ModGrassCollectionHallFb grass_collection_hall;
-    mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
-    return grass_collection_hall.state;
-    return true;
-}
+// bool CarrierIo::IsGrassBoxInPosition() {
+//     ModGrassCollectionHallFb grass_collection_hall;
+//     mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
+//     return grass_collection_hall.state;
+// }
 
 bool CarrierIo::IsGrassBagInPosition() {
-    ModGrassCollectionHallFb grass_collection_hall;
-    mods.GetModByID(MOD_ID_GRASSCOLLECTION_HALL_FB, &grass_collection_hall);
-    return grass_collection_hall.state;
-    return true;
+    ModgrassstateFb grass_state_fb;
+    mods.GetModByID(MOD_ID_BOARD_COLLECT_STATE_FB, &grass_state_fb);
+    return grass_state_fb.grass_box_check;
+}
+
+bool CarrierIo::IsGrassShieldInPosition() {
+    ModgrassstateFb grass_state_fb;
+    mods.GetModByID(MOD_ID_BOARD_COLLECT_STATE_FB, &grass_state_fb);
+    return grass_state_fb.grass_deflector;
 }
