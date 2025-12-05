@@ -323,4 +323,12 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_CLEAN_NAVIMAP_DONE,                         0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 删除地图完成
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_REMOTE_CTRL,                    0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 低电量不能遥控割草
     INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY,                        0, 3, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 前视双目相机遮挡
+
+    INIT_MAP(EE_ITEM(EV_ERROR_RX_STATE,                             0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机接收总线断线
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_300MA_UP,                  0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机上行失效
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_300MA_DOWN,                0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机下行失效
+    INIT_MAP(EE_ITEM(EV_ERROR_OVER_CURRENT,                         0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机过流
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_ADC,                       0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机ADC检测线断
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_MOTOR_6000MA,              0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机motord断线6A
+    INIT_MAP(EE_ITEM(EV_ERROR_POWLOW_FG,                            0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机低电压标志位
 };
