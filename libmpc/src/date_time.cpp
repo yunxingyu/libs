@@ -2,6 +2,7 @@
 #include <time.h>
 #include <chrono>
 #include <cmath>
+#include <vector>
 
 // Seconds since 1970-1-1 00:00:00
 uint64_t GetSystemTickSec() {
@@ -138,7 +139,7 @@ void JDToGregorian(double jd, int &year, int &month, int &day, int &hour, int &m
     
 }
 
-double caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk_lon)
+std::vector<double> caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk_lon)
 {
     if (rtk_lat > 200 || rtk_lon > 200 ||rtk_lat < -200 || rtk_lon < -200){
         rtk_lat = rtk_lat/100;
@@ -188,7 +189,7 @@ double caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk
 
     if (cosH0 < -1 || cosH0 > 1) {
         // std::cout << "该日期/位置不存在正常的日落（可能是极昼或极夜情况）" << std::endl;
-        return -1;
+        return {-1, -1};
     }
 
     double H0 = rad_to_deg(acos(cosH0));   // 日落时刻的时角（度）
@@ -200,18 +201,27 @@ double caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk
     
     // 8. 计算日落时间（UTC）分钟数
     double sunsetMinUTC = solarNoonMin + H0_hours * 60.0;
+    double sunriseMinUTC = solarNoonMin - H0_hours * 60.0;
     // double darktime = solarNoonMin + H1_hours * 60.0;
     // 9. 将分钟数转换为小时、分钟和秒（UTC）
     int sunsetHourUTC = static_cast<int>(sunsetMinUTC / 60);
     int sunsetMinUTC_int = static_cast<int>(sunsetMinUTC) % 60;
 
-    int year,mon,day,hour,min;
-    JDToGregorian(JD,year,mon,day,hour,min);
-    hour = sunsetHourUTC+time_zone;
-    min = sunsetMinUTC_int;
+    int sunriseHourUTC = static_cast<int>(sunriseMinUTC / 60);
+    int sunriseMinUTC_int = static_cast<int>(sunriseMinUTC) % 60;
 
-    double JDsunset = GregorianToJD(year,mon,day,hour,min);
+    int year,mon,day,sunset_hour,sunset_min,sunrise_hour,sunrise_min;
+    JDToGregorian(JD,year,mon,day,sunset_hour,sunset_min);
+    sunset_hour = sunsetHourUTC+time_zone;
+    sunset_min = sunsetMinUTC_int;
 
-    return JDsunset;
+    JDToGregorian(JD,year,mon,day,sunrise_hour,sunrise_min);
+    sunrise_hour = sunriseHourUTC+time_zone;
+    sunrise_min = sunriseMinUTC_int;
+
+    double JDsunset = GregorianToJD(year,mon,day,sunset_hour,sunset_min);
+    double JDsunrise = GregorianToJD(year,mon,day,sunrise_hour,sunrise_min);
+
+    return {JDsunset, JDsunrise};
 
 }
