@@ -603,6 +603,7 @@ typedef enum {
     EV_ERROR_LIFT_MOTOR_OVERCURRENT,           // 升降电机过流保护
     EV_ERROR_LIFT_MOTOR_STALL,                 // 升降电机电机堵转保护
     EV_ERROR_KIT_LIFT_MOTOR_ERR,               // 升降电机开路或短路
+    EV_ERROR_LIFT_TOP_LOSS,                    // 升降电机到顶检测故障
     EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
     EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
     EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
