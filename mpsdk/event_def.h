@@ -762,6 +762,9 @@ typedef enum {
     EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     EV_DEBUGER_FIRMWARE_DOWNLOAD_PROGRESS,     // OTA固件下载进度；
     EV_MONITOR_EVENT_END,                      // monitor事件结束
+    EV_FUSION_RTK_RELOCATION_REQUEST,          // 融合RTK重定位请求
+    EV_UI_BORAD_INFO_REQUEST,                  //ui面板信息获取请求
+    EV_UI_BORAD_INFO_RESPONSE,                 //ui面板信息获取响应
     // max event id
     EV_MAX
 } EventEnum;
