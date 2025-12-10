@@ -105,6 +105,7 @@ typedef enum : uint8_t {
     CREATE_DUMP_REGION,    // 标记倒草点
     GOTO_DUMP_AREA,        // 前往倒草区域
     DUMP_GRASS,            // 倒草
+    MOW_DUMP_REGION_OUT,   // 割倒草区时的转场
 } NaviShowMode;
 
 typedef enum : uint8_t {
