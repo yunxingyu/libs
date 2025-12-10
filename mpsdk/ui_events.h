@@ -277,6 +277,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_OVERCURRENT,               0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机过流保护
     INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STALL,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机电机堵转保护
     INIT_MAP(EE_ITEM(EV_ERROR_KIT_LIFT_MOTOR_ERR,                   0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机开路或短路
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_TOP_LOSS,                        0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机到顶检测故障
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERVOLTAGE,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过压
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,               0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机欠压
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERCURRENT,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过流
