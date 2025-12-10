@@ -608,6 +608,7 @@ typedef enum {
     EV_ERROR_LIFT_MOTOR_OVERCURRENT,           // 升降电机过流保护
     EV_ERROR_LIFT_MOTOR_STALL,                 // 升降电机电机堵转保护
     EV_ERROR_KIT_LIFT_MOTOR_ERR,               // 升降电机开路或短路
+    EV_ERROR_LIFT_TOP_LOSS,                    // 升降电机到顶检测故障
     EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
     EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
     EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
@@ -731,6 +732,14 @@ typedef enum {
     EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
     EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
     EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
+    // 倒草框电机异常
+    EV_ERROR_RX_STATE,                          // 倒草电机接收总线断线
+    EV_ERROR_MOTORBREAK_300MA_UP,               // 倒草电机上行失效
+    EV_ERROR_MOTORBREAK_300MA_DOWN,             // 倒草电机下行失效
+    EV_ERROR_OVER_CURRENT,                      // 倒草电机过流
+    EV_ERROR_MOTORBREAK_ADC,                    // 倒草电机ADC检测线断
+    EV_ERROR_MOTORBREAK_MOTOR_6000MA,           // 倒草电机motord断线6A
+    EV_ERROR_POWLOW_FG,                         // 倒草电机低电压标志位
     // error event end
     EV_ERROR_EVENT_END,
 
