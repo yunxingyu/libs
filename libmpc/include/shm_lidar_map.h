@@ -33,7 +33,7 @@ struct LidarPoint {
 
 struct LidarPoints {
     double timestamp{0.0};
-    LidarPoint points[LIDAR_MAX_POINTS_PER_CLOUD]; 
+    LidarPoint points[LIDAR_MAX_POINTS_PER_CLOUD];
     uint16_t num{0};
 };
 
@@ -92,4 +92,4 @@ private:
 };
 
 #define SHM_LIDARMAP ShmLidarMap::GetInstance()
-#endif  // _SHM_LIDAR_MAP_H_
+#endif // _SHM_LIDAR_MAP_H_

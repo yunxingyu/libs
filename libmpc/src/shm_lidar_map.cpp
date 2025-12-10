@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <limits>
 #include <utility>
@@ -53,7 +54,7 @@ bool ShmLidarMap::SerializeLidarMap(const LidarMap &lidar_map, std::vector<uint8
     std::vector<uint16_t> point_counts;
     point_counts.reserve(std::min<uint8_t>(lidar_map.num, max_clouds_));
 
-     for (uint8_t i = 0; i < lidar_map.num; ++i) {
+    for (uint8_t i = 0; i < lidar_map.num; ++i) {
         if (stored_clouds >= max_clouds_ || remaining_points == 0) {
             break;
         }
@@ -138,7 +139,8 @@ bool ShmLidarMap::DeserializeLidarMap(const uint8_t *buffer, int32_t len, LidarM
     uint32_t used_points = 0;
     for (uint8_t i = 0; i < cloud_count; ++i) {
         if (offset + sizeof(double) + sizeof(uint16_t) > total_len) {
-            LOGE("lidar map buffer truncated at cloud meta");
+            LOGE("lidar map buffer truncated at cloud meta: offset=%zu, required=%zu, total=%zu",
+                 offset, sizeof(double) + sizeof(uint16_t), total_len);
             return false;
         }
 
@@ -153,14 +155,15 @@ bool ShmLidarMap::DeserializeLidarMap(const uint8_t *buffer, int32_t len, LidarM
         uint32_t point_count_32 = static_cast<uint32_t>(point_count);
 
         if (point_count_32 > LIDAR_MAX_POINTS_PER_CLOUD) {
-             LOGE("cloud %u points exceed array size: %u > %u", i, point_count_32, LIDAR_MAX_POINTS_PER_CLOUD);
-             point_count_32 = LIDAR_MAX_POINTS_PER_CLOUD;
-             point_count = static_cast<uint16_t>(point_count_32);
+            LOGE("cloud %u points exceed array size: %u > %u", i, point_count_32, LIDAR_MAX_POINTS_PER_CLOUD);
+            point_count_32 = LIDAR_MAX_POINTS_PER_CLOUD;
+            point_count = static_cast<uint16_t>(point_count_32);
         }
 
         if (used_points + point_count_32 > max_points_) {
             LOGE("lidar map point overflow: used %u, count %u, max %u", used_points, point_count_32, max_points_);
             point_count_32 = (max_points_ > used_points) ? (max_points_ - used_points) : 0;
+            point_count = static_cast<uint16_t>(point_count_32);
         }
 
         const size_t points_bytes = static_cast<size_t>(point_count) * sizeof(LidarPoint);
@@ -190,7 +193,6 @@ bool ShmLidarMap::PushLidarMap(const LidarMap &lidar_map) {
     }
 
     std::vector<uint8_t> buffer;
-    buffer.reserve(max_map_pack_size_);
     int32_t payload_len = 0;
 
     if (!SerializeLidarMap(lidar_map, buffer, payload_len)) {
