@@ -384,6 +384,10 @@
     #define SHM_AREA_FILE "/tmp/shm/mp_area"
 #endif
 
+#ifndef SHM_LIDAR_MAP_QUEUE_FILE
+    #define SHM_LIDAR_MAP_QUEUE_FILE "/tmp/shm/mp_lidar_map"
+#endif
+
 #ifndef SHM_SYSTEM_LOG_FILE
     #define SHM_SYSTEM_LOG_FILE "/tmp/shm/mp_system_log"
 #endif

@@ -770,6 +770,7 @@ typedef enum {
     EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
     EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     EV_DEBUGER_FIRMWARE_DOWNLOAD_PROGRESS,     // OTA固件下载进度；
+    EV_LIDAR_POINT_CLOUD_UPLOAD,               // 雷达点云上报；
     EV_MONITOR_EVENT_END,                      // monitor事件结束
     // max event id
     EV_MAX
