@@ -277,6 +277,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_OVERCURRENT,               0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机过流保护
     INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STALL,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机电机堵转保护
     INIT_MAP(EE_ITEM(EV_ERROR_KIT_LIFT_MOTOR_ERR,                   0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机开路或短路
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_TOP_LOSS,                        0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机到顶检测故障
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERVOLTAGE,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过压
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,               0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机欠压
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERCURRENT,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机过流
@@ -327,4 +328,12 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_AND_SHIELD_TO_DO_WORK,   0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草无集草器
     INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,              0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无集草袋无法工作
     INIT_MAP(EE_ITEM(EV_GRASS_BOX_FULL,                             0, 1, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 草框满
+
+    INIT_MAP(EE_ITEM(EV_ERROR_RX_STATE,                             0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机接收总线断线
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_300MA_UP,                  0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机上行失效
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_300MA_DOWN,                0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机下行失效
+    INIT_MAP(EE_ITEM(EV_ERROR_OVER_CURRENT,                         0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机过流
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_ADC,                       0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机ADC检测线断
+    INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_MOTOR_6000MA,              0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机motord断线6A
+    INIT_MAP(EE_ITEM(EV_ERROR_POWLOW_FG,                            0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机低电压标志位
 };

@@ -608,6 +608,7 @@ typedef enum {
     EV_ERROR_LIFT_MOTOR_OVERCURRENT,           // 升降电机过流保护
     EV_ERROR_LIFT_MOTOR_STALL,                 // 升降电机电机堵转保护
     EV_ERROR_KIT_LIFT_MOTOR_ERR,               // 升降电机开路或短路
+    EV_ERROR_LIFT_TOP_LOSS,                    // 升降电机到顶检测故障
     EV_ERROR_CUT_MOTOR_STUCK,                  // 刀盘电机卡住
     EV_ERROR_KIT_CUT_MOTOR_ERR,                // 刀盘电机开路或短路
     EV_ERROR_CUT_MOTOR_INITIALIZATION,         // 刀盘电机初始化失败
@@ -731,6 +732,14 @@ typedef enum {
     EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
     EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
     EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
+    // 倒草框电机异常
+    EV_ERROR_RX_STATE,                          // 倒草电机接收总线断线
+    EV_ERROR_MOTORBREAK_300MA_UP,               // 倒草电机上行失效
+    EV_ERROR_MOTORBREAK_300MA_DOWN,             // 倒草电机下行失效
+    EV_ERROR_OVER_CURRENT,                      // 倒草电机过流
+    EV_ERROR_MOTORBREAK_ADC,                    // 倒草电机ADC检测线断
+    EV_ERROR_MOTORBREAK_MOTOR_6000MA,           // 倒草电机motord断线6A
+    EV_ERROR_POWLOW_FG,                         // 倒草电机低电压标志位
     // error event end
     EV_ERROR_EVENT_END,
 
@@ -753,15 +762,16 @@ typedef enum {
     EV_BOOT_VERSION,                           // boot版本号
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
+    EV_MONITOR_EVENT_START = 9000,             // monitor事件开始
     EV_MOWER_DEBUGGER_AREA_SET,                // 支持上位机对割草区域操作；
     EV_MOWER_DEBUGGER_AREA_SET_RESPONSE,       // 支持上位机对割草区域操作的应答；
-
-    // monitor
     EV_ROBOT_MAINTENANCE,                      // 设备维护功能数据统计上报；
     EV_ROBOT_MAINTENANCE_START,                // 设备维护功能启动；
     EV_ROBOT_MAINTENANCE_STOP,                 // 设备维护功能停止；
     EV_ROBOT_MAINTENANCE_RESET,                // 设备维护功能数据重置；
     EV_DEBUGER_FIRMWARE_DOWNLOAD_PROGRESS,     // OTA固件下载进度；
+    EV_LIDAR_POINT_CLOUD_UPLOAD,               // 雷达点云上报；
+    EV_MONITOR_EVENT_END,                      // monitor事件结束
     // max event id
     EV_MAX
 } EventEnum;
@@ -773,5 +783,6 @@ typedef enum {
 #define EV_CNT_ERROR (EV_ERROR_EVENT_END - EV_ERROR_EVENT_START)
 #define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
 #define EV_CNT_FACTORY (EV_FACTORY_EVENT_END - EV_FACTORY_EVENT_START)
+#define EV_CNT_MONITOR (EV_MONITOR_EVENT_END - EV_MONITOR_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY + EV_CNT_MONITOR)
