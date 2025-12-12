@@ -426,6 +426,7 @@ typedef enum {
     EV_MOW_START_WITH_GRASS_BAG,               // 带集草袋开始割草
     EV_MOW_FINISH_WITH_GRASS_BAG,              // 带集草袋完成割草
     EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,          // 无集草袋无法工作 
+    EV_DUMP_AREA_CAN_NOT_REACH,                // 倒草区域无法到达
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
