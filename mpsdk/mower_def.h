@@ -114,7 +114,9 @@ typedef struct {
 
 
 #pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
-
+/*
+    判断是否处于工作状态；
+*/
 inline bool IsWorkingState(MowStatus status) {
     switch (status) {
         case MowStatus::MS_MOW:
