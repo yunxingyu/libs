@@ -127,6 +127,7 @@ inline bool IsWorkingState(MowStatus status) {
         case MowStatus::MS_MOW_BORDER:
         case MowStatus::MS_MOW_AUTO_ZONE:
         case MowStatus::MS_MOW_CHARGER_REGION:
+        case MowStatus::MS_MOW_DUMP_GRASS:
             return true;
         default:
             return false;
