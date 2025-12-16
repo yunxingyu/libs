@@ -114,7 +114,7 @@ typedef struct {
 
 
 #pragma pack(pop) // 取消1字节对齐，恢复为默认4字节对齐
-
+// 检查是否处于工作状态；
 inline bool IsWorkingState(MowStatus status) {
     switch (status) {
         case MowStatus::MS_MOW:
@@ -127,6 +127,7 @@ inline bool IsWorkingState(MowStatus status) {
         case MowStatus::MS_MOW_BORDER:
         case MowStatus::MS_MOW_AUTO_ZONE:
         case MowStatus::MS_MOW_CHARGER_REGION:
+        case MowStatus::MS_MOW_DUMP_GRASS:
             return true;
         default:
             return false;
