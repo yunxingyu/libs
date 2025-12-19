@@ -780,6 +780,15 @@ typedef enum {
     EV_OEM_SPACE_FULL,                         // /oem空间写满
     EV_USERDATA_SPACE_FULL,                    // /userdata空间写满
     EV_TMP_SPACE_FULL,                         // /tmp空间写满
+    EV_NODE_EXIT_MPMT,                         // mpmt节点退出
+    EV_NODE_EXIT_ZHUB,                         // zhub节点退出
+    EV_NODE_EXIT_CARRIER,                      // carrier节点退出
+    EV_NODE_EXIT_MPSLAM,                       // mpslam节点退出
+    EV_NODE_EXIT_FUSIONP,                      // fusionp节点退出
+    EV_NODE_EXIT_SENSOR_NODE,                  // sensor_node节点退出
+    EV_NODE_EXIT_MPTASK,                       // mptask节点退出
+    EV_NODE_EXIT_UI,                           // ui节点退出
+    EV_NODE_EXIT_IOT,                          // iot节点退出
     // max event id
     EV_MAX
 } EventEnum;
