@@ -789,6 +789,7 @@ typedef enum {
     EV_NODE_EXIT_MPTASK,                       // mptask节点退出
     EV_NODE_EXIT_UI,                           // ui节点退出
     EV_NODE_EXIT_IOT,                          // iot节点退出
+    EV_ERROR_KERNEL_CRASH_REBOOT,              // 内核崩溃重启
     // max event id
     EV_MAX
 } EventEnum;
