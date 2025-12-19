@@ -776,6 +776,10 @@ typedef enum {
     EV_FUSION_RTK_RELOCATION_REQUEST,          // 融合RTK重定位请求
     EV_UI_BORAD_INFO_REQUEST,                  //ui面板信息获取请求
     EV_UI_BORAD_INFO_RESPONSE,                 //ui面板信息获取响应
+    EV_CPU_USAGE_HIGH,                         // CPU使用率过高
+    EV_OEM_SPACE_FULL,                         // /oem空间写满
+    EV_USERDATA_SPACE_FULL,                    // /userdata空间写满
+    EV_TMP_SPACE_FULL,                         // /tmp空间写满
     // max event id
     EV_MAX
 } EventEnum;
