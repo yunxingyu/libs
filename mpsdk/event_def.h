@@ -74,6 +74,7 @@ typedef enum {
     EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
     EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
     EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
+    EV_SHUTDOWN,                               // 关机事件
 
     // ui
     EV_UI_EVENT_START = 1200,
