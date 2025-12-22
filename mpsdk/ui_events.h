@@ -336,4 +336,9 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_ADC,                       0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机ADC检测线断
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_MOTOR_6000MA,              0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机motord断线6A
     INIT_MAP(EE_ITEM(EV_ERROR_POWLOW_FG,                            0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机低电压标志位
+
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_STUCK,                      0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机卡住
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_INITIALIZATION,             0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机初始化失败
+    INIT_MAP(EE_ITEM(EV_ERROR_KIT_CUT_MOTOR_ERR,                    0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机开路或短路
+    INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_TEMP,                          0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机温度异常
 };
