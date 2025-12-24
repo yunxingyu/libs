@@ -341,4 +341,5 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_INITIALIZATION,             0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机初始化失败
     INIT_MAP(EE_ITEM(EV_ERROR_KIT_CUT_MOTOR_ERR,                    0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机开路或短路
     INIT_MAP(EE_ITEM(EV_ERROR_LMOTOR_TEMP,                          0, 4, "E400", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E400")), // 左轮电机温度异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_SHORTPHASE,                    0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机短相
 };
