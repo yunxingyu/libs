@@ -75,6 +75,7 @@ typedef enum {
     EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
     EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
     EV_SHUTDOWN,                               // 关机事件
+    EV_UPDATE_LIDAR_FIRMWARE,                  // 雷达固件升级
 
     // ui
     EV_UI_EVENT_START = 1200,
