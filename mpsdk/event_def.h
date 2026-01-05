@@ -253,6 +253,9 @@ typedef enum {
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
     EV_UPDATE_SYSTEM_TIME_DONE,                // 校时完成
+    EV_VSLAM_FREQ_ERROR,                       // VSLAM频率异常事件，携带频率值int
+    EV_FUSION_HANDLE_DELAY_ERROR,              // FUSION处理时延异常，携带延时次数int
+    EV_PERCEPTION_FERQ_ERROR,                  // 感知频率异常事件
     
     // info event end
     EV_INFO_EVENT_END,    
