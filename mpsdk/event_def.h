@@ -74,6 +74,10 @@ typedef enum {
     EV_UI_BOARD_CTRL_MOD,                      // UI板Mod控制
     EV_CUTTER_BOARD_CTRL_MOD,                  // 刀盘板Mod控制
     EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
+    EV_SHUTDOWN,                               // 关机事件
+    EV_UPDATE_LIDAR_FIRMWARE,                  // 雷达固件升级
+    EV_LIDAR_FIRMWARE_UPGRADE_SUCCESS,         // 雷达固件升级成功
+    EV_LIDAR_FIRMWARE_UPGRADE_FAIL,            // 雷达固件升级失败
 
     // ui
     EV_UI_EVENT_START = 1200,
@@ -251,6 +255,9 @@ typedef enum {
     EV_APP_SET_CREATE_DUMP_REGION_END,         // 设置遥控倒草点
     EV_APP_BUILD_DUMP_CONTINUE,                // 继续创建倒草区域
     EV_UPDATE_SYSTEM_TIME_DONE,                // 校时完成
+    EV_VSLAM_FREQ_ERROR,                       // VSLAM频率异常事件，携带频率值int
+    EV_FUSION_HANDLE_DELAY_ERROR,              // FUSION处理时延异常，携带延时次数int
+    EV_PERCEPTION_FERQ_ERROR,                  // 感知频率异常事件
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -427,6 +434,7 @@ typedef enum {
     EV_MOW_FINISH_WITH_GRASS_BAG,              // 带集草袋完成割草
     EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,          // 无集草袋无法工作 
     EV_DUMP_AREA_CAN_NOT_REACH,                // 倒草区域无法到达
+    EV_GRASS_BAG_PLUG_OUT_WHILE_WORKING,       // 工作中集草袋被取出
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================

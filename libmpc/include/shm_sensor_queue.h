@@ -120,6 +120,7 @@ public:
   uint32_t width = 0;     ///< Width of point cloud
   
   uint32_t seq = 0;           ///< Sequence number of message
+  int lidar_speed = 0;
   VectorT points;
 };
 
