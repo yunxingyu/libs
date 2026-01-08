@@ -76,6 +76,8 @@ typedef enum {
     EV_COLLECTOR_BOARD_CTRL_MOD,               // 集草框板Mod控制
     EV_SHUTDOWN,                               // 关机事件
     EV_UPDATE_LIDAR_FIRMWARE,                  // 雷达固件升级
+    EV_LIDAR_FIRMWARE_UPGRADE_SUCCESS,         // 雷达固件升级成功
+    EV_LIDAR_FIRMWARE_UPGRADE_FAIL,            // 雷达固件升级失败
 
     // ui
     EV_UI_EVENT_START = 1200,
