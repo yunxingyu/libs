@@ -30,12 +30,28 @@ ShmLidarMap::ShmLidarMap()
     if (lidar_map_shm_ == nullptr) {
         LOGE("create lidar map shm queue failed");
     }
+
+    size_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(bool);  // 后期可以拓展变量
+    shm_ = new SharedMemory(SHM_LIDAR_STATUS_QUEUE_FILE, share_mem_size_);
+    if (shm_ == nullptr) {
+        LOGE("create lidar status sharememory failed \n");
+    }
+
+    spin_lock_ = new SpinLock(shm_->Ptr<std::atomic_bool>());
+    size_t offset = sizeof(std::atomic_bool);
+
+    need_relocalization_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
 }
 
 ShmLidarMap::~ShmLidarMap() {
     if (lidar_map_shm_ != nullptr) {
         delete lidar_map_shm_;
         lidar_map_shm_ = nullptr;
+    }
+    if (shm_ != nullptr) {
+        delete shm_;
+        shm_ = nullptr;
     }
 }
 
@@ -227,5 +243,30 @@ bool ShmLidarMap::PopLidarMap(LidarMap &lidar_map) {
         return false;
     }
 
+    return true;
+}
+
+bool ShmLidarMap::UpdateIfNeedRelocalization(bool need_relocalization) {
+    if (nullptr == shm_) {
+        LOGE("ShmLidarMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (need_relocalization ^ *need_relocalization_) {
+        LOGD("UpdateIfNeedRelocalization | need_relocalization = %d", need_relocalization);
+    }
+    *need_relocalization_ = need_relocalization;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool ShmLidarMap::GetIfNeedRelocalization(bool &need_relocalization) {
+    if (nullptr == shm_) {
+        LOGE("ShmLidarMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    need_relocalization = *need_relocalization_;
+    spin_lock_->unlock();
     return true;
 }

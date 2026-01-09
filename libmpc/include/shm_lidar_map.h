@@ -6,6 +6,7 @@
 
 #include "default_config.h"
 #include "shm_mpmc_frame.h"
+#include "spin_lock.h"
 
 #ifndef LIDAR_MAP_MAX_CLOUDS
 #define LIDAR_MAP_MAX_CLOUDS 20
@@ -77,6 +78,9 @@ public:
      */
     bool PopLidarMap(LidarMap &lidar_map);
 
+    bool UpdateIfNeedRelocalization(bool need_relocalization);
+    bool GetIfNeedRelocalization(bool &need_relocalization);
+
 private:
     ShmLidarMap();
 
@@ -86,9 +90,12 @@ private:
 
 private:
     ShmMpmcFrame *lidar_map_shm_;
+    SharedMemory *shm_;
+    SpinLock *spin_lock_;
     uint32_t max_points_;
     uint8_t max_clouds_;
     uint32_t max_map_pack_size_;
+    bool* need_relocalization_;
 };
 
 #define SHM_LIDARMAP ShmLidarMap::GetInstance()
