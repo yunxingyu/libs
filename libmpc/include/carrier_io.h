@@ -141,6 +141,16 @@ public:
      * @return false 
      */
     static bool IsGrassShieldInPosition();
+
+    /**
+     * @brief 激活或关闭激光雷达
+     * 
+     * @param enable true:激活  false:关闭
+     * @return true 
+     * @return false 
+     */
+    static bool LidarCtrl(bool enable);
+     
  private:
     static ShmMod *shm_mod_;
 };

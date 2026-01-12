@@ -163,3 +163,20 @@ bool CarrierIo::IsGrassShieldInPosition() {
     mods.GetModByID(MOD_ID_BOARD_COLLECT_STATE_FB, &grass_state_fb);
     return grass_state_fb.grass_deflector;
 }
+
+bool CarrierIo::LidarCtrl(bool enable) {
+    LOGD("Lidar ctrl enable:%d", enable);
+    uint8_t ctrl_value = 0;
+    if (enable) {
+        ctrl_value = 1;
+    } else {
+        ctrl_value = 2;
+    }
+    
+    uint8_t event_buffer[sizeof(ModLidarCtl) + sizeof(uint8_t)] = {0};
+    event_buffer[0]                                             = MOD_ID_LIDAR_CTL;
+    ModLidarCtl* lidar_pow_ctrl                                 = (ModLidarCtl*)(event_buffer + sizeof(uint8_t));
+    lidar_pow_ctrl-> cmd_id                                     = ctrl_value;
+    evb.SendEvent(EV_UI_BOARD_CTRL_MOD, event_buffer, sizeof(event_buffer));
+    return true;
+}
