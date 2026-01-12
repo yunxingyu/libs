@@ -732,6 +732,7 @@ typedef enum {
     EV_ERROR_RTK_BASE_SCORE_LOW,               // RTK基站打分低
     EV_ERROR_RTK_FAILURE_TIMEOUT,              // RTK失效超时
     EV_ERROR_RTK_FAILURE_TIMEOUT_RECOVERY,     // RTK失效超时恢复
+    EV_ERROR_LIDAR_FAILURE_TIMEOUT,            // lidar失效超时
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
