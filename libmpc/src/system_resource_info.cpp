@@ -11,10 +11,11 @@
 
 #include "date_time.h"
 #include "default_config.h"
+#include <sys/statvfs.h>
+#include <vector>
 
 const static std::unordered_map<std::string, bool> node_name_map = {
     {"carrier", true}, {"vslam", true}, {"sensor_node", true}, {"mpnav", true}, {"mpmt", true}, {"iot", true}, {"zhub", true}, {"fusionP", true}, {"mptask", true}, {"ui", true}, {"./mpm", true}};
-
 
 SystemResInfo::SystemResInfo(){
     //FourGStart();
@@ -627,4 +628,143 @@ bool SystemResInfo::Get4gFdIsOpen(void) {
 
 void SystemResInfo::Use4GFd(){
     m_opt4g_ = true;
+}
+
+bool SystemResInfo::CheckDiskSpace(const std::string &path, uint64_t threshold_bytes) {
+    struct statvfs buf;
+    if (statvfs(path.c_str(), &buf) != 0) {
+        LOGE("Failed to get filesystem statistics for path: %s", path.c_str());
+        return false;
+    }
+
+    // 计算可用空间（单位：字节）
+    unsigned long long available_bytes = (unsigned long long)buf.f_bavail * buf.f_bsize;
+
+    if (available_bytes < threshold_bytes) {
+        uint32_t available_mb = available_bytes / (1024 * 1024);
+        LOGE("Disk space low: %s, available: %u MB, threshold: %llu bytes", 
+             path.c_str(), available_mb, threshold_bytes);
+        return true;  // 空间不足（被写满）
+    }
+
+    return false;  // 空间充足
+}
+
+bool SystemResInfo::CheckCpuAnomaly(void) {
+    uint64_t current_time_ms = GetSystemTickMs();
+    
+    // 计算系统总CPU使用率（排除idle）
+    SystemCpuInfo *p_sys_cpu_info = &sys_inf_new_.sys_res_info.sys_cpu_info;
+    uint8_t total_cpu_usage = 100 - p_sys_cpu_info->idle_cpu;
+    
+    int32_t cpu_usage_threshold = mp_cfg_.GetInt("cpu_usage_threshold", CPU_HIGH_THRESHOLD);
+    if (total_cpu_usage > cpu_usage_threshold) {
+        // CPU使用率超过阈值(默认95%)
+        if (cpu_high_start_time_ms_ == 0) {
+            // 第一次检测到高CPU使用率，记录开始时间
+            cpu_high_start_time_ms_ = current_time_ms;
+            LOGW("CPU usage high detected: %d%%, start monitoring...", total_cpu_usage);
+        } else {
+            // 检查是否持续超过1分钟
+            uint64_t duration_ms = current_time_ms - cpu_high_start_time_ms_;
+            if (duration_ms >= CPU_HIGH_DURATION_MS && !cpu_anomaly_detected_) {
+                // 持续超过1分钟，触发异常
+                cpu_anomaly_detected_ = true;
+                LOGI("CPU usage high detected: %d%%, start monitoring...", total_cpu_usage);
+                return true;
+            }
+        }
+    } else {
+        // CPU使用率恢复正常
+        if (cpu_high_start_time_ms_ != 0) {
+            LOGI("CPU usage returned to normal: %d%%, duration was: %llu ms", 
+                 total_cpu_usage, current_time_ms - cpu_high_start_time_ms_);
+            cpu_high_start_time_ms_ = 0;
+            cpu_anomaly_detected_ = false;  // 重置异常标志
+        }
+    }
+    
+    return false;
+}
+
+bool SystemResInfo::CheckMemoryAnomaly(void) {
+    bool anomaly_detected = false;
+    
+    // 单独检查/oem路径（阈值1KB）
+    int32_t oem_space_threshold = mp_cfg_.GetInt("oem_space_threshold", DISK_SPACE_THRESHOLD_OEM_KB);
+    bool oem_full = CheckDiskSpace("/oem", oem_space_threshold * 1024);
+    if (oem_full != oem_space_full_) {
+        oem_space_full_ = oem_full;
+        if (oem_full) {
+            LOGI("Memory usage high detected: /oem, start monitoring...");
+        } else {
+            LOGI("Memory usage returned to normal: /oem");
+        }
+    }
+    if (oem_full) {
+        anomaly_detected = true;
+    }
+    
+    // 单独检查/userdata路径（阈值1MB）
+    int32_t userdata_space_threshold = mp_cfg_.GetInt("userdata_space_threshold", DISK_SPACE_THRESHOLD_USERDATA_KB);
+    bool userdata_full = CheckDiskSpace("/userdata", userdata_space_threshold * 1024);
+    if (userdata_full != userdata_space_full_) {
+        userdata_space_full_ = userdata_full;
+        if (userdata_full) {
+            LOGI("Memory usage high detected: /userdata, start monitoring...");
+        } else {
+            LOGI("Memory usage returned to normal: /userdata");
+        }
+    }
+    if (userdata_full) {
+        anomaly_detected = true;
+    }
+    
+    // 单独检查/tmp路径（阈值1MB）
+    int32_t tmp_space_threshold = mp_cfg_.GetInt("tmp_space_threshold", DISK_SPACE_THRESHOLD_TMP_KB);
+    bool tmp_full = CheckDiskSpace("/tmp", tmp_space_threshold * 1024);
+    if (tmp_full != tmp_space_full_) {
+        tmp_space_full_ = tmp_full;
+        if (tmp_full) {
+            LOGI("Memory usage high detected: /tmp, start monitoring...");
+        } else {
+            LOGI("Memory usage returned to normal: /tmp");
+        }
+    }
+    if (tmp_full) {
+        anomaly_detected = true;
+    }
+    
+    if (anomaly_detected) {
+        memory_anomaly_detected_ = true;
+        return true;
+    } else {
+        if (memory_anomaly_detected_) {
+            LOGI("Memory/Disk space returned to normal");
+            memory_anomaly_detected_ = false;
+        }
+        return false;
+    }
+}
+bool SystemResInfo::IsDiskSpaceFull(const std::string &path) const {
+    if (path == "/oem") {
+        return oem_space_full_;
+    } else if (path == "/userdata") {
+        return userdata_space_full_;
+    } else if (path == "/tmp") {
+        return tmp_space_full_;
+    }
+    return false;
+}
+
+bool SystemResInfo::IsOemSpaceFull(void) const {
+    return oem_space_full_;
+}
+
+bool SystemResInfo::IsUserdataSpaceFull(void) const {
+    return userdata_space_full_;
+}
+
+bool SystemResInfo::IsTmpSpaceFull(void) const {
+    return tmp_space_full_;
 }

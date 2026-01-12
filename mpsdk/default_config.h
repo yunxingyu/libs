@@ -665,3 +665,15 @@
 #ifndef CUTTER_MAX_HEIGHT
     #define CUTTER_MAX_HEIGHT  70
 #endif
+
+// 异常日志备份目录
+#ifndef BACKUP_DRC_FILE_DIR
+#define BACKUP_DRC_FILE_DIR "/mnt/UDISK/mp_data/backup_drcs"
+#define BACKUP_DRC_NUMS 100
+#endif
+
+// 异常日志脱敏处理后存储目录
+#ifndef UNSENSITIVE_BACKUP_DRC_FILE_DIR
+#define UNSENSITIVE_BACKUP_DRC_FILE_DIR "/mnt/UDISK/mp_data/unsensitive_backup_drcs"
+#define UNSENSITIVE_BACKUP_DRC_NUMS 200
+#endif

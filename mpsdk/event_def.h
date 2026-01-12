@@ -784,6 +784,20 @@ typedef enum {
     EV_FUSION_RTK_RELOCATION_REQUEST,          // 融合RTK重定位请求
     EV_UI_BORAD_INFO_REQUEST,                  //ui面板信息获取请求
     EV_UI_BORAD_INFO_RESPONSE,                 //ui面板信息获取响应
+    EV_CPU_USAGE_HIGH,                         // CPU使用率过高
+    EV_OEM_SPACE_FULL,                         // /oem空间写满
+    EV_USERDATA_SPACE_FULL,                    // /userdata空间写满
+    EV_TMP_SPACE_FULL,                         // /tmp空间写满
+    EV_NODE_EXIT_MPMT,                         // mpmt节点退出
+    EV_NODE_EXIT_ZHUB,                         // zhub节点退出
+    EV_NODE_EXIT_CARRIER,                      // carrier节点退出
+    EV_NODE_EXIT_MPSLAM,                       // mpslam节点退出
+    EV_NODE_EXIT_FUSIONP,                      // fusionp节点退出
+    EV_NODE_EXIT_SENSOR_NODE,                  // sensor_node节点退出
+    EV_NODE_EXIT_MPTASK,                       // mptask节点退出
+    EV_NODE_EXIT_UI,                           // ui节点退出
+    EV_NODE_EXIT_IOT,                          // iot节点退出
+    EV_ERROR_KERNEL_CRASH_REBOOT,              // 内核崩溃重启
     // max event id
     EV_MAX
 } EventEnum;
