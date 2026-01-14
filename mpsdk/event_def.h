@@ -78,7 +78,6 @@ typedef enum {
     EV_UPDATE_LIDAR_FIRMWARE,                  // 雷达固件升级
     EV_LIDAR_FIRMWARE_UPGRADE_SUCCESS,         // 雷达固件升级成功
     EV_LIDAR_FIRMWARE_UPGRADE_FAIL,            // 雷达固件升级失败
-    EV_LIDAR_COMMUNICATION_ERROR,              // 雷达通信异常
 
     // ui
     EV_UI_EVENT_START = 1200,
@@ -683,6 +682,7 @@ typedef enum {
     EV_ERROR_STOP_KEY,                         // 急停错误
     EV_ERROR_PHYSICAL_KEY_OFF,                 // 物理开关被拔离异常
     EV_ERROR_UI_BOARD_COMM,                    // UI板通讯异常
+    EV_LIDAR_COMMUNICATION_ERROR,              // 雷达通信异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
