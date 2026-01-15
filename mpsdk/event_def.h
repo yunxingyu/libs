@@ -682,6 +682,7 @@ typedef enum {
     EV_ERROR_STOP_KEY,                         // 急停错误
     EV_ERROR_PHYSICAL_KEY_OFF,                 // 物理开关被拔离异常
     EV_ERROR_UI_BOARD_COMM,                    // UI板通讯异常
+    EV_LIDAR_COMMUNICATION_ERROR,              // 雷达通信异常
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
