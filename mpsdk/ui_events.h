@@ -167,7 +167,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL,                            0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
     INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 3, "8888")),
     //INIT_MAP(EE_ITEM(EV_TRY_POWEROFF_ON_CHARGER,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
-    INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
+    INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888")),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000")),
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_FIND_CHARGER,                   0, 2, "S008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_TOO_LOW_BATTERY_TO_MOW,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
