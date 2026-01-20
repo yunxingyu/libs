@@ -683,6 +683,15 @@ typedef enum {
     EV_ERROR_PHYSICAL_KEY_OFF,                 // 物理开关被拔离异常
     EV_ERROR_UI_BOARD_COMM,                    // UI板通讯异常
     EV_LIDAR_COMMUNICATION_ERROR,              // 雷达通信异常
+    EV_LIDAR_PPS_LOSS,                         // 雷达PPS信号丢失
+    EV_LIDAR_GNSS_LOSS,                        // 雷达同步时间数据丢失
+    EV_LIDAR_RPM_ABNORMAL,                     // 雷达转速异常
+    EV_LIDAR_STALL,                            // 雷达堵转
+    EV_LIDAR_VOLTAGE_ABNORMAL,                 // 雷达供电电压异常
+    EV_LIDAR_PHASE_LOSS,                       // 雷达相位丢失
+    EV_LIDAR_LOW_TEMP,                         // 雷达低温异常
+    EV_LIDAR_HIGH_TEMP,                        // 雷达高温异常
+    EV_LIDAR_INTENSITY_19_ERROR,               // 雷达近距离障碍物
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
