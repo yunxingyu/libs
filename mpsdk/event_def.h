@@ -761,6 +761,9 @@ typedef enum {
     EV_ERROR_MOTORBREAK_ADC,                    // 倒草电机ADC检测线断
     EV_ERROR_MOTORBREAK_MOTOR_6000MA,           // 倒草电机motord断线6A
     EV_ERROR_POWLOW_FG,                         // 倒草电机低电压标志位
+    EV_ERROR_MILLIMETER_WAVE_BREAK,             // 毫米波损坏
+    EV_ERROR_MILLIMETER_WAVE_BLIND_LONGTIME,    // 毫米波长时间盲区触发
+    EV_ERROR_MILLIMETER_WAVE_NO_IRON,           // 毫米波无底部铁片
     // error event end
     EV_ERROR_EVENT_END,
 
