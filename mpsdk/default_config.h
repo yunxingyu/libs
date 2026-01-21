@@ -177,6 +177,94 @@
 //     #ifndef M1_LORA_GPIO_PIN
 //         #define M1_LORA_GPIO_PIN 289
 //     #endif
+#elif defined(PLATFORM_rk3576)
+    #ifndef ADC_RAIN_SENSOR_PATH
+        #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
+    #endif
+    #ifndef ADC_TEMPERATURE_SENSOR_PATH
+        #define ADC_TEMPERATURE_SENSOR_PATH "/dev/sar1"
+    #endif
+    #ifndef LED_SPI_DEVICE_NAME
+        #define LED_SPI_DEVICE_NAME "/dev/spidev0.0"
+    #endif
+    #ifndef LED_POWER_GPIO_NAME
+        #define LED_POWER_GPIO_NAME "/dev/gpiochip0"
+    #endif
+    #ifndef LED_POWER_GPIO_PIN
+        #define LED_POWER_GPIO_PIN 48
+    #endif
+    #ifndef MAIN_BOARD_SERIAL_PORT
+        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyAS7"
+    #endif
+    #ifndef CARRIER_MCU_SERIAL_PORT
+        #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS6"
+    #endif
+    #ifndef UI_BOARD_SERIAL_PORT
+        #define UI_BOARD_SERIAL_PORT "/dev/ttyAS3"
+    #endif
+    #ifndef SENSOR_SYNC_GPIO_NAME
+        #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef SENSOR_SYNC_GPIO_PIN
+        #define SENSOR_SYNC_GPIO_PIN 224
+    #endif
+    #ifndef LTE_SERIAL_PORT
+        #define LTE_SERIAL_PORT "/dev/ttyUSB2"
+    #endif
+    #ifndef LORA_SERIAL_RX_PORT
+        #define LORA_SERIAL_RX_PORT "/dev/ttyAS3"
+    #endif
+    #ifndef LORA_SERIAL_TX_PORT
+        #define LORA_SERIAL_TX_PORT "/dev/ttyAS5"
+    #endif
+    #ifndef LORA_GPIO_PATH
+        #define LORA_GPIO_PATH "/dev/gpiochip1"
+    #endif
+    #ifndef M0_LORA_GPIO_PIN
+        #define M0_LORA_GPIO_PIN 100
+    #endif
+    #ifndef M1_LORA_GPIO_PIN
+        #define M1_LORA_GPIO_PIN 101
+    #endif
+    #ifndef FILL_LIGHT_GPIO_NAME
+        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef FILL_LIGHT_GPIO_PIN
+        #define FILL_LIGHT_GPIO_PIN 265
+    #endif
+    #ifndef PWM_MOTOR_POWER_GPIO_NAME
+        #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
+    #endif
+    #ifndef PWM_MOTOR_POWER_GPIO_PIN
+        #define PWM_MOTOR_POWER_GPIO_PIN 102
+    #endif
+    #ifndef PWM_MOTOR_CHIP_ID
+        #define PWM_MOTOR_CHIP_ID 0
+    #endif
+    #ifndef PWM_MOTOR1_CHANNEL
+        #define PWM_MOTOR1_CHANNEL 7
+    #endif
+    #ifndef PWM_MOTOR2_CHANNEL
+        #define PWM_MOTOR2_CHANNEL 11
+    #endif
+    #ifndef PWM_MOTOR3_CHANNEL
+        #define PWM_MOTOR3_CHANNEL 10
+    #endif
+    #ifndef PWM_MOTOR4_CHANNEL
+        #define PWM_MOTOR4_CHANNEL 13
+    #endif
+    #ifndef WIPER1_GPIO_NAME
+        #define WIPER1_GPIO_NAME 32
+    #endif
+    #ifndef WIPER2_GPIO_NAME
+        #define WIPER2_GPIO_NAME 33
+    #endif
+    #ifndef WIPER3_GPIO_NAME
+        #define WIPER3_GPIO_NAME 357
+    #endif
+    #ifndef WIPER4_GPIO_NAME
+        #define WIPER4_GPIO_NAME 358
+    #endif
 #elif defined(PLATFORM_host)
 #ifndef ADC_RAIN_SENSOR_PATH
 #define ADC_RAIN_SENSOR_PATH "/dev/sar0"

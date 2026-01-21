@@ -4,7 +4,7 @@
 #include "file_utils.h"
 #include "ld_log.h"
 #include "string.h"
-#include "zmq.h"
+#include <zmq.h>
 
 static int32_t g_event_info_init = false;
 static std::map<EV_ID,char*> g_event_id_to_str_map;
