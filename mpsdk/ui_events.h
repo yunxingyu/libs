@@ -222,7 +222,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERRO_RAIN_CAN_NOT_DO_TASK,                  0, 0, "A017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨不能启动任务
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_QUAL_LOW,                         0, 2, "A026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // RTK信号差      
     INIT_MAP(EE_ITEM(EV_ENTER_CEC_MODE,                             0, 0, "",     ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 检测到CEC
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_MAP_START_GLOBAL_MOW,              0, 0, "E005", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无地图不能启动全局割草
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_MAP_START_GLOBAL_MOW,              0, 1, "E005", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无地图不能启动全局割草
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_FAIL,                      0, 2, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件升级失败
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,             0, 0, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 固件下载失败
     INIT_MAP(EE_ITEM(EV_START_FORM_FORBID_AREA,                     0, 0, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 禁区不能启动割草
@@ -336,6 +336,10 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_ADC,                       0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机ADC检测线断
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_MOTOR_6000MA,              0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机motord断线6A
     INIT_MAP(EE_ITEM(EV_ERROR_POWLOW_FG,                            0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机低电压标志位
+
+    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_BREAK,                0, 0, "E205", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E205")), // 毫米波损坏
+    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_BLIND_LONGTIME,       0, 0, "E206", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E206")), // 毫米波长时间盲区触发
+    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_NO_IRON,              0, 0, "E206", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E206")), // 毫米波无底部铁片
 
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_STUCK,                      0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机卡住
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_INITIALIZATION,             0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机初始化失败
