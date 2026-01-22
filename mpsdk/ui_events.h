@@ -352,4 +352,15 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BAT_CHARGE_TEMP_HIGH,                       0, 3, "E502", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E502")), // 电池充电高温异常
     INIT_MAP(EE_ITEM(EV_FIERD_NEED_HANDLE,                          0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),         // 触发打火累计次数提醒用户清理充电桩
     INIT_MAP(EE_ITEM(EV_NAVI_GOTO_DUMPING_FAIL,                     0, 2, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),         // 导航到倒草点失败
+    INIT_MAP(EE_ITEM(EV_LIDAR_COMMUNICATION_ERROR,                  0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达通信异常
+    INIT_MAP(EE_ITEM(EV_LIDAR_PPS_LOSS,                             0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达PPS信号丢失
+    INIT_MAP(EE_ITEM(EV_LIDAR_GNSS_LOSS,                            0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达同步时间数据丢失
+    INIT_MAP(EE_ITEM(EV_LIDAR_RPM_ABNORMAL,                         0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达转速异常
+    INIT_MAP(EE_ITEM(EV_LIDAR_STALL,                                0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达堵转
+    INIT_MAP(EE_ITEM(EV_LIDAR_VOLTAGE_ABNORMAL,                     0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达供电电压异常
+    INIT_MAP(EE_ITEM(EV_LIDAR_PHASE_LOSS,                           0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达相位丢失
+    INIT_MAP(EE_ITEM(EV_LIDAR_LOW_TEMP,                             0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达低温异常
+    INIT_MAP(EE_ITEM(EV_LIDAR_HIGH_TEMP,                            0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达高温异常
+    INIT_MAP(EE_ITEM(EV_LIDAR_INTENSITY_19_ERROR,                   0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达近距离障碍物
+    INIT_MAP(EE_ITEM(EV_ERROR_LIDAR_FAILURE_TIMEOUT,                0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达失效超时
 };
