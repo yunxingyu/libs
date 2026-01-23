@@ -31,7 +31,7 @@ ShmLidarMap::ShmLidarMap()
         LOGE("create lidar map shm queue failed");
     }
 
-    size_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(bool);  // 后期可以拓展变量
+    size_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(uint8_t); // 后期可以拓展变量
     shm_ = new SharedMemory(SHM_LIDAR_STATUS_QUEUE_FILE, share_mem_size_);
     if (shm_ == nullptr) {
         LOGE("create lidar status sharememory failed \n");
@@ -40,8 +40,8 @@ ShmLidarMap::ShmLidarMap()
     spin_lock_ = new SpinLock(shm_->Ptr<std::atomic_bool>());
     size_t offset = sizeof(std::atomic_bool);
 
-    need_relocalization_ = shm_->Ptr<bool>(offset);
-    offset += sizeof(bool);
+    reloc_type_ = shm_->Ptr<uint8_t>(offset);
+    offset += sizeof(uint8_t);
 }
 
 ShmLidarMap::~ShmLidarMap() {
@@ -246,27 +246,38 @@ bool ShmLidarMap::PopLidarMap(LidarMap &lidar_map) {
     return true;
 }
 
-bool ShmLidarMap::UpdateIfNeedRelocalization(bool need_relocalization) {
+bool ShmLidarMap::UpdateRelocType(RelocType type) {
     if (nullptr == shm_) {
         LOGE("ShmLidarMap memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
-    if (need_relocalization ^ *need_relocalization_) {
-        LOGD("UpdateIfNeedRelocalization | need_relocalization = %d", need_relocalization);
+
+    const uint8_t new_val = static_cast<uint8_t>(type);
+    if (reloc_type_ && (*reloc_type_ != new_val)) {
+        LOGD("UpdateRelocType | reloc_type = %u", new_val);
     }
-    *need_relocalization_ = need_relocalization;
+    *reloc_type_ = new_val;
+
     spin_lock_->unlock();
     return true;
 }
 
-bool ShmLidarMap::GetIfNeedRelocalization(bool &need_relocalization) {
+bool ShmLidarMap::GetRelocType(RelocType &type) {
     if (nullptr == shm_) {
         LOGE("ShmLidarMap memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
-    need_relocalization = *need_relocalization_;
+
+    uint8_t v = *reloc_type_;
     spin_lock_->unlock();
+
+    // 防御：若读到非法值，降级为 None
+    if (v > static_cast<uint8_t>(RelocType::kRotate)) {
+        LOGE("GetRelocType | invalid reloc_type=%u, fallback to None", v);
+        v = static_cast<uint8_t>(RelocType::kNone);
+    }
+    type = static_cast<RelocType>(v);
     return true;
 }
