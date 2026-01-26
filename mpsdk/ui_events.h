@@ -337,9 +337,13 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_MOTOR_6000MA,              0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机motord断线6A
     INIT_MAP(EE_ITEM(EV_ERROR_POWLOW_FG,                            0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机低电压标志位
 
-    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_BREAK,                0, 0, "E205", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E205")), // 毫米波损坏
-    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_BLIND_LONGTIME,       0, 0, "E206", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E206")), // 毫米波长时间盲区触发
-    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_NO_IRON,              0, 0, "E206", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E206")), // 毫米波无底部铁片
+    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_BREAK,                0, 0, "E205", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E205")), // 毫米波损坏
+    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_BLIND_LONGTIME,       0, 0, "E206", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E206")), // 毫米波长时间盲区触发
+    INIT_MAP(EE_ITEM(EV_ERROR_MILLIMETER_WAVE_NO_IRON,              0, 0, "E206", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E206")), // 毫米波无底部铁片
+    INIT_MAP(EE_ITEM(EV_ERROR_UP_OC_BREAK,                          0, 4, "E210", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E210")), // 上行光耦损坏
+    INIT_MAP(EE_ITEM(EV_ERROR_DOWN_OC_BREAK,                        0, 4, "E211", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E211")), // 下行光耦损坏
+    INIT_MAP(EE_ITEM(EV_ERROR_GRASS_HALL_BREAK,                     0, 4, "E212", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E212")), // 集草框霍尔损坏
+    INIT_MAP(EE_ITEM(EV_ERROR_DEFLECTOR_HALL_BREAK,                 0, 4, "E213", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "E213")), // 挡草板霍尔损坏 
 
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_STUCK,                      0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机卡住
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_INITIALIZATION,             0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430")), // 刀盘电机初始化失败
