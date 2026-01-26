@@ -6,6 +6,7 @@
 
 #include "default_config.h"
 #include "shm_mpmc_frame.h"
+#include "spin_lock.h"
 
 #ifndef LIDAR_MAP_MAX_CLOUDS
 #define LIDAR_MAP_MAX_CLOUDS 20
@@ -55,6 +56,12 @@ struct LidarMap {
     LidarPose pose{};
 };
 
+enum class RelocType : uint8_t {
+    kNone = 0,   // 不重定位
+    kFake = 1,   // 伪装重定位
+    kRotate = 2, // 旋转重定位
+};
+
 class ShmLidarMap {
 public:
     ~ShmLidarMap();
@@ -77,6 +84,9 @@ public:
      */
     bool PopLidarMap(LidarMap &lidar_map);
 
+    bool UpdateRelocType(RelocType type);
+    bool GetRelocType(RelocType &type);
+
 private:
     ShmLidarMap();
 
@@ -86,9 +96,12 @@ private:
 
 private:
     ShmMpmcFrame *lidar_map_shm_;
+    SharedMemory *shm_;
+    SpinLock *spin_lock_;
     uint32_t max_points_;
     uint8_t max_clouds_;
     uint32_t max_map_pack_size_;
+    uint8_t *reloc_type_;
 };
 
 #define SHM_LIDARMAP ShmLidarMap::GetInstance()

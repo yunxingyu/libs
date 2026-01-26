@@ -30,12 +30,28 @@ ShmLidarMap::ShmLidarMap()
     if (lidar_map_shm_ == nullptr) {
         LOGE("create lidar map shm queue failed");
     }
+
+    size_t share_mem_size_ = sizeof(std::atomic_bool) + sizeof(uint8_t); // 后期可以拓展变量
+    shm_ = new SharedMemory(SHM_LIDAR_STATUS_QUEUE_FILE, share_mem_size_);
+    if (shm_ == nullptr) {
+        LOGE("create lidar status sharememory failed \n");
+    }
+
+    spin_lock_ = new SpinLock(shm_->Ptr<std::atomic_bool>());
+    size_t offset = sizeof(std::atomic_bool);
+
+    reloc_type_ = shm_->Ptr<uint8_t>(offset);
+    offset += sizeof(uint8_t);
 }
 
 ShmLidarMap::~ShmLidarMap() {
     if (lidar_map_shm_ != nullptr) {
         delete lidar_map_shm_;
         lidar_map_shm_ = nullptr;
+    }
+    if (shm_ != nullptr) {
+        delete shm_;
+        shm_ = nullptr;
     }
 }
 
@@ -227,5 +243,41 @@ bool ShmLidarMap::PopLidarMap(LidarMap &lidar_map) {
         return false;
     }
 
+    return true;
+}
+
+bool ShmLidarMap::UpdateRelocType(RelocType type) {
+    if (nullptr == shm_) {
+        LOGE("ShmLidarMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    const uint8_t new_val = static_cast<uint8_t>(type);
+    if (reloc_type_ && (*reloc_type_ != new_val)) {
+        LOGD("UpdateRelocType | reloc_type = %u", new_val);
+    }
+    *reloc_type_ = new_val;
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool ShmLidarMap::GetRelocType(RelocType &type) {
+    if (nullptr == shm_) {
+        LOGE("ShmLidarMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    uint8_t v = *reloc_type_;
+    spin_lock_->unlock();
+
+    // 防御：若读到非法值，降级为 None
+    if (v > static_cast<uint8_t>(RelocType::kRotate)) {
+        LOGE("GetRelocType | invalid reloc_type=%u, fallback to None", v);
+        v = static_cast<uint8_t>(RelocType::kNone);
+    }
+    type = static_cast<RelocType>(v);
     return true;
 }

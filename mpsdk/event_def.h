@@ -258,6 +258,7 @@ typedef enum {
     EV_VSLAM_FREQ_ERROR,                       // VSLAM频率异常事件，携带频率值int
     EV_FUSION_HANDLE_DELAY_ERROR,              // FUSION处理时延异常，携带延时次数int
     EV_PERCEPTION_FERQ_ERROR,                  // 感知频率异常事件
+    EV_AT_TIMEOUT_4G_RESET,                    // AT指令超时硬重启4G模块
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -682,6 +683,16 @@ typedef enum {
     EV_ERROR_STOP_KEY,                         // 急停错误
     EV_ERROR_PHYSICAL_KEY_OFF,                 // 物理开关被拔离异常
     EV_ERROR_UI_BOARD_COMM,                    // UI板通讯异常
+    EV_LIDAR_COMMUNICATION_ERROR,              // 雷达通信异常
+    EV_LIDAR_PPS_LOSS,                         // 雷达PPS信号丢失
+    EV_LIDAR_GNSS_LOSS,                        // 雷达同步时间数据丢失
+    EV_LIDAR_RPM_ABNORMAL,                     // 雷达转速异常
+    EV_LIDAR_STALL,                            // 雷达堵转
+    EV_LIDAR_VOLTAGE_ABNORMAL,                 // 雷达供电电压异常
+    EV_LIDAR_PHASE_LOSS,                       // 雷达相位丢失
+    EV_LIDAR_LOW_TEMP,                         // 雷达低温异常
+    EV_LIDAR_HIGH_TEMP,                        // 雷达高温异常
+    EV_LIDAR_INTENSITY_19_ERROR,               // 雷达近距离障碍物
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -732,6 +743,7 @@ typedef enum {
     EV_ERROR_RTK_BASE_SCORE_LOW,               // RTK基站打分低
     EV_ERROR_RTK_FAILURE_TIMEOUT,              // RTK失效超时
     EV_ERROR_RTK_FAILURE_TIMEOUT_RECOVERY,     // RTK失效超时恢复
+    EV_ERROR_LIDAR_FAILURE_TIMEOUT,            // lidar失效超时
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
@@ -749,6 +761,9 @@ typedef enum {
     EV_ERROR_MOTORBREAK_ADC,                    // 倒草电机ADC检测线断
     EV_ERROR_MOTORBREAK_MOTOR_6000MA,           // 倒草电机motord断线6A
     EV_ERROR_POWLOW_FG,                         // 倒草电机低电压标志位
+    EV_ERROR_MILLIMETER_WAVE_BREAK,             // 毫米波损坏
+    EV_ERROR_MILLIMETER_WAVE_BLIND_LONGTIME,    // 毫米波长时间盲区触发
+    EV_ERROR_MILLIMETER_WAVE_NO_IRON,           // 毫米波无底部铁片
     // error event end
     EV_ERROR_EVENT_END,
 
