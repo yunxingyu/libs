@@ -764,6 +764,11 @@ typedef enum {
     EV_ERROR_MILLIMETER_WAVE_BREAK,             // 毫米波损坏
     EV_ERROR_MILLIMETER_WAVE_BLIND_LONGTIME,    // 毫米波长时间盲区触发
     EV_ERROR_MILLIMETER_WAVE_NO_IRON,           // 毫米波无底部铁片
+
+    EV_ERROR_UP_OC_BREAK,                       // 上行光耦损坏 
+    EV_ERROR_DOWN_OC_BREAK,                     // 下行光耦损坏
+    EV_ERROR_GRASS_HALL_BREAK,                  // 集草框霍尔损坏
+    EV_ERROR_DEFLECTOR_HALL_BREAK,              // 集草框霍尔损坏
     // error event end
     EV_ERROR_EVENT_END,
 
