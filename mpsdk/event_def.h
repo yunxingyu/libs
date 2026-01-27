@@ -436,6 +436,10 @@ typedef enum {
     EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,          // 无集草袋无法工作 
     EV_DUMP_AREA_CAN_NOT_REACH,                // 倒草区域无法到达
     EV_GRASS_BAG_PLUG_OUT_WHILE_WORKING,       // 工作中集草袋被取出
+    EV_BUILD_MAP_PAUSE,                        // 建图暂停
+    EV_BUILD_MAP_RESUME,                       // 建图继续
+    EV_BUILD_MAP_STOP,                         // 建图停止
+    EV_BUILD_MAP_SUCCESS,                      // 建图成功
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
