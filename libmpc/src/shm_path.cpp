@@ -10,7 +10,7 @@
 // OFFSET_OF(MowPath, path_points) 为MowPath 前两个path_len、path_id成员的长度和
 static const uint32_t share_mem_size_ = 
                 sizeof(std::atomic_bool) + sizeof(ModMowRecordFb) + 
-                OFFSET_OF(MowPath, path_points) + (PATH_MAX_SIZE + FORBID_PATH_MAX_SIZE) * sizeof(Point2D);
+                OFFSET_OF(MowPath, path_points) + (PATH_MAX_SIZE + FORBID_PATH_MAX_SIZE) * sizeof(Point2DForShow);
 
 ShmPath::ShmPath() {
     shm_ = new SharedMemory(SHM_PATH_FILE, share_mem_size_);
@@ -40,11 +40,11 @@ ShmPath::ShmPath() {
     forbid_path_ptr_ = shm_->Ptr<MowPath>(offset);
     offset += OFFSET_OF(MowPath, path_points);
 
-    forbid_path_point_ptr_ = shm_->Ptr<Point2D>(offset);
-    offset += FORBID_PATH_MAX_SIZE * sizeof(Point2D);
+    forbid_path_point_ptr_ = shm_->Ptr<Point2DForShow>(offset);
+    offset += FORBID_PATH_MAX_SIZE * sizeof(Point2DForShow);
 
-    path_point_ptr_ = shm_->Ptr<Point2D>(offset);
-    path_capacity_ = (share_mem_size_ - offset) / sizeof(Point2D);
+    path_point_ptr_ = shm_->Ptr<Point2DForShow>(offset);
+    path_capacity_ = (share_mem_size_ - offset) / sizeof(Point2DForShow);
     LOGD("offset:%d path_capacity_:%d share_mem_size_:%d", offset, path_capacity_, share_mem_size_);
 }
 
@@ -241,7 +241,7 @@ bool ShmPath::GetMowArea(uint16_t &mow_area, uint8_t &mow_type) {
     return true;
 }
 
-bool ShmPath::AddPathPoint(const std::vector<Point2D> &path_points, bool all_reset) {
+bool ShmPath::AddPathPoint(const std::vector<Point2DForShow> &path_points, bool all_reset) {
     if (nullptr == shm_) {
         LOGE("creat path sharememory failed \n");
         return false;
@@ -251,11 +251,11 @@ bool ShmPath::AddPathPoint(const std::vector<Point2D> &path_points, bool all_res
     uint32_t input_path_len = path_points.size();
     if (all_reset) {
         if (input_path_len > path_capacity_) {
-            memcpy((path_point_ptr_), path_points.data(), path_capacity_ * sizeof(Point2D));
+            memcpy((path_point_ptr_), path_points.data(), path_capacity_ * sizeof(Point2DForShow));
             mow_path_ptr_->path_len = path_capacity_;
             LOGE("input:%d paths but memroy insufficient only store %d paths ", input_path_len, path_capacity_);
         } else {
-            memcpy((path_point_ptr_), path_points.data(), input_path_len * sizeof(Point2D));
+            memcpy((path_point_ptr_), path_points.data(), input_path_len * sizeof(Point2DForShow));
             mow_path_ptr_->path_len = input_path_len;
         }
     } else {
@@ -267,11 +267,11 @@ bool ShmPath::AddPathPoint(const std::vector<Point2D> &path_points, bool all_res
 
         if ((input_path_len + mow_path_ptr_->path_len) > path_capacity_) {
             int path_len = path_capacity_ - mow_path_ptr_->path_len;
-            memcpy((path_point_ptr_ + mow_path_ptr_->path_len), path_points.data(), path_len * sizeof(Point2D));
+            memcpy((path_point_ptr_ + mow_path_ptr_->path_len), path_points.data(), path_len * sizeof(Point2DForShow));
             mow_path_ptr_->path_len += path_len;
             LOGE("input:%d paths but memroy insufficient only store %d paths ", input_path_len, path_len);
         } else {
-            memcpy((path_point_ptr_ + mow_path_ptr_->path_len), path_points.data(), input_path_len * sizeof(Point2D));
+            memcpy((path_point_ptr_ + mow_path_ptr_->path_len), path_points.data(), input_path_len * sizeof(Point2DForShow));
             mow_path_ptr_->path_len += input_path_len;
         }
     }
@@ -301,11 +301,11 @@ bool ShmPath::GetPathPoint(uint32_t path_num, MowPath &mow_path) {
         }
 
         mow_path.path_points.resize(path_num);
-        memcpy(mow_path.path_points.data(), (path_point_ptr_ + path_offset), path_num * sizeof(Point2D));
+        memcpy(mow_path.path_points.data(), (path_point_ptr_ + path_offset), path_num * sizeof(Point2DForShow));
     } else { // path id change
         path_num = mow_path_ptr_->path_len;
         mow_path.path_points.resize(path_num);
-        memcpy(mow_path.path_points.data(), path_point_ptr_, path_num * sizeof(Point2D));
+        memcpy(mow_path.path_points.data(), path_point_ptr_, path_num * sizeof(Point2DForShow));
         mow_path.path_id = mow_path_ptr_->path_id;
     }
     mow_path.path_len = path_num;
@@ -323,7 +323,7 @@ bool ShmPath::GetForbidPathPoint(MowPath &forbid_path) {
     spin_lock_->lock();
     int path_num = forbid_path_ptr_->path_len;
     forbid_path.path_points.resize(path_num);
-    memcpy(forbid_path.path_points.data(), forbid_path_point_ptr_, path_num * sizeof(Point2D));
+    memcpy(forbid_path.path_points.data(), forbid_path_point_ptr_, path_num * sizeof(Point2DForShow));
     forbid_path.path_id = forbid_path_ptr_->path_id;
     forbid_path.path_len = path_num;
 
@@ -344,7 +344,7 @@ bool ShmPath::AddForbidPathPoint(MowPath &forbid_path) {
     }
     forbid_path_ptr_->path_len = path_num;
     forbid_path_ptr_->path_id = forbid_path.path_id;
-    memcpy(forbid_path_point_ptr_, forbid_path.path_points.data(), path_num * sizeof(Point2D));
+    memcpy(forbid_path_point_ptr_, forbid_path.path_points.data(), path_num * sizeof(Point2DForShow));
 
     spin_lock_->unlock();
     return true;
