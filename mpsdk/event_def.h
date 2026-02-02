@@ -823,6 +823,10 @@ typedef enum {
     EV_NODE_EXIT_UI,                           // ui节点退出
     EV_NODE_EXIT_IOT,                          // iot节点退出
     EV_ERROR_KERNEL_CRASH_REBOOT,              // 内核崩溃重启
+    // ================================ LDSLAM EVENTS ===========================================
+    EV_LDSLAM_EVENT_START = 10000, // LDSLAM事件开始
+    EV_LDSLAM_BUILD_MAP_FAIL,      // 建图失败事件
+    EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
     // max event id
     EV_MAX
 } EventEnum;
@@ -835,5 +839,6 @@ typedef enum {
 #define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
 #define EV_CNT_FACTORY (EV_FACTORY_EVENT_END - EV_FACTORY_EVENT_START)
 #define EV_CNT_MONITOR (EV_MONITOR_EVENT_END - EV_MONITOR_EVENT_START)
+#define EV_CNT_LDSLAM (EV_LDSLAM_EVENT_END - EV_LDSLAM_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY + EV_CNT_MONITOR)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY + EV_CNT_MONITOR + EV_CNT_LDSLAM)
