@@ -259,6 +259,9 @@ typedef enum {
     EV_FUSION_HANDLE_DELAY_ERROR,              // FUSION处理时延异常，携带延时次数int
     EV_PERCEPTION_FERQ_ERROR,                  // 感知频率异常事件
     EV_AT_TIMEOUT_4G_RESET,                    // AT指令超时硬重启4G模块
+    EV_RTK_BASE_STATE_SWITCH,                  // RTK基站状态切换
+    EV_APP_REQ_RTK_BASE_INFO,                  // APP请求RTK基站信息(星图数据) 
+    EV_UPDATE_RTK_BASE_INFO,                   // carrier节点回复基站星图数据
     
     // info event end
     EV_INFO_EVENT_END,    
