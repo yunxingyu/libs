@@ -138,7 +138,7 @@ public:
      * @param all_reset true时为全覆盖并非从尾部添加
      * @return true:操作成功；false:操作失败 空间不够或没有共享内存
      */
-    bool AddPathPoint(const std::vector<Point2D> &path_points, bool all_reset = false);
+    bool AddPathPoint(const std::vector<Point2DForShow> &path_points, bool all_reset = false);
 
     /**
      * @brief 获取从指定位置获取所有增量路径
@@ -175,8 +175,8 @@ private:
     ModMowRecordFb *mow_record_info_ptr_;    ///< 割草记录指针方便操作
     MowPath *mow_path_ptr_;                 ///< 路径指针方便操作
     MowPath *forbid_path_ptr_;              ///< 禁区路径指针方便操作
-    Point2D *path_point_ptr_;               ///< 路径指针方便操作
-    Point2D *forbid_path_point_ptr_;        ///< 禁区路径指针方便操作
+    Point2DForShow *path_point_ptr_;               ///< 路径指针方便操作
+    Point2DForShow *forbid_path_point_ptr_;        ///< 禁区路径指针方便操作
     uint32_t path_capacity_;                ///< 能够存放路径的数量
 };
 
