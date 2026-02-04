@@ -36,6 +36,9 @@ private:
     // 是否在倒草区内
     bool* in_dump_region_;
 
+    // 是否入侵倒草区
+    bool* create_dump_region_valid_;
+
     // 能否结束建电子桥的标志位
     bool* create_elebridge_done_;
     // 能否开始建电子桥的标志位
@@ -93,6 +96,9 @@ public:
 
     bool UpdateIfInsideDumpRegion(bool in_dump_region);
     bool GetIfInsideDumpRegion(bool &in_dump_region);
+
+    bool UpdateCreateDumpRegionValid(bool is_valid);
+    bool GetCreateDumpRegionValid(bool &is_valid);
 
     bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
     bool GetCreateElecBridgeStart(bool &create_ebridge_start);
