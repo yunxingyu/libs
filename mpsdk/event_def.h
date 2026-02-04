@@ -441,6 +441,9 @@ typedef enum {
     EV_BUILD_MAP_RESUME,                       // 建图继续
     EV_BUILD_MAP_STOP,                         // 建图停止
     EV_BUILD_MAP_SUCCESS,                      // 建图成功
+    EV_CPU_FREQUENCY_ABNORMAL,                 // CPU频率异常
+    EV_CPU_FREQUENCY_RECOVERED,                // CPU频率恢复
+    EV_CPU_TEMP_RECOVER_RESUME_MOW,            // CPU温度恢复继续工作
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
