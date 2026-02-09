@@ -70,7 +70,7 @@ NaviMap::NaviMap() {
     in_dump_region_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
-    create_dump_region_valid_ = shm_->Ptr<bool>(offset);
+    create_dump_region_warn_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     create_elebridge_done_ = shm_->Ptr<bool>(offset);
@@ -531,27 +531,27 @@ bool NaviMap::GetIfInsideDumpRegion(bool &in_dump_region) {
     return true;
 }
 
-bool NaviMap::UpdateCreateDumpRegionValid(bool is_valid) {
+bool NaviMap::UpdateCreateDumpRegionWarn(bool is_warn) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
-    if (is_valid ^ *create_dump_region_valid_) {
-        LOGD("UpdateCreateDumpRegionValid | is_valid = %d", is_valid);
+    if (is_warn ^ *create_dump_region_warn_) {
+        LOGD("UpdateCreateDumpRegionValid | is_warn = %d", is_warn);
     }
-    *create_dump_region_valid_ = is_valid;
+    *create_dump_region_warn_ = is_warn;
     spin_lock_->unlock();
     return true;
 }
 
-bool NaviMap::GetCreateDumpRegionValid(bool &is_valid) {
+bool NaviMap::GetCreateDumpRegionWarn(bool &is_warn) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
-    is_valid = *create_dump_region_valid_;
+    is_warn = *create_dump_region_warn_;
     spin_lock_->unlock();
     return true;
 }
