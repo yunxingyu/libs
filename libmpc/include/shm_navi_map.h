@@ -98,6 +98,13 @@ public:
     bool GetIfInsideDumpRegion(bool &in_dump_region);
 
     bool UpdateCreateDumpRegionWarn(bool is_warn);
+    /**
+     * @brief 创建电子桥时获取是否入侵倒草区状态
+     * 距离倒草区中心点两米范围内，则认为入侵倒草区，入侵需提醒用户远离
+     * @param is_warn 是否入侵倒草区
+     * @return true 入侵
+     * @return false 未入侵
+     */
     bool GetCreateDumpRegionWarn(bool &is_warn);
 
     bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
