@@ -34,6 +34,14 @@ typedef struct {
     ShowPoseType type;
 } Point2D;
 
+typedef struct {
+    int32_t x; ///< x坐标[mm]
+    int32_t y; ///< y坐标[mm]
+    int16_t phi; /// -3140 - 3140 
+    ShowPoseType type;
+    int8_t clean_time = 0; ///< 显示标志位，0不显示，1显示
+} Point2DForShow;
+
 typedef enum : uint8_t {
     NAVI_MOW_NULL = 0,
     NAVI_MOW_IDEL,          ///< 待机模式
@@ -130,7 +138,7 @@ typedef enum : uint8_t {
 struct MowPath{
     uint32_t path_len;                 ///< 路径总长度
     uint64_t path_id;                  ///< 与一次清扫id绑定
-    std::vector<Point2D> path_points;  ///< 路径点坐标
+    std::vector<Point2DForShow> path_points;  ///< 路径点坐标
 };
 
 // 电子桥

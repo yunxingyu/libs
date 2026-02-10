@@ -259,6 +259,7 @@ typedef enum {
     EV_FUSION_HANDLE_DELAY_ERROR,              // FUSION处理时延异常，携带延时次数int
     EV_PERCEPTION_FERQ_ERROR,                  // 感知频率异常事件
     EV_AT_TIMEOUT_4G_RESET,                    // AT指令超时硬重启4G模块
+    EV_APP_SYNC_POSITION,                      // APP校准定位信息
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -436,6 +437,12 @@ typedef enum {
     EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,          // 无集草袋无法工作 
     EV_DUMP_AREA_CAN_NOT_REACH,                // 倒草区域无法到达
     EV_GRASS_BAG_PLUG_OUT_WHILE_WORKING,       // 工作中集草袋被取出
+    EV_BUILD_MAP_PAUSE,                        // 建图暂停
+    EV_BUILD_MAP_RESUME,                       // 建图继续
+    EV_BUILD_MAP_STOP,                         // 建图停止
+    EV_BUILD_MAP_SUCCESS,                      // 建图成功
+    EV_LIDAR_FAILURE_TIME_OUT,                 // 雷达失效失效超时
+    EV_ERROR_BUILD_DUMP_ZONE_NOT_START_FROM_MAP, // 创建倒草区需要从图内启动
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -818,6 +825,10 @@ typedef enum {
     EV_NODE_EXIT_UI,                           // ui节点退出
     EV_NODE_EXIT_IOT,                          // iot节点退出
     EV_ERROR_KERNEL_CRASH_REBOOT,              // 内核崩溃重启
+    // ================================ LDSLAM EVENTS ===========================================
+    EV_LDSLAM_EVENT_START = 10000, // LDSLAM事件开始
+    EV_LDSLAM_BUILD_MAP_FAIL,      // 建图失败事件
+    EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
     // max event id
     EV_MAX
 } EventEnum;
@@ -830,5 +841,6 @@ typedef enum {
 #define EV_CNT_FUSION (EV_FUSION_EVENT_END - EV_FUSION_EVENT_START)
 #define EV_CNT_FACTORY (EV_FACTORY_EVENT_END - EV_FACTORY_EVENT_START)
 #define EV_CNT_MONITOR (EV_MONITOR_EVENT_END - EV_MONITOR_EVENT_START)
+#define EV_CNT_LDSLAM (EV_LDSLAM_EVENT_END - EV_LDSLAM_EVENT_START)
 
-#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY + EV_CNT_MONITOR)
+#define EV_CNT_TOTAL (EV_CNT_INFO + EV_CNT_TASK + EV_CNT_NAVIGATOR + EV_CNT_VSLAM + EV_CNT_ERROR + EV_CNT_FUSION + EV_CNT_FACTORY + EV_CNT_MONITOR + EV_CNT_LDSLAM)
