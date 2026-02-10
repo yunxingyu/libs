@@ -442,6 +442,7 @@ typedef enum {
     EV_BUILD_MAP_STOP,                         // 建图停止
     EV_BUILD_MAP_SUCCESS,                      // 建图成功
     EV_LIDAR_FAILURE_TIME_OUT,                 // 雷达失效失效超时
+    EV_ERROR_BUILD_DUMP_ZONE_NOT_START_FROM_MAP, // 创建倒草区需要从图内启动
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
