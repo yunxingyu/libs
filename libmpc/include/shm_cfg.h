@@ -11,6 +11,7 @@ enum class KeyType {
     INT,
     STRING,
     BOOL,
+    FLOAT,
     UNDEFINEED,
 };
 
@@ -22,6 +23,8 @@ public:
     int32_t SetBool(const char *key, bool value);
     int32_t GetInt(const char *key, int32_t default_value);
     int32_t SetInt(const char *key, int32_t value);
+    float GetFloat(const char *key, float default_value);
+    int32_t SetFloat(const char *key, float value);
     const char *GetString(const char *key, const char *default_value);
     int32_t SetString(const char *key, const char *value);
     KeyType GetKeyType(const char *key);
