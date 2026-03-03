@@ -443,7 +443,6 @@ typedef enum {
     EV_BUILD_MAP_SUCCESS,                      // 建图成功
     EV_LIDAR_FAILURE_TIME_OUT,                 // 雷达失效失效超时
     EV_ERROR_BUILD_DUMP_ZONE_NOT_START_FROM_MAP, // 创建倒草区需要从图内启动
-    EV_CUTTER_SPEED_CHANGE,                    // 刀盘档位变化的事件， 事件带uint32_t的刀盘速度档位
     EV_ZIGZAG_SPEED_CHANGE,                    // 行走速度变化的事件，带float的行走速度
     EV_ZIGZAG_GAP_CHANGE,                      // 弓字间距变化的事件，带float的弓字间距（导航暂时不支持
     EV_WORK_MODE_CHANGE,                       // 工作模式改变，带一字节的模式
