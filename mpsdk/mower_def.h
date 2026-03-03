@@ -54,6 +54,12 @@ typedef enum {
     MS_SUB_MAX,
 } MOWER_SUB_STATUS;
 
+enum class WorkMode : uint8_t {
+    MOW = 0,
+    GRASS_COLLECT,
+    LEAF_COLLECT
+};
+
 enum class TRStatus : uint8_t {
     STOPPED,
     RUNNING,
