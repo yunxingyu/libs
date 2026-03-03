@@ -86,22 +86,22 @@ int32_t ShmCfg::SetInt(const char *key, int32_t value) {
     return 0;
 }
 
-float ShmCfg::GetFloat(const char *key, float default_value) {
+double ShmCfg::GetDouble(const char *key, double default_value) {
     if (shm_ == NULL) return default_value;
     char *key_ptr = GetKeyPtr(key);
     if (key_ptr == NULL) return default_value;
     int8_t type = *(int8_t *)(key_ptr + 64);
     if (type != 3) return default_value;
-    return *(float *)(key_ptr + 64 + 4);
+    return *(double *)(key_ptr + 64 + 4);
 }
 
-int32_t ShmCfg::SetFloat(const char *key, float value) {
+int32_t ShmCfg::SetDouble(const char *key, double value) {
     if (shm_ == NULL) return -1;
     char *key_ptr = GetKeyPtr(key);
     if (key_ptr == NULL) return -1;
     int8_t type = *(int8_t *)(key_ptr + 64);
     if (type != 3) return -1;
-    *(float *)(key_ptr + 64 + 4) = value;
+    *(double *)(key_ptr + 64 + 4) = value;
     *write_flag_ptr_ = 1;
     return 0;
 }

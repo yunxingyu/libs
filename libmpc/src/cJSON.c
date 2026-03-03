@@ -2948,6 +2948,27 @@ CJSON_PUBLIC(cJSON_bool) cJSON_IsNumber(const cJSON * const item)
     return (item->type & 0xFF) == cJSON_Number;
 }
 
+CJSON_PUBLIC(cJSON_bool) cJSON_IsInt(const cJSON * const item)
+{
+    if (item == NULL)
+    {
+        return false;
+    }
+
+    return cJSON_IsNumber(item) && (item->valuedouble >= INT_MIN) && (item->valuedouble <= INT_MAX) && compare_double(item->valuedouble, (double)item->valueint);
+}
+
+CJSON_PUBLIC(cJSON_bool) cJSON_IsDouble(const cJSON * const item)
+{
+    if (item == NULL)
+    {
+        return false;
+    }
+
+    return cJSON_IsNumber(item) && !cJSON_IsInt(item);
+}
+
+
 CJSON_PUBLIC(cJSON_bool) cJSON_IsString(const cJSON * const item)
 {
     if (item == NULL)
