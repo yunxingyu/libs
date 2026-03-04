@@ -297,6 +297,7 @@ struct NavigatorParamCtl{
 
     //NaviMowParam 割草相关
     std::vector<Area> areas;         ///< 割草清扫区域
+    std::vector<Area> total_areas;   ///< 分区割草全部待清扫区域
 
     NavigatorParamCtl() {
         sub_mode = NAVI_MOW_NULL;
@@ -345,15 +346,29 @@ struct NavigatorParamCtl{
                 ptr += areas[i].GetBinSize();
             }
         }
+        vectorSize = 0;
+        memcpy(&vectorSize, ptr, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        if (vectorSize > 0) {
+            total_areas.resize(vectorSize);
+            for (size_t i = 0; i < vectorSize; i++) {
+                total_areas[i] = Area(ptr);
+                ptr += total_areas[i].GetBinSize();
+            }
+        }
     }
 
     ///<获取总长度
     uint32_t GetBinSize() {
         uint32_t size = sizeof(NaviSubMode) + sizeof(ControlType) + sizeof(uint32_t) +
                         sizeof(int16_t) + sizeof(uint32_t) + sizeof(int16_t) + sizeof(uint8_t) + 
-                        sizeof(uint8_t) + sizeof(uint8_t) + sizeof(Point2D) + sizeof(uint32_t);
+                        sizeof(uint8_t) + sizeof(uint8_t) + sizeof(Point2D) + sizeof(uint32_t) +
+                        sizeof(uint32_t);
         for (size_t i = 0; i < areas.size(); i++) {
             size += areas[i].GetBinSize();
+        }
+        for (size_t i = 0; i < total_areas.size(); i++) {
+            size += total_areas[i].GetBinSize();
         }
         return size;
     }
@@ -392,6 +407,19 @@ struct NavigatorParamCtl{
             for (size_t i = 0; i < vectorSize; i++) {
                 uint32_t size       = areas[i].GetBinSize();
                 if (areas[i].GetBin(ptr, size) != -1) {
+                    LOGD("something error ");
+                }
+                ptr += size;
+            }
+        }
+
+        vectorSize = total_areas.size();
+        memcpy(ptr, &vectorSize, sizeof(uint32_t));
+        ptr += sizeof(uint32_t);
+        if (vectorSize > 0) {
+            for (size_t i = 0; i < vectorSize; i++) {
+                uint32_t size       = total_areas[i].GetBinSize();
+                if (total_areas[i].GetBin(ptr, size) != -1) {
                     LOGD("something error ");
                 }
                 ptr += size;
