@@ -144,6 +144,12 @@ typedef enum {
     EV_GPS_CONNECTING,                         // GPS连接中
     EV_GPS_DISCONNECTED,                       // GPS已断开
     EV_IOT_START,                              // iot起来事件
+    EV_RTK_BASE_INPUT_CHANNEL_CTRL,            // RTK基站输入通道控制, [RTKBaseState],fusionP-->carrier
+    EV_RTK_MODULE_FRAME_REQUEST,               // RTK模块融合坐标请求
+    EV_RTK_MODULE_FRAME_RESPONSE,              // RTK模块融合坐标响应
+    EV_RTK_MODULE_FRAME_SET,                   // RTK模块融合坐标设置
+    EV_RTK_MODULE_FRAME_CLEAR,                 // RTK模块融合坐标清除
+    EV_NRTK_INPUT_TYPE_CTRL,                   // NRTK输入类型控制
 
     // data_update
     EV_DATA_EVENT_START = 1400,
@@ -241,6 +247,8 @@ typedef enum {
     EV_CLEAN_MODE_CMD,                         // 清洁模式
     EV_CLEAN_MODE_CMD_SUCCESS,                 // 进入清洁模式成功
     EV_CLEAN_MODE_CMD_FAIL,                    // 进入清洁模式失败
+    EV_BRQ_RTK_DATA_TAG,                       // 请求获取rtk埋点数据
+    EV_RTK_BASE_STATE_SWITCH,                  // RTK基站状态切换, [RTKBaseState],iot-->fusionP
     EV_START_MOW_CHARGER_REGION_CMD,           // 开始割窝边草
     EV_STOP_MOW_CHARGER_REGION_CMD,            // 停止割窝边草
     EV_CHANGE_CHARGER_MOW_HEIGHT,              // 更改割窝边草的刀盘高度
@@ -259,6 +267,8 @@ typedef enum {
     EV_FUSION_HANDLE_DELAY_ERROR,              // FUSION处理时延异常，携带延时次数int
     EV_PERCEPTION_FERQ_ERROR,                  // 感知频率异常事件
     EV_AT_TIMEOUT_4G_RESET,                    // AT指令超时硬重启4G模块
+    EV_APP_REQ_RTK_BASE_INFO,                  // APP请求RTK基站信息(星图数据) 
+    EV_UPDATE_RTK_BASE_INFO,                   // carrier节点回复基站星图数据
     EV_APP_SYNC_POSITION,                      // APP校准定位信息
     
     // info event end
