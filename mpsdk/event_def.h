@@ -446,6 +446,10 @@ typedef enum {
     EV_ZIGZAG_SPEED_CHANGE,                    // 行走速度变化的事件，带float的行走速度
     EV_ZIGZAG_GAP_CHANGE,                      // 弓字间距变化的事件，带float的弓字间距（导航暂时不支持
     EV_WORK_MODE_CHANGE,                       // 工作模式改变，带一字节的模式
+    EV_GRASS_SHIELD_PLUG_IN,                   // 挡草板插入
+    EV_GRASS_SHIELD_PLUG_OUT_WHILE_WORKING,    // 工作中挡草板被取出
+    EV_GRASS_SHIELD_PLUG_OUT,                  // 挡草板取出
+    
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
