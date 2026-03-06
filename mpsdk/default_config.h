@@ -681,3 +681,11 @@
 #define UNSENSITIVE_BACKUP_DRC_FILE_DIR "/mnt/UDISK/mp_data/unsensitive_backup_drcs"
 #define UNSENSITIVE_BACKUP_DRC_NUMS 200
 #endif
+
+#ifndef LADAR_DATA_DIR
+#define LADAR_DATA_DIR "/mnt/UDISK/lidar_data/log"
+#define LADAR_RAW_POINT_LOG "/mnt/UDISK/lidar_data/log/lidar_raw_point.log"     // 雷达单体点数帧率
+#define LADAR_ODOM_TRAJ_LOG "/mnt/UDISK/lidar_data/log/odom_traj.log"           // 整机雷达算法帧率
+#define LADAR_CPU_MONITOR_LOG "/mnt/UDISK/lidar_data/log/cpu_monitor.log"       // CPU主频 占用率 温度 电池仓温度
+#define LADAR_DATA_TAR_LOG "/mnt/UDISK/lidar_data/log/lidar_data.tar.gz"        // 全部数据压缩包
+#endif
