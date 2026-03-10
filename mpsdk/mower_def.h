@@ -55,9 +55,14 @@ typedef enum {
 } MOWER_SUB_STATUS;
 
 enum class WorkMode : uint8_t {
-    MOW = 0,
-    GRASS_COLLECT,
-    LEAF_COLLECT
+    MOW = 0, //碎草
+    GRASS_COLLECT, //集草
+    LEAF_COLLECT //集落叶
+};
+
+enum class PathSpaceLevel : uint8_t {
+    PRECISION_LEVEL = 0, // 精割档
+    EFFICIENT_LEVEL = 1, // 高效档
 };
 
 enum class TRStatus : uint8_t {
