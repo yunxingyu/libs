@@ -552,6 +552,8 @@
 // 多地图列表目录
 #define MULTI_MAP_LIST_INFO "/userdata/mp_data/multi_maps/map_list.json"
 
+#define LIDAR_VERSION_INFO_FILE "/userdata/mp_data/lidar_version_info.json"
+
 #ifndef MUSIC_FILE_DIR
 #define MUSIC_FILE_DIR "/tmp/music"
 #endif
