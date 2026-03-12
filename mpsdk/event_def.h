@@ -270,6 +270,7 @@ typedef enum {
     EV_APP_REQ_RTK_BASE_INFO,                  // APP请求RTK基站信息(星图数据) 
     EV_UPDATE_RTK_BASE_INFO,                   // carrier节点回复基站星图数据
     EV_APP_SYNC_POSITION,                      // APP校准定位信息
+    EV_APP_SET_OPENLIGHT,                      // 设置补光灯状态
     
     // info event end
     EV_INFO_EVENT_END,    
@@ -334,6 +335,7 @@ typedef enum {
     EV_UPDATE_UI_BOARD_FIRMWARE,               // 升级UI板MCU固件
     EV_UPDATE_CUTTER_BOARD_FIRMWARE,           // 升级刀盘板MCU固件
     EV_UPDATE_COLLECTOR_BOARD_FIRMWARE,        // 升级集草板MCU固件
+    EV_UPDATE_CAN_MOTOR_BOARD_FIRMWARE,        // 升级电机MCU固件
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
