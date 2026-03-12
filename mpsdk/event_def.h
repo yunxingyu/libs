@@ -841,6 +841,7 @@ typedef enum {
     // ================================ LDSLAM EVENTS ===========================================
     EV_LDSLAM_EVENT_START = 10000, // LDSLAM事件开始
     EV_LDSLAM_BUILD_MAP_FAIL,      // 建图失败事件
+    EV_LDSLAM_RELOCATION_SUCCESS,  // 融合RTK重定位成功
     EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
     // max event id
     EV_MAX
