@@ -455,6 +455,9 @@ typedef enum {
     EV_BUILD_MAP_SUCCESS,                      // 建图成功
     EV_LIDAR_FAILURE_TIME_OUT,                 // 雷达失效失效超时
     EV_ERROR_BUILD_DUMP_ZONE_NOT_START_FROM_MAP, // 创建倒草区需要从图内启动
+    EV_CPU_FREQUENCY_ABNORMAL,                 // CPU频率异常
+    EV_CPU_FREQUENCY_RECOVERED,                // CPU频率恢复
+    EV_CPU_TEMP_RECOVER_RESUME_MOW,            // CPU温度恢复继续工作
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -840,6 +843,7 @@ typedef enum {
     // ================================ LDSLAM EVENTS ===========================================
     EV_LDSLAM_EVENT_START = 10000, // LDSLAM事件开始
     EV_LDSLAM_BUILD_MAP_FAIL,      // 建图失败事件
+    EV_LDSLAM_RELOCATION_SUCCESS,  // 融合RTK重定位成功
     EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
     // max event id
     EV_MAX
