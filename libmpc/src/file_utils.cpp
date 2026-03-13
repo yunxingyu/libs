@@ -637,7 +637,7 @@ int FileUtils::FindNewMcuBinFile(const char *path, const char *file_mark, int cu
                     continue;
                 }
                 for (size_t k = 0; k < sizeof(soft_ware_version) - 1; k++) {
-                    if (software_substr[k] != '.') {
+                    if (software_substr[k] != '.'&& software_substr[k] != '_') {
                         soft_ware_version[k] = software_substr[k];
                     } else {
                         soft_ware_version[k] = 0;
