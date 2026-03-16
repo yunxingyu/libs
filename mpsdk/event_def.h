@@ -521,6 +521,7 @@ typedef enum {
     EV_NAVI_MOW_SUSPEND_NO_DUMP_AREA,          // 无倒草区割草中止
     EV_NAVI_DUMP_GRASS_SUCCESS,                // 倒草成功
     EV_NAVI_DUMP_GRASS_FAIL,                   // 倒草失败
+    EV_NAVI_DUMP_GRASS_REMOVE_EID,             // 扩建地图时删除图内倒草区对应的电子桥
     
     // 规控过程
     EV_NAVI_BUILD_MAP,                          
