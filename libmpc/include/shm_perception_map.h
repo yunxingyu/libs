@@ -32,6 +32,8 @@ typedef struct {
     int side_right_working = 0; // 右侧摄像头工作状态
     bool lightstatus = false; // 灯光状态 true-开 false-关
     int sunset = 0; // 日落时间 0-日落时间前 1-日落时间十五分钟后 2-日落时间半小时后
+    uint64_t time_stamp = 0; // 时间戳
+
 } ShmCameraOccuStatus;
 
 class ShmPerceptionMap {
