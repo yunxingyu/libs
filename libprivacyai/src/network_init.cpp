@@ -34,12 +34,38 @@ std::vector<uchar> mat_to_vector(const cv::Mat &img) {
 // }
 
 // Function to extract sub-images from the vector representation of the image
-std::vector<cv::Mat> extract_sub_images_from_vector(const std::vector<uchar>& img_vec, const std::vector<int>& black_indices) {
-    
-    cv::Mat img =  cv::imdecode(img_vec, cv::IMREAD_COLOR);
+std::vector<cv::Mat> extract_sub_images_from_vector(const std::vector<uchar>& img_vec, const std::vector<int>& black_indices, cv::Mat& ori_img) {
+
+    uint32_t offset = 0; 
+
+    // 安全检查 1：确保长度足够读出 4 字节的 len_jpg
+    if (offset + 4 > img_vec.size()) {
+        std::cerr << "[Error] img_vec is too small to contain jpg length." << std::endl;
+        return {};
+    }
+
+    // 读取 4 字节的 JPG 长度
+    uint32_t len_jpg = 0;
+    std::memcpy(&len_jpg, img_vec.data() + offset, 4);
+    offset += 4;
+
+    // 安全检查 2：确保存储的 jpg 长度没有越界
+    if (offset + len_jpg > img_vec.size()) {
+        std::cerr << "[Error] Out of bounds! Parsed len_jpg: " << len_jpg 
+                  << ", but remaining img_vec size is only: " << img_vec.size() - offset << std::endl;
+        return {};
+    }
+
+    // 利用 std::vector 的迭代器，快速提取纯正的 JPG 字节流
+    std::vector<uchar> pure_jpg_vec(img_vec.begin() + offset, img_vec.begin() + offset + len_jpg);
+
+
+    cv::Mat img = cv::imdecode(pure_jpg_vec, cv::IMREAD_COLOR);
+
+    ori_img = img.clone(); // 将原始图像保存到 ori_img 输出参数中
 
     if (img.empty()) {
-        std::cerr << "[Error] Can not decode image from vector" << std::endl;
+        std::cerr << "[Error] Can not decode image from pure jpg vector. Check if data is corrupted." << std::endl;
         return {};
     }
 
@@ -53,11 +79,14 @@ std::vector<cv::Mat> extract_sub_images_from_vector(const std::vector<uchar>& im
         if (x_start >= 0 && x_start + sub_width <= img.cols) {
             cv::Rect roi(x_start, 0, sub_width, sub_height);
             sub_images.push_back(img(roi).clone());
+        } else {
+            std::cerr << "[Warning] ROI out of bounds for idx: " << idx << std::endl;
         }
     }
 
     return sub_images;
 }
+
 
 
 class Yolov5Network::Impl {
@@ -193,11 +222,15 @@ public:
             return {};
         }
 
-        // 2. Define black indices for sub-image extraction (adjust as needed)
-        std::vector<int> black_indices = {1, 2, 3, 4, 5};
+        // // 测试输入的图像数据是否能正确解码
+        // std::cerr << "can not : img_vec.data and img_vec.size() " << img_vec.data() << "  " << img_vec.size() << std::endl;
 
+        // 2. Define black indices for sub-image extraction (adjust as needed)
+        std::vector<int> black_indices = {1, 2, 3, 4};
+
+        cv::Mat ori_mat;
         // 3. Extract sub-images from the original image
-        std::vector<cv::Mat> sub_images = extract_sub_images_from_vector(img_vec, black_indices);
+        std::vector<cv::Mat> sub_images = extract_sub_images_from_vector(img_vec, black_indices,ori_mat);
         if (sub_images.empty()) {
             std::cerr << "[Error] Failed to extract sub-images.\n";
             return {};
@@ -212,9 +245,7 @@ public:
         // 5. Run inference on sub-images
         cv::Mat final_result_data;
 
-        cv::Mat ori_img = cv::imdecode(img_vec, cv::IMREAD_COLOR);
-
-        if (!runOnSubImages(sub_images, black_indices, ori_img, final_result_data)) {
+        if (!runOnSubImages(sub_images, black_indices, ori_mat, final_result_data)) {
             std::cerr << "[Error] YOLOv5 processing failed.\n";
             return {};
         }
