@@ -595,6 +595,7 @@ typedef enum {
     EV_NAVI_SET_DUMP_AREA_SUCCESS,             // 设置倒草区域成功
     EV_APP_UPDATE_DUMP_AREA,                   // 更新倒草区域
     EV_NAVI_START,                             // 导航节点启动事件，加载地图完成
+    EV_NAVI_DUMP_GRASS_REMOVE_EID,             // 扩建地图时删除图内倒草区对应的电子桥
 
     // navigator event end
     EV_NAVI_EVENT_END,
@@ -852,6 +853,7 @@ typedef enum {
     EV_LDSLAM_BUILD_MAP_FAIL,      // 建图失败事件
     EV_LDSLAM_RELOCATION_SUCCESS,  // 融合RTK重定位成功
     EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
+
     // max event id
     EV_MAX
 } EventEnum;

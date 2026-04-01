@@ -732,6 +732,14 @@ uint8_t NaviMap::GetCurID(int32_t px, int32_t py) {
     return id;
 }
 
+bool NaviMap::GetCurInsideMap(int32_t px, int32_t py) {
+    uint8_t id = GetCurID(px, py);
+    if (id >= 0 && id < 128) 
+        return true;
+    else
+        return false;
+}
+
 bool NaviMap::GetCenterPoseByID(uint8_t target_id, Pose2D &center_pose) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist\n");

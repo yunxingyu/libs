@@ -125,6 +125,15 @@ public:
     bool GetAdaptiveMowHeading(uint8_t &heading);
 
     uint8_t GetCurID(int32_t x, int32_t y);
+    /**
+     * @brief 判断点是否处于地图内
+     * 点位于地图区域内返回地图内，位于图外则返回地图外
+     * @param x x坐标毫米单位长度mm
+     * @param y y坐标毫米单位长度mm
+     * @return true 地图内
+     * @return false 地图外
+     */
+    bool GetCurInsideMap(int32_t x, int32_t y);
     bool GetCenterPoseByID(uint8_t target_id, Pose2D &center_pose);
 
     bool SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids);
