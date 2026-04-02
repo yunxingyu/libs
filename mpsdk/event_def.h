@@ -847,6 +847,40 @@ typedef enum {
     EV_LDSLAM_RELOCATION_SUCCESS,  // 融合RTK重定位成功
     EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
 
+    // 埋点相关
+    // vio Lost
+    EV_LDSLAM_VLOST_DATA_LOST,       // 前后两帧camera的时间差过大
+    EV_LDSLAM_VLOST_POSE_DRIFT,      // VIO 漂移
+    EV_LDSLAM_VLOST_CONT_DRIFT,      // VIO位姿与odom差异过大
+    EV_LDSLAM_VLOST_LOW_FEATURE,     // 特征点数过少
+    EV_LDSLAM_VLOST_BIAS_ERR,        // IMU偏移优化错误
+    EV_LDSLAM_VLOST_EXT_ERR,         // 外参优化错误
+
+    // vio 耗时相关
+    EV_LDSLAM_VTIME_PROC_OVERTIME,    // 每帧处理耗时过大
+    EV_LDSLAM_TIME_OUT_DELAY,        // 输出时延过大
+    EV_LDSLAM_TIME_FRAME_DROP,       // 丢帧
+
+    // 雷达重定位相关
+    EV_LDSLAM_RELOC_PT_LACK,         // 点数过少
+    EV_LDSLAM_RELOC_FAIL,            // 达不到阀值要求
+
+    // 传感器数据相关
+    EV_LDSLAM_SENSOR_IMU_TS,         // IMU时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_LIDAR_TS,       // 雷达时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_CAM_TS,         // 相机时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_ODOM_TS,        // odom时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_LIDAR_LESS,     // 雷达点数过少
+    EV_LDSLAM_SENSOR_IMU_OVER,       // IMU数据超限
+    EV_LDSLAM_SENSOR_ODOM_INVALID,   // ODOM数据无效
+
+    // lio耗时相关
+    EV_LDSLAM_LTIME_PROC_OVERTIME,   // 雷达单帧处理时间过长
+    EV_LDSLAM_LTIME_OUT_DELAY,       // 输出时延过大
+
+    EV_LDSLAM_QUAL_INIT_FAIL,        // 雷达初始化失败 
+    EV_LDSLAM_MAP_STATUS_ERR,        // 建图报错
+
     // max event id
     EV_MAX
 } EventEnum;
