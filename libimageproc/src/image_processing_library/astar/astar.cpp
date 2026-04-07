@@ -15,9 +15,12 @@
 
 #include <algorithm>
 #include <limits>
+#include <queue>
 
 #include "common_alg.h"
+#ifdef OPENCV
 #include <opencv2/opencv.hpp>
+#endif
 
 #define ASTAR_PATH_DOWN_SAMPLE_DIS 3.5
 
@@ -717,7 +720,9 @@ bool CAStar::FindNearestPointToTargetMap(Point rect_min_with_border, Point rect_
         assert(false);
         return false;
     }
+#ifdef OPENCV
 	cv::Mat aa(target_map->rows, target_map->cols, CV_8U, map_bytes_);
+#endif
     rect_min_with_border.x = std::max(rect_min_with_border.x, 0);
     rect_min_with_border.y = std::max(rect_min_with_border.y, 0);
     rect_max_with_border.x = std::min(rect_max_with_border.x, width_);
@@ -1429,6 +1434,141 @@ bool CAStar::updateMap(const Mat *map_bytes, int width, int height, int min_x, i
     int x = cur_pose.x;
     int y = cur_pose.y;
     CCommonAlg::circleMat(255, x, y, CUR_POSE_FILL_WHITE_RADIUS_SIZE, map_bytes_, width, height, 0, width, 0, height);
+
+    if (map_out && (map_out->size() == (uint32_t)width * height)) {
+        memcpy(reinterpret_cast<uint8_t *>(&map_out->data[0]), map_bytes_, width * height * sizeof(uint8_t));
+    }
+    AddBlackBorder();
+
+    return true;
+}
+
+bool CAStar::updateMapAdaptive(const Mat *map_bytes, int width, int height, int min_x, int max_x, int min_y, int max_y,
+                               Point cur_pose, Mat *map_out) {
+    if (width_ != width || height_ != height || map_bytes == NULL || width_ != map_bytes->cols ||
+        height_ != map_bytes->rows || (map_out != NULL && (width_ != map_out->cols || height_ != map_out->rows))) {
+        assert(false);
+        return false;
+    }
+
+    memcpy(map_bytes_, reinterpret_cast<uint8_t *>(&map_bytes->data[0]), width * height * sizeof(uint8_t));
+    min_x = min_x < 0 ? 0 : min_x;
+    max_x = max_x > width - 1 ? width - 1 : max_x;
+    min_y = min_y < 0 ? 0 : min_y;
+    max_y = max_y > height - 1 ? height - 1 : max_y;
+
+    // ========== Step 1: 连通域分析，标记每个障碍物像素的大小等级 ==========
+    // level: 0=非障碍, 1=小障碍(<80px≈0.2m²), 2=中障碍(80~800px≈0.2~2m²), 3=大障碍(>800px≈>2m²)
+    const int SMALL_OBS_THRESH = 80;
+    const int LARGE_OBS_THRESH = 800;
+    const int dx4[4] = {-1, 1, 0, 0};
+    const int dy4[4] = {0, 0, -1, 1};
+
+    // obs_level 记录每个障碍物像素的等级，同时作为传播载体给腐蚀层
+    // 腐蚀层像素也会被标记上来源障碍物等级
+    std::vector<uint8_t> obs_level(width * height, 0);
+    std::vector<bool> visited(width * height, false);
+
+    for (int yy = min_y; yy <= max_y; yy++) {
+        for (int xx = min_x; xx <= max_x; xx++) {
+            int idx = xx + yy * width;
+            if (map_bytes_[idx] != 0 || visited[idx]) continue;
+
+            // BFS找连通域
+            std::vector<int> component;
+            component.reserve(64);
+            std::queue<std::pair<int, int>> bfs_q;
+            bfs_q.emplace(xx, yy);
+            visited[idx] = true;
+
+            while (!bfs_q.empty()) {
+                std::pair<int, int> front = bfs_q.front();
+                int cx = front.first;
+                int cy = front.second;
+                bfs_q.pop();
+                component.push_back(cx + cy * width);
+
+                for (int k = 0; k < 4; k++) {
+                    int nx = cx + dx4[k];
+                    int ny = cy + dy4[k];
+                    if (nx < min_x || nx > max_x || ny < min_y || ny > max_y) continue;
+                    int nidx = nx + ny * width;
+                    if (visited[nidx] || map_bytes_[nidx] != 0) continue;
+                    visited[nidx] = true;
+                    bfs_q.emplace(nx, ny);
+                }
+            }
+
+            // 根据面积判定等级
+            uint8_t level;
+            int area = (int)component.size();
+            if (area < SMALL_OBS_THRESH) {
+                level = 1;
+            } else if (area < LARGE_OBS_THRESH) {
+                level = 2;
+            } else {
+                level = 3;
+            }
+            for (int ci : component) {
+                obs_level[ci] = level;
+            }
+        }
+    }
+
+    // ========== Step 2: 自适应深度软腐蚀 ==========
+    // 按层级逐步向外扩展，每层检查来源障碍物等级决定是否继续
+    // 小障碍→2层代价, 中障碍→4层代价(现有行为), 大障碍→6层代价
+    // 腐蚀层像素值 1~6 表示距障碍物距离，值越小越近
+    // obs_level 传播给腐蚀层像素，使其继承来源障碍物等级
+
+    const int erode_depth[] = {0, 2, 4, 6}; // 按 obs_level 索引
+
+    int di[]       = ASTAR_COST_EXTEND_MASK;
+    size_t di_size = sizeof(di) / sizeof(di[0]);
+
+    for (int w = 0; w < 6; w++) {
+        bool any_expanded = false;
+        for (int yy = min_y + 1; yy <= max_y - 1; yy++) {
+            int yy_width = yy * width;
+            for (int xx = min_x + 1; xx <= max_x - 1; xx++) {
+                int i = yy_width + xx;
+                if (map_bytes_[i] != w) continue;
+
+                // 检查该像素来源障碍物等级的允许腐蚀深度
+                int max_depth = erode_depth[obs_level[i]];
+                if (w >= max_depth) continue;
+
+                // 向外扩展一层
+                for (size_t j = 0; j < di_size; j++) {
+                    int ni = i + di[j];
+                    if (ni < 0 || ni >= width * height) continue;
+                    if (map_bytes_[ni] != 255) continue; // 只扩展到未标记像素
+
+                    map_bytes_[ni] = w + 1;
+                    obs_level[ni] = obs_level[i]; // 继承来源障碍物等级
+                    any_expanded = true;
+                }
+            }
+        }
+        if (!any_expanded) break; // 无扩展则提前退出
+    }
+
+    // ========== Step 3: 把超出 AStarCostTable 范围的层(5,6)映射回现有体系 ==========
+    // AStarCostTable 索引 0~4: {0, 8, 4, 2, 1}
+    // 层5、6是额外远离大障碍物的低代价带，映射为代价1（同层4）
+    for (int yy = min_y; yy <= max_y; yy++) {
+        int yy_width = yy * width;
+        for (int xx = min_x; xx <= max_x; xx++) {
+            int i = yy_width + xx;
+            if (map_bytes_[i] > ASTAR_COST_TABLE_SIZE && map_bytes_[i] < 255) {
+                map_bytes_[i] = ASTAR_COST_TABLE_SIZE; // 映射为最外层代价(+1)
+            }
+        }
+    }
+
+    // 起点涂白
+    CCommonAlg::circleMat(255, cur_pose.x, cur_pose.y, CUR_POSE_FILL_WHITE_RADIUS_SIZE,
+                          map_bytes_, width, height, 0, width, 0, height);
 
     if (map_out && (map_out->size() == (uint32_t)width * height)) {
         memcpy(reinterpret_cast<uint8_t *>(&map_out->data[0]), map_bytes_, width * height * sizeof(uint8_t));
