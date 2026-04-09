@@ -567,6 +567,7 @@ typedef enum {
     EV_DELETE_SUB_REGION,                       // 删除子区域
     EV_NAVI_END_EDIT_MAP_BORDER,              // 结束编辑地图边界
     EV_NAVI_UPDATE_PARAM,                     // 更新属性
+    EV_NAVI_CMD_ZIGZAG_GAP,                    // 设置规控弓字间距
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
