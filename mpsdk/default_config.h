@@ -194,13 +194,13 @@
         #define LED_POWER_GPIO_PIN 48
     #endif
     #ifndef MAIN_BOARD_SERIAL_PORT
-        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyAS7"
+        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyS5"
     #endif
     #ifndef CARRIER_MCU_SERIAL_PORT
-        #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS6"
+        #define CARRIER_MCU_SERIAL_PORT "/dev/ttyS9"
     #endif
     #ifndef UI_BOARD_SERIAL_PORT
-        #define UI_BOARD_SERIAL_PORT "/dev/ttyAS3"
+        #define UI_BOARD_SERIAL_PORT "/dev/ttyS3"
     #endif
     #ifndef SENSOR_SYNC_GPIO_NAME
         #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
@@ -215,7 +215,7 @@
         #define LORA_SERIAL_RX_PORT "/dev/ttyAS3"
     #endif
     #ifndef LORA_SERIAL_TX_PORT
-        #define LORA_SERIAL_TX_PORT "/dev/ttyAS5"
+        #define LORA_SERIAL_TX_PORT "/dev/ttyS1"
     #endif
     #ifndef LORA_GPIO_PATH
         #define LORA_GPIO_PATH "/dev/gpiochip1"
@@ -227,10 +227,10 @@
         #define M1_LORA_GPIO_PIN 101
     #endif
     #ifndef FILL_LIGHT_GPIO_NAME
-        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip1"
+        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip4"
     #endif
     #ifndef FILL_LIGHT_GPIO_PIN
-        #define FILL_LIGHT_GPIO_PIN 265
+        #define FILL_LIGHT_GPIO_PIN 10
     #endif
     #ifndef PWM_MOTOR_POWER_GPIO_NAME
         #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
