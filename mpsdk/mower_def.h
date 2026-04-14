@@ -32,7 +32,7 @@ DECLARE_ENUM(MowStatus, "",
 
 
 typedef enum {
-   MSST_NULL,
+   MSST_NULL = 0,
    MSST_BUILD_MAP_MANUAL,
    MSST_BUILD_MAP_AUTO,
    MSST_BUILD_FORBOD,
@@ -42,7 +42,7 @@ typedef enum {
 } MS_SUB_TASK;
 
 typedef enum {
-    MS_SUB_NULL,
+    MS_SUB_NULL = 0,
     MS_SUB_AUTO_BUILD_MAP,
     MS_SUB_REMOTE_BUILD_MAP,
     MS_SUB_REMOTE_BUILD_FORBID,
@@ -51,6 +51,7 @@ typedef enum {
     MS_SUB_GO_EDIT_MAP_POINT,
     MS_SUB_FREE_CTRL,
     MS_SUB_BUILD_OUT_DUMP_ZONE,
+    MS_SUB_DUMPPING,
     MS_SUB_MAX,
 } MOWER_SUB_STATUS;
 
