@@ -4,48 +4,7 @@
 //////////////////////////////////////////////////////////////
 // Hardware Configurations
 //////////////////////////////////////////////////////////////
-#if defined(PLATFORM_ssd222d)
-    #ifndef ADC_RAIN_SENSOR_PATH
-        #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
-    #endif
-    #ifndef ADC_TEMPERATURE_SENSOR_PATH
-        #define ADC_TEMPERATURE_SENSOR_PATH "/dev/sar1"
-    #endif
-    #ifndef LED_SPI_DEVICE_NAME
-        #define LED_SPI_DEVICE_NAME "/dev/spidev0.0"
-    #endif
-    #ifndef LED_POWER_GPIO_NAME
-        #define LED_POWER_GPIO_NAME "/dev/gpiochip0"
-    #endif
-    #ifndef LED_POWER_GPIO_PIN
-        #define LED_POWER_GPIO_PIN 48
-    #endif
-    #ifndef MAIN_BOARD_SERIAL_PORT
-        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyS2"
-    #endif    
-    #ifndef CARRIER_MCU_SERIAL_PORT
-        #define CARRIER_MCU_SERIAL_PORT "/dev/ttyAS2"
-    #endif
-    #ifndef SENSOR_SYNC_GPIO_NAME
-        #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip0"
-    #endif
-    #ifndef SENSOR_SYNC_GPIO_PIN
-        #define SENSOR_SYNC_GPIO_PIN
-    #endif
-    #define LORA_SERIAL_RX_PORT ""
-    #define LORA_SERIAL_TX_PORT ""
-    #define LORA_GPIO_PATH ""
-    #define M0_LORA_GPIO_PIN 288
-    #define M1_LORA_GPIO_PIN 289
-#elif defined(PLATFORM_ssu9386)
-    #define ADC_RAIN_SENSOR_PATH ""
-    #define ADC_TEMPERATURE_SENSOR_PATH ""
-    #define LED_SPI_DEVICE_NAME ""
-    #define LED_POWER_GPIO_NAME ""
-    #define LED_POWER_GPIO_PIN 48
-
-// 新板子串口
-#elif defined(PLATFORM_mr527)
+#if defined(PLATFORM_mr527)
     #ifndef ADC_RAIN_SENSOR_PATH
         #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
     #endif
