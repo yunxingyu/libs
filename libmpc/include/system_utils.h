@@ -10,10 +10,12 @@
  *
  */
 
-#pragma once
+#ifndef SYSTEM_UTILS_H
+#define SYSTEM_UTILS_H  
 
 #include <string>
 #include <vector>
+#include <stdint.h>
 
 enum WiFiState {
     WIFI_STATE_NONE = 0,
@@ -159,3 +161,5 @@ std::string getBootReason();
 int system_ex(const char * command);
 
 };   // namespace SystemUtils
+
+#endif // SYSTEM_UTILS_H    
