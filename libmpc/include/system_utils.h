@@ -14,6 +14,7 @@
 
 #include <string>
 #include <vector>
+#include <cstdint>
 
 enum WiFiState {
     WIFI_STATE_NONE = 0,

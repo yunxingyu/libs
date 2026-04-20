@@ -10,7 +10,7 @@
 #include "date_time.h"
 #include "default_config.h"
 #include "file_utils.h"
-#include "zmq.h"
+#include <zmq.h>
 
 #define COLOR_NONE "\e[0m"
 #define BLACK "\e[0;30m"
