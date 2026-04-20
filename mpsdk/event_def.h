@@ -465,6 +465,9 @@ typedef enum {
     EV_CPU_FREQUENCY_ABNORMAL,                 // CPU频率异常
     EV_CPU_FREQUENCY_RECOVERED,                // CPU频率恢复
     EV_CPU_TEMP_RECOVER_RESUME_MOW,            // CPU温度恢复继续工作
+    EV_CUSTOM_AREA_PARAM_CHANGE,               // 划区参数改变事件
+    EV_BORDER_PARAM_CHANGE,                    // 骑线参数改变事件
+    EV_AUTO_AREA_PARAM_CHANGE,                 // 自动分区参数改变事件
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
