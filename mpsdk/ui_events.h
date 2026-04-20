@@ -218,7 +218,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_CLEARCODE,                            0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_ERROR_LOW_BATTERY_TO_DO_TASK,               0, 0, "A008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_MOW_CANNOT_ARRIVE,                          0, 1, "A013", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草区域不可达
-    INIT_MAP(EE_ITEM(EV_RAINING_GO_BACK_CHARGE,                     0, 0, "A015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨返回充电桩
+    INIT_MAP(EE_ITEM(EV_RAINING_GO_BACK_CHARGE,                     0, 1, "A015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨返回充电桩
     INIT_MAP(EE_ITEM(EV_ERRO_RAIN_CAN_NOT_DO_TASK,                  0, 0, "A017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),// 下雨不能启动任务
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_QUAL_LOW,                         0, 2, "A026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // RTK信号差      
     INIT_MAP(EE_ITEM(EV_ENTER_CEC_MODE,                             0, 0, "",     ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 检测到CEC
