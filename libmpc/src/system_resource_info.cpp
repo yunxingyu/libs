@@ -132,7 +132,125 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
         return ret;
     }
     LOGD("exec_result:%ld\n%s \n", exec_result.size(), exec_result.c_str());
-    //     	top
+
+    std::istringstream exec_iss(exec_result);
+    std::string line;
+
+#if defined(PLATFORM_rk3576)
+    // rk3576 top 输出格式（多核）:
+    // top - 14:08:16 up 1:07,  2 users,  load average: 1.81, 0.59, 0.33
+    // Tasks: 184 total,   1 running, 183 sleeping,   0 stopped,   0 zombie
+    // %Cpu0 :  0.0/0.7     1[          ]     %Cpu1 :  0.0/0.0     0[          ]
+    // %Cpu2 :  0.0/0.7     1[          ]     ...
+    // GiB Mem :  7.1/3.8      [          ]
+    // GiB Swap:  0.0/0.0      [          ]
+    //
+    // PID USER  PR  NI  VIRT  RES  %CPU  %MEM  TIME+ S COMMAND
+
+    // 解析所有 %CpuN 行，累加各核的 user 和 system，再求平均
+    float total_usr = 0, total_sys = 0;
+    int cpu_count = 0;
+    // 用正则匹配: %CpuN :  usr/sys  total[...]
+    std::regex cpu_per_core_regex(R"(%Cpu\d+\s*:\s*(\d+\.?\d*)/(\d+\.?\d*))");
+
+    while (std::getline(exec_iss, line)) {
+        if (line.find("PID") != std::string::npos && line.find("COMMAND") != std::string::npos) {
+            break; // 到达进程表头，停止
+        }
+        // 一行可能包含多个 %CpuN（两列并排）
+        auto it = std::sregex_iterator(line.begin(), line.end(), cpu_per_core_regex);
+        auto end = std::sregex_iterator();
+        for (; it != end; ++it) {
+            total_usr += std::stof((*it)[1].str());
+            total_sys += std::stof((*it)[2].str());
+            cpu_count++;
+        }
+    }
+
+    if (cpu_count > 0) {
+        // 每核的 user/sys 是百分比，求所有核的平均值作为整体 CPU 使用率
+        sys_inf_new_.sys_res_info.sys_cpu_info.usr_cpu = static_cast<uint8_t>(total_usr / cpu_count);
+        sys_inf_new_.sys_res_info.sys_cpu_info.sys_cpu = static_cast<uint8_t>(total_sys / cpu_count);
+        sys_inf_new_.sys_res_info.sys_cpu_info.nic_cpu = 0;
+        uint8_t used = sys_inf_new_.sys_res_info.sys_cpu_info.usr_cpu + sys_inf_new_.sys_res_info.sys_cpu_info.sys_cpu;
+        sys_inf_new_.sys_res_info.sys_cpu_info.idle_cpu = (used < 100) ? (100 - used) : 0;
+        sys_inf_new_.sys_res_info.sys_cpu_info.io_cpu = 0;
+        sys_inf_new_.sys_res_info.sys_cpu_info.irq_cpu = 0;
+        sys_inf_new_.sys_res_info.sys_cpu_info.sirq_cpu = 0;
+    }
+
+    // 进程行格式 (COMMAND 列可能带树形前缀如 "`- "):
+    // PID USER  PR  NI  VIRT  RES  %CPU  %MEM  TIME+ S COMMAND
+    //  1138 root  20   0  218.9m  24.6m   0.0   0.6   0:00.53 S  `- /usr/bin+
+    // 16036 root  20   0  1623m   24.4m   5.9   0.6   0:01.23 S  ./mpmt
+    uint16_t add_node = 0;
+    while (std::getline(exec_iss, line)) {
+        if (line.empty()) continue;
+        std::istringstream line_iss(line);
+        std::string pid, user, pr, ni, virt, res, cpu_str, mem, time_plus, stat;
+        line_iss >> pid >> user >> pr >> ni >> virt >> res >> cpu_str >> mem >> time_plus >> stat;
+        // 读取剩余部分作为 COMMAND（可能带 `- 前缀）
+        std::string cmdline;
+        std::getline(line_iss, cmdline);
+        // 去掉前导空格和树形前缀
+        size_t pos = cmdline.find_last_of("`-");
+        if (pos != std::string::npos && pos + 1 < cmdline.size()) {
+            cmdline = cmdline.substr(pos + 1);
+        }
+        // trim 前导空格
+        pos = cmdline.find_first_not_of(" ");
+        if (pos != std::string::npos) {
+            cmdline = cmdline.substr(pos);
+        }
+        // 去掉被截断的 '+' 后缀和路径前缀，只保留进程名
+        if (!cmdline.empty() && cmdline.back() == '+') {
+            cmdline.pop_back();
+        }
+        // 提取路径中最后一段作为进程名（如 /usr/bin/rkaiq -> rkaiq）
+        size_t slash_pos = cmdline.rfind('/');
+        if (slash_pos != std::string::npos) {
+            cmdline = cmdline.substr(slash_pos + 1);
+        }
+        // 去掉可能的命令行参数（只取第一个词）
+        size_t space_pos = cmdline.find(' ');
+        if (space_pos != std::string::npos) {
+            cmdline = cmdline.substr(0, space_pos);
+        }
+
+        if (node_name_map.count(cmdline) > 0) {
+            int node_cpu = 0;
+            try {
+                node_cpu = static_cast<int>(std::stof(cpu_str));
+            } catch (...) {
+                continue;
+            }
+            int node_cpu_max = node_cpu;
+            size_t i = 0;
+            for (i = 0; i < sys_inf_old_.sys_res_info.mow_node_res_info.node_conut; i++) {
+                if (cmdline == sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].node_name) {
+                    if (sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max > node_cpu_max) {
+                        node_cpu_max = sys_inf_old_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max;
+                    }
+                    break;
+                }
+            }
+            for (i = 0; i < sys_inf_new_.sys_res_info.mow_node_res_info.node_conut; i++) {
+                if (cmdline == sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i].node_name) {
+                    sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent_max = node_cpu_max;
+                    sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i].cpu_info.cpu_percent = node_cpu;
+                    break;
+                }
+            }
+            if (i >= sys_inf_new_.sys_res_info.mow_node_res_info.node_conut) {
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i + add_node].cpu_info.cpu_percent_max = node_cpu_max;
+                sys_inf_new_.sys_res_info.mow_node_res_info.node_res_info[i + add_node].cpu_info.cpu_percent = node_cpu;
+                add_node++;
+            }
+        }
+    }
+
+#else
+    // busybox top 输出格式:
     // Mem: 581172K used, 1442364K free, 54788K shrd, 40528K buff, 351412K cached
     // CPU:   5% usr   3% sys   0% nic  87% idle   3% io   0% irq   0% sirq
     // Load average: 2.42 2.58 2.58 1/230 28271
@@ -225,6 +343,8 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
             // LOGD("CPU %s:%d ", cmdline.c_str(), node_cpu);
         }
     }
+
+#endif
     return true;
 }
 
