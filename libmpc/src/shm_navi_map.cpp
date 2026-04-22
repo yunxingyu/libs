@@ -9,11 +9,12 @@
 #define RIDE_ID_MAX_NUM 1000 // 骑线段最大数量
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
-                                      + sizeof(MapParam) * 2               // remote_map_param_ptr_ + seg_map_param_ptr_
+                                      + sizeof(MapParam) * 3               // remote_map_param_ptr_ + seg_map_param_ptr_ + conf_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(uint32_t)                 // segmap_size_
+                                      + sizeof(uint32_t)                 // confmap_size_
                                       + sizeof(bool) *  9                // has_remote_map_
-                                      + MAP_MAX_SIZE * sizeof(uint8_t) * 2  // remote_map_data_ptr_ + seg_map_data_ptr_
+                                      + MAP_MAX_SIZE * sizeof(uint8_t) * 3  // remote_map_data_ptr_ + seg_map_data_ptr_ + conf_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
@@ -28,6 +29,8 @@ NaviMap::NaviMap() {
         remote_map_data_ptr_ = nullptr;
         seg_map_data_ptr_ = nullptr;
         seg_map_param_ptr_ = nullptr;
+        conf_map_data_ptr_ = nullptr;
+        conf_map_param_ptr_ = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -38,6 +41,8 @@ NaviMap::NaviMap() {
         remote_map_data_ptr_ = nullptr;
         seg_map_data_ptr_ = nullptr;
         seg_map_param_ptr_ = nullptr;
+        conf_map_data_ptr_ = nullptr;
+        conf_map_param_ptr_ = nullptr;
         delete shm_;
         shm_ = nullptr;
         return;
@@ -50,6 +55,9 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t);
 
     segmap_size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    confmap_size_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
     ride_id_ = shm_->Ptr<uint32_t>(offset);
@@ -95,6 +103,12 @@ NaviMap::NaviMap() {
     offset += MAP_MAX_SIZE * sizeof(uint8_t);
 
     seg_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
+    offset += sizeof(MapParam);
+
+    conf_map_data_ptr_ = shm_->Ptr<uint8_t>(offset);
+    offset += MAP_MAX_SIZE * sizeof(uint8_t);
+
+    conf_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
     offset += sizeof(MapParam);
 
     elec_bridge_path_len_ = shm_->Ptr<uint32_t>(offset);
@@ -211,6 +225,46 @@ bool NaviMap::getSegMapFromShm(MapData &seg_map) {
         return false;
     } else {
         seg_map = MapData(*seg_map_param_ptr_, seg_map_data_ptr_);
+    }
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::updateConfMapToShm(const MapData &conf_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (conf_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("Exceed! conf_map map size: %d, Exceeds limit: %d", conf_map.MapSize(), MAP_MAX_SIZE);
+        spin_lock_->unlock();
+        return false;
+    }
+
+    *conf_map_param_ptr_ = conf_map.GetMapParam();
+    *confmap_size_ = conf_map.MapSize();
+    LOGD("confmap map size = %d", *confmap_size_);
+
+    std::copy(conf_map.GetMapDataPtr(), conf_map.GetMapDataPtr() + *confmap_size_, conf_map_data_ptr_);
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::getConfMapFromShm(MapData &conf_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (*confmap_size_ == 0) {
+        spin_lock_->unlock();
+        return false;
+    } else {
+        conf_map = MapData(*conf_map_param_ptr_, conf_map_data_ptr_);
     }
     spin_lock_->unlock();
     return true;

@@ -21,7 +21,7 @@ bool FileUtils::CreateDir(const std::string &dir) {
         return true;
     }
 
-    char command[64] = {0};
+    char command[512] = {0};
     snprintf(command, sizeof(command), "mkdir -p %s", dir.c_str());
     LOGD("command:%s", command);
     if (system(command) == 0) {

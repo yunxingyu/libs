@@ -21,6 +21,9 @@ private:
     uint32_t* segmap_size_ = 0; // 分区地图大小
     MapParam* seg_map_param_ptr_;
     uint8_t* seg_map_data_ptr_;
+    uint32_t* confmap_size_ = 0; // 置信度地图大小
+    MapParam* conf_map_param_ptr_;
+    uint8_t* conf_map_data_ptr_;
     Point2D *charger_point_ptr_;
 
     // 电子桥
@@ -72,6 +75,8 @@ public:
     bool getRemoteMapFromShm(MapData &remote_map); // 0 = 非清扫区域，255和128 = 清扫区域，64 = 电子桥
     bool updateSegMapToShm(const MapData &seg_map);
     bool getSegMapFromShm(MapData &seg_map); // 0~127 = 非清扫区域，128 = 电子桥, 255 = 图外
+    bool updateConfMapToShm(const MapData &conf_map);
+    bool getConfMapFromShm(MapData &conf_map); //
     bool ExistRemoteMap() {return *has_remote_map_;}
     uint64_t GetRemoteMapId() {return remote_map_param_ptr_->GetId();}
 
