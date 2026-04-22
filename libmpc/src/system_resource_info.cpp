@@ -133,8 +133,7 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
     }
     LOGD("exec_result:%ld\n%s \n", exec_result.size(), exec_result.c_str());
 
-    std::istringstream exec_iss(exec_result);
-    std::string line;
+
 
 #if defined(PLATFORM_rk3576)
     // rk3576 top 输出格式（多核）:
@@ -146,6 +145,9 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
     // GiB Swap:  0.0/0.0      [          ]
     //
     // PID USER  PR  NI  VIRT  RES  %CPU  %MEM  TIME+ S COMMAND
+
+    std::istringstream exec_iss(exec_result);
+    std::string line;
 
     // 解析所有 %CpuN 行，累加各核的 user 和 system，再求平均
     float total_usr = 0, total_sys = 0;
