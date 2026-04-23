@@ -455,9 +455,19 @@ typedef enum {
     EV_BUILD_MAP_SUCCESS,                      // 建图成功
     EV_LIDAR_FAILURE_TIME_OUT,                 // 雷达失效失效超时
     EV_ERROR_BUILD_DUMP_ZONE_NOT_START_FROM_MAP, // 创建倒草区需要从图内启动
+    EV_ZIGZAG_SPEED_CHANGE,                    // 行走速度变化的事件，带float的行走速度
+    EV_ZIGZAG_GAP_CHANGE,                      // 弓字间距变化的事件，带float的弓字间距（导航暂时不支持
+    EV_WORK_MODE_CHANGE,                       // 工作模式改变，带一字节的模式
+    EV_GRASS_SHIELD_PLUG_IN,                   // 挡草板插入
+    EV_GRASS_SHIELD_PLUG_OUT_WHILE_WORKING,    // 工作中挡草板被取出
+    EV_GRASS_SHIELD_PLUG_OUT,                  // 挡草板取出
+    
     EV_CPU_FREQUENCY_ABNORMAL,                 // CPU频率异常
     EV_CPU_FREQUENCY_RECOVERED,                // CPU频率恢复
     EV_CPU_TEMP_RECOVER_RESUME_MOW,            // CPU温度恢复继续工作
+    EV_CUSTOM_AREA_PARAM_CHANGE,               // 划区参数改变事件
+    EV_BORDER_PARAM_CHANGE,                    // 骑线参数改变事件
+    EV_AUTO_AREA_PARAM_CHANGE,                 // 自动分区参数改变事件
     EV_RAIN_WHEN_BUILD_MAP,                    // 建图过程中下雨
     // task event end 
     EV_TASK_EVENT_END,
@@ -561,6 +571,7 @@ typedef enum {
     EV_DELETE_SUB_REGION,                       // 删除子区域
     EV_NAVI_END_EDIT_MAP_BORDER,              // 结束编辑地图边界
     EV_NAVI_UPDATE_PARAM,                     // 更新属性
+    EV_NAVI_CMD_ZIGZAG_GAP,                    // 设置规控弓字间距
     EV_NAVI_START_SAVE_LIDAR,                // 开始挽救雷达
     EV_NAVI_STOP_SAVE_LIDAR,                 // 结束挽救雷达
     

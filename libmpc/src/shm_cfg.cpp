@@ -86,6 +86,26 @@ int32_t ShmCfg::SetInt(const char *key, int32_t value) {
     return 0;
 }
 
+double ShmCfg::GetDouble(const char *key, double default_value) {
+    if (shm_ == NULL) return default_value;
+    char *key_ptr = GetKeyPtr(key);
+    if (key_ptr == NULL) return default_value;
+    int8_t type = *(int8_t *)(key_ptr + 64);
+    if (type != 3) return default_value;
+    return *(double *)(key_ptr + 64 + 4);
+}
+
+int32_t ShmCfg::SetDouble(const char *key, double value) {
+    if (shm_ == NULL) return -1;
+    char *key_ptr = GetKeyPtr(key);
+    if (key_ptr == NULL) return -1;
+    int8_t type = *(int8_t *)(key_ptr + 64);
+    if (type != 3) return -1;
+    *(double *)(key_ptr + 64 + 4) = value;
+    *write_flag_ptr_ = 1;
+    return 0;
+}
+
 const char *ShmCfg::GetString(const char *key, const char *default_value) {
     if (shm_ == NULL) return default_value;
     char *key_ptr = GetKeyPtr(key);
@@ -153,6 +173,12 @@ int32_t ShmCfg::ShmCfgToJsonFile() {
         } else if (type == 2) {
             // Boolean value
             fprintf(fp, "%s", (*(int32_t *)key_ptr) ? "true" : "false");
+        } else if (type == 3) {
+            // Float value
+            fprintf(fp, "%f", *(float *)key_ptr);
+        } else {
+            LOGW("Unknown type for key %s", key_ptr - 64);
+            fprintf(fp, "null");
         }
 
         // Move key_ptr to the next key
