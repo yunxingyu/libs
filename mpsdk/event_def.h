@@ -469,6 +469,7 @@ typedef enum {
     EV_BORDER_PARAM_CHANGE,                    // 骑线参数改变事件
     EV_AUTO_AREA_PARAM_CHANGE,                 // 自动分区参数改变事件
     EV_RAIN_WHEN_BUILD_MAP,                    // 建图过程中下雨
+    EV_ERROR_TIMP_HIGH_CAN_NOT_WORK,           // 温度过高不能工作
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
