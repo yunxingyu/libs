@@ -604,6 +604,7 @@ typedef enum {
     EV_APP_UPDATE_DUMP_AREA,                   // 更新倒草区域
     EV_NAVI_START,                             // 导航节点启动事件，加载地图完成
     EV_NAVI_DUMP_GRASS_REMOVE_EID,             // 扩建地图时删除图内倒草区对应的电子桥
+    EV_NAVI_CLEAR_PATH_DATA,                 // 清除路径数据
 
     // navigator event end
     EV_NAVI_EVENT_END,
