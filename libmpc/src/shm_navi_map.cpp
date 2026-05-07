@@ -13,7 +13,7 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(uint32_t)                 // segmap_size_
                                       + sizeof(uint32_t)                 // confmap_size_
-                                      + sizeof(bool) *  9                // has_remote_map_
+                                      + sizeof(bool) *  10               // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t) * 3  // remote_map_data_ptr_ + seg_map_data_ptr_ + conf_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -79,6 +79,9 @@ NaviMap::NaviMap() {
     offset += sizeof(bool);
 
     close_dump_region_warn_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    can_create_dump_region_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     create_elebridge_done_ = shm_->Ptr<bool>(offset);
@@ -606,6 +609,31 @@ bool NaviMap::GetCloseDumpRegionWarn(bool &is_warn) {
     }
     spin_lock_->lock();
     is_warn = *close_dump_region_warn_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateCanCreateDumpRegion(bool can_create) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (can_create ^ *can_create_dump_region_) {
+        LOGD("UpdateCanCreateDumpRegion | can_create = %d", can_create);
+    }
+    *can_create_dump_region_ = can_create;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetCanCreateDumpRegion(bool &can_create) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    can_create = *can_create_dump_region_;
     spin_lock_->unlock();
     return true;
 }
