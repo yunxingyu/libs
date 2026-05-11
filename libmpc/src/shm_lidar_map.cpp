@@ -274,7 +274,7 @@ bool ShmLidarMap::GetRelocType(RelocType &type) {
     spin_lock_->unlock();
 
     // 防御：若读到非法值，降级为 None
-    if (v > static_cast<uint8_t>(RelocType::kRotate)) {
+    if (v > static_cast<uint8_t>(RelocType::kRtk)) {
         LOGE("GetRelocType | invalid reloc_type=%u, fallback to None", v);
         v = static_cast<uint8_t>(RelocType::kNone);
     }
