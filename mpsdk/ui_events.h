@@ -131,7 +131,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 1, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 0, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_IDLE_TIMEOUT_10MIN,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_SLEEP_TIMEOUT_1HOUR,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
