@@ -605,6 +605,7 @@ typedef enum {
     EV_NAVI_START,                             // 导航节点启动事件，加载地图完成
     EV_NAVI_DUMP_GRASS_REMOVE_EID,             // 扩建地图时删除图内倒草区对应的电子桥
     EV_NAVI_CLEAR_PATH_DATA,                 // 清除路径数据
+    EV_AREA_REGION_SENSITIVITY_CHANGE,        // 划区分区灵敏度变更事件
 
     // navigator event end
     EV_NAVI_EVENT_END,
