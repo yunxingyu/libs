@@ -237,8 +237,29 @@ class CAStar {
     void GetStartConnectArea(Point start, Mat &start_connect_area);
 
     /**
+     * @brief 更新A*搜索地图（自适应腐蚀深度，根据障碍物大小调整代价梯度）
+     *
+     * 大障碍物周围产生更宽的高代价带（远离大墙），小障碍物代价带窄（可以贴着过）
+     * 障碍物像素为0，可通行像素为255
+     *
+     * @param map_bytes 传入地图数据
+     * @param width 地图宽度
+     * @param height 地图高度
+     * @param min_x 搜索区域x坐标最小值
+     * @param max_x 搜索区域x坐标最大值
+     * @param min_y 搜索区域y坐标最小值
+     * @param max_y 搜索区域y坐标最大值
+     * @param cur_pose 起点坐标
+     * @param map_out 输出处理后的地图（可选）
+     * @return true
+     * @return false
+     */
+    bool updateMapAdaptive(const Mat *map_bytes, int width, int height, int min_x, int max_x, int min_y, int max_y,
+                           Point cur_pose, Mat *map_out = NULL);
+
+    /**
      * @brief 更新error map灰色区域权重地图
-     * 
+     *
      * @param error_map_data error地图
      * @param channel_num 地图通道数，永远为1
      */
