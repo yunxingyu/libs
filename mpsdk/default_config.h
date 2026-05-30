@@ -622,6 +622,7 @@
 
 //(读写) /tmp/run/record/:存放需要关机保存的文件
 #define RTK_INIT_POSE_FILE   "/tmp/run/last_record/rtk_init_pose.json"     // rtk初始化位姿
+#define RTK_INIT_PARA_FILE   "/tmp/run/last_record/rtk_init_para.json"     // rtk初始化参数
 
 // 割草信息文件
 #define   TOTAL_MOW_INFO_PATH    "/tmp/run/last_record/mow_task_info.json"

@@ -9,11 +9,12 @@
 #define RIDE_ID_MAX_NUM 1000 // 骑线段最大数量
 
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
-                                      + sizeof(MapParam) * 2               // remote_map_param_ptr_ + seg_map_param_ptr_
+                                      + sizeof(MapParam) * 3               // remote_map_param_ptr_ + seg_map_param_ptr_ + conf_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(uint32_t)                 // segmap_size_
+                                      + sizeof(uint32_t)                 // confmap_size_
                                       + sizeof(bool) *  9                // has_remote_map_
-                                      + MAP_MAX_SIZE * sizeof(uint8_t) * 2  // remote_map_data_ptr_ + seg_map_data_ptr_
+                                      + MAP_MAX_SIZE * sizeof(uint8_t) * 3  // remote_map_data_ptr_ + seg_map_data_ptr_ + conf_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
@@ -28,6 +29,8 @@ NaviMap::NaviMap() {
         remote_map_data_ptr_ = nullptr;
         seg_map_data_ptr_ = nullptr;
         seg_map_param_ptr_ = nullptr;
+        conf_map_data_ptr_ = nullptr;
+        conf_map_param_ptr_ = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -38,6 +41,8 @@ NaviMap::NaviMap() {
         remote_map_data_ptr_ = nullptr;
         seg_map_data_ptr_ = nullptr;
         seg_map_param_ptr_ = nullptr;
+        conf_map_data_ptr_ = nullptr;
+        conf_map_param_ptr_ = nullptr;
         delete shm_;
         shm_ = nullptr;
         return;
@@ -50,6 +55,9 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t);
 
     segmap_size_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+
+    confmap_size_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t);
 
     ride_id_ = shm_->Ptr<uint32_t>(offset);
@@ -95,6 +103,12 @@ NaviMap::NaviMap() {
     offset += MAP_MAX_SIZE * sizeof(uint8_t);
 
     seg_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
+    offset += sizeof(MapParam);
+
+    conf_map_data_ptr_ = shm_->Ptr<uint8_t>(offset);
+    offset += MAP_MAX_SIZE * sizeof(uint8_t);
+
+    conf_map_param_ptr_ = shm_->Ptr<MapParam>(offset);
     offset += sizeof(MapParam);
 
     elec_bridge_path_len_ = shm_->Ptr<uint32_t>(offset);
@@ -211,6 +225,46 @@ bool NaviMap::getSegMapFromShm(MapData &seg_map) {
         return false;
     } else {
         seg_map = MapData(*seg_map_param_ptr_, seg_map_data_ptr_);
+    }
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::updateConfMapToShm(const MapData &conf_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (conf_map.MapSize() > MAP_MAX_SIZE) {
+        LOGE("Exceed! conf_map map size: %d, Exceeds limit: %d", conf_map.MapSize(), MAP_MAX_SIZE);
+        spin_lock_->unlock();
+        return false;
+    }
+
+    *conf_map_param_ptr_ = conf_map.GetMapParam();
+    *confmap_size_ = conf_map.MapSize();
+    LOGD("confmap map size = %d", *confmap_size_);
+
+    std::copy(conf_map.GetMapDataPtr(), conf_map.GetMapDataPtr() + *confmap_size_, conf_map_data_ptr_);
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::getConfMapFromShm(MapData &conf_map) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    if (*confmap_size_ == 0) {
+        spin_lock_->unlock();
+        return false;
+    } else {
+        conf_map = MapData(*conf_map_param_ptr_, conf_map_data_ptr_);
     }
     spin_lock_->unlock();
     return true;
@@ -757,13 +811,12 @@ bool NaviMap::GetCenterPoseByID(uint8_t target_id, Pose2D &center_pose) {
     double sum_x = 0.0, sum_y = 0.0;
     int count = 0;
 
-    // 遍历整个分区图
+    // 第一遍：求质心
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             int index = x + y * width;
             uint8_t id = seg_map_data_ptr_[index];
             if (id == target_id) {
-                // 像素坐标 -> 世界坐标
                 double wx = (*seg_map_param_ptr_).idx2x(x);
                 double wy = (*seg_map_param_ptr_).idy2y(y);
                 sum_x += wx;
@@ -779,13 +832,79 @@ bool NaviMap::GetCenterPoseByID(uint8_t target_id, Pose2D &center_pose) {
         return false;
     }
 
-    // 求中心点
-    center_pose.x = sum_x / count;
-    center_pose.y = sum_y / count;
+    double cx = sum_x / count;
+    double cy = sum_y / count;
+    // 检查质心是否落在目标区域内（非凸区域的质心可能在外部）
+    int cx_idx = (*seg_map_param_ptr_).x2idx(cx);
+    int cy_idx = (*seg_map_param_ptr_).y2idx(cy);
+    bool centroid_in_region = false;
+    if (cx_idx >= 0 && cx_idx < width && cy_idx >= 0 && cy_idx < height) {
+        if (seg_map_data_ptr_[cx_idx + cy_idx * width] == target_id) {
+            centroid_in_region = true;
+        }
+    }
+    if (centroid_in_region) {
+        center_pose.x = cx;
+        center_pose.y = cy;
+    } else {
+        // 质心落在区域外，在区域内找离质心近、且不贴边的点
+        const int dx4[4] = {-1, 1, 0, 0};
+        const int dy4[4] = {0, 0, -1, 1};
+        // 收集所有目标像素，按到质心像素距离排序
+        std::vector<std::pair<int, int>> candidates;
+        candidates.reserve(count);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (seg_map_data_ptr_[x + y * width] == target_id) {
+                    candidates.emplace_back(x, y);
+                }
+            }
+        }
+        std::sort(candidates.begin(), candidates.end(),
+            [&](const std::pair<int, int>& a, const std::pair<int, int>& b) {
+                double da = std::hypot(a.first - cx_idx, a.second - cy_idx);
+                double db = std::hypot(b.first - cx_idx, b.second - cy_idx);
+                return da < db;
+            });
+
+        int best_x = -1, best_y = -1;
+        for (const auto& c : candidates) {
+            int x = c.first, y = c.second;
+            // 检查4邻域是否都在区域内（排除边界像素）
+            bool on_border = false;
+            for (int k = 0; k < 4; k++) {
+                int nx = x + dx4[k];
+                int ny = y + dy4[k];
+                if (nx < 0 || nx >= width || ny < 0 || ny >= height ||
+                    seg_map_data_ptr_[nx + ny * width] != target_id) {
+                    on_border = true;
+                    break;
+                }
+            }
+            if (!on_border) {
+                best_x = x;
+                best_y = y;
+                break; // 离质心最近的非边界点
+            }
+        }
+        if (best_x >= 0) {
+            center_pose.x = (*seg_map_param_ptr_).idx2x(best_x);
+            center_pose.y = (*seg_map_param_ptr_).idy2y(best_y);
+            LOGD("GetCenterPoseByID | centroid (%.3f, %.3f) outside region, fallback to inner (%.3f, %.3f)",
+                 cx, cy, center_pose.x, center_pose.y);
+        } else if (!candidates.empty()) {
+            // 所有点都在边界上（极细区域），回退到最近的点
+            best_x = candidates[0].first;
+            best_y = candidates[0].second;
+            center_pose.x = (*seg_map_param_ptr_).idx2x(best_x);
+            center_pose.y = (*seg_map_param_ptr_).idy2y(best_y);
+        } else {
+            center_pose.x = cx;
+            center_pose.y = cy;
+        }
+    }
     center_pose.SetPhi(0);
-
     spin_lock_->unlock();
-
     LOGD("GetCenterPoseByID | id=%d -> center (%.3f, %.3f)", target_id, center_pose.x, center_pose.y);
     return true;
 }

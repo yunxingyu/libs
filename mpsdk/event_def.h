@@ -150,6 +150,7 @@ typedef enum {
     EV_RTK_MODULE_FRAME_SET,                   // RTK模块融合坐标设置
     EV_RTK_MODULE_FRAME_CLEAR,                 // RTK模块融合坐标清除
     EV_NRTK_INPUT_TYPE_CTRL,                   // NRTK输入类型控制
+    EV_NRTK_CONTROL_CTRL,                      // NRTK坐标系切换控制, [int rtkbaseframe], fusionP-->base
 
     // data_update
     EV_DATA_EVENT_START = 1400,
@@ -455,9 +456,21 @@ typedef enum {
     EV_BUILD_MAP_SUCCESS,                      // 建图成功
     EV_LIDAR_FAILURE_TIME_OUT,                 // 雷达失效失效超时
     EV_ERROR_BUILD_DUMP_ZONE_NOT_START_FROM_MAP, // 创建倒草区需要从图内启动
+    EV_ZIGZAG_SPEED_CHANGE,                    // 行走速度变化的事件，带float的行走速度
+    EV_ZIGZAG_GAP_CHANGE,                      // 弓字间距变化的事件，带float的弓字间距（导航暂时不支持
+    EV_WORK_MODE_CHANGE,                       // 工作模式改变，带一字节的模式
+    EV_GRASS_SHIELD_PLUG_IN,                   // 挡草板插入
+    EV_GRASS_SHIELD_PLUG_OUT_WHILE_WORKING,    // 工作中挡草板被取出
+    EV_GRASS_SHIELD_PLUG_OUT,                  // 挡草板取出
+    
     EV_CPU_FREQUENCY_ABNORMAL,                 // CPU频率异常
     EV_CPU_FREQUENCY_RECOVERED,                // CPU频率恢复
     EV_CPU_TEMP_RECOVER_RESUME_MOW,            // CPU温度恢复继续工作
+    EV_CUSTOM_AREA_PARAM_CHANGE,               // 划区参数改变事件
+    EV_BORDER_PARAM_CHANGE,                    // 骑线参数改变事件
+    EV_AUTO_AREA_PARAM_CHANGE,                 // 自动分区参数改变事件
+    EV_RAIN_WHEN_BUILD_MAP,                    // 建图过程中下雨
+    EV_ERROR_TIMP_HIGH_CAN_NOT_WORK,           // 温度过高不能工作
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -560,6 +573,9 @@ typedef enum {
     EV_DELETE_SUB_REGION,                       // 删除子区域
     EV_NAVI_END_EDIT_MAP_BORDER,              // 结束编辑地图边界
     EV_NAVI_UPDATE_PARAM,                     // 更新属性
+    EV_NAVI_CMD_ZIGZAG_GAP,                    // 设置规控弓字间距
+    EV_NAVI_START_SAVE_LIDAR,                // 开始挽救雷达
+    EV_NAVI_STOP_SAVE_LIDAR,                 // 结束挽救雷达
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外
@@ -716,6 +732,7 @@ typedef enum {
     EV_LIDAR_LOW_TEMP,                         // 雷达低温异常
     EV_LIDAR_HIGH_TEMP,                        // 雷达高温异常
     EV_LIDAR_INTENSITY_19_ERROR,               // 雷达近距离障碍物
+    EV_POSE_JUMP_WARNING,                      // 定位即将跳变
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -846,6 +863,40 @@ typedef enum {
     EV_LDSLAM_BUILD_MAP_FAIL,      // 建图失败事件
     EV_LDSLAM_RELOCATION_SUCCESS,  // 融合RTK重定位成功
     EV_LDSLAM_EVENT_END,           // LDSLAM事件结束
+
+    // 埋点相关
+    // vio Lost
+    EV_LDSLAM_VLOST_DATA_LOST,       // 前后两帧camera的时间差过大
+    EV_LDSLAM_VLOST_POSE_DRIFT,      // VIO 漂移
+    EV_LDSLAM_VLOST_CONT_DRIFT,      // VIO位姿与odom差异过大
+    EV_LDSLAM_VLOST_LOW_FEATURE,     // 特征点数过少
+    EV_LDSLAM_VLOST_BIAS_ERR,        // IMU偏移优化错误
+    EV_LDSLAM_VLOST_EXT_ERR,         // 外参优化错误
+
+    // vio 耗时相关
+    EV_LDSLAM_VTIME_PROC_OVERTIME,    // 每帧处理耗时过大
+    EV_LDSLAM_TIME_OUT_DELAY,        // 输出时延过大
+    EV_LDSLAM_TIME_FRAME_DROP,       // 丢帧
+
+    // 雷达重定位相关
+    EV_LDSLAM_RELOC_PT_LACK,         // 点数过少
+    EV_LDSLAM_RELOC_FAIL,            // 达不到阀值要求
+
+    // 传感器数据相关
+    EV_LDSLAM_SENSOR_IMU_TS,         // IMU时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_LIDAR_TS,       // 雷达时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_CAM_TS,         // 相机时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_ODOM_TS,        // odom时间戳跳变或倒序
+    EV_LDSLAM_SENSOR_LIDAR_LESS,     // 雷达点数过少
+    EV_LDSLAM_SENSOR_IMU_OVER,       // IMU数据超限
+    EV_LDSLAM_SENSOR_ODOM_INVALID,   // ODOM数据无效
+
+    // lio耗时相关
+    EV_LDSLAM_LTIME_PROC_OVERTIME,   // 雷达单帧处理时间过长
+    EV_LDSLAM_LTIME_OUT_DELAY,       // 输出时延过大
+
+    EV_LDSLAM_QUAL_INIT_FAIL,        // 雷达初始化失败 
+    EV_LDSLAM_MAP_STATUS_ERR,        // 建图报错
 
     // max event id
     EV_MAX
