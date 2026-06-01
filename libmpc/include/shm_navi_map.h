@@ -43,7 +43,7 @@ private:
     bool* close_dump_region_warn_;
 
     // 能否创建倒草区
-    bool* can_create_dump_region_;
+    uint8_t* can_create_dump_region_;
 
     // 能否结束建电子桥的标志位
     bool* create_elebridge_done_;
@@ -115,8 +115,8 @@ public:
      */
     bool GetCloseDumpRegionWarn(bool &is_warn);
 
-    bool UpdateCanCreateDumpRegion(bool can_create);
-    bool GetCanCreateDumpRegion(bool &can_create);
+    bool UpdateCanCreateDumpRegion(uint8_t can_create);
+    bool GetCanCreateDumpRegion(uint8_t &can_create);
 
     bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
     bool GetCreateElecBridgeStart(bool &create_ebridge_start);

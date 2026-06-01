@@ -13,12 +13,12 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(uint32_t)                 // segmap_size_
                                       + sizeof(uint32_t)                 // confmap_size_
-                                      + sizeof(bool) *  10               // has_remote_map_
+                                      + sizeof(bool) *  9                // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t) * 3  // remote_map_data_ptr_ + seg_map_data_ptr_ + conf_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
-                                      + sizeof(uint8_t)  // adaptive_mow_heading_
+                                      + sizeof(uint8_t) * 2  // adaptive_mow_heading_
                                       + sizeof(uint32_t) * (RIDE_ID_MAX_NUM + 1); // invalid_ride_ids_ + invalid_ride_ids_len_
 
 NaviMap::NaviMap() {
@@ -81,8 +81,8 @@ NaviMap::NaviMap() {
     close_dump_region_warn_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
-    can_create_dump_region_ = shm_->Ptr<bool>(offset);
-    offset += sizeof(bool);
+    can_create_dump_region_ = shm_->Ptr<uint8_t>(offset);
+    offset += sizeof(uint8_t);
 
     create_elebridge_done_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
@@ -613,7 +613,7 @@ bool NaviMap::GetCloseDumpRegionWarn(bool &is_warn) {
     return true;
 }
 
-bool NaviMap::UpdateCanCreateDumpRegion(bool can_create) {
+bool NaviMap::UpdateCanCreateDumpRegion(uint8_t can_create) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
@@ -627,7 +627,7 @@ bool NaviMap::UpdateCanCreateDumpRegion(bool can_create) {
     return true;
 }
 
-bool NaviMap::GetCanCreateDumpRegion(bool &can_create) {
+bool NaviMap::GetCanCreateDumpRegion(uint8_t &can_create) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
