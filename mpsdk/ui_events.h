@@ -241,6 +241,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104")), // RTK未配对
     INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104")), // LORA移动站未配对
     INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 4, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E105")), // 主板通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_AND_LIDAR_FAIL_VIO_TIMEOUT,       0, 4, "E108", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E108")), // RTK和雷达失效，VIO干20分钟后未恢复报错
     INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 3, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E201")), // 碰撞传感器卡住
     INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 3, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E202")), // IMU数据异常
     INIT_MAP(EE_ITEM(EV_ERROR_SENSOR_LIFT,                          0, 4, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E204")), // 设备悬空
