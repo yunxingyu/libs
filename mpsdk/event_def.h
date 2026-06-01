@@ -819,6 +819,7 @@ typedef enum {
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
     EV_FUSION_RTK_INIT_STOP,                          //结束rtk初始化
+    EV_ERROR_RTK_AND_LIDAR_FAIL_VIO_TIMEOUT,          // RTK和雷达失效，VIO干20分钟后未恢复报错
     EV_FUSION_EVENT_END,                              //融合事件结束
     // ================================ FACTORY EVENTS ===========================================
     EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
