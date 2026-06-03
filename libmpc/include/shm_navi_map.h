@@ -40,7 +40,10 @@ private:
     bool* in_dump_region_;
 
     // 是否入侵倒草区
-    bool* create_dump_region_warn_;
+    bool* close_dump_region_warn_;
+
+    // 能否创建倒草区
+    uint8_t* can_create_dump_region_;
 
     // 能否结束建电子桥的标志位
     bool* create_elebridge_done_;
@@ -102,15 +105,18 @@ public:
     bool UpdateIfInsideDumpRegion(bool in_dump_region);
     bool GetIfInsideDumpRegion(bool &in_dump_region);
 
-    bool UpdateCreateDumpRegionWarn(bool is_warn);
+    bool UpdateCloseDumpRegionWarn(bool is_warn);
     /**
-     * @brief 创建电子桥时获取是否入侵倒草区状态
+     * @brief 创建电子桥、倒草区时获取是否入侵倒草区状态
      * 距离倒草区中心点两米范围内，则认为入侵倒草区，入侵需提醒用户远离
      * @param is_warn 是否入侵倒草区
      * @return true 入侵
      * @return false 未入侵
      */
-    bool GetCreateDumpRegionWarn(bool &is_warn);
+    bool GetCloseDumpRegionWarn(bool &is_warn);
+
+    bool UpdateCanCreateDumpRegion(uint8_t can_create);
+    bool GetCanCreateDumpRegion(uint8_t &can_create);
 
     bool UpdateCreateElecBridgeStart(bool create_ebridge_start);
     bool GetCreateElecBridgeStart(bool &create_ebridge_start);
