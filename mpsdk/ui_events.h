@@ -131,7 +131,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 1, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 0, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_IDLE_TIMEOUT_10MIN,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_SLEEP_TIMEOUT_1HOUR,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -317,7 +317,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_CUTTER_STOP,                                0, 0, "T103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘停止提醒
     INIT_MAP(EE_ITEM(EV_NETWORK_QUALITY_BAD,                        0, 0, "T104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 当前网络环境不佳，连接服务器超时
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_SCORE_LOW,                   0, 0, "A031", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // RTK基站信号弱
-    INIT_MAP(EE_ITEM(EV_VOLUME_CTRL,                                0, 1, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),   // 音量设置
+    INIT_MAP(EE_ITEM(EV_VOLUME_CTRL,                                0, 2, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),   // 音量设置
     INIT_MAP(EE_ITEM(EV_PIN_PROTECT,                                0, 0, "A032", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // PIN码保护
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SPEEKER,                 0, 0, "A001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 喇叭检测，播放开机音乐
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SCREEN_START,            0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 显示屏检测开始
