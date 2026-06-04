@@ -602,9 +602,16 @@ typedef enum {
     EV_NAVI_SET_DUMP_AREA,                     // 设置倒草区域
     EV_NAVI_SET_DUMP_AREA_FAIL,                // 设置倒草区域失败
     EV_NAVI_SET_DUMP_AREA_SUCCESS,             // 设置倒草区域成功
+    EV_NAVI_SET_DUMP_AREA_STOP,                // 设置倒草区域停止
     EV_APP_UPDATE_DUMP_AREA,                   // 更新倒草区域
     EV_NAVI_START,                             // 导航节点启动事件，加载地图完成
     EV_NAVI_DUMP_GRASS_REMOVE_EID,             // 扩建地图时删除图内倒草区对应的电子桥
+    EV_NAVI_CLEAR_PATH_DATA,                 // 清除路径数据
+    EV_NAVI_DUMP_GRASS_REMOVE_REGION,          // 地图编辑时删除倒草区
+    EV_NAVI_DUMP_GRASS_DISABLE_REGION,         // 地图编辑时设置失效倒草区域
+    EV_AREA_REGION_SENSITIVITY_CHANGE,        // 划区分区灵敏度变更事件
+    EV_NAVI_ELECTRONIC_BRIDGE_LENGTH_EXCEED_LIMIT,   // 建电子桥超过最大电子桥长度限制
+
 
     // navigator event end
     EV_NAVI_EVENT_END,

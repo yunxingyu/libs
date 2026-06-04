@@ -18,7 +18,7 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
-                                      + sizeof(uint8_t)  // adaptive_mow_heading_
+                                      + sizeof(uint8_t) * 2  // adaptive_mow_heading_
                                       + sizeof(uint32_t) * (RIDE_ID_MAX_NUM + 1); // invalid_ride_ids_ + invalid_ride_ids_len_
 
 NaviMap::NaviMap() {
@@ -78,8 +78,11 @@ NaviMap::NaviMap() {
     in_dump_region_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
-    create_dump_region_warn_ = shm_->Ptr<bool>(offset);
+    close_dump_region_warn_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
+
+    can_create_dump_region_ = shm_->Ptr<uint8_t>(offset);
+    offset += sizeof(uint8_t);
 
     create_elebridge_done_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
@@ -585,27 +588,52 @@ bool NaviMap::GetIfInsideDumpRegion(bool &in_dump_region) {
     return true;
 }
 
-bool NaviMap::UpdateCreateDumpRegionWarn(bool is_warn) {
+bool NaviMap::UpdateCloseDumpRegionWarn(bool is_warn) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
-    if (is_warn ^ *create_dump_region_warn_) {
-        LOGD("UpdateCreateDumpRegionValid | is_warn = %d", is_warn);
+    if (is_warn ^ *close_dump_region_warn_) {
+        LOGD("UpdateCloseDumpRegionWarn | is_warn = %d", is_warn);
     }
-    *create_dump_region_warn_ = is_warn;
+    *close_dump_region_warn_ = is_warn;
     spin_lock_->unlock();
     return true;
 }
 
-bool NaviMap::GetCreateDumpRegionWarn(bool &is_warn) {
+bool NaviMap::GetCloseDumpRegionWarn(bool &is_warn) {
     if (nullptr == shm_) {
         LOGE("NaviMap memory does not exist \n");
         return false;
     }
     spin_lock_->lock();
-    is_warn = *create_dump_region_warn_;
+    is_warn = *close_dump_region_warn_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateCanCreateDumpRegion(uint8_t can_create) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (can_create ^ *can_create_dump_region_) {
+        LOGD("UpdateCanCreateDumpRegion | can_create = %d", can_create);
+    }
+    *can_create_dump_region_ = can_create;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetCanCreateDumpRegion(uint8_t &can_create) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    can_create = *can_create_dump_region_;
     spin_lock_->unlock();
     return true;
 }
