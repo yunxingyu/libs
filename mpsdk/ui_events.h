@@ -325,9 +325,10 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_REMOTE_CTRL,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 低电量不能遥控割草
     INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY,                        0, 4, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 前视双目相机遮挡
     INIT_MAP(EE_ITEM(EV_ERROR_NO_DUMP_AREA_TO_DO_WORK,              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无倒草区无法工作
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_AND_SHIELD_TO_DO_WORK,   0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草无集草器
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无集草袋无法工作
-    INIT_MAP(EE_ITEM(EV_GRASS_BOX_FULL,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 草框满
+    INIT_MAP(EE_ITEM(EV_GRASS_BAG_PLUG_OUT_WHILE_WORKING,           0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 工作中集草框被取出
+    INIT_MAP(EE_ITEM(EV_GRASS_SHIELD_PLUG_OUT_WHILE_WORKING,        0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 工作中挡草板被取出
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_AND_SHIELD_TO_DO_WORK,   0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草无集草器
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,              0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无集草袋无法工作
 
     INIT_MAP(EE_ITEM(EV_ERROR_RX_STATE,                             0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机接收总线断线
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_300MA_UP,                  0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机上行失效
