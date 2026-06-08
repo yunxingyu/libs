@@ -142,10 +142,10 @@
         #define M1_LORA_GPIO_PIN 101
     #endif
     #ifndef FILL_LIGHT_GPIO_NAME
-        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip4"
+        #define FILL_LIGHT_GPIO_NAME "/dev/gpiochip2"
     #endif
     #ifndef FILL_LIGHT_GPIO_PIN
-        #define FILL_LIGHT_GPIO_PIN 10
+        #define FILL_LIGHT_GPIO_PIN 18
     #endif
     #ifndef PWM_MOTOR_POWER_GPIO_NAME
         #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
