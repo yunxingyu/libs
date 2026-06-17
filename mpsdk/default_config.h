@@ -439,6 +439,10 @@
     #define UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/"
 #endif
 
+#ifndef SILENT_UPDATE_PACKAGE_DIR
+    #define SILENT_UPDATE_PACKAGE_DIR "/tmp/mowpack_silent_tmp/"
+#endif
+
 #ifndef MAIN_BOARD_UPDATE_FIRMWARE_PATH
     #define MAIN_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/main_board_bins/"
 #endif
