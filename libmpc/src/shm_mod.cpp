@@ -4,6 +4,10 @@
 #include "default_config.h"
 #include "file_utils.h"
 
+// 驱动/刀盘电机调试 mod（MOD_ID_DRIVE_FL_STEER_MOTOR_FB ~ MOD_ID_DRIVE_CUTTER_MOTOR_B_FB，即 0xE0~0xE7）
+// 在 FbModList 末尾连续排列，需与 mowpack_manager/src/mod_table.cpp 中 FbModList 末尾这段条目数保持一致
+static constexpr int32_t DRIVE_DEBUG_MOD_COUNT = 8;
+
 typedef struct {
     int16_t id;
     int16_t size;
@@ -36,8 +40,11 @@ int32_t ShmMod::GetModByID(int16_t id, void *mod_data) {
         return -1;
     }
     int32_t index = id;
-    if (id >= MOD_ID_CHASSIS_CTL) {
+    if (id >= MOD_ID_CHASSIS_CTL && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB) {
         index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
+    } else if (id >= MOD_ID_DRIVE_FL_STEER_MOTOR_FB && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB + DRIVE_DEBUG_MOD_COUNT) {
+        // 驱动/刀盘电机调试 mod 位于 FbModList 末尾，按位置重映射到表尾
+        index = mod_count_ - DRIVE_DEBUG_MOD_COUNT + (id - MOD_ID_DRIVE_FL_STEER_MOTOR_FB);
     }
     if (index < mod_count_) {
         // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
@@ -65,8 +72,11 @@ int32_t ShmMod::SetModByID(int16_t id, void *mod_data) {
         return -1;
     }
     int32_t index = id;
-    if (id >= MOD_ID_CHASSIS_CTL) {
+    if (id >= MOD_ID_CHASSIS_CTL && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB) {
         index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
+    } else if (id >= MOD_ID_DRIVE_FL_STEER_MOTOR_FB && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB + DRIVE_DEBUG_MOD_COUNT) {
+        // 驱动/刀盘电机调试 mod 位于 FbModList 末尾，按位置重映射到表尾
+        index = mod_count_ - DRIVE_DEBUG_MOD_COUNT + (id - MOD_ID_DRIVE_FL_STEER_MOTOR_FB);
     }
     if (index < mod_count_) {
         // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
@@ -92,9 +102,13 @@ int32_t ShmMod::SetModByID(int16_t id, void *mod_data, uint32_t len) {
         return -1;
     }
     int32_t index = id;
-    if (id >= MOD_ID_CHASSIS_CTL) {
+    if (id >= MOD_ID_CHASSIS_CTL && index < 0xE0) {
         index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
+    } else if (id >= MOD_ID_DRIVE_FL_STEER_MOTOR_FB && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB + DRIVE_DEBUG_MOD_COUNT) {
+        // 驱动/刀盘电机调试 mod 位于 FbModList 末尾，按位置重映射到表尾
+        index = mod_count_ - DRIVE_DEBUG_MOD_COUNT + (id - MOD_ID_DRIVE_FL_STEER_MOTOR_FB);
     }
+    
     if (index < mod_count_) {
         // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
         ModHeaderItem *item = (ModHeaderItem *)mod_data_ptr_;

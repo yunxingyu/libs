@@ -442,6 +442,10 @@
     #define UPDATE_PACKAGE_DIR "/tmp/mowpack_tmp/"
 #endif
 
+#ifndef SILENT_UPDATE_PACKAGE_DIR
+    #define SILENT_UPDATE_PACKAGE_DIR "/tmp/mowpack_silent_tmp/"
+#endif
+
 #ifndef MAIN_BOARD_UPDATE_FIRMWARE_PATH
     #define MAIN_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/main_board_bins/"
 #endif
@@ -604,6 +608,7 @@
 #define AREA_SETTING       "/tmp/run/config/area_setting.json" //区域设置的文件
 #define REMOTE_FORBID_AREA  "/tmp/run/config/remote_forbid_area.json" // 遥控禁区设置的文件
 #define RIDABLE_AREA_SETTING    "/tmp/run/config/ridable_area_setting.json" //区域设置的文件
+#define REMOTE_MAP  "/userdata/mp_data/maps/remote_map.json"
 
 #ifndef TIME_RECORD_FILE
     #define TIME_RECORD_FILE "/userdata/records/time_record"

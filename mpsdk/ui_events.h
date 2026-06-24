@@ -131,7 +131,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 1, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
-    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 0, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
+    INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_IDLE_TIMEOUT_10MIN,                         0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
     INIT_MAP(EE_ITEM(EV_SLEEP_TIMEOUT_1HOUR,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),
@@ -241,6 +241,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104")), // RTK未配对
     INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104")), // LORA移动站未配对
     INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 4, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E105")), // 主板通讯异常
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_AND_LIDAR_FAIL_VIO_TIMEOUT,       0, 4, "E108", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E108")), // RTK和雷达失效，VIO干20分钟后未恢复报错
     INIT_MAP(EE_ITEM(EV_ERROR_COLLISION_STUCK,                      0, 3, "E201", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E201")), // 碰撞传感器卡住
     INIT_MAP(EE_ITEM(EV_ERROR_IMU_DATA,                             0, 3, "E202", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E202")), // IMU数据异常
     INIT_MAP(EE_ITEM(EV_ERROR_SENSOR_LIFT,                          0, 4, "E204", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E204")), // 设备悬空
@@ -317,7 +318,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_CUTTER_STOP,                                0, 0, "T103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 刀盘停止提醒
     INIT_MAP(EE_ITEM(EV_NETWORK_QUALITY_BAD,                        0, 0, "T104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 当前网络环境不佳，连接服务器超时
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_SCORE_LOW,                   0, 0, "A031", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // RTK基站信号弱
-    INIT_MAP(EE_ITEM(EV_VOLUME_CTRL,                                0, 1, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),   // 音量设置
+    INIT_MAP(EE_ITEM(EV_VOLUME_CTRL,                                0, 2, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")),   // 音量设置
     INIT_MAP(EE_ITEM(EV_PIN_PROTECT,                                0, 0, "A032", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // PIN码保护
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SPEEKER,                 0, 0, "A001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 喇叭检测，播放开机音乐
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SCREEN_START,            0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 显示屏检测开始
@@ -325,9 +326,10 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_REMOTE_CTRL,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 低电量不能遥控割草
     INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY,                        0, 4, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 前视双目相机遮挡
     INIT_MAP(EE_ITEM(EV_ERROR_NO_DUMP_AREA_TO_DO_WORK,              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无倒草区无法工作
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_AND_SHIELD_TO_DO_WORK,   0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草无集草器
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无集草袋无法工作
-    INIT_MAP(EE_ITEM(EV_GRASS_BOX_FULL,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 草框满
+    INIT_MAP(EE_ITEM(EV_GRASS_BAG_PLUG_OUT_WHILE_WORKING,           0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 工作中集草框被取出
+    INIT_MAP(EE_ITEM(EV_GRASS_SHIELD_PLUG_OUT_WHILE_WORKING,        0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 工作中挡草板被取出
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_AND_SHIELD_TO_DO_WORK,   0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 割草无集草器
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_GRASS_BAG_TO_DO_WORK,              0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "")), // 无集草袋无法工作
 
     INIT_MAP(EE_ITEM(EV_ERROR_RX_STATE,                             0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机接收总线断线
     INIT_MAP(EE_ITEM(EV_ERROR_MOTORBREAK_300MA_UP,                  0, 4, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440")), // 倒草电机上行失效

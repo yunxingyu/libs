@@ -470,7 +470,9 @@ typedef enum {
     EV_BORDER_PARAM_CHANGE,                    // 骑线参数改变事件
     EV_AUTO_AREA_PARAM_CHANGE,                 // 自动分区参数改变事件
     EV_RAIN_WHEN_BUILD_MAP,                    // 建图过程中下雨
-    EV_ERROR_TIMP_HIGH_CAN_NOT_WORK,           // 温度过高不能工作
+    EV_BATTERY_TEMP_HIGH,                      // 电池温度过高
+    EV_ERROR_BATTERY_TEMP_HIGH_CAN_NOT_WORK,   // 电池温度过高不能工作
+    EV_BATTERY_TEMP_RECOVER_RESUME_MOW,        // 电池温度恢复继续工作
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -602,9 +604,17 @@ typedef enum {
     EV_NAVI_SET_DUMP_AREA,                     // 设置倒草区域
     EV_NAVI_SET_DUMP_AREA_FAIL,                // 设置倒草区域失败
     EV_NAVI_SET_DUMP_AREA_SUCCESS,             // 设置倒草区域成功
+    EV_NAVI_SET_DUMP_AREA_STOP,                // 设置倒草区域停止
     EV_APP_UPDATE_DUMP_AREA,                   // 更新倒草区域
     EV_NAVI_START,                             // 导航节点启动事件，加载地图完成
     EV_NAVI_DUMP_GRASS_REMOVE_EID,             // 扩建地图时删除图内倒草区对应的电子桥
+    EV_NAVI_CLEAR_PATH_DATA,                 // 清除路径数据
+    EV_NAVI_DUMP_GRASS_REMOVE_REGION,          // 地图编辑时删除倒草区
+    EV_NAVI_DUMP_GRASS_DISABLE_REGION,         // 地图编辑时设置失效倒草区域
+    EV_AREA_REGION_SENSITIVITY_CHANGE,        // 划区分区灵敏度变更事件
+    EV_NAVI_ELECTRONIC_BRIDGE_LENGTH_EXCEED_LIMIT,   // 建电子桥超过最大电子桥长度限制
+    EV_NAVI_CREATE_EBRIDGE_STOP,            // 创建电子桥停止
+
 
     // navigator event end
     EV_NAVI_EVENT_END,
@@ -819,6 +829,7 @@ typedef enum {
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
     EV_FUSION_RTK_INIT_STOP,                          //结束rtk初始化
+    EV_ERROR_RTK_AND_LIDAR_FAIL_VIO_TIMEOUT,          // RTK和雷达失效，VIO干20分钟后未恢复报错
     EV_FUSION_EVENT_END,                              //融合事件结束
     // ================================ FACTORY EVENTS ===========================================
     EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
