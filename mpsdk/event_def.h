@@ -150,6 +150,7 @@ typedef enum {
     EV_RTK_MODULE_FRAME_SET,                   // RTK模块融合坐标设置
     EV_RTK_MODULE_FRAME_CLEAR,                 // RTK模块融合坐标清除
     EV_NRTK_INPUT_TYPE_CTRL,                   // NRTK输入类型控制
+    EV_NRTK_CONTROL_CTRL,                      // NRTK坐标系切换控制, [int rtkbaseframe], fusionP-->base
 
     // data_update
     EV_DATA_EVENT_START = 1400,
@@ -469,8 +470,9 @@ typedef enum {
     EV_BORDER_PARAM_CHANGE,                    // 骑线参数改变事件
     EV_AUTO_AREA_PARAM_CHANGE,                 // 自动分区参数改变事件
     EV_RAIN_WHEN_BUILD_MAP,                    // 建图过程中下雨
-    EV_ERROR_TIMP_HIGH_CAN_NOT_WORK,           // 温度过高不能工作
-    EV_CPU_TEMP_HIGH_CAN_NOT_WORK,             // CPU温度过高不能工作
+    EV_BATTERY_TEMP_HIGH,                      // 电池温度过高
+    EV_ERROR_BATTERY_TEMP_HIGH_CAN_NOT_WORK,   // 电池温度过高不能工作
+    EV_BATTERY_TEMP_RECOVER_RESUME_MOW,        // 电池温度恢复继续工作
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -827,6 +829,7 @@ typedef enum {
     EV_FUSION_RTK_INITIALIZATION_STATE,               //RTK初始化状态事件
     EV_FUSION_RTK_RELOCATION_STATE,                   //RTK重定位状态事件
     EV_FUSION_RTK_INIT_STOP,                          //结束rtk初始化
+    EV_ERROR_RTK_AND_LIDAR_FAIL_VIO_TIMEOUT,          // RTK和雷达失效，VIO干20分钟后未恢复报错
     EV_FUSION_EVENT_END,                              //融合事件结束
     // ================================ FACTORY EVENTS ===========================================
     EV_FACTORY_EVENT_START = 8000,             //工厂事件开始
