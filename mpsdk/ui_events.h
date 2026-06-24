@@ -369,5 +369,4 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_LIDAR_HIGH_TEMP,                            0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达高温异常
     INIT_MAP(EE_ITEM(EV_LIDAR_INTENSITY_19_ERROR,                   0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达近距离障碍物
     INIT_MAP(EE_ITEM(EV_LIDAR_FAILURE_TIME_OUT,                     0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达失效超时
-    INIT_MAP(EE_ITEM(EV_CPU_TEMP_HIGH_CAN_NOT_WORK,                 0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // CPU温度过高不能工作
 };
