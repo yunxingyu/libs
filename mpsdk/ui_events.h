@@ -369,4 +369,33 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_LIDAR_INTENSITY_19_ERROR,                   0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达近距离障碍物
     INIT_MAP(EE_ITEM(EV_LIDAR_FAILURE_TIME_OUT,                     0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // 雷达失效超时
     INIT_MAP(EE_ITEM(EV_CPU_TEMP_HIGH_CAN_NOT_WORK,                 0, 4, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "")), // CPU温度过高不能工作
+
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_CAMERA_NO_DATA,               0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_OCCU,                         0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_LITTLE_OCCU,                  0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_MIDDLE_OCCU,                  0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_FULL_OCCU,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY_CLOSE,                  0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY_NO_RTKMAP,              0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY_BAD_RTK,                0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+    INIT_MAP(EE_ITEM(EV_PERCEP_STEREO_DIRTY_AFTER_MOW,              0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600")),
+
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL_LORA_DISCONNECT,            0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL_LOW_CONFIDENCE,             0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL_NO_FIX,                     0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL_NO_ACTION,                  0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
+    INIT_MAP(EE_ITEM(EV_RELOCATION_FAIL_RTK_STATE,                  0, 3, "E304", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E304")),
+
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM_LORA_DISCONNECT,             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), 
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM_LOW_CONFIDENCE,              0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), 
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM_NO_FIX,                      0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), 
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM_RTKVIO_FAIL,                 0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), 
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM_RTK_STATE,                   0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102")), 
+
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL_LORA_DISCONNECT,              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), 
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL_LOW_CONFIDENCE,               0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), 
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL_NO_FIX,                       0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), 
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL_NO_DONE,                      0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), 
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL_NRTK,                         0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), 
+    INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL_RTK_STATE,                    0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103")), 
 };
