@@ -273,8 +273,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_BASEVOLTAGE,                   0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机基准电压异常
     INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_HALL,                          0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机霍尔异常
     INIT_MAP(EE_ITEM(EV_ERROR_RMOTOR_OVERSPEED,                     0, 4, "E410", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E410")), // 右轮电机超速
-    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STUCK,                     0, 0, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机卡住
-    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_OVERCURRENT,               0, 0, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机过流保护
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STUCK,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机卡住
+    INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_OVERCURRENT,               0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机过流保护
     INIT_MAP(EE_ITEM(EV_ERROR_LIFT_MOTOR_STALL,                     0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机电机堵转保护
     INIT_MAP(EE_ITEM(EV_ERROR_KIT_LIFT_MOTOR_ERR,                   0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机开路或短路
     INIT_MAP(EE_ITEM(EV_ERROR_LIFT_TOP_LOSS,                        0, 4, "E420", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E420")), // 升降电机到顶检测故障
