@@ -741,6 +741,7 @@ typedef enum {
     EV_LIDAR_HIGH_TEMP,                        // 雷达高温异常
     EV_LIDAR_INTENSITY_19_ERROR,               // 雷达近距离障碍物
     EV_POSE_JUMP_WARNING,                      // 定位即将跳变
+    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -800,7 +801,6 @@ typedef enum {
     EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
     EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
     EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
-    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     // 倒草框电机异常
     EV_ERROR_RX_STATE,                          // 倒草电机接收总线断线
     EV_ERROR_MOTORBREAK_300MA_UP,               // 倒草电机上行失效
