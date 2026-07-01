@@ -60,6 +60,7 @@ enum class RelocType : uint8_t {
     kNone = 0,   // 不重定位
     kFake = 1,   // 伪装重定位
     kRotate = 2, // 旋转重定位
+    kRtk=3,     // RTK重定位
 };
 
 class ShmLidarMap {
