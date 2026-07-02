@@ -502,6 +502,15 @@ typedef enum {
     EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
     EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
     EV_PERCEP_STEREO_DIRTY,                    // 前视双目相机遮挡
+    EV_PERCEP_STEREO_CAMERA_NO_DATA,           // 前视双目相机无数据
+    EV_PERCEP_STEREO_OCCU,                     // 前视双目相机遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_LITTLE_OCCU,              // 前视双目相机轻微遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_MIDDLE_OCCU,              // 前视双目相机中度遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_FULL_OCCU,                // 前视双目相机严重遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_DIRTY_CLOSE,              // 用户未开启RTK模式
+    EV_PERCEP_STEREO_DIRTY_NO_RTKMAP,          // 进入RTK模式且无RTK地图
+    EV_PERCEP_STEREO_DIRTY_BAD_RTK,            // 进入RTK模式且RTK信号不稳定
+    EV_PERCEP_STEREO_DIRTY_AFTER_MOW,          // RTK模式完成后前视双目相机仍被遮挡
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -905,6 +914,25 @@ typedef enum {
 
     EV_LDSLAM_QUAL_INIT_FAIL,        // 雷达初始化失败 
     EV_LDSLAM_MAP_STATUS_ERR,        // 建图报错
+    // E102
+    EV_ERROR_RTK_COMM_LORA_DISCONNECT,
+    EV_ERROR_RTK_COMM_LOW_CONFIDENCE,
+    EV_ERROR_RTK_COMM_NO_FIX,
+    EV_ERROR_RTK_COMM_RTKVIO_FAIL,
+    EV_ERROR_RTK_COMM_RTK_STATE,
+    // E103
+    EV_RTK_INIT_FAIL_LORA_DISCONNECT,
+    EV_RTK_INIT_FAIL_LOW_CONFIDENCE,
+    EV_RTK_INIT_FAIL_NO_FIX,
+    EV_RTK_INIT_FAIL_NO_DONE,
+    EV_RTK_INIT_FAIL_NRTK,
+    EV_RTK_INIT_FAIL_RTK_STATE,
+    // E304
+    EV_RELOCATION_FAIL_LORA_DISCONNECT,
+    EV_RELOCATION_FAIL_LOW_CONFIDENCE,
+    EV_RELOCATION_FAIL_NO_FIX,
+    EV_RELOCATION_FAIL_NO_ACTION,
+    EV_RELOCATION_FAIL_RTK_STATE,
 
     // max event id
     EV_MAX
