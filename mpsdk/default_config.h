@@ -440,38 +440,25 @@
 #endif
 
 #ifndef SILENT_UPDATE_PACKAGE_DIR
-    #define SILENT_UPDATE_PACKAGE_DIR "/tmp/mowpack_silent_tmp/"
+    // 静默升级固件路径（持久化分区，区别于正常OTA的 /tmp 临时区）：
+    // - 正常OTA：UPDATE_PACKAGE_DIR(/tmp/mowpack_tmp/)，用户在场，重启可重新下载
+    // - 静默OTA：SILENT_UPDATE_PACKAGE_DIR(/userdata/ota/)，后台下载需跨重启持久化续传
+    #define SILENT_UPDATE_PACKAGE_DIR "/userdata/ota/"
 #endif
 
-#ifndef MAIN_BOARD_UPDATE_FIRMWARE_PATH
-    #define MAIN_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/main_board_bins/"
-#endif
-
-#ifndef EXTENSION_BOARD_UPDATE_FIRMWARE_PATH
-    #define EXTENSION_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/exten_board_bins/"
-#endif
-
-#ifndef RTK_BOARD_UPDATE_FIRMWARE_PATH
-    #define RTK_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_board_bins/"
-#endif
-
-#ifndef RTK_MOBILE_MODULE_FIRMWARE_PATH
-    #define RTK_MOBILE_MODULE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/rtk_module_bins/"
-#endif
-
-#define CHARGER_FIRMWARE_PATH     UPDATE_PACKAGE_DIR "mcu_bins/charge_board_bins/"
-
-#ifndef UPDATE_BASE_RTK_MODULE_FLAG
-    #define UPDATE_BASE_RTK_MODULE_FLAG  RTK_MOBILE_MODULE_FIRMWARE_PATH "update_base_rtk_module_flag"
-#endif
-
-#define UI_BOARD_UPDATE_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/ui_board_bins/"
-
-#define CUTTER_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/cutter_board_bins/"
-
-#define GRASS_COLLECT_BOARD_UPDATE_FIRMWARE_PATH UPDATE_PACKAGE_DIR "mcu_bins/grass_collection_board_bins/"
-
-#define LIDAR_FIRMWARE_PATH   UPDATE_PACKAGE_DIR "mcu_bins/lidar_bins/"
+// MCU 固件包子目录（相对 OTA 解压根目录），由 update_task 按 update_mode_ 拼接根前缀
+// (UPDATE_PACKAGE_DIR / SILENT_UPDATE_PACKAGE_DIR)，以支持正常/静默OTA固件路径分离。
+// 正常模式下 update_dir_+SUBDIR 与下方 *_UPDATE_FIRMWARE_PATH 绝对宏等价，行为不变。
+#define MCU_BINS_MAIN_BOARD_SUBDIR          "mcu_bins/main_board_bins/"
+#define MCU_BINS_EXTEN_BOARD_SUBDIR         "mcu_bins/exten_board_bins/"
+#define MCU_BINS_RTK_BOARD_SUBDIR           "mcu_bins/rtk_board_bins/"
+#define MCU_BINS_RTK_MODULE_SUBDIR          "mcu_bins/rtk_module_bins/"
+#define MCU_BINS_CHARGE_BOARD_SUBDIR        "mcu_bins/charge_board_bins/"
+#define MCU_BINS_UI_BOARD_SUBDIR            "mcu_bins/ui_board_bins/"
+#define MCU_BINS_CUTTER_BOARD_SUBDIR        "mcu_bins/cutter_board_bins/"
+#define MCU_BINS_GRASS_COLLECT_BOARD_SUBDIR "mcu_bins/grass_collection_board_bins/"
+#define MCU_BINS_LIDAR_SUBDIR               "mcu_bins/lidar_bins/"
+#define UPDATE_BASE_RTK_MODULE_FLAG_NAME    "update_base_rtk_module_flag"
 
 //配置文件
 #ifndef JSON_CONFIG_NVS_FILE
