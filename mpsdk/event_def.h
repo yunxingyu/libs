@@ -150,6 +150,7 @@ typedef enum {
     EV_RTK_MODULE_FRAME_SET,                   // RTK模块融合坐标设置
     EV_RTK_MODULE_FRAME_CLEAR,                 // RTK模块融合坐标清除
     EV_NRTK_INPUT_TYPE_CTRL,                   // NRTK输入类型控制
+    EV_NRTK_ON_OFF,                            // NRTK开关控制 [bool], fusionP-->carrier/app, 默认开启
 
     // data_update
     EV_DATA_EVENT_START = 1400,
