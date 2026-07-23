@@ -100,6 +100,9 @@ class ShmSensorQueue {
 #define LIDAR_QUEUE_SIZE 5
 #define MAX_LIDAR_DATA_SIZE 1240000
 
+#define EDGE_LIDAR_QUEUE_SIZE 5
+#define MAX_EDGE_LIDAR_DATA_SIZE (1024 * 64)
+
 struct PointIRT
 {
   float x;
@@ -241,6 +244,162 @@ public:
 private:
     ShmMpmcFrame *lidar_shm_;
     uint32_t max_lidar_pack_size_;
+};
+
+// 沿边割草 2D 线激光雷达点云队列。
+// 与 ShmLidarQueue 的序列化格式完全一致（PointCloudPacket<PointIRT>），
+// 仅使用独立的共享内存键 SHM_EDGE_LIDAR_QUEUE，避免与 3D 雷达的 mp_lidar_queue 混淆。
+class ShmEdgeLidarQueue {
+public:
+    ShmEdgeLidarQueue(uint32_t max_pack_size = MAX_EDGE_LIDAR_DATA_SIZE) : max_pack_size_(max_pack_size) {
+        lidar_shm_ = new ShmMpmcFrame(SHM_EDGE_LIDAR_QUEUE, EDGE_LIDAR_QUEUE_SIZE * max_pack_size_);
+        if (lidar_shm_ == nullptr) {
+            LOGE("edge lidar shm create failed");
+        }
+    }
+
+    int32_t PushLidarPack(PointCloudPacket<PointIRT> &pointcloud) {
+        if (lidar_shm_ == nullptr) {
+            return -1;
+        }
+        size_t points_bytes = pointcloud.points.size() * sizeof(PointIRT);
+        size_t total_bytes = sizeof(pointcloud.timestamp) + sizeof(pointcloud.height) +
+                            sizeof(pointcloud.width) + sizeof(pointcloud.seq) + points_bytes;
+        if (total_bytes > MAX_EDGE_LIDAR_DATA_SIZE) {
+            LOGE("edge lidar data size is too large: %zu", total_bytes);
+            return -2;
+        }
+        uint8_t serial_point_data[MAX_EDGE_LIDAR_DATA_SIZE] = {0};
+        int offset = 0;
+        memcpy(serial_point_data + offset, &pointcloud.timestamp, sizeof(pointcloud.timestamp));
+        offset += sizeof(pointcloud.timestamp);
+        memcpy(serial_point_data + offset, &pointcloud.height, sizeof(pointcloud.height));
+        offset += sizeof(pointcloud.height);
+        memcpy(serial_point_data + offset, &pointcloud.width, sizeof(pointcloud.width));
+        offset += sizeof(pointcloud.width);
+        memcpy(serial_point_data + offset, &pointcloud.seq, sizeof(pointcloud.seq));
+        offset += sizeof(pointcloud.seq);
+        uint32_t point_size = pointcloud.points.size();
+        memcpy(serial_point_data + offset, &point_size, sizeof(point_size));
+        offset += sizeof(point_size);
+        memcpy(serial_point_data + offset, pointcloud.points.data(), points_bytes);
+        offset += points_bytes;
+
+        ShmMpmcFrame::Frame frame;
+        frame.head.len = offset;
+        frame.buffer = serial_point_data;
+        frame.buffer_len = frame.head.len;
+        return lidar_shm_->PushFrame(frame, 1);
+    }
+
+    int32_t PopLidarPack(PointCloudPacket<PointIRT> &pointcloud) {
+        if (lidar_shm_ == nullptr) {
+            LOGE("Invalid arguments: null shared memory or message pointer");
+            return -1; // E_INVALID_ARG
+        }
+
+        ShmMpmcFrame::Frame frame;
+        uint8_t serial_point_data[MAX_EDGE_LIDAR_DATA_SIZE] = {0};
+        frame.buffer = serial_point_data;
+        frame.buffer_len = MAX_EDGE_LIDAR_DATA_SIZE;
+        if (!lidar_shm_->PopFrame(frame)) {
+            return -3;
+        }
+        int offset = 0;
+        memcpy(&pointcloud.timestamp, serial_point_data + offset, sizeof(pointcloud.timestamp));
+        offset += sizeof(pointcloud.timestamp);
+        memcpy(&pointcloud.height, serial_point_data + offset, sizeof(pointcloud.height));
+        offset += sizeof(pointcloud.height);
+        memcpy(&pointcloud.width, serial_point_data + offset, sizeof(pointcloud.width));
+        offset += sizeof(pointcloud.width);
+        memcpy(&pointcloud.seq, serial_point_data + offset, sizeof(pointcloud.seq));
+        offset += sizeof(pointcloud.seq);
+        uint32_t points_size = 0;
+        memcpy(&points_size, serial_point_data + offset, sizeof(points_size));
+        offset += sizeof(points_size);
+        pointcloud.points.resize(points_size);
+        uint32_t points_bytes = points_size * sizeof(PointIRT);
+        if (points_bytes + offset > static_cast<uint32_t>(frame.head.len)) {
+            LOGE("edge lidar data size is invalid: %u, %u", points_bytes + offset, frame.head.len);
+            return -4;
+        }
+        memcpy(pointcloud.points.data(), serial_point_data + offset, points_bytes);
+        offset += points_bytes;
+        return 0;
+    }
+
+    ~ShmEdgeLidarQueue() {
+        if (lidar_shm_ != nullptr) {
+            delete lidar_shm_;
+        }
+    }
+
+private:
+    ShmMpmcFrame *lidar_shm_;
+    uint32_t max_pack_size_;
+};
+
+// ======================== 红外热成像队列 ========================
+
+#define IR_IMG_QUEUE_SIZE 5
+#define IR_IMG_WIDTH  32
+#define IR_IMG_HEIGHT 24
+#define IR_IMG_PIXEL_COUNT (IR_IMG_WIDTH * IR_IMG_HEIGHT)  // 768
+
+#pragma pack(push, 1)
+/// @brief 红外热成像一帧数据（共享内存传输格式）
+/// pixels 已是转换后的摄氏度
+struct IrImgFrame {
+    uint64_t timestamp;                     // 接收时间戳（微秒，系统时间）
+    uint32_t frame_no;                      // 帧序号（上电从 1 递增）
+    uint16_t width;                         // 图像宽度 = 32
+    uint16_t height;                        // 图像高度 = 24
+    float    pixels[IR_IMG_PIXEL_COUNT];    // 768 像素温度值（°C），行优先
+};
+#pragma pack(pop)
+
+class ShmIrImgQueue {
+public:
+    ShmIrImgQueue() {
+        shm_ = new ShmMpmcFrame(SHM_IR_IMG_QUEUE, IR_IMG_QUEUE_SIZE * sizeof(IrImgFrame));
+        if (shm_ == nullptr) {
+            LOGE("ir_img shm create failed");
+        }
+    }
+
+    int32_t Push(IrImgFrame &frame) {
+        if (shm_ == nullptr) {
+            return -1;
+        }
+        ShmMpmcFrame::Frame f;
+        f.head.len = sizeof(IrImgFrame);
+        f.buffer = reinterpret_cast<uint8_t*>(&frame);
+        f.buffer_len = sizeof(IrImgFrame);
+        return shm_->PushFrame(f, 1);
+    }
+
+    int32_t Pop(IrImgFrame &frame) {
+        if (shm_ == nullptr) {
+            LOGE("Invalid arguments: null shared memory or message pointer");
+            return -1;
+        }
+        ShmMpmcFrame::Frame f;
+        f.buffer = reinterpret_cast<uint8_t*>(&frame);
+        f.buffer_len = sizeof(IrImgFrame);
+        if (!shm_->PopFrame(f)) {
+            return -3;
+        }
+        return 0;
+    }
+
+    ~ShmIrImgQueue() {
+        if (shm_ != nullptr) {
+            delete shm_;
+        }
+    }
+
+private:
+    ShmMpmcFrame *shm_;
 };
 
 #define LIDAR_IMU_QUEUE_SIZE 1000
