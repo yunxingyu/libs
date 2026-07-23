@@ -150,6 +150,7 @@ typedef enum {
     EV_RTK_MODULE_FRAME_SET,                   // RTK模块融合坐标设置
     EV_RTK_MODULE_FRAME_CLEAR,                 // RTK模块融合坐标清除
     EV_NRTK_INPUT_TYPE_CTRL,                   // NRTK输入类型控制
+    EV_NRTK_ON_OFF,                            // NRTK开关控制 [bool], fusionP-->carrier/app, 默认开启
 
     // data_update
     EV_DATA_EVENT_START = 1400,
@@ -471,6 +472,7 @@ typedef enum {
     EV_RAIN_WHEN_BUILD_MAP,                    // 建图过程中下雨
     EV_ERROR_TIMP_HIGH_CAN_NOT_WORK,           // 温度过高不能工作
     EV_CPU_TEMP_HIGH_CAN_NOT_WORK,             // CPU温度过高不能工作
+    EV_RELOCATION_STATE_CHANGE,                // 是否需要重定位状态改变，0表示不需要重定位，1表示需要重定位
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
