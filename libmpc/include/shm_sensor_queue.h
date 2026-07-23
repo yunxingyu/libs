@@ -339,6 +339,69 @@ private:
     uint32_t max_pack_size_;
 };
 
+// ======================== 红外热成像队列 ========================
+
+#define IR_IMG_QUEUE_SIZE 5
+#define IR_IMG_WIDTH  32
+#define IR_IMG_HEIGHT 24
+#define IR_IMG_PIXEL_COUNT (IR_IMG_WIDTH * IR_IMG_HEIGHT)  // 768
+
+#pragma pack(push, 1)
+/// @brief 红外热成像一帧数据（共享内存传输格式）
+/// pixels 已是转换后的摄氏度
+struct IrImgFrame {
+    uint64_t timestamp;                     // 接收时间戳（微秒，系统时间）
+    uint32_t frame_no;                      // 帧序号（上电从 1 递增）
+    uint16_t width;                         // 图像宽度 = 32
+    uint16_t height;                        // 图像高度 = 24
+    float    pixels[IR_IMG_PIXEL_COUNT];    // 768 像素温度值（°C），行优先
+};
+#pragma pack(pop)
+
+class ShmIrImgQueue {
+public:
+    ShmIrImgQueue() {
+        shm_ = new ShmMpmcFrame(SHM_IR_IMG_QUEUE, IR_IMG_QUEUE_SIZE * sizeof(IrImgFrame));
+        if (shm_ == nullptr) {
+            LOGE("ir_img shm create failed");
+        }
+    }
+
+    int32_t Push(IrImgFrame &frame) {
+        if (shm_ == nullptr) {
+            return -1;
+        }
+        ShmMpmcFrame::Frame f;
+        f.head.len = sizeof(IrImgFrame);
+        f.buffer = reinterpret_cast<uint8_t*>(&frame);
+        f.buffer_len = sizeof(IrImgFrame);
+        return shm_->PushFrame(f, 1);
+    }
+
+    int32_t Pop(IrImgFrame &frame) {
+        if (shm_ == nullptr) {
+            LOGE("Invalid arguments: null shared memory or message pointer");
+            return -1;
+        }
+        ShmMpmcFrame::Frame f;
+        f.buffer = reinterpret_cast<uint8_t*>(&frame);
+        f.buffer_len = sizeof(IrImgFrame);
+        if (!shm_->PopFrame(f)) {
+            return -3;
+        }
+        return 0;
+    }
+
+    ~ShmIrImgQueue() {
+        if (shm_ != nullptr) {
+            delete shm_;
+        }
+    }
+
+private:
+    ShmMpmcFrame *shm_;
+};
+
 #define LIDAR_IMU_QUEUE_SIZE 1000
 class ShmLidarImuQueue {
 public:
