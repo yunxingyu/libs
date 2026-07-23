@@ -117,6 +117,18 @@
     #ifndef UI_BOARD_SERIAL_PORT
         #define UI_BOARD_SERIAL_PORT "/dev/ttyS7"
     #endif
+    #ifndef EDGE_LIDAR_SERIAL_PORT
+        #define EDGE_LIDAR_SERIAL_PORT "/dev/ttyS6"   // 沿边割草 2D 线激光雷达
+    #endif
+    #ifndef EDGE_LIDAR_SERIAL_BAUDRATE
+        #define EDGE_LIDAR_SERIAL_BAUDRATE 921600
+    #endif
+    #ifndef IR_IMG_SERIAL_PORT
+        #define IR_IMG_SERIAL_PORT "/dev/ttyACM0"   // MLX90642 红外热成像 (USB CDC ACM)
+    #endif
+    #ifndef IR_IMG_SERIAL_BAUDRATE
+        #define IR_IMG_SERIAL_BAUDRATE 115200
+    #endif
     #ifndef SENSOR_SYNC_GPIO_NAME
         #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
     #endif
@@ -467,6 +479,8 @@
 #endif
 
 #define SHM_LIDAR_QUEUE "/tmp/shm/mp_lidar_queue"
+#define SHM_EDGE_LIDAR_QUEUE "/tmp/shm/mp_edge_lidar_queue"   // 沿边割草 2D 线激光雷达点云
+#define SHM_IR_IMG_QUEUE "/tmp/shm/mp_ir_img_queue"           // MLX90642 红外热成像数据
 
 
 #ifndef EVENT_STATISTIC_FILE
