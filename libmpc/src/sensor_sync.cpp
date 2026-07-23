@@ -190,7 +190,7 @@ int32_t SensorSync::UpdateEncoderSyncTime(uint32_t count, uint64_t imu_sync_time
         }
     }
     {
-        //std::lock_guard<std::mutuex> lock(ui_sync_queue_mutex_);
+        std::lock_guard<std::mutex> lock(ui_sync_queue_mutex_);
         while(ui_sync_data_queue_.size() > 0) {
             SyncData ui_sync_data = ui_sync_data_queue_.front();
             uint32_t ui_sync_count = ui_sync_data.pulse_count;
