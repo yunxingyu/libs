@@ -151,6 +151,7 @@ typedef enum {
     EV_RTK_MODULE_FRAME_CLEAR,                 // RTK模块融合坐标清除
     EV_NRTK_INPUT_TYPE_CTRL,                   // NRTK输入类型控制
     EV_NRTK_CONTROL_CTRL,                      // NRTK坐标系切换控制, [int rtkbaseframe], fusionP-->base
+    EV_NRTK_ON_OFF,                            // NRTK开关控制 [bool], fusionP-->carrier/app, 默认开启
 
     // data_update
     EV_DATA_EVENT_START = 1400,
@@ -473,6 +474,9 @@ typedef enum {
     EV_BATTERY_TEMP_HIGH,                      // 电池温度过高
     EV_ERROR_BATTERY_TEMP_HIGH_CAN_NOT_WORK,   // 电池温度过高不能工作
     EV_BATTERY_TEMP_RECOVER_RESUME_MOW,        // 电池温度恢复继续工作
+    EV_ERROR_TIMP_HIGH_CAN_NOT_WORK,           // 温度过高不能工作
+    EV_CPU_TEMP_HIGH_CAN_NOT_WORK,             // CPU温度过高不能工作
+    EV_RELOCATION_STATE_CHANGE,                // 是否需要重定位状态改变，0表示不需要重定位，1表示需要重定位
     // task event end 
     EV_TASK_EVENT_END,
     // ================================ PERCEPTION EVENTS =======================================
@@ -504,6 +508,15 @@ typedef enum {
     EV_PERCEP_EDGE_LEFT_DIRTY,                 // 左延边摄像头脏污
     EV_PERCEP_EDGE_RIGHT_DIRTY,                // 右延边摄像头脏污
     EV_PERCEP_STEREO_DIRTY,                    // 前视双目相机遮挡
+    EV_PERCEP_STEREO_CAMERA_NO_DATA,           // 前视双目相机无数据
+    EV_PERCEP_STEREO_OCCU,                     // 前视双目相机遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_LITTLE_OCCU,              // 前视双目相机轻微遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_MIDDLE_OCCU,              // 前视双目相机中度遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_FULL_OCCU,                // 前视双目相机严重遮挡且未进入RTK模式
+    EV_PERCEP_STEREO_DIRTY_CLOSE,              // 用户未开启RTK模式
+    EV_PERCEP_STEREO_DIRTY_NO_RTKMAP,          // 进入RTK模式且无RTK地图
+    EV_PERCEP_STEREO_DIRTY_BAD_RTK,            // 进入RTK模式且RTK信号不稳定
+    EV_PERCEP_STEREO_DIRTY_AFTER_MOW,          // RTK模式完成后前视双目相机仍被遮挡
     EV_PERCEP_MAP_EVENT_END,
     // ================================ NAVIGATOR EVENTS =======================================
     EV_NAVI_EVENT_START = 4000,
@@ -743,6 +756,7 @@ typedef enum {
     EV_LIDAR_HIGH_TEMP,                        // 雷达高温异常
     EV_LIDAR_INTENSITY_19_ERROR,               // 雷达近距离障碍物
     EV_POSE_JUMP_WARNING,                      // 定位即将跳变
+    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     // ============================== 以上是硬件错误 =============================================
     EV_HARD_ERROR_EVENT_END,                   // 硬件错误结束
     // ============================== 功能错误 ===================================================
@@ -794,6 +808,7 @@ typedef enum {
     EV_ERROR_RTK_FAILURE_TIMEOUT,              // RTK失效超时
     EV_ERROR_RTK_FAILURE_TIMEOUT_RECOVERY,     // RTK失效超时恢复
     EV_ERROR_LIDAR_FAILURE_TIMEOUT,            // lidar失效超时
+    EV_ERROR_LIDAR_LOAD_FILE,                  // lidar加载文件失败
 
     EV_ERROR_EMERGENCY_STOP_NOT_RECOVERY,      // 急停未解除安规
     EV_ERROR_NO_SENSOR_DATA,                   // 导航检测到无感知数据时发出
@@ -802,7 +817,6 @@ typedef enum {
     EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER, // 新建地图未从充电桩启动
     EV_ERROR_RTK_BASE_HAS_MOVED_OR_TILT,       // RTK基站移动或倾斜  
     EV_ERROR_LEAVE_CHARGER_FAIL,               // 下桩失败
-    EV_ERROR_BLADE_LOST_DAMAGED,               // 刀片丢失或者损坏事件
     // 倒草框电机异常
     EV_ERROR_RX_STATE,                          // 倒草电机接收总线断线
     EV_ERROR_MOTORBREAK_300MA_UP,               // 倒草电机上行失效
@@ -908,6 +922,25 @@ typedef enum {
 
     EV_LDSLAM_QUAL_INIT_FAIL,        // 雷达初始化失败 
     EV_LDSLAM_MAP_STATUS_ERR,        // 建图报错
+    // E102
+    EV_ERROR_RTK_COMM_LORA_DISCONNECT,
+    EV_ERROR_RTK_COMM_LOW_CONFIDENCE,
+    EV_ERROR_RTK_COMM_NO_FIX,
+    EV_ERROR_RTK_COMM_RTKVIO_FAIL,
+    EV_ERROR_RTK_COMM_RTK_STATE,
+    // E103
+    EV_RTK_INIT_FAIL_LORA_DISCONNECT,
+    EV_RTK_INIT_FAIL_LOW_CONFIDENCE,
+    EV_RTK_INIT_FAIL_NO_FIX,
+    EV_RTK_INIT_FAIL_NO_DONE,
+    EV_RTK_INIT_FAIL_NRTK,
+    EV_RTK_INIT_FAIL_RTK_STATE,
+    // E304
+    EV_RELOCATION_FAIL_LORA_DISCONNECT,
+    EV_RELOCATION_FAIL_LOW_CONFIDENCE,
+    EV_RELOCATION_FAIL_NO_FIX,
+    EV_RELOCATION_FAIL_NO_ACTION,
+    EV_RELOCATION_FAIL_RTK_STATE,
 
     // max event id
     EV_MAX
