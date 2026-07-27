@@ -52,6 +52,7 @@ typedef enum {
     MS_SUB_FREE_CTRL,
     MS_SUB_BUILD_OUT_DUMP_ZONE,
     MS_SUB_DUMPPING,
+    MS_SUB_RELOCATING,   // 当前正在进行重定位
     MS_SUB_MAX,
 } MOWER_SUB_STATUS;
 
