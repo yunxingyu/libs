@@ -118,7 +118,7 @@
         #define UI_BOARD_SERIAL_PORT "/dev/ttyS7"
     #endif
     #ifndef EDGE_LIDAR_SERIAL_PORT
-        #define EDGE_LIDAR_SERIAL_PORT "/dev/ttyS6"   // 沿边割草 2D 线激光雷达
+        #define EDGE_LIDAR_SERIAL_PORT "/dev/ttyS11"   // 沿边割草 2D 线激光雷达
     #endif
     #ifndef EDGE_LIDAR_SERIAL_BAUDRATE
         #define EDGE_LIDAR_SERIAL_BAUDRATE 921600
