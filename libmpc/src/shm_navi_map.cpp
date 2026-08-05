@@ -7,7 +7,7 @@
 #define MAP_MAX_SIZE EXTEND_MAX_AREA * std::ceil(1 / (DEFAULT_RESOLUTION * DEFAULT_RESOLUTION)) // 10000平，一个栅格5cm
 #define ELEC_BRIDGE_PATH_MAX_SIZE 4 * std::sqrt(EXTEND_MAX_AREA) * std::ceil(1 / (DEFAULT_RESOLUTION)) // 5cm一个点，一米20个点，总电子桥长暂定400m
 #define RIDE_ID_MAX_NUM 1000 // 骑线段最大数量
-
+#define EDGE_CUTTING_ID_MAX_NUM 1000 // 打边段最大数量
 static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_lock_
                                       + sizeof(MapParam) * 3               // remote_map_param_ptr_ + seg_map_param_ptr_ + conf_map_param_ptr_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
@@ -971,7 +971,39 @@ bool NaviMap::GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids) {
     spin_lock_->unlock();
     return true;
 }
+bool NaviMap::SetInvalidEdgeCuttingIds(const std::vector<uint32_t> &invalid_edge_cutting_ids) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
 
+    uint32_t input_ids_len = invalid_edge_cutting_ids.size();
+    LOGD("SetInvalidEdgeCuttingIds | invalid_edge_cutting_ids size: %d", input_ids_len);
+    if (input_ids_len > EDGE_CUTTING_ID_MAX_NUM) {
+        LOGE("Input invalid_edge_cutting_ids exceeds the limit!");
+        input_ids_len = EDGE_CUTTING_ID_MAX_NUM;
+    }
+    memcpy(invalid_edge_cutting_ids_, invalid_edge_cutting_ids.data(), input_ids_len * sizeof(uint32_t));
+    *invalid_edge_cutting_ids_len_ = input_ids_len;
+
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetInvalidEdgeCuttingIds(std::vector<uint32_t> &invalid_edge_cutting_ids) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+
+    invalid_edge_cutting_ids.resize(*invalid_edge_cutting_ids_len_);
+    memcpy(invalid_edge_cutting_ids.data(), invalid_edge_cutting_ids_, *invalid_edge_cutting_ids_len_ * sizeof(uint32_t));
+
+    spin_lock_->unlock();
+    return true;
+}
 bool NaviMap::Init() {
     return true;
 }

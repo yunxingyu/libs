@@ -588,6 +588,7 @@ typedef enum {
     EV_DELETE_SUB_REGION,                       // 删除子区域
     EV_NAVI_END_EDIT_MAP_BORDER,              // 结束编辑地图边界
     EV_NAVI_UPDATE_PARAM,                     // 更新属性
+    EV_NAVI_UPDATE_EDGE_CUTTING_BORDER_PARAM,  // 更新打边区域属性
     EV_NAVI_CMD_ZIGZAG_GAP,                    // 设置规控弓字间距
     EV_NAVI_START_SAVE_LIDAR,                // 开始挽救雷达
     EV_NAVI_STOP_SAVE_LIDAR,                 // 结束挽救雷达

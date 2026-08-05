@@ -63,6 +63,8 @@ private:
     // 无效骑线段
     uint32_t* invalid_ride_ids_len_ = 0;
     uint32_t *invalid_ride_ids_;
+    uint32_t* invalid_edge_cutting_ids_len_ = 0;
+    uint32_t *invalid_edge_cutting_ids_;
 
 public:
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -149,6 +151,8 @@ public:
 
     bool SetInvalidRideIds(const std::vector<uint32_t> &invalid_ride_ids);
     bool GetInvalidRideIds(std::vector<uint32_t> &invalid_ride_ids);
+    bool SetInvalidEdgeCuttingIds(const std::vector<uint32_t> &invalid_edge_cutting_ids);
+    bool GetInvalidEdgeCuttingIds(std::vector<uint32_t> &invalid_edge_cutting_ids);
     bool Init();
 };
 
