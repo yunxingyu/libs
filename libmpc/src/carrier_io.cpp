@@ -1,11 +1,12 @@
-#include <iostream>
-#include <cstring>
 #include "carrier_io.h"
-#include "data_common.h"
 #include "data_algorithm.h"
+#include "data_common.h"
 #include "data_protocol.h"
-#include "event_bus.h"
 #include "default_config.h"
+#include "event_bus.h"
+#include "uart_comm_protocol/robot_comm_can_protocol.h"
+#include <cstring>
+#include <iostream>
 
 static ShmMod mods;
 static EventBus evb;
@@ -87,7 +88,7 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     return 0;
 }
 
-bool CarrierIo::SetCutterLiftMax() { 
+bool CarrierIo::SetCutterLiftMax() {
     SetCutterLift(0, CUTTER_MAX_HEIGHT);
     return true;
 }
@@ -128,7 +129,7 @@ bool CarrierIo::DumpDownCtrl() {
     return 0;
 }
 
-bool CarrierIo::IsOnCharger() { 
+bool CarrierIo::IsOnCharger() {
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
     return bat.charge_IsOnPile;
@@ -137,7 +138,7 @@ bool CarrierIo::IsOnCharger() {
 uint8_t CarrierIo::GetBatteryLevel() {
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
-    return bat.battery_status; 
+    return bat.battery_status;
 }
 
 uint8_t CarrierIo::GetCameraStatus() {
@@ -172,11 +173,47 @@ bool CarrierIo::LidarCtrl(bool enable) {
     } else {
         ctrl_value = 2;
     }
-    
+
     uint8_t event_buffer[sizeof(ModLidarCtl) + sizeof(uint8_t)] = {0};
     event_buffer[0]                                             = MOD_ID_LIDAR_CTL;
     ModLidarCtl* lidar_pow_ctrl                                 = (ModLidarCtl*)(event_buffer + sizeof(uint8_t));
     lidar_pow_ctrl-> cmd_id                                     = ctrl_value;
     evb.SendEvent(EV_UI_BOARD_CTRL_MOD, event_buffer, sizeof(event_buffer));
     return true;
+}
+
+bool CarrierIo::SetEdgeCutter(int16_t speed) {
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)];
+    event_buf[0] = MOD_ID_EDGE_CTL;
+    CanCtrlEdgeBoard *edge_ctrl = (CanCtrlEdgeBoard *)(event_buf + sizeof(uint8_t));
+    edge_ctrl->edge_motor_speed = speed;
+    edge_ctrl->flexible_motor_speed = 0;
+    edge_ctrl->tar_flexible_length = 0;
+    mods.SetModByID(MOD_ID_EDGE_CTL, edge_ctrl);
+    evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard));
+
+    static int16_t last_speed = 0;
+    if (speed != last_speed) {
+        last_speed = speed;
+        LOGD("edge cutter speed:%d", speed);
+    }
+    return 0;
+}
+
+bool CarrierIo::SetEdgeCutterLength(int16_t length) {
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)];
+    event_buf[0] = MOD_ID_EDGE_CTL;
+    CanCtrlEdgeBoard *edge_ctrl = (CanCtrlEdgeBoard *)(event_buf + sizeof(uint8_t));
+    edge_ctrl->edge_motor_speed = 0;
+    edge_ctrl->flexible_motor_speed = 0;
+    edge_ctrl->tar_flexible_length = length;
+    mods.SetModByID(MOD_ID_EDGE_CTL, edge_ctrl);
+    evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard));
+
+    static int16_t last_length = 0;
+    if (length != last_length) {
+        last_length = length;
+        LOGD("edge cutter length:%d", length);
+    }
+    return 0;
 }
