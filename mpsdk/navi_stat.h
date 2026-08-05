@@ -24,6 +24,7 @@ typedef enum : uint8_t {
     SPT_CHARGER_AREA_MOW,       // 窝边草轨迹类型
     SPT_DUMP_GRASS,             // 倒草轨迹类型
     SPT_RELOCATE,               // 重定位轨迹类型
+    SPT_EDGE_CUTTING,           //打边轨迹类型
     SPT_DEFAULT
 }ShowPoseType;
 
@@ -67,6 +68,7 @@ typedef enum : uint8_t {
     NAVI_MOW_TARGET, ///< 定点割草任务
     NAVI_RECORD_DUMP_AREA, ///< 标记倒草区域任务
     NAVI_GOTO_DUMPING,      ///< 前往倒草
+    NAVI_EDGE_CUTTING, //打边
     NAVI_MOW_MAX
 } NaviSubMode;
 
@@ -116,6 +118,7 @@ typedef enum : uint8_t {
     DUMP_GRASS,            // 倒草
     MOW_DUMP_REGION_OUT,   // 割倒草区时的转场
     MOW_LDIAR_SAVING_REGION_OUT, // 割草挽救区时的转场
+    EDGE_CUTTING
 } NaviShowMode;
 
 typedef enum : uint8_t {
