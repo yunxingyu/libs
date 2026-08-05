@@ -68,8 +68,8 @@ typedef enum : uint8_t {
     NAVI_MOW_TARGET, ///< 定点割草任务
     NAVI_RECORD_DUMP_AREA, ///< 标记倒草区域任务
     NAVI_GOTO_DUMPING,      ///< 前往倒草
-    NAVI_MOW_MAX,
-    NAVI_EDGE_CUTTING //打边
+    NAVI_EDGE_CUTTING, //打边
+    NAVI_MOW_MAX
 } NaviSubMode;
 
 // 显示到上位机的状态
