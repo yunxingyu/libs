@@ -167,6 +167,15 @@ public:
      */
     static bool SetEdgeCutterLength(int16_t length);
 
+    /**
+     * @brief 获取打边摆臂状态
+     * @return uint8_t
+     * @retval 1 展开
+     * @retval 2 收回
+     * @retval 0 异常
+     */
+    static uint8_t GetEdgeCutterArmStatus();
+
 private:
     static ShmMod *shm_mod_;
 };
