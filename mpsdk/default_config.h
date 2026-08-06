@@ -129,6 +129,12 @@
     #ifndef IR_IMG_SERIAL_BAUDRATE
         #define IR_IMG_SERIAL_BAUDRATE 115200
     #endif
+    #ifndef PERIPHERAL_BOARD_SERIAL_PORT
+        #define PERIPHERAL_BOARD_SERIAL_PORT "/dev/ttyACM0"   // 外设板 (USB CDC ACM)
+    #endif
+      #ifndef PERIPHERAL_BOARD_SERIAL_BAUDRATE
+        #define PERIPHERAL_BOARD_SERIAL_BAUDRATE 115200
+    #endif
     #ifndef SENSOR_SYNC_GPIO_NAME
         #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
     #endif
