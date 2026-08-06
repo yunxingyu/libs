@@ -123,6 +123,12 @@
     #ifndef EDGE_LIDAR_SERIAL_BAUDRATE
         #define EDGE_LIDAR_SERIAL_BAUDRATE 921600
     #endif
+    #ifndef EDGE_LIDAR_POWER_GPIO_NAME
+        #define EDGE_LIDAR_POWER_GPIO_NAME "/dev/gpiochip4"  // RK3576 GPIO4_C2（全局 146）
+    #endif
+    #ifndef EDGE_LIDAR_POWER_GPIO_PIN
+        #define EDGE_LIDAR_POWER_GPIO_PIN 18                  // GPIO4_C2: bank C(2)*8 + pin2 = 18
+    #endif
     #ifndef IR_IMG_SERIAL_PORT
         #define IR_IMG_SERIAL_PORT "/dev/ttyACM0"   // MLX90642 红外热成像 (USB CDC ACM)
     #endif
