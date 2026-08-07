@@ -215,7 +215,6 @@ bool CarrierIo::SetEdgeCutterLength(int16_t length) {
     static int16_t last_length = 0;
     if (length != last_length) {
         last_length = length;
-        LOGD("edge cutter length:%d", length);
     }
     return 0;
 }
