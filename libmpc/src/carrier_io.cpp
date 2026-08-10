@@ -7,6 +7,8 @@
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
 #include <cstring>
 #include <iostream>
+#define FLEX_LEN_MAX 4000
+#define FLEX_LEN_MIN -2000
 
 static ShmMod mods;
 static EventBus evb;
@@ -216,4 +218,16 @@ bool CarrierIo::SetEdgeCutterLength(int16_t length) {
         LOGD("edge cutter length:%d", length);
     }
     return 0;
+}
+
+uint8_t CarrierIo::GetEdgeCutterArmStatus() {
+    CanStatusDataEdgeBoard edge_arm_status;
+    mods.GetModByID(MOD_ID_EDGE_FB, &edge_arm_status);
+    LOGD("edge cutter arm pos_fed:%d", edge_arm_status.pos_fed);
+    if(edge_arm_status.pos_fed > FLEX_LEN_MAX){
+        return 1; //展开
+    }else if(edge_arm_status.pos_fed < FLEX_LEN_MIN){
+        return 2; //收回
+    }
+    return 0; //异常 
 }
