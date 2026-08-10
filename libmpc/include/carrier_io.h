@@ -160,12 +160,11 @@ public:
      */
     static bool SetEdgeCutter(int16_t speed);
     /**
-     * @brief 设置打边刀盘伸缩长度
-     * @param length
-     * @return true 伸出去
-     * @return false 收回来
+     * @brief 控制打边摆臂展开/收回
+     * @param cmd 1=展开, 2=收回
+     * @return bool 
      */
-    static bool SetEdgeCutterLength(int16_t length);
+    static bool SetEdgeCutterArm(int16_t cmd);
 
     /**
      * @brief 获取打边摆臂状态
