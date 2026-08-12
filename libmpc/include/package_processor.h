@@ -16,7 +16,7 @@ public:
     void SetTimeStampOffset(int32_t time_stamp_offset);
     int32_t GetPackageData(const uint8_t **data);
     void AddMod(uint8_t mod_id, const uint8_t *mod_data, uint16_t mod_data_len);
-    int32_t GetNextMod(uint8_t *mod_id, uint8_t **data_cmd_struct, uint8_t *len);
+    int32_t GetNextMod(uint8_t *mod_id, uint8_t **data_cmd_struct, uint16_t *len, uint8_t *mod_offset);
 private:
    uint8_t target_id_;
    uint8_t *robot_package_buffer_;
