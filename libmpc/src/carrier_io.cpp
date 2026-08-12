@@ -7,7 +7,7 @@
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
 #include <cstring>
 #include <iostream>
-#define FLEX_LEN_MAX 3000
+#define FLEX_LEN_MAX 3100
 #define FLEX_LEN_MIN -2000
 
 static ShmMod mods;
