@@ -148,13 +148,14 @@ void ComPackage::AddMod(uint8_t mod_id, const uint8_t *mod_data, uint16_t mod_da
  * @param len
  * @return int32_t
  */
-int32_t ComPackage::GetNextMod(uint8_t *mod_id, uint8_t **mod_data, uint8_t *len) {
+int32_t ComPackage::GetNextMod(uint8_t *mod_id, uint8_t **mod_data, uint16_t *len, uint8_t *mod_offset) {
     if (robot_package_length_ >= robot_package_buffer_len_) {
         return -1;
     }
     uint8_t *ptr = robot_package_buffer_ + robot_package_length_;
     *mod_id = *ptr; // mod_id
     ptr += 1;
+    *mod_offset = *ptr; // mod_offset
     ptr += 1;
     *len = *ptr; // mod_len
     ptr += 1;
@@ -343,9 +344,10 @@ void PackageProcessor::GetCheckFailData() {
     ModRTKFB rtk;
     while (1) {
         uint8_t mod_id;
-        uint8_t mod_len;
+        uint8_t mod_offset;
+        uint16_t mod_len;
         uint8_t *mod_data = NULL;
-        if (sen_rx_package.GetNextMod(&mod_id, &mod_data, &mod_len) < 0) {
+        if (sen_rx_package.GetNextMod(&mod_id, &mod_data, &mod_len, &mod_offset) < 0) {
             break;
         }
 
