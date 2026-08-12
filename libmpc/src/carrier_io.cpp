@@ -7,7 +7,7 @@
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
 #include <cstring>
 #include <iostream>
-#define FLEX_LEN_MAX 4000
+#define FLEX_LEN_MAX 3100
 #define FLEX_LEN_MIN -2000
 
 static ShmMod mods;
@@ -202,20 +202,19 @@ bool CarrierIo::SetEdgeCutter(int16_t speed) {
     return 0;
 }
 
-bool CarrierIo::SetEdgeCutterLength(int16_t length) {
+bool CarrierIo::SetEdgeCutterArm(int16_t cmd) {
     uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)];
     event_buf[0] = MOD_ID_EDGE_CTL;
     CanCtrlEdgeBoard *edge_ctrl = (CanCtrlEdgeBoard *)(event_buf + sizeof(uint8_t));
     edge_ctrl->edge_motor_speed = 0;
     edge_ctrl->flexible_motor_speed = 0;
-    edge_ctrl->tar_flexible_length = length;
+    edge_ctrl->tar_flexible_length = cmd;  // 固件命令:1=展开,2=收回
     mods.SetModByID(MOD_ID_EDGE_CTL, edge_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard));
 
-    static int16_t last_length = 0;
-    if (length != last_length) {
-        last_length = length;
-        LOGD("edge cutter length:%d", length);
+    static int16_t last_cmd = 0;
+    if (cmd != last_cmd) {
+        last_cmd = cmd;
     }
     return 0;
 }
@@ -223,7 +222,6 @@ bool CarrierIo::SetEdgeCutterLength(int16_t length) {
 uint8_t CarrierIo::GetEdgeCutterArmStatus() {
     CanStatusDataEdgeBoard edge_arm_status;
     mods.GetModByID(MOD_ID_EDGE_FB, &edge_arm_status);
-    LOGD("edge cutter arm pos_fed:%d", edge_arm_status.pos_fed);
     if(edge_arm_status.pos_fed > FLEX_LEN_MAX){
         return 1; //展开
     }else if(edge_arm_status.pos_fed < FLEX_LEN_MIN){
