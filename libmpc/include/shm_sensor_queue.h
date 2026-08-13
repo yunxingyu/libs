@@ -97,6 +97,65 @@ class ShmSensorQueue {
     ShmMpmcFrame *encode_shm_;
 };
 
+
+#define BACK_CAM_QUEUE_SIZE 5
+#define BACK_CAM_MAX_DATA_SIZE (640 * 544 * 3 / 2)
+
+class ShmBackCameraQueue {
+public:
+    ShmBackCameraQueue() {
+        push_buf_.resize(sizeof(CameraFrameHead) + BACK_CAM_MAX_DATA_SIZE);
+        shm_ = new ShmMpmcFrame(SHM_BACK_CAMERA_QUEUE,
+                                BACK_CAM_QUEUE_SIZE * (sizeof(CameraFrameHead) + BACK_CAM_MAX_DATA_SIZE));
+        if (shm_ == nullptr) {
+            LOGE("back camera shm create failed");
+        }
+    }
+
+    int32_t Push(const CameraFrameHead &head, const uint8_t *data, uint32_t data_len) {
+        if (shm_ == nullptr || data == nullptr) {
+            return -1;
+        }
+        if (data_len > BACK_CAM_MAX_DATA_SIZE) {
+            LOGE("back camera data too large: %u", data_len);
+            return -2;
+        }
+        memcpy(push_buf_.data(), &head, sizeof(CameraFrameHead));
+        memcpy(push_buf_.data() + sizeof(CameraFrameHead), data, data_len);
+
+        ShmMpmcFrame::Frame f;
+        f.buffer     = push_buf_.data();
+        f.buffer_len = sizeof(CameraFrameHead) + data_len;
+        return shm_->PushFrame(f, 1);
+    }
+
+    int32_t Pop(CameraFrame &frame) {
+        if (shm_ == nullptr) {
+            return -1;
+        }
+        ShmMpmcFrame::Frame f;
+        f.buffer     = frame.buf;
+        f.buffer_len = frame.max_len;
+        int32_t ret_len = shm_->PopFrame(f);
+        if (ret_len < (int32_t)sizeof(CameraFrameHead)) {
+            return -1;
+        }
+        frame.head = *(CameraFrameHead *)(frame.buf);
+        return ret_len;
+    }
+
+    ~ShmBackCameraQueue() {
+        if (shm_ != nullptr) {
+            delete shm_;
+            shm_ = nullptr;
+        }
+    }
+
+private:
+    ShmMpmcFrame *shm_;
+    std::vector<uint8_t> push_buf_;
+};
+
 #define LIDAR_QUEUE_SIZE 5
 #define MAX_LIDAR_DATA_SIZE 1240000
 
