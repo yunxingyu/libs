@@ -529,6 +529,10 @@
     #define JSON_CONFIG_NVS_FILE "/userdata/mp_data/mowpack_config.json"   
 #endif
 
+#ifndef GLOBAL_PARAM_FILE_PATH
+    #define GLOBAL_PARAM_FILE_PATH "/oem/mowpack/configs/global.json"
+#endif
+
 #ifndef JSON_DEFAULT_CONFIG_NVS_FILE
     #define JSON_DEFAULT_CONFIG_NVS_FILE "/userdata/mp_data/default_config.json"   
 #endif
