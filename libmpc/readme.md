@@ -114,3 +114,24 @@ push的话需要指定特定sock_id对应的puller的地址。
 
 # 文件目录结构
 cleanpack3的所有程序节点及库均放在/tmp/cleanpack3目录下。节点中关于文件的操作均由config_server节点完成。其他节点通过事件向config_server节点获取文件的内容及修改
+
+# ParamManager
+
+工程参数只读接口（`ParamManager`），全局单例 `GLOBAL_PARAM()` 首次访问时自动加载
+`GLOBAL_PARAM_FILE_PATH`（`/oem/mowpack/configs/global.json`），调用方无需再手动
+`load` / `loaded` 判断。键缺失或类型不匹配时记录日志（`LOGD`/`LOGE`）并返回
+默认值或 `T{}`，不抛异常。
+
+```cpp
+#include "param_manager.hpp"
+
+double kp      = GLOBAL_PARAM().get("kp_lateral", 0.8);
+auto   strategy = GLOBAL_PARAM().get<std::string>("path.strategy", "zigzag");
+auto   speeds   = GLOBAL_PARAM().get("cutter.speed_table",
+                                     std::vector<int32_t>{30, 50, 70});
+
+// 需要判断字段是否存在时用 has()
+if (GLOBAL_PARAM().has("cloud.auth_token")) {
+    auto token = GLOBAL_PARAM().get<std::string>("cloud.auth_token");
+}
+```
