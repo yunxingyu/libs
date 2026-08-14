@@ -474,6 +474,10 @@
     #define SHM_CAMERA_QUARTER "/tmp/shm/mp_double_camera_quarter"
 #endif
 
+#ifndef SHM_BACK_CAMERA_QUEUE
+    #define SHM_BACK_CAMERA_QUEUE "/tmp/shm/mp_back_camera_queue"
+#endif
+
 #ifndef SHM_RTK_QUEUE
     #define SHM_RTK_QUEUE  "/tmp/shm/mp_rtk_queue"
 #endif
