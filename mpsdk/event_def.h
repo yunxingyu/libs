@@ -338,6 +338,9 @@ typedef enum {
     EV_UPDATE_CUTTER_BOARD_FIRMWARE,           // 升级刀盘板MCU固件
     EV_UPDATE_COLLECTOR_BOARD_FIRMWARE,        // 升级集草板MCU固件
     EV_UPDATE_CAN_MOTOR_BOARD_FIRMWARE,        // 升级电机MCU固件
+    EV_UPDATE_CAN_LEFT_STEER_FIRMWARE,         // 升级左舵轮固件
+    EV_UPDATE_CAN_RIGHT_STEER_FIRMWARE,        // 升级右舵轮固件
+    EV_UPDATE_CAN_EDGE_FIRMWARE,               // 升级打边板固件
 
     // remote_task
     EV_REMOTE_CTRL_START,                      // 开始遥控
