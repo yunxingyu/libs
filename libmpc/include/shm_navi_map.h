@@ -36,6 +36,9 @@ private:
     // 碰撞检测标志位
     bool* reflex_action_;
 
+    // 机器是否在后退
+    bool* is_backing_;
+
     // 是否在倒草区内
     bool* in_dump_region_;
 
@@ -103,6 +106,9 @@ public:
 
     bool UpdateIsReflexAction(bool reflex_action);
     bool GetIsReflexAction(bool &reflex_action);
+
+    bool UpdateIsBacking(bool is_backing);
+    bool GetIsBacking(bool &is_backing);
 
     bool UpdateIfInsideDumpRegion(bool in_dump_region);
     bool GetIfInsideDumpRegion(bool &in_dump_region);
