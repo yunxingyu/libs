@@ -13,7 +13,7 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(uint32_t) * 3                // size_+ total_area_
                                       + sizeof(uint32_t)                 // segmap_size_
                                       + sizeof(uint32_t)                 // confmap_size_
-                                      + sizeof(bool) *  9                // has_remote_map_
+                                      + sizeof(bool) *  10               // has_remote_map_
                                       + MAP_MAX_SIZE * sizeof(uint8_t) * 3  // remote_map_data_ptr_ + seg_map_data_ptr_ + conf_map_data_ptr_
                                       + sizeof(uint32_t)                // elec_bridge_path_len_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
@@ -73,6 +73,9 @@ NaviMap::NaviMap() {
     offset += sizeof(bool);
 
     reflex_action_ = shm_->Ptr<bool>(offset);
+    offset += sizeof(bool);
+
+    is_backing_ = shm_->Ptr<bool>(offset);
     offset += sizeof(bool);
 
     in_dump_region_ = shm_->Ptr<bool>(offset);
@@ -559,6 +562,31 @@ bool NaviMap::GetIsReflexAction(bool &reflex_action) {
     }
     spin_lock_->lock();
     reflex_action = *reflex_action_;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::UpdateIsBacking(bool is_backing) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (is_backing ^ *is_backing_) {
+        LOGD("UpdateIsBacking | is_backing = %d", is_backing);
+    }
+    *is_backing_ = is_backing;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetIsBacking(bool &is_backing) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    is_backing = *is_backing_;
     spin_lock_->unlock();
     return true;
 }
