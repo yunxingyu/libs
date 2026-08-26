@@ -12,12 +12,12 @@
 ParamManager::ParamManager() = default;
 ParamManager::~ParamManager() = default;
 
-bool ParamManager::load(const std::string& path) {
+bool ParamManager::Load(const std::string& path) {
     std::unique_lock<std::shared_mutex> lock(mutex_);
-    return doLoad(path);
+    return DoLoad(path);
 }
 
-bool ParamManager::reloadIfChanged() {
+bool ParamManager::ReloadIfChanged() {
     std::unique_lock<std::shared_mutex> lock(mutex_);
     if (fileState_.path.empty()) {
         return false;
@@ -34,36 +34,36 @@ bool ParamManager::reloadIfChanged() {
 
     struct stat file_stat {};
     if (::stat(current.path.c_str(), &file_stat) != 0) {
-        LOGE("ParamManager::reloadIfChanged stat failed for %s", current.path.c_str());
+        LOGE("ParamManager::ReloadIfChanged stat failed for %s", current.path.c_str());
         return false;
     }
     current.mtime = file_stat.st_mtime;
 
-    if (!statChanged(current, fileState_)) {
+    if (!StatChanged(current, fileState_)) {
         return false;
     }
 
-    return doLoad(current.path);
+    return DoLoad(current.path);
 }
 
-bool ParamManager::has(const std::string& dottedPath) const {
+bool ParamManager::Has(const std::string& dottedPath) const {
     std::shared_lock<std::shared_mutex> lock(mutex_);
-    return resolveNode(dottedPath) != nullptr;
+    return ResolveNode(dottedPath) != nullptr;
 }
 
-bool ParamManager::loaded() const noexcept {
+bool ParamManager::Loaded() const noexcept {
     std::shared_lock<std::shared_mutex> lock(mutex_);
     return root_ != nullptr;
 }
 
-std::size_t ParamManager::size() const {
+std::size_t ParamManager::Size() const {
     std::shared_lock<std::shared_mutex> lock(mutex_);
     return root_ ? root_->size() : 0;
 }
 
-bool ParamManager::doLoad(const std::string& path) {
+bool ParamManager::DoLoad(const std::string& path) {
     if (!FileUtils::FileExist(path)) {
-        LOGE("ParamManager::load file not found: %s", path.c_str());
+        LOGE("ParamManager::Load file not found: %s", path.c_str());
         root_.reset();
         fileState_ = FileState{};
         return false;
@@ -71,7 +71,7 @@ bool ParamManager::doLoad(const std::string& path) {
 
     std::string content;
     if (!FileUtils::ReadFileToStr(path.c_str(), content)) {
-        LOGE("ParamManager::load failed to read: %s", path.c_str());
+        LOGE("ParamManager::Load failed to read: %s", path.c_str());
         root_.reset();
         fileState_ = FileState{};
         return false;
@@ -81,7 +81,7 @@ bool ParamManager::doLoad(const std::string& path) {
         auto newRoot = std::make_unique<nlohmann::json>(nlohmann::json::parse(content));
         root_ = std::move(newRoot);
     } catch (const nlohmann::json::parse_error& e) {
-        LOGE("ParamManager::load parse error in %s: %s", path.c_str(), e.what());
+        LOGE("ParamManager::Load parse error in %s: %s", path.c_str(), e.what());
         root_.reset();
         fileState_ = FileState{};
         return false;
@@ -100,12 +100,12 @@ bool ParamManager::doLoad(const std::string& path) {
     return true;
 }
 
-bool ParamManager::statChanged(const FileState& current,
+bool ParamManager::StatChanged(const FileState& current,
                                const FileState& previous) const noexcept {
     return current.size != previous.size || current.mtime != previous.mtime;
 }
 
-std::vector<std::string_view> ParamManager::splitDottedPath(std::string_view path) {
+std::vector<std::string_view> ParamManager::SplitDottedPath(std::string_view path) {
     std::vector<std::string_view> segments;
     while (!path.empty() && path.front() == '.') {
         path.remove_prefix(1);
@@ -130,12 +130,12 @@ std::vector<std::string_view> ParamManager::splitDottedPath(std::string_view pat
     return segments;
 }
 
-const nlohmann::json* ParamManager::resolveNode(const std::string& dottedPath) const {
+const nlohmann::json* ParamManager::ResolveNode(const std::string& dottedPath) const {
     if (!root_) {
         return nullptr;
     }
 
-    const auto segments = splitDottedPath(dottedPath);
+    const auto segments = SplitDottedPath(dottedPath);
     if (segments.empty()) {
         return nullptr;
     }
@@ -154,7 +154,7 @@ const nlohmann::json* ParamManager::resolveNode(const std::string& dottedPath) c
 
     // 兼容 L1 源文件格式 {"field": {"value": <实际值>, "type": "...", ...}}。
     // 叶子节点是含 "value" 子字段的对象时,自动解包到 value,使调用方
-    // 可写 cfg.get("time_zone", 8) 而非 cfg.get("time_zone.value", 8)。
+    // 可写 cfg.Get("time_zone", 8) 而非 cfg.Get("time_zone.value", 8)。
     // 对纯值 JSON (runtime.json) 无影响 —— 没有 "value" 子键时原样返回。
     if (node->is_object()) {
         auto it = node->find("value");
@@ -175,7 +175,7 @@ ParamManager& GLOBAL_PARAM() {
     static ParamManager* instance = []() -> ParamManager* {
         auto* p = new ParamManager();
         const char* kPath = GLOBAL_PARAM_FILE_PATH;
-        if (!p->load(kPath)) {
+        if (!p->Load(kPath)) {
             LOGW("GLOBAL_PARAM: failed to load %s", kPath);
         }
         return p;

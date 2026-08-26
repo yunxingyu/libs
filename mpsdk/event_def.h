@@ -273,7 +273,8 @@ typedef enum {
     EV_UPDATE_RTK_BASE_INFO,                   // carrier节点回复基站星图数据
     EV_APP_SYNC_POSITION,                      // APP校准定位信息
     EV_APP_SET_OPENLIGHT,                      // 设置补光灯状态
-    
+    EV_USER_PREF_CHANGED,                      // 用户参数变更（ConfigManager，payload: key 路径字符串）
+
     // info event end
     EV_INFO_EVENT_END,    
     // ================================ TASKS EVENTS ===========================================
