@@ -22,6 +22,7 @@ typedef struct {
     int8_t flash_op;           // 闪烁次数，0表示不闪烁，1表示闪烁一次，2表示闪烁两次，以此类推。
     const char *numerical_str; // 第一个字符如果时C，则显示时间，其他，则显示制定字符。
     ModCanUIRgbLedCtl rgb_led; // 氛围灯(RGB)控制，RGB_LED_OFF_INIT=不显示颜色且亮度为0
+    bool rgb_enable;           // true=该事件允许改变氛围灯（特殊事件）；false=不改，沿用当前颜色
 } UIEventItem;
 
 #define ICON_BAT_BIT_NUM     0
@@ -87,7 +88,11 @@ typedef struct {
 #define RGB_LED_OFF_INIT RGB_LED(RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, 0, 0, 0, 0, 0, 0, 0) // 全灭，亮度0
 #define EE_ITEM(event_id, priority, beep_op, music_name, icon_op, hold_long, flash_op, numerical_str, rgb_led)                   \
     {                                                                                                                       \
-        event_id, { event_id, "" #event_id "", priority, beep_op, music_name, icon_op, hold_long, flash_op, numerical_str, rgb_led } \
+        event_id, { event_id, "" #event_id "", priority, beep_op, music_name, icon_op, hold_long, flash_op, numerical_str, rgb_led, false } \
+    }
+#define EE_ITEM_RGB(event_id, priority, beep_op, music_name, icon_op, hold_long, flash_op, numerical_str, rgb_led)                  \
+    {                                                                                                                       \
+        event_id, { event_id, "" #event_id "", priority, beep_op, music_name, icon_op, hold_long, flash_op, numerical_str, rgb_led, true } \
     }
 #define INIT_MAP(X) std::map<EventEnum, UIEventItem>::value_type(X)
 
@@ -98,7 +103,7 @@ typedef struct {
 const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NULL,                                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, 0, 0, 0, 0, 0, 0, 0))),
     INIT_MAP(EE_ITEM(EV_BROADCAST,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_POWR_ON,                                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, 100, 100, 100, 100, 100, 100, 100))),
+    INIT_MAP(EE_ITEM_RGB(EV_POWR_ON,                                0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, 70, 70, 70, 70, 70, 70, 70))),
     INIT_MAP(EE_ITEM(EV_USER_SHUTDOWN,                              0, 2, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_FACTORY_RESET_SUCCESS,                      0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -138,8 +143,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_DISPLAY_ON,                                 0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LOG,                                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_HOME_KEY_PRESS,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_MOW_KEY_PRESS,                              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_STOP_KEY_PRESS,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
+    INIT_MAP(EE_ITEM_RGB(EV_MOW_KEY_PRESS,                              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, 70, 70, 70, 70, 70, 70, 70))),
+    INIT_MAP(EE_ITEM_RGB(EV_STOP_KEY_PRESS,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, RGB_COLOR_WHITE, 70, 70, 70, 70, 70, 70, 70))),
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_PRESS,                            0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -183,7 +188,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_FIND_CHARGER,                   0, 2, "S008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_TOO_LOW_BATTERY_TO_MOW,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, 100, 100, 100, 100, 100, 100, 100))),
+    INIT_MAP(EE_ITEM(EV_TOO_LOW_BATTERY_TO_MOW,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED(RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, RGB_COLOR_RED, 70, 70, 70, 70, 70, 70, 70))),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_NO_CONDITION,              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_OPT,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_CHARGER_LOCATION,                           0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
