@@ -11,6 +11,7 @@
 #include <thread>
 #include <type_traits>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -72,15 +73,13 @@ template <typename T, typename A>
 struct is_vector<std::vector<T, A>> : std::true_type {};
 }  // namespace cfg_detail
 
-/// 用户参数管理器（设计文档《ConfigManager 模块设计文档》）。
-/// 键为扁平键名或点分路径（如 "mowing.cutter_height"），shm key 与 user_config.json
-/// 顶层键名直接等于该路径，无前缀无转换。
+
 class ConfigManager {
 public:
     /// 初始化参数结构
     struct InitArgs {
-        std::string global_config_path;   // global.json 源文件路径（L1，OTA 替换）
-        std::string user_config_path;     // user_config.json 文件路径（L3，OTA 保留）
+        std::string global_config_path;   // global.json 源文件路径（默认值，OTA 整体替换）
+        std::string user_config_path;     // user_config.json 文件路径（当前值，OTA 保留）
         int flush_interval_ms = 1000;     // user_config.json 刷新间隔；<=0 表示纯读者，不启动定时 flush
     };
 
@@ -111,14 +110,10 @@ public:
     const std::string& LastError() const noexcept;
 
     // ========== 读取操作 ==========
-
-    /// 带默认值读取：标量优先读 shm（跨进程实时），数组/矩阵读 user_config.json 内存副本，
-    /// 均未命中返回 defaultValue。不抛异常。
     template <typename T>
     T Get(const std::string& key, const T& defaultValue);
 
-    /// 不带默认值读取：未初始化抛 NotInitializedError，类型不匹配抛 TypeError，
-    /// 键不存在抛 ConfigError。
+    /// 不带默认值读取
     template <typename T>
     T Get(const std::string& key) const;
 
@@ -172,7 +167,7 @@ public:
 
     // ========== 辅助函数 ==========
 
-    /// user_config.json 中全部 is_user_config=true 的字段（用于 UI 列表）
+    /// user_config.json 中全部可调用户字段
     std::vector<std::string> ListUserConfigKeys() const;
 
 private:
@@ -195,7 +190,9 @@ private:
     void Shutdown() noexcept;
     void MoveFrom(ConfigManager&& other);
 
-    // --- 供头文件模板调用的非模板辅助（config_manager.cpp） ---
+    bool IsUserKey(const std::string& key) const;
+    // 返回节点指针或 nullptr；global_root_ 在 Init 后不可变，无锁安全。
+    const nlohmann::json* ResolveGlobalNode(const std::string& dottedPath) const;
     bool CopyFieldValue(const std::string& key, nlohmann::json& out) const;
     bool ReadShmInt(const std::string& key, int32_t& out) const;
     bool ReadShmBool(const std::string& key, bool& out) const;
@@ -213,14 +210,18 @@ private:
 
     // --- 状态 ---
     mutable std::shared_mutex mutex_;  // 保护 global_root_ / user_root_
-    nlohmann::json global_root_;       // global.json（L1 默认值 + 元数据，只读）
+    nlohmann::json global_root_;       // global.json
     nlohmann::json user_root_;         // user_config.json 内存副本（元数据 + 当前值）
+    
+    std::unordered_set<std::string> user_keys_;
 
     std::string global_config_path_;
     std::string user_config_path_;
     int flush_interval_ms_ = 1000;
 
     std::string last_error_;
+    // global.json 已加载：工程键可读（user_config/shm 故障不拖垮工程参数）
+    std::atomic<bool> global_ready_{false};
     std::atomic<bool> ready_{false};
 
     std::unique_ptr<ShmCfg> shm_cfg_;
@@ -248,8 +249,27 @@ ConfigManager& GLOBAL_CONFIG();
 
 template <typename T>
 T ConfigManager::Get(const std::string& key, const T& defaultValue) {
-    if (!ready_.load(std::memory_order_acquire)) {
+    if (!global_ready_.load(std::memory_order_acquire)) {
         LOGE("ConfigManager: not initialized, Get '%s' returns default", key.c_str());
+        return defaultValue;
+    }
+
+    // 工程键 / 嵌套路径 / 未声明键：global_root_ 内存直读，零 IO 零锁。
+    // 保持 ParamManager 宽容语义：未命中返回默认值。
+    if (!IsUserKey(key)) {
+        const nlohmann::json* node = ResolveGlobalNode(key);
+        if (node == nullptr) return defaultValue;
+        try {
+            return node->get<T>();
+        } catch (const std::exception& e) {
+            LOGE("ConfigManager: Get '%s' failed: %s", key.c_str(), e.what());
+            return defaultValue;
+        }
+    }
+
+    // 用户键：要求完整就绪（user_config + shm）
+    if (!ready_.load(std::memory_order_acquire)) {
+        LOGE("ConfigManager: user tier not ready, Get '%s' returns default", key.c_str());
         return defaultValue;
     }
 
@@ -298,8 +318,29 @@ T ConfigManager::Get(const std::string& key, const T& defaultValue) {
 
 template <typename T>
 T ConfigManager::Get(const std::string& key) const {
+    if (!global_ready_.load(std::memory_order_acquire)) {
+        LOGE("ConfigManager: not initialized, Get '%s' returns T{}", key.c_str());
+        return T{};
+    }
+
+    // 工程键 / 嵌套路径 / 未声明键：global_root_ 内存直读
+    if (!IsUserKey(key)) {
+        const nlohmann::json* node = ResolveGlobalNode(key);
+        if (node == nullptr) {
+            LOGE("ConfigManager: '%s' not found", key.c_str());
+            return T{};
+        }
+        try {
+            return node->get<T>();
+        } catch (const std::exception& e) {
+            LOGE("ConfigManager: type mismatch at '%s': %s", key.c_str(), e.what());
+            return T{};
+        }
+    }
+
     if (!ready_.load(std::memory_order_acquire)) {
-        throw NotInitializedError("ConfigManager: not initialized");
+        LOGE("ConfigManager: user tier not ready, Get '%s' returns T{}", key.c_str());
+        return T{};
     }
 
     if constexpr (std::is_same_v<T, bool>) {
@@ -316,14 +357,15 @@ T ConfigManager::Get(const std::string& key) const {
         if (ReadShmString(key, v) && v != "__USER_CONFIG_ONLY__") return v;
     }
 
-    // 数组：shm 的 JSON 序列化串优先（同上，shm 是运行期唯一值源）
+    // 数组类型读取，__USER_CONFIG_ONLY__，代表数组超限，不在 shm 键表，直接从配置文件读取
     if constexpr (cfg_detail::is_vector<T>::value) {
         std::string raw;
         if (ReadShmString(key, raw) && raw != "__USER_CONFIG_ONLY__") {
             try {
                 return nlohmann::json::parse(raw).get<T>();
-            } catch (const nlohmann::json::exception& e) {
-                throw TypeError("bad value at '" + key + "': " + e.what());
+            } catch (const std::exception& e) {
+                LOGE("ConfigManager: bad value at '%s': %s", key.c_str(), e.what());
+                return T{};
             }
         }
     }
@@ -332,12 +374,14 @@ T ConfigManager::Get(const std::string& key) const {
     if (CopyFieldValue(key, field_value)) {
         try {
             return field_value.get<T>();
-        } catch (const nlohmann::json::type_error& e) {
-            throw TypeError("type mismatch at '" + key + "': " + e.what());
+        } catch (const std::exception& e) {
+            LOGE("ConfigManager: type mismatch at '%s': %s", key.c_str(), e.what());
+            return T{};
         }
     }
 
-    throw ConfigError("key not found: '" + key + "'");
+    LOGE("ConfigManager: '%s' not found", key.c_str());
+    return T{};
 }
 
 template <typename T>

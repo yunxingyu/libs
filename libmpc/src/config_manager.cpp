@@ -113,9 +113,19 @@ void validateFieldValue(const std::string& key, const json& field, const json& v
     }
 }
 
-bool isUserConfigField(const json& field) {
+//   true  = 工程参数：值随 OTA 刷新，global.json 是唯一权威源
+//   false = 设备侧值（用户参数/机器记录，如累计割草时间）：进 user_config.json
+bool isDeviceValueField(const json& field) {
     if (!field.is_object()) return false;
-    auto it = field.find("is_user_config");
+    auto it = field.find("is_ota_update");
+    return it != field.end() && it->is_boolean() && !it->get<bool>();
+}
+
+// OTA 管理键判定：显式 is_ota_update:true 才返回 true，未标注返回 false——
+// 防止新旧格式混布（固件与配置不同步升级）时误删用户值。
+// 标错翻转的救援路径必然显式写 true，不受此保守规则影响
+bool isOtaManagedField(const json& field) {
+    auto it = field.find("is_ota_update");
     return it != field.end() && it->is_boolean() && it->get<bool>();
 }
 }  // namespace
@@ -155,7 +165,20 @@ bool ConfigManager::Init(const InitArgs& args) {
     last_error_.clear();
 
     if (!LoadGlobalConfig(global_config_path_)) return false;
-    if (!LoadOrCreateUserConfig(user_config_path_)) return false;
+
+    const bool user_ok = LoadOrCreateUserConfig(user_config_path_);
+    if (!user_ok) {
+        LOGW("ConfigManager: user config unavailable, user keys fall back to defaults");
+        user_root_ = json::object();
+    }
+    // 用户键路由集：user_root_ 顶层对象键（键集合运行期静态，构建后只读无锁）
+    user_keys_.clear();
+    for (auto it = user_root_.begin(); it != user_root_.end(); ++it) {
+        if (it.key() != "_meta" && it.value().is_object()) user_keys_.insert(it.key());
+    }
+    global_ready_.store(true, std::memory_order_release);
+
+    if (!user_ok) return false;
 
     bool shm_created = false;
     if (!AttachShm()) {
@@ -247,7 +270,7 @@ bool ConfigManager::CreateUserConfigFromGlobal() {
     user_root_ = json::object();
     for (auto it = global_root_.begin(); it != global_root_.end(); ++it) {
         if (it.key() == "_meta" || !it.value().is_object()) continue;
-        if (isUserConfigField(it.value())) user_root_[it.key()] = it.value();
+        if (isDeviceValueField(it.value())) user_root_[it.key()] = it.value();
     }
     user_root_["_meta"]["created_at"] = CurrentTimestampIso8601();
     if (!WriteUserConfigToFile(user_root_)) {
@@ -273,7 +296,7 @@ bool ConfigManager::LoadUserConfigWithSync() {
         user_root_ = std::move(parsed);
     } catch (const std::exception& e) {
         LOGW("ConfigManager: user config corrupt (%s), backup and rebuild from global", e.what());
-        // 备份损坏文件便于现场取证（只保留最近一份）；重建会重置全部用户值
+        // 备份损坏文件便于现场取证（只保留最近一份）；重建全部按 global 默认值
         const std::string corrupt = user_config_path_ + ".corrupt";
         FileUtils::RemoveFile(corrupt.c_str());
         FileUtils::RenameFile(user_config_path_.c_str(), corrupt.c_str());
@@ -293,11 +316,20 @@ bool ConfigManager::SyncUserConfigWithGlobal() {
 
         auto uit = user_root_.find(key);
         if (uit == user_root_.end()) {
-            if (isUserConfigField(gfield)) {
+            if (isDeviceValueField(gfield)) {
                 user_root_[key] = gfield;  // OTA 新增字段，按默认值生效
                 changed = true;
                 LOGI("ConfigManager: sync add new field '%s'", key.c_str());
             }
+            continue;
+        }
+
+        // 残留是标错期间的旧值，清除后由 global.json 权威值接管——翻转即救援
+        if (isOtaManagedField(gfield)) {
+            user_root_.erase(uit);
+            changed = true;
+            LOGI("ConfigManager: sync purge user_config residue '%s' (is_ota_update=true)",
+                 key.c_str());
             continue;
         }
         if (!uit->is_object()) {
@@ -439,6 +471,8 @@ void ConfigManager::Shutdown() noexcept {
     }
 
     ready_.store(false, std::memory_order_release);
+    global_ready_.store(false, std::memory_order_release);
+    user_keys_.clear();
     shm_cfg_.reset();
 }
 
@@ -461,13 +495,53 @@ void ConfigManager::MoveFrom(ConfigManager&& other) {
     // ev_recv_ / 线程在 shutdown 后不存在
 
     ready_.store(false, std::memory_order_release);
+    global_ready_.store(false, std::memory_order_release);
+    user_keys_.clear();
 }
 
 // ========== 读取辅助（供头文件模板调用） ==========
 
+bool ConfigManager::IsUserKey(const std::string& key) const {
+    return user_keys_.count(key) > 0;
+}
+
+// 工程读路径（global_root_ Init 后不可变，无锁安全）：
+// 1) 顶层扁平键（叶子为含 "value" 的对象时自动解包）；2) 嵌套 dotted path 兜底
+// （逐层下钻，叶子同样解包）。移植自 ParamManager::ResolveNode，
+// 保持嵌套路径与元数据字段（如 "field.desc"）可读。
+const nlohmann::json* ConfigManager::ResolveGlobalNode(const std::string& dottedPath) const {
+    const nlohmann::json* node = nullptr;
+    auto top = global_root_.find(dottedPath);
+    if (top != global_root_.end()) {
+        node = &*top;
+    } else {
+        // 嵌套兜底：按 '.' 逐层下钻
+        node = &global_root_;
+        std::size_t start = 0;
+        bool ok = true;
+        while (start <= dottedPath.size()) {
+            std::size_t end = dottedPath.find('.', start);
+            if (end == std::string::npos) end = dottedPath.size();
+            if (end == start) { ok = false; break; }  // 空段（连续/首尾点号）
+            if (!node->is_object()) { ok = false; break; }
+            auto child = node->find(dottedPath.substr(start, end - start));
+            if (child == node->end()) { ok = false; break; }
+            node = &*child;
+            start = end + 1;
+        }
+        if (!ok) return nullptr;
+    }
+    // 叶子是含 "value" 的对象时自动解包（global.json 字段格式），否则原样返回
+    if (node->is_object()) {
+        auto vit = node->find("value");
+        if (vit != node->end()) return &*vit;
+    }
+    return node;
+}
+
 // Get 兜底值源（超长标记 / 键不在 shm 键表时）：user_config.json 文件优先。
 // 不读 user_root_ 内存副本——它只是本进程 Init 时的快照，其它进程 flush 落盘的
-// 新值永远看不见；文件是 L3 真身，且经 tmp+rename 原子写，读到的总是完整内容。
+// 新值永远看不见；文件是设备侧值的真身，且经 tmp+rename 原子写，读到的总是完整内容。
 // 仍找不到再查 global 内存副本（工程参数只读场景；Init 后不变，无需加锁）。
 bool ConfigManager::CopyFieldValue(const std::string& key, json& out) const {
     std::string content;
@@ -824,7 +898,10 @@ bool ConfigManager::WriteUserConfigToFile(const json& root) {
 
 // ========== 诊断 / 辅助 ==========
 
+// 路由统一（OPT-01）：用户键查 user_root_，工程键/嵌套路径查 global_root_
 bool ConfigManager::Has(const std::string& key) const {
+    if (!global_ready_.load(std::memory_order_acquire)) return false;
+    if (!IsUserKey(key)) return ResolveGlobalNode(key) != nullptr;
     std::shared_lock<std::shared_mutex> lock(mutex_);
     const auto it = user_root_.find(key);
     return it != user_root_.end() && it->is_object();
@@ -844,7 +921,8 @@ std::vector<std::string> ConfigManager::ListUserConfigKeys() const {
     keys.reserve(user_root_.size());
     for (auto it = user_root_.begin(); it != user_root_.end(); ++it) {
         if (it.key() == "_meta") continue;
-        if (isUserConfigField(it.value())) keys.push_back(it.key());
+        if (!isDeviceValueField(it.value())) continue;
+        keys.push_back(it.key());
     }
     std::sort(keys.begin(), keys.end());
     return keys;
@@ -867,8 +945,8 @@ std::string ConfigManager::CurrentTimestampIso8601() {
 // ========== 全局单例 ==========
 
 // Meyers 单例：C++11 起静态局部变量初始化线程安全。
-// 纯读者（flush_interval_ms=0）：owner 进程 mpm 请自建实例并传 flush_interval_ms>0。
-// Init 失败缓存失败态不重试：避免每次调用重复 Init 的日志风暴，失败靠进程重启恢复。
+// Init 失败缓存失败态不重试：避免每次调用重复 Init 的日志风暴，失败靠进程重启恢复；
+// 但 global.json 加载成功时工程键仍可读（global_ready_ 分层就绪）。
 ConfigManager& GLOBAL_CONFIG() {
     static ConfigManager inst = [] {
         ConfigManager c;
