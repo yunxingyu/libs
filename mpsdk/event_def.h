@@ -341,6 +341,7 @@ typedef enum {
     EV_UPDATE_CAN_LEFT_STEER_FIRMWARE,         // 升级左舵轮固件
     EV_UPDATE_CAN_RIGHT_STEER_FIRMWARE,        // 升级右舵轮固件
     EV_UPDATE_CAN_EDGE_FIRMWARE,               // 升级打边板固件
+    EV_UPDATE_CAN_FRONT_WHEEL_FIRMWARE,        // 升级前驱动轮驱动板固件
     EV_UPDATE_PERIPHERAL_BOARD_FIRMWARE,       // 升级外设板固件
 
     // remote_task
