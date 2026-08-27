@@ -109,7 +109,7 @@
         #define LED_POWER_GPIO_PIN 48
     #endif
     #ifndef MAIN_BOARD_SERIAL_PORT
-        #define MAIN_BOARD_SERIAL_PORT "/dev/ttyS1"
+        #define MAIN_BOARD_SERIAL_PORT ""
     #endif
     #ifndef CARRIER_MCU_SERIAL_PORT
         #define CARRIER_MCU_SERIAL_PORT "/dev/ttyS9"
@@ -136,10 +136,10 @@
         #define IR_IMG_SERIAL_BAUDRATE 115200
     #endif
     #ifndef PERIPHERAL_BOARD_SERIAL_PORT
-        #define PERIPHERAL_BOARD_SERIAL_PORT "/dev/ttyACM0"   // 外设板 (USB CDC ACM)
+        #define PERIPHERAL_BOARD_SERIAL_PORT "/dev/ttyS1"
     #endif
       #ifndef PERIPHERAL_BOARD_SERIAL_BAUDRATE
-        #define PERIPHERAL_BOARD_SERIAL_BAUDRATE 115200
+        #define PERIPHERAL_BOARD_SERIAL_BAUDRATE 460800
     #endif
     #ifndef SENSOR_SYNC_GPIO_NAME
         #define SENSOR_SYNC_GPIO_NAME "/dev/gpiochip1"
