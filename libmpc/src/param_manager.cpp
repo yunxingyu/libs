@@ -174,7 +174,7 @@ ParamManager& ParamManagerInstance() {
 ParamManager& GLOBAL_PARAM() {
     static ParamManager* instance = []() -> ParamManager* {
         auto* p = new ParamManager();
-        const char* kPath = GLOBAL_PARAM_FILE_PATH;
+        const char* kPath = CONFIG_MANAGER_GLOBAL_PATH;
         if (!p->Load(kPath)) {
             LOGW("GLOBAL_PARAM: failed to load %s", kPath);
         }
