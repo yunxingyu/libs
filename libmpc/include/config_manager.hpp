@@ -21,15 +21,7 @@
 class ShmCfg;
 class EventBus;
 
-// ========== 默认路径（可通过编译宏覆盖） ==========
-#ifndef CONFIG_MANAGER_GLOBAL_PATH
-#define CONFIG_MANAGER_GLOBAL_PATH "/oem/mowpack/configs/global.json"
-#endif
-#ifndef CONFIG_MANAGER_USER_PATH
-#define CONFIG_MANAGER_USER_PATH "/userdata/mp_data/user_config.json"
-#endif
-
-// ========== 异常层次（设计文档 §7.3） ==========
+// ========== 异常层次（仅 Init 同步内部校验使用：validateFieldValue 抛出、Sync 捕获） ==========
 class ConfigError : public std::runtime_error {
 public:
     explicit ConfigError(const std::string& msg) : std::runtime_error(msg) {}
@@ -48,21 +40,6 @@ public:
 class EnumError : public ConfigError {
 public:
     explicit EnumError(const std::string& msg) : ConfigError(msg) {}
-};
-
-class NotInitializedError : public ConfigError {
-public:
-    explicit NotInitializedError(const std::string& msg) : ConfigError(msg) {}
-};
-
-class ShmError : public ConfigError {
-public:
-    explicit ShmError(const std::string& msg) : ConfigError(msg) {}
-};
-
-class FileError : public ConfigError {
-public:
-    explicit FileError(const std::string& msg) : ConfigError(msg) {}
 };
 
 // 模板辅助：判断 T 是否为 std::vector
@@ -88,6 +65,11 @@ public:
 
     ConfigManager();
     ~ConfigManager();  // 自动停线程并 flush user_config.json
+
+    /// 全局单例（Meyers，线程安全懒初始化）：默认路径、纯读者（flush_interval_ms=0），
+    /// 不订阅则不持有任何线程。Owner 进程 mpm 请自建实例并传 flush_interval_ms=1000。
+    /// 测试需要隔离状态时请自建 ConfigManager 实例。
+    static ConfigManager& GetInstance();
 
     ConfigManager(const ConfigManager&) = delete;
     ConfigManager& operator=(const ConfigManager&) = delete;
@@ -119,6 +101,10 @@ public:
 
     /// 字符串字面量默认值重载，等价于 Get<std::string>(key, std::string(def))
     std::string Get(const std::string& key, const char* defaultValue);
+
+    /// 按实际 JSON 类型取值（工具/诊断用）：命中返回 true。
+    /// 用户键取 shm 实时值（数组经 JSON 文本还原），工程键/嵌套路径取 global 内存值。
+    bool GetJson(const std::string& key, nlohmann::json& out) const;
 
     /// 键是否存在于 user_config.json（含元数据的用户字段）
     bool Has(const std::string& key) const;
@@ -238,12 +224,6 @@ private:
     std::unordered_map<std::string, std::vector<SubEntry>> subscriptions_;
     uint32_t next_token_ = 1;
 };
-
-/// 全局单例：首次调用时以默认路径初始化（flush_interval_ms=0，纯读者；
-/// 不订阅则不持有任何线程。Owner 进程 mpm 请自建实例并传
-/// flush_interval_ms=1000，见设计文档 §16.3）。
-/// 测试需要隔离状态时请自建 ConfigManager 实例。
-ConfigManager& GLOBAL_CONFIG();
 
 // ========== 模板实现 ==========
 
@@ -408,3 +388,5 @@ bool ConfigManager::Set(const std::string& key, const T& value) {
     NotifyChanged(key);
     return true;
 }
+
+#define GLOBAL_CFG ConfigManager::GetInstance()

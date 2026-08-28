@@ -601,6 +601,70 @@ bool ConfigManager::ReadShmString(const std::string& key, std::string& out) cons
     return true;
 }
 
+// 按实际 JSON 类型取值（工具/诊断用）：与 Get 路由一致。
+bool ConfigManager::GetJson(const std::string& key, json& out) const {
+    if (!global_ready_.load(std::memory_order_acquire)) return false;
+
+    // 工程键 / 嵌套路径 / 未声明键：global_root_ 内存直读
+    if (!IsUserKey(key)) {
+        const json* node = ResolveGlobalNode(key);
+        if (node == nullptr) return false;
+        out = *node;
+        return true;
+    }
+
+    if (!ready_.load(std::memory_order_acquire)) return false;
+
+    // 用户键：shm 实时值（数组以 JSON 文本存于 STRING 槽，按前缀还原）
+    switch (shm_cfg_ ? shm_cfg_->GetKeyType(key.c_str()) : ShmCfg::KeyType::UNDEFINEED) {
+        case ShmCfg::KeyType::INT: {
+            int32_t v = 0;
+            if (ReadShmInt(key, v)) {
+                out = v;
+                return true;
+            }
+            break;
+        }
+        case ShmCfg::KeyType::BOOL: {
+            bool v = false;
+            if (ReadShmBool(key, v)) {
+                out = v;
+                return true;
+            }
+            break;
+        }
+        case ShmCfg::KeyType::FLOAT: {
+            double v = 0.0;
+            if (ReadShmDouble(key, v)) {
+                out = v;
+                return true;
+            }
+            break;
+        }
+        case ShmCfg::KeyType::STRING: {
+            std::string v;
+            if (ReadShmString(key, v) && v != kUserConfigOnlyMarker) {
+                if (!v.empty() && (v.front() == '[' || v.front() == '{')) {
+                    try {
+                        out = json::parse(v);
+                        return true;
+                    } catch (const json::exception&) {
+                        // 非 JSON 文本的普通字符串，落到下方原样返回
+                    }
+                }
+                out = v;
+                return true;
+            }
+            break;
+        }
+        default:
+            break;
+    }
+
+    // 兜底：user_config.json 文件 → global 默认值
+    return CopyFieldValue(key, out);
+}
+
 // ========== 写入路径 ==========
 
 std::string ConfigManager::Get(const std::string& key, const char* defaultValue) {
@@ -947,13 +1011,13 @@ std::string ConfigManager::CurrentTimestampIso8601() {
 // Meyers 单例：C++11 起静态局部变量初始化线程安全。
 // Init 失败缓存失败态不重试：避免每次调用重复 Init 的日志风暴，失败靠进程重启恢复；
 // 但 global.json 加载成功时工程键仍可读（global_ready_ 分层就绪）。
-ConfigManager& GLOBAL_CONFIG() {
+ConfigManager& ConfigManager::GetInstance() {
     static ConfigManager inst = [] {
         ConfigManager c;
-        ConfigManager::InitArgs args;  // 默认路径，默认 URLs
-        args.flush_interval_ms = 0;
+        ConfigManager::InitArgs args;  // 默认路径
+        args.flush_interval_ms = 0;    // 纯读者；Owner 进程 mpm 请自建实例
         if (!c.Init(args)) {
-            LOGW("GLOBAL_CONFIG Init failed: %s", c.LastError().c_str());
+            LOGW("ConfigManager::GetInstance init failed: %s", c.LastError().c_str());
         }
         return c;
     }();
