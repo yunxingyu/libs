@@ -740,6 +740,28 @@ typedef enum {
     EV_ERROR_CUT_MOTOR_HALL,                   // 刀盘电机霍尔异常
     EV_ERROR_CUT_MOTOR_TEMP,                   // 刀盘电机温度异常
     EV_ERROR_CUT_MOTOR_OVERSPEED,              // 刀盘电机超速
+    EV_ERROR_EDGE_CUT_MOTOR_OVERVOLTAGE,       // 打边刀盘电机过压
+    EV_ERROR_EDGE_CUT_MOTOR_LACKVOLTAGE,       // 打边刀盘电机欠压
+    EV_ERROR_EDGE_CUT_MOTOR_OVERCURRENT,       // 打边刀盘电机过流
+    EV_ERROR_EDGE_CUT_MOTOR_STALL,             // 打边刀盘电机堵转
+    EV_ERROR_EDGE_CUT_MOTOR_PHASEOUT,          // 打边刀盘电机断相
+    EV_ERROR_EDGE_CUT_MOTOR_SHORTPHASE,        // 打边刀盘电机短相
+    EV_ERROR_EDGE_CUT_MOTOR_OVERVLOAD,         // 打边刀盘电机过载
+    EV_ERROR_EDGE_CUT_MOTOR_BASEVOLTAGE,       // 打边刀盘电机基准电压异常
+    EV_ERROR_EDGE_CUT_MOTOR_HALL,              // 打边刀盘电机霍尔异常
+    EV_ERROR_EDGE_CUT_MOTOR_TEMP,              // 打边刀盘电机温度异常
+    EV_ERROR_EDGE_CUT_MOTOR_OVERSPEED,         // 打边刀盘电机超速
+    EV_ERROR_EDGE_STRETCH_MOTOR_OVERVOLTAGE,   // 打边伸缩电机过压
+    EV_ERROR_EDGE_STRETCH_MOTOR_LACKVOLTAGE,   // 打边伸缩电机欠压
+    EV_ERROR_EDGE_STRETCH_MOTOR_OVERCURRENT,   // 打边伸缩电机过流
+    EV_ERROR_EDGE_STRETCH_MOTOR_STALL,         // 打边伸缩电机堵转
+    EV_ERROR_EDGE_STRETCH_MOTOR_PHASEOUT,      // 打边伸缩电机断相
+    EV_ERROR_EDGE_STRETCH_MOTOR_SHORTPHASE,    // 打边伸缩电机短相
+    EV_ERROR_EDGE_STRETCH_MOTOR_OVERVLOAD,     // 打边伸缩电机过载
+    EV_ERROR_EDGE_STRETCH_MOTOR_BASEVOLTAGE,   // 打边伸缩电机基准电压异常
+    EV_ERROR_EDGE_STRETCH_MOTOR_HALL,          // 打边伸缩电机霍尔异常
+    EV_ERROR_EDGE_STRETCH_MOTOR_TEMP,          // 打边伸缩电机温度异常
+    EV_ERROR_EDGE_STRETCH_MOTOR_OVERSPEED,     // 打边伸缩电机超速
     EV_ERROR_CAMERA_HARD,                      // 摄像头硬件错误
     EV_ERROR_WIPERMO_OVERCURRENT,              // 雨刮器电机过流
     EV_ERROR_WIPERMO_SHORTPHASE,               // 雨刮器电机短路
