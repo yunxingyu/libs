@@ -43,6 +43,10 @@ public:
     // 调试用：打印键表全部条目（key / 类型 / 当前值 / write_flag）。
     void Dump();
 
+    // 把 shm 键表当前值导出为 JSON，写入 user_config.json（tmp+rename 原子写）。
+    // 用于把共享内存中的配置数据落盘。失败返回 false。
+    bool ShmCfgToJsonFile();
+
     // Create the cfg shm from a user_config-style JSON object: every
     // top-level object field (except "_meta" and over-long keys) becomes a
     // key, typed from its "type" metadata / "value". The key table is

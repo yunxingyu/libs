@@ -300,6 +300,47 @@ bool ShmCfg::TestAndClearWriteFlag() {
     return dirty;
 }
 
+bool ShmCfg::ShmCfgToJsonFile() {
+    if (shm_ == NULL) {
+        LOGE("ShmCfgToJsonFile: not attached\n");
+        return false;
+    }
+    SpinLock *locker = shm_->GetSpinLock();
+    if (locker == NULL) return false;
+
+    nlohmann::json root = nlohmann::json::object();
+    locker->lock();
+    for (int32_t i = 0; i < key_count_; i++) {
+        char *entry = key_ptr_ + i * SHM_CFG_ENTRY_SIZE;
+        const int8_t raw = *(int8_t *)(entry + SHM_CFG_KEY_SIZE);
+        std::string key(entry);
+        if (raw == static_cast<int8_t>(KeyType::INT)) {
+            root[key] = *(int32_t *)(entry + SHM_CFG_VALUE_OFFSET);
+        } else if (raw == static_cast<int8_t>(KeyType::BOOL)) {
+            root[key] = *(int32_t *)(entry + SHM_CFG_VALUE_OFFSET) != 0;
+        } else if (raw == static_cast<int8_t>(KeyType::FLOAT)) {
+            root[key] = *(double *)(entry + SHM_CFG_VALUE_OFFSET);
+        } else {
+            root[key] = std::string(entry + SHM_CFG_VALUE_OFFSET);
+        }
+    }
+    locker->unlock();
+
+    const std::string path = CONFIG_MANAGER_USER_PATH;
+    const std::string tmp = path + ".tmp";
+    std::string content = root.dump(2);
+    if (!FileUtils::WriteBinaryFile(tmp.c_str(), content.data(), static_cast<int32_t>(content.size()))) {
+        LOGE("ShmCfgToJsonFile: write tmp failed: %s", tmp.c_str());
+        return false;
+    }
+    if (!FileUtils::RenameFile(tmp.c_str(), path.c_str())) {
+        LOGE("ShmCfgToJsonFile: rename failed");
+        return false;
+    }
+    LOGI("ShmCfgToJsonFile: saved %d keys -> %s", key_count_, path.c_str());
+    return true;
+}
+
 void ShmCfg::Dump() {
     if (shm_ == NULL) {
         printf("shm cfg: %s not attached\n", SHM_CFG_FILE);
