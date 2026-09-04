@@ -3,6 +3,7 @@
 
 #include "inttypes.h"
 #include "shared_memory.h"
+#include <nlohmann/json.hpp>
 
 // Use shared memory to store mod data and share mod to different processes
 class ShmCfg{
@@ -26,9 +27,32 @@ public:
     double GetDouble(const char *key, double default_value);
     int32_t SetDouble(const char *key, double value);
     const char *GetString(const char *key, const char *default_value);
+    // 锁内拷贝到调用方缓冲：上面旧接口返回 shm 内部指针，unlock 后调用方才读内容，
+    // 并发 SetString 会读到撕裂值。新代码请用本重载。
+    // 返回 false：无 shm / 键不在键表 / 类型不是 STRING / 参数非法。
+    bool GetString(const char *key, char *buf, int32_t buf_len);
     int32_t SetString(const char *key, const char *value);
     KeyType GetKeyType(const char *key);
-    int32_t ShmCfgToJsonFile();
+
+    // 跨进程脏位：任一进程 Set* 后置 1，供 Owner 进程的 flush 判定。
+    // TestAndClear 在自旋锁内读取并清零，消除"清零踩掉并发置位"的竞争：
+    // 清零之后的新写入会重新置位，由下一轮 flush 兜底（flush 合并是全键扫描，幂等）。
+    bool IsWriteFlagSet();
+    bool TestAndClearWriteFlag();
+
+    // 调试用：打印键表全部条目（key / 类型 / 当前值 / write_flag）。
+    void Dump();
+
+    // 把 shm 键表当前值导出为 JSON，写入 user_config.json（tmp+rename 原子写）。
+    // 用于把共享内存中的配置数据落盘。失败返回 false。
+    bool ShmCfgToJsonFile();
+
+    // Create the cfg shm from a user_config-style JSON object: every
+    // top-level object field (except "_meta" and over-long keys) becomes a
+    // key, typed from its "type" metadata / "value". The key table is
+    // static, values are zeroed, write_flag starts at 0. Layout writing
+    // (incl. the 17-byte SharedMemory private header) stays private here.
+    static bool CreateSkeleton(const nlohmann::json &root);
 
 private:
     SharedMemory *shm_;

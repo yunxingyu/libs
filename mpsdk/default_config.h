@@ -434,6 +434,14 @@
     #define SHM_CFG_FILE "/tmp/shm/mp_cfg"
 #endif
 
+#ifndef CONFIG_MANAGER_GLOBAL_PATH
+    #define CONFIG_MANAGER_GLOBAL_PATH "/oem/mowpack/configs/global.json"
+#endif
+
+#ifndef CONFIG_MANAGER_USER_PATH
+    #define CONFIG_MANAGER_USER_PATH "/userdata/mp_data/user_config.json"
+#endif
+
 #ifndef SHM_STA_FILE
     #define SHM_STA_FILE "/tmp/shm/mp_sta"
 #endif

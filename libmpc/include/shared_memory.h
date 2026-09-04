@@ -43,6 +43,7 @@ class SharedMemory {
     int32_t MemGet(const void *src, int32_t size);
     int32_t GetDataUseLen();
     uint64_t GetDataWriteTime();
+    SpinLock *GetSpinLock() const { return spin_lock_; }
 
  private:
     void MunmapShareMemory();
