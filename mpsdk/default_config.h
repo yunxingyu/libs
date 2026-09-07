@@ -533,6 +533,9 @@
 #define MCU_BINS_UI_BOARD_SUBDIR            "mcu_bins/ui_board_bins/"
 #define MCU_BINS_CUTTER_BOARD_SUBDIR        "mcu_bins/cutter_board_bins/"
 #define MCU_BINS_GRASS_COLLECT_BOARD_SUBDIR "mcu_bins/grass_collection_board_bins/"
+#define MCU_BINS_EDGE_BOARD_SUBDIR          "mcu_bins/edge_cutter_board_bins/"
+#define MCU_BINS_PERIPHERAL_BOARD_SUBDIR    "mcu_bins/peripheral_board_bins/"
+#define MCU_BINS_STEER_BOARD_SUBDIR         "mcu_bins/steer_board_bins/"
 #define MCU_BINS_LIDAR_SUBDIR               "mcu_bins/lidar_bins/"
 #define UPDATE_BASE_RTK_MODULE_FLAG_NAME    "update_base_rtk_module_flag"
 
