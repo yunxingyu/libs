@@ -4,15 +4,21 @@
 #include "default_config.h"
 #include "file_utils.h"
 
-// 驱动/刀盘电机调试 mod（MOD_ID_DRIVE_FL_STEER_MOTOR_FB ~ MOD_ID_DRIVE_CUTTER_MOTOR_B_FB，即 0xE0~0xE7）
-// 在 FbModList 末尾连续排列，需与 mowpack_manager/src/mod_table.cpp 中 FbModList 末尾这段条目数保持一致
-static constexpr int32_t DRIVE_DEBUG_MOD_COUNT = 8;
-
 typedef struct {
     int16_t id;
     int16_t size;
     int32_t offset;
 } ModHeaderItem;
+
+// 按 mod id 在共享内存的表项数组中定位，返回数组下标；找不到返回 -1。
+// MOD_ID 编号调整后，FB 区扩到 0x9F、MGA 调试 mod 也回到 FB 区，
+// 不再依赖“FB/CTL 连续排列”或“0xE0~0xE7 固定在表尾”这两条假设，任何 id 都能按表项查到。
+static int32_t FindModItem(const ModHeaderItem *items, int32_t count, int16_t id) {
+    for (int32_t i = 0; i < count; ++i) {
+        if (items[i].id == id) return i;
+    }
+    return -1;
+}
 
 ShmMod::ShmMod() {
     if (FileUtils::FileExist(SHM_MOD_FILE)) {
@@ -39,93 +45,68 @@ int32_t ShmMod::GetModByID(int16_t id, void *mod_data) {
     if (!shm_) {
         return -1;
     }
-    int32_t index = id;
-    if (id >= MOD_ID_CHASSIS_CTL && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB) {
-        index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
-    } else if (id >= MOD_ID_DRIVE_FL_STEER_MOTOR_FB && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB + DRIVE_DEBUG_MOD_COUNT) {
-        // 驱动/刀盘电机调试 mod 位于 FbModList 末尾，按位置重映射到表尾
-        index = mod_count_ - DRIVE_DEBUG_MOD_COUNT + (id - MOD_ID_DRIVE_FL_STEER_MOTOR_FB);
+    ModHeaderItem *items = (ModHeaderItem *)mod_data_ptr_;
+    int32_t index = FindModItem(items, mod_count_, id);
+    if (index < 0) {
+        LOGE("mod id 0x%02X not found, mod_count_:%d", id, mod_count_);
+        return -2;
     }
-    if (index < mod_count_) {
-        // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
-        ModHeaderItem *item = (ModHeaderItem *)mod_data_ptr_;
-        item += index;
+    ModHeaderItem *item = items + index;
+    if (item->size <= 0) {
+        LOGE("item->size:%d item->id:0x%02X id:0x%02X", item->size, item->id, id);
+        return -2;
+    }
+    if (mod_data) {
         std::atomic_bool *locker = mod_lock_ + index;
-        if ((item->id == id) && (item->size > 0)) {
-            if (mod_data) {
-                SPIN_LOCK(locker);
-                memcpy(mod_data, mod_data_ptr_ + item->offset, item->size);
-                SPIN_UNLOCK(locker);
-            }
-            return item->size;
-        } else {
-            LOGE("item->size:%d item->id:0x%02X id:0x%02X", item->size, item->id, id);
-        }
-    } else {
-        LOGE("index:%d mod_count_:%d ", index, mod_count_);
+        SPIN_LOCK(locker);
+        memcpy(mod_data, mod_data_ptr_ + item->offset, item->size);
+        SPIN_UNLOCK(locker);
     }
-    return -2;
+    return item->size;
 }
 
 int32_t ShmMod::SetModByID(int16_t id, void *mod_data) {
     if (!shm_ || NULL == mod_data) {
         return -1;
     }
-    int32_t index = id;
-    if (id >= MOD_ID_CHASSIS_CTL && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB) {
-        index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
-    } else if (id >= MOD_ID_DRIVE_FL_STEER_MOTOR_FB && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB + DRIVE_DEBUG_MOD_COUNT) {
-        // 驱动/刀盘电机调试 mod 位于 FbModList 末尾，按位置重映射到表尾
-        index = mod_count_ - DRIVE_DEBUG_MOD_COUNT + (id - MOD_ID_DRIVE_FL_STEER_MOTOR_FB);
+    ModHeaderItem *items = (ModHeaderItem *)mod_data_ptr_;
+    int32_t index = FindModItem(items, mod_count_, id);
+    if (index < 0) {
+        LOGE("mod id 0x%02X not found, mod_count_:%d", id, mod_count_);
+        return -2;
     }
-    if (index < mod_count_) {
-        // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
-        ModHeaderItem *item = (ModHeaderItem *)mod_data_ptr_;
-        item += index;
-        std::atomic_bool *locker = mod_lock_ + index;
-        if ((item->id == id) && (item->size > 0)) {
-            SPIN_LOCK(locker);
-            memcpy(mod_data_ptr_ + item->offset, mod_data, item->size);
-            SPIN_UNLOCK(locker);
-            return item->size;
-        } else {
-            LOGE("item->size:%d item->id:0x%02X id:0x%02X", item->size, item->id, id);
-        }
-    } else {
-        LOGE("index:%d mod_count_:%d ", index, mod_count_);
+    ModHeaderItem *item = items + index;
+    if (item->size <= 0) {
+        LOGE("item->size:%d item->id:0x%02X id:0x%02X", item->size, item->id, id);
+        return -2;
     }
-    return -2;
+    std::atomic_bool *locker = mod_lock_ + index;
+    SPIN_LOCK(locker);
+    memcpy(mod_data_ptr_ + item->offset, mod_data, item->size);
+    SPIN_UNLOCK(locker);
+    return item->size;
 }
 
 int32_t ShmMod::SetModByID(int16_t id, void *mod_data, uint32_t len) {
     if (!shm_ || NULL == mod_data) {
         return -1;
     }
-    int32_t index = id;
-    if (id >= MOD_ID_CHASSIS_CTL && index < 0xE0) {
-        index = id - MOD_ID_CHASSIS_CTL + fb_mod_count_;
-    } else if (id >= MOD_ID_DRIVE_FL_STEER_MOTOR_FB && id < MOD_ID_DRIVE_FL_STEER_MOTOR_FB + DRIVE_DEBUG_MOD_COUNT) {
-        // 驱动/刀盘电机调试 mod 位于 FbModList 末尾，按位置重映射到表尾
-        index = mod_count_ - DRIVE_DEBUG_MOD_COUNT + (id - MOD_ID_DRIVE_FL_STEER_MOTOR_FB);
+    ModHeaderItem *items = (ModHeaderItem *)mod_data_ptr_;
+    int32_t index = FindModItem(items, mod_count_, id);
+    if (index < 0) {
+        LOGE("mod id 0x%02X not found, mod_count_:%d", id, mod_count_);
+        return -2;
     }
-    
-    if (index < mod_count_) {
-        // 因为在Mod表中的头，只在系统开机创建时才会被修改，所以这里不需要加锁，直接访问内存
-        ModHeaderItem *item = (ModHeaderItem *)mod_data_ptr_;
-        item += index;
-        std::atomic_bool *locker = mod_lock_ + index;
-        if ((item->id == id) && (static_cast<uint32_t>(item->size) == len)) {
-            SPIN_LOCK(locker);
-            memcpy(mod_data_ptr_ + item->offset, mod_data, item->size);
-            SPIN_UNLOCK(locker);
-            return item->size;
-        } else {
-            LOGE("item->size:%d item->id:0x%02X id:0x%02X, len:%d", item->size, item->id, id, len);
-        }
-    } else {
-        LOGE("index:%d mod_count_:%d ", index, mod_count_);
+    ModHeaderItem *item = items + index;
+    if (item->size <= 0 || static_cast<uint32_t>(item->size) != len) {
+        LOGE("item->size:%d item->id:0x%02X id:0x%02X, len:%d", item->size, item->id, id, len);
+        return -2;
     }
-    return -2;
+    std::atomic_bool *locker = mod_lock_ + index;
+    SPIN_LOCK(locker);
+    memcpy(mod_data_ptr_ + item->offset, mod_data, item->size);
+    SPIN_UNLOCK(locker);
+    return item->size;
 }
 
 int32_t ShmMod::Copy(uint8_t *buffer, int32_t buffer_size) {
