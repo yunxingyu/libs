@@ -19,6 +19,7 @@ struct ModelRule {
 };
 
 // MGA系列：型号码在 sn[6:8]
+// code, is_use_rtk, is_use_lidar, is_support_4g
 const ModelRule kMgaModels[] = {
     {"A0", true, true, true}, // R7-1600
     {"A1", true, true, true}, // R7-2000
@@ -26,6 +27,7 @@ const ModelRule kMgaModels[] = {
 };
 
 // 单字符机型：sn[7]，与 mowpack_manager 的机型表保持一致
+// code, is_use_rtk, is_use_lidar, is_support_4g
 const ModelRule kCharModels[] = {
     {"D", true, false, true},  // Genie_1000
     {"E", true, false, true},  // Genie_3000
