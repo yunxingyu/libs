@@ -12,56 +12,54 @@ const char* const kRtkMobileUpgradeBatch = "2437"; // B1.3机器，rtk直连
 
 // 机型配置表：SN编码 → 参数，新机型在这里加一行即可
 struct ModelRule {
-    const char *code;
-    bool is_use_rtk;
-    bool is_use_lidar;
-    bool is_support_4g;
+    std::string code;
+    ModelInfo info;
 };
 
 // MGA系列：型号码在 sn[6:8]
-// code, is_use_rtk, is_use_lidar, is_support_4g
+// code, {model, is_use_rtk, is_use_lidar, is_support_4g, battery_count, battery_capacity, charge_voltage}
 const ModelRule kMgaModels[] = {
-    {"A0", true, true, true}, // R7-1600
-    {"A1", true, true, true}, // R7-2000
-    {"A2", true, true, true}, // R7-3000
+    {"A0", {"R7-1600", true, true, true, 2, 2500, 48000}},
+    {"A1", {"R7-2000", true, true, true, 2, 2500, 48000}},
+    {"A2", {"R7-3000", true, true, true, 3, 2500, 48000}},
 };
 
 // 单字符机型：sn[7]，与 mowpack_manager 的机型表保持一致
-// code, is_use_rtk, is_use_lidar, is_support_4g
+// code, {model, is_use_rtk, is_use_lidar, is_support_4g, battery_count, battery_capacity, charge_voltage}
 const ModelRule kCharModels[] = {
-    {"D", true, false, true},  // Genie_1000
-    {"E", true, false, true},  // Genie_3000
-    {"F", true, false, true},  // Genie_5000
-    {"G", true, false, false}, // Genie_600 老款，无4G
-    {"H", true, false, true},  // Genie_600 新款
-    {"I", true, false, true},  // Genie_600 新款
-    {"J", true, false, true},  // MGV800
-    {"P", true, false, true},  // M5
-    {"Q", false, true, true},  // M5 LIDAR
-    {"R", true, false, true},  // M9
-    {"S", false, true, true},  // M8 LIDAR
-    {"U", true, false, true},  // N8 (MGS03)
-    {"V", false, true, true},  // N8 LIDAR (MGS03)
-    {"W", true, true, true},   // M9 Pro
-    {"X", true, true, true},   // M5 Pro
-    {"Y", true, true, true},   // M9 Pro 800
-    {"Z", true, true, true},   // M9/M5 pro — RK3576平台
+    {"D", {"Genie_1000", true, false, true, 1, 5000, 28000}},
+    {"E", {"Genie_3000", true, false, true, 2, 10000, 28000}},
+    {"F", {"Genie_5000", true, false, true, 2, 10000, 28000}},
+    {"G", {"Genie_600", true, false, false, 1, 2500, 24000}}, // 老款，无4G
+    {"H", {"Genie_600", true, false, true, 1, 2500, 24000}},  // 新款
+    {"I", {"Genie_600", true, false, true, 1, 2500, 24000}},  // 新款
+    {"J", {"MGV800", true, false, true, 1, 4000, 28000}},
+    {"P", {"M5", true, false, true, 1, 2500, 28000}},
+    {"Q", {"M5 LIDAR", false, true, true, 1, 2500, 28000}},
+    {"R", {"M9", true, false, true, 1, 5000, 28000}},
+    {"S", {"M8 LIDAR", false, true, true, 1, 5000, 28000}},
+    {"U", {"N8", true, false, true, 2, 10000, 28000}},        // MGS03
+    {"V", {"N8 LIDAR", false, true, true, 2, 10000, 28000}},  // MGS03
+    {"W", {"M9 Pro", true, true, true, 1, 5000, 28000}},
+    {"X", {"M5 Pro", true, true, true, 1, 2500, 28000}},
+    {"Y", {"M9 Pro 800", true, true, true, 1, 5000, 28000}},
+    {"Z", {"", true, true, true, 1, 5000, 28000}},            // M9/M5 pro — RK3576平台
 };
 
-// 算法版：ui_sn[4]
-// code, is_use_rtk, is_use_lidar, is_support_4g
+// 算法版：ui_sn[4]（无机型属性，仅能力标志）
+// code, {model, is_use_rtk, is_use_lidar, is_support_4g, battery_count, battery_capacity, charge_voltage}
 const ModelRule kUiSnModels[] = {
-    {"0", true, false, true},
-    {"1", true, false, true},
-    {"2", true, false, false},
-    {"3", true, false, true},
-    {"4", true, false, true},
-    {"5", false, true, true},
-    {"6", true, true, true},
-    {"7", true, true, true},
-    {"8", false, false, true},
-    {"9", true, true, true},
-    {"A", true, true, true},
+    {"0", {"", true, false, true, 1, 5000, 28000}},
+    {"1", {"", true, false, true, 1, 5000, 28000}},
+    {"2", {"", true, false, false, 1, 5000, 28000}},
+    {"3", {"", true, false, true, 1, 5000, 28000}},
+    {"4", {"", true, false, true, 1, 5000, 28000}},
+    {"5", {"", false, true, true, 1, 5000, 28000}},
+    {"6", {"", true, true, true, 1, 5000, 28000}},
+    {"7", {"", true, true, true, 1, 5000, 28000}},
+    {"8", {"", false, false, true, 1, 5000, 28000}},
+    {"9", {"", true, true, true, 1, 5000, 28000}},
+    {"A", {"", true, true, true, 1, 5000, 28000}},
 };
 
 template <size_t N>
@@ -82,9 +80,7 @@ struct SnFlags {
     std::string sn;
     std::string ui_sn;
     bool has_valid_sn;
-    bool is_use_rtk;
-    bool is_use_lidar;
-    bool is_support_4g;
+    ModelRule rule;
     bool rtk_mobile_upgrade_supported;
 };
 
@@ -92,8 +88,6 @@ struct SnFlags {
 const SnFlags& GetFlags() {
     static const SnFlags flags = [] {
         SnFlags f{};
-        f.is_use_rtk = true;
-        f.is_support_4g = true;
 
         Json::Value root;
         if (!JsoncppParseRead::ReadFileToJson(kMachineInfoPath, root)) {
@@ -134,13 +128,13 @@ const SnFlags& GetFlags() {
         }
 
         if (rule != nullptr) {
-            f.is_use_rtk = rule->is_use_rtk;
-            f.is_use_lidar = rule->is_use_lidar;
-            f.is_support_4g = rule->is_support_4g;
+            f.rule = *rule;
         }
 
-        LOGD("sn_utils: rtk:%d lidar:%d 4g:%d rtk_upgrade:%d",
-             f.is_use_rtk, f.is_use_lidar, f.is_support_4g, f.rtk_mobile_upgrade_supported);
+        LOGD("sn_utils: model:%s rtk:%d lidar:%d 4g:%d battery:%d capacity:%d cv:%d rtk_upgrade:%d",
+             f.rule.info.model.c_str(), f.rule.info.is_use_rtk, f.rule.info.is_use_lidar,
+             f.rule.info.is_support_4g, f.rule.info.battery_count, f.rule.info.battery_capacity,
+             f.rule.info.charge_voltage, f.rtk_mobile_upgrade_supported);
         return f;
     }();
     return flags;
@@ -156,20 +150,24 @@ std::string GetUiSn() {
     return GetFlags().ui_sn;
 }
 
+ModelInfo GetModelInfo() {
+    return GetFlags().rule.info;
+}
+
 bool HasValidSn() {
     return GetFlags().has_valid_sn;
 }
 
 bool IsUsingRtk() {
-    return GetFlags().is_use_rtk;
+    return GetFlags().rule.info.is_use_rtk;
 }
 
 bool IsUsingLidar() {
-    return GetFlags().is_use_lidar;
+    return GetFlags().rule.info.is_use_lidar;
 }
 
 bool IsSupport4G() {
-    return GetFlags().is_support_4g;
+    return GetFlags().rule.info.is_support_4g;
 }
 
 bool IsRtkMobileModuleUpgradeSupported() {
