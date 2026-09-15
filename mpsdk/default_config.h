@@ -536,6 +536,7 @@
 #define MCU_BINS_EDGE_BOARD_SUBDIR          "mcu_bins/edge_cutter_board_bins/"
 #define MCU_BINS_PERIPHERAL_BOARD_SUBDIR    "mcu_bins/peripheral_board_bins/"
 #define MCU_BINS_STEER_BOARD_SUBDIR         "mcu_bins/steer_board_bins/"
+#define MCU_BINS_DRIVE_BOARD_SUBDIR         "mcu_bins/drive_board_bins/"
 #define MCU_BINS_LIDAR_SUBDIR               "mcu_bins/lidar_bins/"
 #define UPDATE_BASE_RTK_MODULE_FLAG_NAME    "update_base_rtk_module_flag"
 
