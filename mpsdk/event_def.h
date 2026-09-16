@@ -731,6 +731,50 @@ typedef enum {
     EV_ERROR_RMOTOR_HALL,                      // 右轮电机霍尔异常
     EV_ERROR_RMOTOR_TEMP,                      // 右轮电机温度异常
     EV_ERROR_RMOTOR_OVERSPEED,                 // 右轮电机超速
+    EV_ERROR_FLMOTOR_OVERVOLTAGE,              // 左前轮电机过压
+    EV_ERROR_FLMOTOR_LACKVOLTAGE,              // 左前轮电机欠压
+    EV_ERROR_FLMOTOR_OVERCURRENT,              // 左前轮电机过流
+    EV_ERROR_FLMOTOR_STALL,                    // 左前轮电机堵转
+    EV_ERROR_FLMOTOR_PHASEOUT,                 // 左前轮电机断相
+    EV_ERROR_FLMOTOR_SHORTPHASE,               // 左前轮电机短相
+    EV_ERROR_FLMOTOR_OVERVLOAD,                // 左前轮电机过载
+    EV_ERROR_FLMOTOR_BASEVOLTAGE,              // 左前轮电机基准电压异常
+    EV_ERROR_FLMOTOR_HALL,                     // 左前轮电机霍尔异常
+    EV_ERROR_FLMOTOR_TEMP,                     // 左前轮电机温度异常
+    EV_ERROR_FLMOTOR_OVERSPEED,                // 左前轮电机超速
+    EV_ERROR_FRMOTOR_OVERVOLTAGE,              // 右前轮电机过压
+    EV_ERROR_FRMOTOR_LACKVOLTAGE,              // 右前轮电机欠压
+    EV_ERROR_FRMOTOR_OVERCURRENT,              // 右前轮电机过流
+    EV_ERROR_FRMOTOR_STALL,                    // 右前轮电机堵转
+    EV_ERROR_FRMOTOR_PHASEOUT,                 // 右前轮电机断相
+    EV_ERROR_FRMOTOR_SHORTPHASE,               // 右前轮电机短相
+    EV_ERROR_FRMOTOR_OVERVLOAD,                // 右前轮电机过载
+    EV_ERROR_FRMOTOR_BASEVOLTAGE,              // 右前轮电机基准电压异常
+    EV_ERROR_FRMOTOR_HALL,                     // 右前轮电机霍尔异常
+    EV_ERROR_FRMOTOR_TEMP,                     // 右前轮电机温度异常
+    EV_ERROR_FRMOTOR_OVERSPEED,                // 右前轮电机超速
+    EV_ERROR_FLSTEER_OVERVOLTAGE,              // 左前舵机过压
+    EV_ERROR_FLSTEER_LACKVOLTAGE,              // 左前舵机欠压
+    EV_ERROR_FLSTEER_OVERCURRENT,              // 左前舵机过流
+    EV_ERROR_FLSTEER_STALL,                    // 左前舵机堵转
+    EV_ERROR_FLSTEER_PHASEOUT,                 // 左前舵机断相
+    EV_ERROR_FLSTEER_SHORTPHASE,               // 左前舵机短相
+    EV_ERROR_FLSTEER_OVERVLOAD,                // 左前舵机过载
+    EV_ERROR_FLSTEER_BASEVOLTAGE,              // 左前舵机基准电压异常
+    EV_ERROR_FLSTEER_HALL,                     // 左前舵机霍尔异常
+    EV_ERROR_FLSTEER_TEMP,                     // 左前舵机温度异常
+    EV_ERROR_FLSTEER_OVERSPEED,                // 左前舵机超速
+    EV_ERROR_FRSTEER_OVERVOLTAGE,              // 右前舵机过压
+    EV_ERROR_FRSTEER_LACKVOLTAGE,              // 右前舵机欠压
+    EV_ERROR_FRSTEER_OVERCURRENT,              // 右前舵机过流
+    EV_ERROR_FRSTEER_STALL,                    // 右前舵机堵转
+    EV_ERROR_FRSTEER_PHASEOUT,                 // 右前舵机断相
+    EV_ERROR_FRSTEER_SHORTPHASE,               // 右前舵机短相
+    EV_ERROR_FRSTEER_OVERVLOAD,                // 右前舵机过载
+    EV_ERROR_FRSTEER_BASEVOLTAGE,              // 右前舵机基准电压异常
+    EV_ERROR_FRSTEER_HALL,                     // 右前舵机霍尔异常
+    EV_ERROR_FRSTEER_TEMP,                     // 右前舵机温度异常
+    EV_ERROR_FRSTEER_OVERSPEED,                // 右前舵机超速
     EV_ERROR_CUT_MOTOR_OVERVOLTAGE,            // 刀盘电机过压
     EV_ERROR_CUT_MOTOR_UNDERVOLTAGE,           // 刀盘电机欠压
     EV_ERROR_CUT_MOTOR_OVERCURRENT,            // 刀盘电机过流
