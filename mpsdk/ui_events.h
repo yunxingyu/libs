@@ -307,6 +307,16 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_HALL,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘电机霍尔异常
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_TEMP,                       0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘电机温度异常
     INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_OVERSPEED,                  0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘电机超速
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_OVERVOLTAGE,              0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机过压
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_UNDERVOLTAGE,             0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机欠压
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_OVERCURRENT,              0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机过流
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_STALL,                    0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机堵转
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_PHASEOUT,                 0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机断相
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_OVERVLOAD,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机过载
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_BASEVOLTAGE,              0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机基准电压异常
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_HALL,                     0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机霍尔异常
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_TEMP,                     0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机温度异常
+    INIT_MAP(EE_ITEM(EV_ERROR_CUT_MOTOR_B_OVERSPEED,                0, 4, "E430", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E430", RGB_LED_OFF_INIT)), // 刀盘B电机超速
     INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_OVERCURRENT,                  0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E441", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_ERROR_WIPERMO_SHORTPHASE,                   0, 0, "E440", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E440", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_DISCONNECT,                   0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E501", RGB_LED_OFF_INIT)),
