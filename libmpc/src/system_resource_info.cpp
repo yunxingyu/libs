@@ -126,7 +126,8 @@ bool SystemResInfo::GetMowpackNodeMemInfo(void) {
 
 bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
     std::string exec_result;
-    bool ret = CommandExecution("top -n 1", "r", exec_result);
+    // -b批量模式：procps top不带-b时输出含ANSI转义码，会破坏文本解析
+    bool ret = CommandExecution("top -bn1", "r", exec_result);
     if (!ret) {
         LOGE("top command execution failed");
         return ret;
