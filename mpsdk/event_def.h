@@ -785,6 +785,16 @@ typedef enum {
     EV_ERROR_CUT_MOTOR_HALL,                   // 刀盘电机霍尔异常
     EV_ERROR_CUT_MOTOR_TEMP,                   // 刀盘电机温度异常
     EV_ERROR_CUT_MOTOR_OVERSPEED,              // 刀盘电机超速
+    EV_ERROR_CUT_MOTOR_B_OVERVOLTAGE,          // 刀盘B电机过压
+    EV_ERROR_CUT_MOTOR_B_UNDERVOLTAGE,         // 刀盘B电机欠压
+    EV_ERROR_CUT_MOTOR_B_OVERCURRENT,          // 刀盘B电机过流
+    EV_ERROR_CUT_MOTOR_B_STALL,                // 刀盘B电机堵转
+    EV_ERROR_CUT_MOTOR_B_PHASEOUT,             // 刀盘B电机断相
+    EV_ERROR_CUT_MOTOR_B_OVERVLOAD,            // 刀盘B电机过载
+    EV_ERROR_CUT_MOTOR_B_BASEVOLTAGE,          // 刀盘B电机基准电压异常
+    EV_ERROR_CUT_MOTOR_B_HALL,                 // 刀盘B电机霍尔异常
+    EV_ERROR_CUT_MOTOR_B_TEMP,                 // 刀盘B电机温度异常
+    EV_ERROR_CUT_MOTOR_B_OVERSPEED,            // 刀盘B电机超速
     EV_ERROR_EDGE_CUT_MOTOR_OVERVOLTAGE,       // 打边刀盘电机过压
     EV_ERROR_EDGE_CUT_MOTOR_LACKVOLTAGE,       // 打边刀盘电机欠压
     EV_ERROR_EDGE_CUT_MOTOR_OVERCURRENT,       // 打边刀盘电机过流
