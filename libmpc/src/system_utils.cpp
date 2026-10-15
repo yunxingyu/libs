@@ -365,7 +365,11 @@ int SystemUtils::system_cmd(const char* command)
 }
 
 std::string SystemUtils::getBootReason() {
+#if defined(PLATFORM_rk3576)
+    std::string bootReasonPath = "/sys/kernel/boot_mode";
+#else
     std::string bootReasonPath = "/sys/devices/platform/soc@3000000/7090000.rtc/bootreason";
+#endif
     std::ifstream bootReasonFile(bootReasonPath);
 
     if (!bootReasonFile.is_open()) {
