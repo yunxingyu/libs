@@ -21,6 +21,7 @@ create_lib(){
 # create_lib "native"         "-DBUILD_NATIVE=ON"
 # # create_lib "mips_linux"     "-DBUILD_MTK=ON"
 # create_lib "rk"             "-DBUILD_RK=ON"
+# create_lib "rk3576"         "-DBUILD_RK3576=ON"
 # create_lib "allwin"         "-DBUILD_AW=ON"
 # create_lib "rv1126"         "-DBUILD_RV1126=ON"
 # create_lib "a113l"          "-DBUILD_A113L=ON"

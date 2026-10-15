@@ -388,3 +388,17 @@ bool ShmPath::SetPathIdAndLen(uint32_t path_len, uint64_t path_id) {
     spin_lock_->unlock();
     return true;
 }
+
+bool ShmPath::GetPathIdAndLen(uint32_t &path_len, uint64_t &path_id) {
+    if (nullptr == shm_) {
+        LOGE("creat path sharememory failed \n");
+        return false;
+    }
+
+    spin_lock_->lock();
+    path_len = mow_path_ptr_->path_len;
+    path_id = mow_path_ptr_->path_id;
+
+    spin_lock_->unlock();
+    return true;
+}
