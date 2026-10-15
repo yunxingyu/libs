@@ -1443,6 +1443,77 @@ bool CAStar::updateMap(const Mat *map_bytes, int width, int height, int min_x, i
     return true;
 }
 
+bool CAStar::UpdateMapWithDilate(const Mat *map_bytes, int width, int height, int min_x, int max_x, int min_y, int max_y,
+                                 Point cur_pose, bool do_black_erode, int dilate_size, Mat *map_out) {
+    if (width_ != width || height_ != height || map_bytes == NULL || width_ != map_bytes->cols ||
+        height_ != map_bytes->rows || (map_out != NULL && (width_ != map_out->cols || height_ != map_out->rows))) {
+        assert(false);
+        return false;
+    }
+
+    memcpy(map_bytes_, reinterpret_cast<uint8_t *>(&map_bytes->data[0]), width * height * sizeof(uint8_t));
+    min_x = min_x < 0 ? 0 : min_x;
+    max_x = max_x > width - 1 ? width - 1 : max_x;
+    min_y = min_y < 0 ? 0 : min_y;
+    max_y = max_y > height - 1 ? height - 1 : max_y;
+
+    int di[]       = ASTAR_COST_EXTEND_MASK;
+    size_t di_size = sizeof(di) / sizeof(di[0]);
+    if (do_black_erode) {
+        for (int w = 0; w < dilate_size; w++) {
+            for (int yy = min_y + 1; yy <= max_y - 1; yy++) {
+                int yy_width = yy * width;
+                for (int xx = min_x + 1; xx <= max_x - 1; xx++) {
+                    int i = yy_width + xx;
+                    if (map_bytes_[i] == w) {
+                        for (size_t j = 0; j < di_size; j++) {
+                            if (map_bytes_[i + di[j]] > VIRTUAL_OBST_REF) {
+                                map_bytes_[i + di[j]] = w + 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int yy = min_y; yy <= max_y; yy++) {
+            int yy_width = yy * width;
+            for (int xx = min_x; xx <= max_x; xx++) {
+                int i = yy_width + xx;
+                if (map_bytes_[i] <= VIRTUAL_OBST_REF) {
+                    map_bytes_[i] = 0;
+                }
+            }
+        }
+    }
+    for (int w = 0; w < ASTAR_COST_TABLE_SIZE; w++) {
+        for (int yy = min_y + 1; yy <= max_y - 1; yy++) {
+            int yy_width = yy * width;
+            for (int xx = min_x + 1; xx <= max_x - 1; xx++) {
+                int i = yy_width + xx;
+                if (map_bytes_[i] == w) {
+                    for (size_t j = 0; j < di_size; j++) {
+                        if (map_bytes_[i + di[j]] == 255) {
+                            map_bytes_[i + di[j]] = w + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    int x = cur_pose.x;
+    int y = cur_pose.y;
+    CCommonAlg::circleMat(255, x, y, CUR_POSE_FILL_WHITE_RADIUS_SIZE, map_bytes_, width, height, 0, width, 0, height);
+
+    if (map_out && (map_out->size() == (uint32_t)width * height)) {
+        memcpy(reinterpret_cast<uint8_t *>(&map_out->data[0]), map_bytes_, width * height * sizeof(uint8_t));
+    }
+    AddBlackBorder();
+
+    return true;
+}
+
 bool CAStar::updateMapAdaptive(const Mat *map_bytes, int width, int height, int min_x, int max_x, int min_y, int max_y,
                                Point cur_pose, Mat *map_out) {
     if (width_ != width || height_ != height || map_bytes == NULL || width_ != map_bytes->cols ||

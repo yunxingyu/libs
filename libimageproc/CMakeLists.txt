@@ -12,6 +12,7 @@ option (BUILD_SAMPLES       "BUILD_SAMPLES" OFF)
 option (BUILD_DEBUG         "BUILD_DEBUG"   OFF)
 option (BUILD_x64           "BUILD_x64"     OFF)
 option (BUILD_MR527         "BUILD_MR527"   OFF)
+option (BUILD_RK3576        "BUILD_RK3576"  OFF)
 
 
 message("------------------------------------")
@@ -28,6 +29,7 @@ message("BUILD_SAMPLES = ${BUILD_SAMPLES}")
 message("BUILD_DEBUG = ${BUILD_DEBUG}")
 message("BUILD_x64 = ${BUILD_x64}")
 message("BUILD_MR527 = ${BUILD_MR527}")
+message("BUILD_RK3576 = ${BUILD_RK3576}")
 message("------------------------------------")
 
 
@@ -186,6 +188,22 @@ ELSE()
         -Wno-error=unused-result -Wno-error=unused-value \
         -ffunction-sections -fdata-sections\
         ${CMAKE_CXX_FLAGS}")
+    ELSEIF (BUILD_RK3576)
+        SET(PLATFORM_NAME "rk3576")
+        SET(RK3576_SDK "${CMAKE_CURRENT_SOURCE_DIR}/../../toolchains/aarch64-buildroot-linux-gnu_sdk-buildroot")
+        SET(CMAKE_SYSTEM_NAME "Linux")
+        SET(CMAKE_SYSTEM_PROCESSOR "aarch64")
+        SET(CMAKE_SYSROOT "${RK3576_SDK}/aarch64-buildroot-linux-gnu/sysroot")
+        SET(CMAKE_CXX_COMPILER "${RK3576_SDK}/bin/aarch64-buildroot-linux-gnu-g++")
+        SET(CMAKE_C_COMPILER "${RK3576_SDK}/bin/aarch64-buildroot-linux-gnu-gcc")
+        SET(CMAKE_STRIP "${RK3576_SDK}/bin/aarch64-buildroot-linux-gnu-strip")
+        INCLUDE_DIRECTORIES("${CMAKE_SYSROOT}/usr/include")
+        set(MY_CMAKE_CXX_FLAGS "-g -std=c++11 -O2 -Wall -Werror \
+        -Wno-misleading-indentation -Wno-unused-value \
+        -Wno-error=unused-result -Wno-error=unused-value \
+        -ffunction-sections -fdata-sections \
+        --sysroot=${CMAKE_SYSROOT} \
+        ${CMAKE_CXX_FLAGS}")
     ENDIF(BUILD_NATIVE)
 
     
@@ -209,7 +227,9 @@ if(DEBUG_BUILD)
 else()
     set(CMAKE_BUILD_TYPE "Release")
 endif(DEBUG_BUILD)
-SET(CMAKE_SYSTEM_NAME "Generic")
+if(NOT BUILD_RK3576)
+    SET(CMAKE_SYSTEM_NAME "Generic")
+endif()
 
 
 

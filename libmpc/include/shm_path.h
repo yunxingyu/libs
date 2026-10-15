@@ -166,6 +166,8 @@ public:
 
     bool SetPathIdAndLen(uint32_t path_len, uint64_t path_id);
 
+    bool GetPathIdAndLen(uint32_t &path_len, uint64_t &path_id);
+
 private:
     ShmPath();
 

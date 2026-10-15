@@ -598,6 +598,8 @@ typedef enum {
     EV_NAVI_CMD_ZIGZAG_GAP,                    // 设置规控弓字间距
     EV_NAVI_START_SAVE_LIDAR,                // 开始挽救雷达
     EV_NAVI_STOP_SAVE_LIDAR,                 // 结束挽救雷达
+    EV_NAVI_LOAD_TASK_INFO,                   // 加载任务信息
+    EV_NAVI_LOAD_TASK_INFO_DONE,              // 加载任务信息完成
     
     // 请求回应
     EV_NAVI_REQUEST_OUT_OF_REMOTE_REGION,      // 请求机器是否在遥控地图外

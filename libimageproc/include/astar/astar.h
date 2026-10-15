@@ -177,6 +177,29 @@ class CAStar {
                    Point cur_pose, bool do_black_erode = true, Mat *map_out = NULL);
 
     /**
+     * @brief 更新A*搜索地图（可指定障碍物膨胀格数）
+     *
+     * 与 updateMap 逻辑一致，但 dilate_size 替代宏 ASTAR_DILATE_SIZE，
+     * 允许调用方根据需要（如车体宽度）灵活控制障碍物膨胀半径。
+     *
+     * @param map_bytes 传入地图数据
+     * @param width 地图宽度
+     * @param height 地图高度
+     * @param min_x 搜索区域x坐标最小值
+     * @param max_x 搜索区域x坐标最大值
+     * @param min_y 搜索区域y坐标最小值
+     * @param max_y 搜索区域y坐标最大值
+     * @param cur_pose 起点坐标
+     * @param do_black_erode 是否膨胀黑色障碍物
+     * @param dilate_size 膨胀格数（替代 ASTAR_DILATE_SIZE）
+     * @param map_out 输出处理后的地图
+     * @return true
+     * @return false
+     */
+    bool UpdateMapWithDilate(const Mat *map_bytes, int width, int height, int min_x, int max_x, int min_y, int max_y,
+                             Point cur_pose, bool do_black_erode, int dilate_size, Mat *map_out = NULL);
+
+    /**
      * @brief 更新A*搜索地图
      * 
      * @param map_bytes 传入掩膜地图,为0的区域不可达
