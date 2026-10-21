@@ -636,7 +636,7 @@ typedef enum {
     EV_AREA_REGION_SENSITIVITY_CHANGE,        // 划区分区灵敏度变更事件
     EV_NAVI_ELECTRONIC_BRIDGE_LENGTH_EXCEED_LIMIT,   // 建电子桥超过最大电子桥长度限制
     EV_NAVI_CREATE_EBRIDGE_STOP,            // 创建电子桥停止
-
+    EV_NAVI_SAFETY_SIGNAL,
 
     // navigator event end
     EV_NAVI_EVENT_END,
