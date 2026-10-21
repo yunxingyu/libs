@@ -19,7 +19,8 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + ELEC_BRIDGE_PATH_MAX_SIZE * sizeof(Point2D)  //elec_bridge_path_point_ptr_
                                       + sizeof(Point2D)  // charger_point_ptr_
                                       + sizeof(uint8_t) * 2  // adaptive_mow_heading_
-                                      + sizeof(uint32_t) * (RIDE_ID_MAX_NUM + 1); // invalid_ride_ids_ + invalid_ride_ids_len_
+                                      + sizeof(uint32_t) * (RIDE_ID_MAX_NUM + 1)  // invalid_ride_ids_ + invalid_ride_ids_len_
+                                      + sizeof(uint32_t) * (EDGE_CUTTING_ID_MAX_NUM + 1); // invalid_edge_cutting_ids_ + invalid_edge_cutting_ids_len_
 
 NaviMap::NaviMap() {
     shm_ = new SharedMemory(SHM_NAVIMAP_FILE, share_mem_size_);
@@ -135,10 +136,20 @@ NaviMap::NaviMap() {
 
     invalid_ride_ids_ = shm_->Ptr<uint32_t>(offset);
     offset += sizeof(uint32_t) * RIDE_ID_MAX_NUM;
-    
+
+    invalid_edge_cutting_ids_len_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t);
+    LOGD("NaviMap init | invalid_edge_cutting_ids_len_=%p", (void*)invalid_edge_cutting_ids_len_);
+
+    invalid_edge_cutting_ids_ = shm_->Ptr<uint32_t>(offset);
+    offset += sizeof(uint32_t) * EDGE_CUTTING_ID_MAX_NUM;
+    LOGD("NaviMap init | invalid_edge_cutting_ids_=%p", (void*)invalid_edge_cutting_ids_);
+
     *elec_bridge_path_len_ = 0;
     *adaptive_mow_heading_ = 255;
     *invalid_ride_ids_len_ = 0;
+    *invalid_edge_cutting_ids_len_ = 0;
+    LOGD("NaviMap init | all pointers initialized successfully, final offset=%zu", offset);
 }
 
 NaviMap::~NaviMap() {
@@ -1006,14 +1017,34 @@ bool NaviMap::SetInvalidEdgeCuttingIds(const std::vector<uint32_t> &invalid_edge
     }
     spin_lock_->lock();
 
+    LOGD("SetInvalidEdgeCuttingIds | shm_=%p, invalid_edge_cutting_ids_=%p, invalid_edge_cutting_ids_len_=%p",
+         (void*)shm_, (void*)invalid_edge_cutting_ids_, (void*)invalid_edge_cutting_ids_len_);
+
+    if (invalid_edge_cutting_ids_ == nullptr) {
+        LOGE("SetInvalidEdgeCuttingIds | FATAL: invalid_edge_cutting_ids_ is nullptr!");
+        spin_lock_->unlock();
+        return false;
+    }
+    if (invalid_edge_cutting_ids_len_ == nullptr) {
+        LOGE("SetInvalidEdgeCuttingIds | FATAL: invalid_edge_cutting_ids_len_ is nullptr!");
+        spin_lock_->unlock();
+        return false;
+    }
+
     uint32_t input_ids_len = invalid_edge_cutting_ids.size();
     LOGD("SetInvalidEdgeCuttingIds | invalid_edge_cutting_ids size: %d", input_ids_len);
     if (input_ids_len > EDGE_CUTTING_ID_MAX_NUM) {
         LOGE("Input invalid_edge_cutting_ids exceeds the limit!");
         input_ids_len = EDGE_CUTTING_ID_MAX_NUM;
     }
+
+    LOGD("SetInvalidEdgeCuttingIds | before memcpy, input data=%p, dest=%p, size=%lu",
+         (void*)invalid_edge_cutting_ids.data(), (void*)invalid_edge_cutting_ids_, (unsigned long)(input_ids_len * sizeof(uint32_t)));
+
     memcpy(invalid_edge_cutting_ids_, invalid_edge_cutting_ids.data(), input_ids_len * sizeof(uint32_t));
     *invalid_edge_cutting_ids_len_ = input_ids_len;
+
+    LOGD("SetInvalidEdgeCuttingIds | memcpy done, len set to %d", input_ids_len);
 
     spin_lock_->unlock();
     return true;
