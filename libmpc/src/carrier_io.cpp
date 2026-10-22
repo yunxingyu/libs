@@ -230,29 +230,9 @@ int16_t CarrierIo::GetEdgeCutterSpeedFb() {
     return edge_status.edge_cutter_motor.cur_speed;
 }
 
-// EnsureEdgeModuleReset 的默认发送：走事件通道，语义与 SetEdgeCutter/SetEdgeCutterArm 一致
-static bool DefaultEdgeCtrlSend(int16_t edge_speed, int16_t flexible_speed, int16_t tar_flexible_length) {
-    (void)flexible_speed; // 现有两个接口都不下发伸缩速度，固定为 0
-    if (tar_flexible_length != 0) {
-        CarrierIo::SetEdgeCutterArm(tar_flexible_length);
-    } else {
-        CarrierIo::SetEdgeCutter(edge_speed);
-    }
-    return true;
-}
-
-bool CarrierIo::EnsureEdgeModuleReset(uint32_t spindown_timeout_ms, uint32_t retract_timeout_ms,
-                                      const EdgeCtrlSender &send) {
-    EdgeCtrlSender sender = send;
-    if (!sender) {
-        sender = DefaultEdgeCtrlSend;
-    }
-
+bool CarrierIo::EnsureEdgeModuleReset(uint32_t spindown_timeout_ms, uint32_t retract_timeout_ms) {
     // 1) 先停打边刀盘：发停刀盘命令后等实际转速降下来，再收摆臂
-    if (!sender(0, 0, 0)) {
-        LOGW("edge reset: send stop cmd fail, abort");
-        return false;
-    }
+    CarrierIo::SetEdgeCutter(0); // 返回值固定为 0，不以返回值判成败
     LOGI("edge reset: stop edge cutter, wait spindown");
     uint64_t start_ms = NowMs();
     bool stopped = false;
@@ -289,10 +269,7 @@ bool CarrierIo::EnsureEdgeModuleReset(uint32_t spindown_timeout_ms, uint32_t ret
         }
 
         if (last_send_ms == 0 || NowMs() - last_send_ms >= EDGE_RESET_RETRACT_SEND_INTERVAL_MS) {
-            if (!sender(0, 0, 2)) { // 固件命令: 1=展开, 2=收回
-                LOGW("edge reset: send retract cmd fail, abort");
-                return false;
-            }
+            CarrierIo::SetEdgeCutterArm(2); // 固件命令: 1=展开, 2=收回；返回值固定为 0，不以返回值判成败
             last_send_ms = NowMs();
             send_cnt++;
             if (first_send) {
