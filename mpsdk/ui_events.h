@@ -76,13 +76,14 @@ typedef struct {
 #define EAS(name) name, #name
 
 /* 氛围灯配置宏：用法类似 ICON(...)，7个灯颜色(c0~c6，取值 RgbColorType 0~8)
-   加 7个灯亮度(b0~b6，0-100%)，每个事件可独立配置 */
+   加 7个灯亮度(b0~b6，0-100%)，每个事件可独立配置。
+   与 SDK（mga_merge_02_to_01）的 ModCanUIRgbLedCtl 12B union 布局配对。 */
 #define RGB_LED(c0, c1, c2, c3, c4, c5, c6, b0, b1, b2, b3, b4, b5, b6) \
     { \
-        (uint8_t)(((c0) << 4) | ((c1) & 0x0F)), /* LED0颜色, LED1颜色 */ \
-        (uint8_t)(((c2) << 4) | ((c3) & 0x0F)), /* LED2颜色, LED3颜色 */ \
-        (uint8_t)(((c4) << 4) | ((c5) & 0x0F)), /* LED4颜色, LED5颜色 */ \
-        (uint8_t)(((c6) << 4) & 0xF0),          /* LED6颜色, 保留=0 */ \
+        { .bit = { .led_count = 7, .mode = 0 } }, \
+        { .bit = { .color_0 = ((c0) & 0x7), .color_1 = ((c1) & 0x7), .color_2 = ((c2) & 0x7), \
+                   .color_3 = ((c3) & 0x7), .color_4 = ((c4) & 0x7), .color_5 = ((c5) & 0x7), \
+                   .color_6 = ((c6) & 0x7), .reserve = 0 } }, \
         {(b0), (b1), (b2), (b3), (b4), (b5), (b6)} /* LED0~LED6亮度 0-100% */ \
     }
 #define RGB_LED_OFF_INIT RGB_LED(RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, RGB_COLOR_OFF, 0, 0, 0, 0, 0, 0, 0) // 全灭，亮度0
