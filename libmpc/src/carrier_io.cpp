@@ -232,11 +232,10 @@ int16_t CarrierIo::GetEdgeCutterSpeedFb() {
 
 bool CarrierIo::EnsureEdgeModuleReset(uint32_t spindown_timeout_ms, uint32_t retract_timeout_ms) {
     // 1) 先停打边刀盘：发停刀盘命令后等实际转速降下来，再收摆臂
-    CarrierIo::SetEdgeCutter(0); // 返回值固定为 0，不以返回值判成败
-    LOGI("edge reset: stop edge cutter, wait spindown");
     uint64_t start_ms = NowMs();
     bool stopped = false;
     while (NowMs() - start_ms < spindown_timeout_ms) {
+        CarrierIo::SetEdgeCutter(0); // 返回值固定为 0
         int16_t speed = GetEdgeCutterSpeedFb();
         // 刀盘停转判断：反馈转速为 0
         if (speed == 0) {
