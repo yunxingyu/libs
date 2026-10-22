@@ -12,9 +12,10 @@ namespace model_info {
 enum class CommType { kNone, kSerial, kCan };
 
 enum class ModuleType {
-    kMainBoard, kSensorBoard, kUiBoard,
-    kRtk, kLidar, k4G, kBattery, kCamera,
+    kMainBoard, kSensorBoard, kUiBoard, kPeripheralBoard,
+    kRtk, kLora, kLidar, k4G, kBattery, kCamera,
     kEdgeLidar, kIrImg,
+    kCutterBoard, kChargeBoard,
     kFrontWheel, kLeftSteer, kRightSteer, kEdgeBoard,
     kUnknown,
 };
