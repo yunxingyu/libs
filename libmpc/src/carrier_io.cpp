@@ -7,8 +7,13 @@
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
 #include <cstring>
 #include <iostream>
+#include "date_time.h"
 #define FLEX_LEN_MAX 3100
 #define FLEX_LEN_MIN -2000
+
+// 打边复位序列（EnsureEdgeModuleReset）参数
+#define EDGE_RESET_POLL_INTERVAL_MS 100          // 复位期间状态轮询间隔
+#define EDGE_RESET_RETRACT_SEND_INTERVAL_MS 100  // 收回命令连续下发间隔
 
 static ShmMod mods;
 static EventBus evb;
@@ -217,6 +222,72 @@ bool CarrierIo::SetEdgeCutterArm(int16_t cmd) {
         last_cmd = cmd;
     }
     return 0;
+}
+
+int16_t CarrierIo::GetEdgeCutterSpeedFb() {
+    CanStatusDataEdgeBoard edge_status = {};
+    mods.GetModByID(MOD_ID_EDGE_FB, &edge_status);
+    return edge_status.edge_cutter_motor.cur_speed;
+}
+
+bool CarrierIo::EnsureEdgeModuleReset(uint32_t spindown_timeout_ms, uint32_t retract_timeout_ms) {
+    // 1) 先停打边刀盘：发停刀盘命令后等实际转速降下来，再收摆臂
+    uint64_t start_ms = NowMs();
+    bool stopped = false;
+    while (NowMs() - start_ms < spindown_timeout_ms) {
+        CarrierIo::SetEdgeCutter(0); // 返回值固定为 0
+        int16_t speed = GetEdgeCutterSpeedFb();
+        // 刀盘停转判断：反馈转速为 0
+        if (speed == 0) {
+            stopped = true;
+            break;
+        }
+        SleepMs(EDGE_RESET_POLL_INTERVAL_MS);
+    }
+    // 刀盘未确认停转时不收摆臂：带转收摆臂可能损坏机构，直接按复位失败返回
+    if (!stopped) {
+        LOGE("edge reset: cutter spindown timeout(%ums), reset failed, skip retract", spindown_timeout_ms);
+        return false;
+    }
+    LOGI("edge reset: cutter stopped, cost %llums", NowMs() - start_ms);
+
+    // 2) 收回摆臂并等收回到位。
+    uint64_t retract_start_ms = NowMs();
+    uint64_t last_send_ms = 0;
+    uint32_t send_cnt = 0;
+    uint64_t last_log_ms = 0;
+    bool first_send = true;
+    CanStatusDataEdgeBoard status = {};
+    while (NowMs() - retract_start_ms < retract_timeout_ms) {
+        mods.GetModByID(MOD_ID_EDGE_FB, &status);
+
+        if (NowMs() - last_log_ms >= 500) {
+            last_log_ms = NowMs();
+            LOGD("edge reset: pos_fed=%d, len=%d, status=%d",
+                 status.pos_fed, status.cur_flexible_length, GetEdgeCutterArmStatus());
+        }
+
+        if (last_send_ms == 0 || NowMs() - last_send_ms >= EDGE_RESET_RETRACT_SEND_INTERVAL_MS) {
+            CarrierIo::SetEdgeCutterArm(2); // 固件命令: 1=展开, 2=收回；返回值固定为 0，不以返回值判成败
+            last_send_ms = NowMs();
+            send_cnt++;
+            if (first_send) {
+                first_send = false;
+                LOGI("edge reset: send retract cmd, then every %dms", EDGE_RESET_RETRACT_SEND_INTERVAL_MS);
+            } else {
+                LOGD("edge reset: resend retract cmd");
+            }
+        }
+        if (GetEdgeCutterArmStatus() == 2) {
+            LOGI("edge reset done, cost %llums, pos_fed=%d", NowMs() - start_ms, status.pos_fed);
+            return true;
+        }
+        SleepMs(EDGE_RESET_POLL_INTERVAL_MS);
+    }
+    // 超时汇总：最终位置、发送次数（用于定位未收回原因）
+    LOGW("edge reset timeout: pos_fed=%d, len=%d, sends:%u, timeout:%ums",
+         status.pos_fed, status.cur_flexible_length, send_cnt, retract_timeout_ms);
+    return false;
 }
 
 uint8_t CarrierIo::GetEdgeCutterArmStatus() {

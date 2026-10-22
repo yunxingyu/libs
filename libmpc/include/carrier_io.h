@@ -175,6 +175,24 @@ public:
      */
     static uint8_t GetEdgeCutterArmStatus();
 
+    /**
+     * @brief 获取打边刀盘当前转速（来自打边板状态帧 MOD_ID_EDGE_FB）
+     * @return int16_t 当前转速，量纲同控制速度（10000=100%）；未收到状态帧时为 0
+     */
+    static int16_t GetEdgeCutterSpeedFb();
+
+    /**
+     * @brief 确保打边模块复位：停打边刀盘 → 等刀盘转速下降 → 收回摆臂 → 等摆臂收回到位
+     *        命令走事件通道（SetEdgeCutter/SetEdgeCutterArm），由 carrier 透传到打边板；
+     *        顺序保证"刀盘停止在收回摆臂之前"；等收回到位期间按固定间隔持续下发收回命令
+     *        （打边固件需要持续接收命令才会连续动作）；刀盘转速超时未下降则直接返回失败，不执行收摆臂
+     * @param spindown_timeout_ms 等刀盘转速下降的超时（默认 2000ms，超时则复位失败、不再收摆臂）
+     * @param retract_timeout_ms  等摆臂收回到位的超时（默认 5000ms）
+     * @return true=已确认收回到位；false=超时
+     */
+    static bool EnsureEdgeModuleReset(uint32_t spindown_timeout_ms = 2000,
+                                      uint32_t retract_timeout_ms  = 5000);
+
 private:
     static ShmMod *shm_mod_;
 };
