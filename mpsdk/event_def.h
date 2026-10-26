@@ -78,6 +78,10 @@ typedef enum {
     EV_UPDATE_LIDAR_FIRMWARE,                  // 雷达固件升级
     EV_LIDAR_FIRMWARE_UPGRADE_SUCCESS,         // 雷达固件升级成功
     EV_LIDAR_FIRMWARE_UPGRADE_FAIL,            // 雷达固件升级失败
+    EV_CTRL_LEFT_STEER_PCBA_FACTORY,           // 左轮舵机校准事件
+    EV_CTRL_RIGHT_STEER_PCBA_FACTORY,          // 左轮舵机校准事件
+    EV_CTRL_LEFT_STEER_CONTRL_FACTORY,         // 左轮舵机单独控制事件
+    EV_CTRL_RIGHT_STEER_CONTRL_FACTORY,        // 右轮舵机单独控制事件
 
     // ui
     EV_UI_EVENT_START = 1200,
