@@ -137,8 +137,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NULL,                                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_BROADCAST,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM_RGB(EV_POWR_ON,                                0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_WHITE, 70))),
-    INIT_MAP(EE_ITEM(EV_USER_SHUTDOWN,                              0, 2, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_ALL(MOD_RGB_CTL_MODE_PULSE, RGB_COLOR_GREEN, 100))), // 关机：绿色脉冲灯效
-    INIT_MAP(EE_ITEM(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_ALL(MOD_RGB_CTL_MODE_PULSE, RGB_COLOR_GREEN, 100))), // 关机：绿色脉冲灯效
+    INIT_MAP(EE_ITEM_RGB(EV_USER_SHUTDOWN,                              0, 2, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_ALL(MOD_RGB_CTL_MODE_PULSE, RGB_COLOR_GREEN, 100))), // 关机：绿色脉冲灯效
+    INIT_MAP(EE_ITEM_RGB(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_ALL(MOD_RGB_CTL_MODE_PULSE, RGB_COLOR_GREEN, 100))), // 关机：绿色脉冲灯效
     INIT_MAP(EE_ITEM(EV_FACTORY_RESET_SUCCESS,                      0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_SUCCESS,                        0, 0, "P003", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_RESET,                          0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
