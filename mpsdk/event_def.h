@@ -1030,7 +1030,9 @@ typedef enum {
     EV_RELOCATION_FAIL_NO_FIX,
     EV_RELOCATION_FAIL_NO_ACTION,
     EV_RELOCATION_FAIL_RTK_STATE,
-
+    
+    EV_UPDATE_CAN_LEFT_WHEEL_FIRMWARE,  // 升级左驱动板固件
+    EV_UPDATE_CAN_RIGHT_WHEEL_FIRMWARE,  // 升级右驱动板固件
     // max event id
     EV_MAX
 } EventEnum;
