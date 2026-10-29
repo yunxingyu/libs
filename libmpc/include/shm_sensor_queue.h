@@ -401,19 +401,21 @@ private:
 // ======================== 红外热成像队列 ========================
 
 #define IR_IMG_QUEUE_SIZE 5
-#define IR_IMG_WIDTH  32
-#define IR_IMG_HEIGHT 24
-#define IR_IMG_PIXEL_COUNT (IR_IMG_WIDTH * IR_IMG_HEIGHT)  // 768
+#define IR_IMG_MAX_WIDTH  32
+#define IR_IMG_MAX_HEIGHT 32
+// 按最大几何(32x32)分配，MLX90642 32x24 只用前 768 个，HTPA32x32d 32x32 用满 1024 个
+#define IR_IMG_PIXEL_COUNT (IR_IMG_MAX_WIDTH * IR_IMG_MAX_HEIGHT)  // 1024
 
 #pragma pack(push, 1)
 /// @brief 红外热成像一帧数据（共享内存传输格式）
-/// pixels 已是转换后的摄氏度
+/// pixels 存最终解算后的摄氏度数据，有效区域为 width*height，行优先；
+/// MLX90642 为 32x24，HTPA32x32d 为 32x32（硬件原始量在 carrier 内完成温度解算，不进共享内存）
 struct IrImgFrame {
     uint64_t timestamp;                     // 接收时间戳（微秒，系统时间）
     uint32_t frame_no;                      // 帧序号（上电从 1 递增）
     uint16_t width;                         // 图像宽度 = 32
-    uint16_t height;                        // 图像高度 = 24
-    float    pixels[IR_IMG_PIXEL_COUNT];    // 768 像素温度值（°C），行优先
+    uint16_t height;                        // 图像高度 = 24(MLX90642) / 32(HTPA32x32d)
+    float    pixels[IR_IMG_PIXEL_COUNT];    // 1024 像素温度值（°C），行优先
 };
 #pragma pack(pop)
 
