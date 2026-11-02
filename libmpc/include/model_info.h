@@ -59,7 +59,8 @@ struct CameraInfo {
 struct ChassisParams {
     uint16_t wheel_diameter_front_mm{160};
     uint16_t wheel_diameter_rear_mm{170};
-    uint16_t track_width_mm{300};
+    uint16_t track_width_mm{330};            // 后轮轮距：转向解算与里程反馈都以后轴为准
+    uint16_t track_width_front_mm{300};      // 前轮轮距：前轴按 V ∓ ω·前轮距/2 跟随；0=未配置
     uint16_t max_speed_mmps{1000};
     uint16_t max_wheel_speed_mmps{2000};
     // IMU 时间戳是否换算到算法板时基；缺省按 chassis 推导（差速=true）

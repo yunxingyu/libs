@@ -133,6 +133,9 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
         info.chassis_params.track_width_mm =
             static_cast<uint16_t>(p.value("track_width_mm",
                                           static_cast<int>(info.chassis_params.track_width_mm)));
+        info.chassis_params.track_width_front_mm =
+            static_cast<uint16_t>(p.value("track_width_front_mm",
+                                          static_cast<int>(info.chassis_params.track_width_front_mm)));
         info.chassis_params.max_speed_mmps =
             static_cast<uint16_t>(p.value("max_speed_mmps",
                                           static_cast<int>(info.chassis_params.max_speed_mmps)));
