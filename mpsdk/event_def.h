@@ -82,6 +82,8 @@ typedef enum {
     EV_CTRL_RIGHT_STEER_PCBA_FACTORY,          // 左轮舵机校准事件
     EV_CTRL_LEFT_STEER_CONTRL_FACTORY,         // 左轮舵机单独控制事件
     EV_CTRL_RIGHT_STEER_CONTRL_FACTORY,        // 右轮舵机单独控制事件
+    EV_CTRL_EDGE_MODULE_FACTORY,               // 打边模组组件产测事件(标定写入/读取, 0x063)
+    EV_CTRL_EDGE_LED_FACTORY,                  // 打边灯光产测控制事件(0x02D, 无回复)
 
     // ui
     EV_UI_EVENT_START = 1200,
