@@ -63,8 +63,6 @@ struct ChassisParams {
     uint16_t track_width_front_mm{300};      // 前轮轮距：前轴按 V ∓ ω·前轮距/2 跟随；0=未配置
     uint16_t max_speed_mmps{1000};
     uint16_t max_wheel_speed_mmps{2000};
-    // IMU 时间戳是否换算到算法板时基；缺省按 chassis 推导（差速=true）
-    bool imu_timebase_align{false};
 };
 
 struct ModelInfo {
