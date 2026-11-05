@@ -946,6 +946,10 @@ typedef enum {
     EV_CAMERA_IMU_FAIL,                        // 相机IMU异常
     EV_ALGORITHM_FACTORY_START,                // 算法产测开始
     EV_BOOT_VERSION,                           // boot版本号
+    EV_CTRL_BOARD_FACTORY_MODE,                // 单板产测模式请求：[CAN板号, 模式]
+    EV_BOARD_FACTORY_MODE_RESULT,              // 单板产测模式结果：[CAN板号, 模式, 成功标志]
+    EV_CTRL_WHOLE_MACHINE_FACTORY,             // 整机产测请求：[CAN板号, CanCtrlWholeMachineFactory]
+    EV_WHOLE_MACHINE_FACTORY_RESULT,           // 整机产测反馈：[源板号, CanCtrlWholeMachineFactoryAck]
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
     EV_MONITOR_EVENT_START = 9000,             // monitor事件开始
