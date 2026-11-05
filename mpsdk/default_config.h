@@ -438,6 +438,11 @@
     #define CONFIG_MANAGER_GLOBAL_PATH "/oem/mowpack/configs/global.json"
 #endif
 
+// 机型配置文件路径（按 SN 候选码命中机型条目），由 model_info.cpp 首次调用一次性加载
+#ifndef MODEL_CONFIG_PATH
+    #define MODEL_CONFIG_PATH "/oem/mowpack/configs/model_config.json"
+#endif
+
 #ifndef CONFIG_MANAGER_USER_PATH
     #define CONFIG_MANAGER_USER_PATH "/userdata/mp_data/user_config.json"
 #endif

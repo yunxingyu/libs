@@ -83,6 +83,8 @@ typedef enum {
     EV_CTRL_LEFT_STEER_CONTRL_FACTORY,         // 左轮舵机单独控制事件
     EV_CTRL_RIGHT_STEER_CONTRL_FACTORY,        // 右轮舵机单独控制事件
     EV_IR_THERMAL_CAL_REQUEST,                 // 红外热成像缺校准镜像，请求外围板下发 0x88
+    EV_CTRL_EDGE_MODULE_FACTORY,               // 打边模组组件产测事件(标定写入/读取, 0x063)
+    EV_CTRL_EDGE_LED_FACTORY,                  // 打边灯光产测控制事件(0x02D, 无回复)
 
     // ui
     EV_UI_EVENT_START = 1200,
@@ -1031,7 +1033,9 @@ typedef enum {
     EV_RELOCATION_FAIL_NO_FIX,
     EV_RELOCATION_FAIL_NO_ACTION,
     EV_RELOCATION_FAIL_RTK_STATE,
-
+    
+    EV_UPDATE_CAN_LEFT_WHEEL_FIRMWARE,  // 升级左驱动板固件
+    EV_UPDATE_CAN_RIGHT_WHEEL_FIRMWARE,  // 升级右驱动板固件
     // max event id
     EV_MAX
 } EventEnum;

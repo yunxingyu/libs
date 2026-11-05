@@ -25,7 +25,7 @@ CarrierIo::~CarrierIo() {
 }
 
 bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc, uint8_t work_enable) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)] = {0};
     event_buf[0] = MOD_ID_CHASSIS_CTL;
     ModChassisCtl *speed_ctrl = (ModChassisCtl *)(event_buf + sizeof(uint8_t));
     speed_ctrl->mode                = 2;
@@ -40,7 +40,7 @@ bool CarrierIo::SetSpeed(int16_t lineSpeed, int16_t angularSpeed, int16_t lineAc
 }
 
 bool CarrierIo::SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed, int16_t lineAcc, int16_t angularAcc, uint8_t work_enable) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChassisCtl)] = {0};
     event_buf[0] = MOD_ID_CHASSIS_CTL;
     ModChassisCtl *speed_ctrl = (ModChassisCtl *)(event_buf + sizeof(uint8_t));
     speed_ctrl->mode                = mode;
@@ -55,7 +55,7 @@ bool CarrierIo::SetChassis(uint8_t mode, int16_t lineSpeed, int16_t angularSpeed
 }
 
 bool CarrierIo::SetCutter(int16_t speed) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModMotorCutterCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModMotorCutterCtl)] = {0};
     event_buf[0] = MOD_ID_MOTOR_CUTTER_CTL;
     ModMotorCutterCtl *cutter_ctrl = (ModMotorCutterCtl *)(event_buf + sizeof(uint8_t));
     cutter_ctrl->work_mode = 2;
@@ -72,7 +72,7 @@ bool CarrierIo::SetCutter(int16_t speed) {
 }
 
 bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModMotorCutterCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModMotorCutterCtl)] = {0};
     event_buf[0] = MOD_ID_MOTOR_CUTTER_CTL;
     ModMotorCutterCtl *cutter_ctrl = (ModMotorCutterCtl *)(event_buf + sizeof(uint8_t));
     cutter_ctrl->work_mode = work_mode;
@@ -84,7 +84,7 @@ bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
 }
 
 bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModCutterLiftCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModCutterLiftCtl)] = {0};
     event_buf[0] = MOD_ID_CUTTER_LIFT_CTL;
     ModCutterLiftCtl *cutter_lift_ctrl = (ModCutterLiftCtl *)(event_buf + sizeof(uint8_t));
     cutter_lift_ctrl->pwm    = pwm;
@@ -113,7 +113,7 @@ bool CarrierIo::SetChassisIdle() {
 }
 
 bool CarrierIo::DumpUpCtrl() {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl)] = {0};
     event_buf[0] = MOD_ID_BOARD_COLLECTOR_CTL;
     ModBoardCollectorSendtagetCtl *collector_ctrl = (ModBoardCollectorSendtagetCtl *)(event_buf + sizeof(uint8_t));
     collector_ctrl->sendcmd = 1;
@@ -125,7 +125,7 @@ bool CarrierIo::DumpUpCtrl() {
 }
 
 bool CarrierIo::DumpDownCtrl() {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl)] = {0};
     event_buf[0] = MOD_ID_BOARD_COLLECTOR_CTL;
     ModBoardCollectorSendtagetCtl *collector_ctrl = (ModBoardCollectorSendtagetCtl *)(event_buf + sizeof(uint8_t));
     collector_ctrl->sendcmd = -1;
@@ -190,7 +190,7 @@ bool CarrierIo::LidarCtrl(bool enable) {
 }
 
 bool CarrierIo::SetEdgeCutter(int16_t speed) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)] = {0};
     event_buf[0] = MOD_ID_EDGE_CTL;
     CanCtrlEdgeBoard *edge_ctrl = (CanCtrlEdgeBoard *)(event_buf + sizeof(uint8_t));
     edge_ctrl->edge_motor_speed = speed;
@@ -208,7 +208,7 @@ bool CarrierIo::SetEdgeCutter(int16_t speed) {
 }
 
 bool CarrierIo::SetEdgeCutterArm(int16_t cmd) {
-    uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)];
+    uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)] = {0};
     event_buf[0] = MOD_ID_EDGE_CTL;
     CanCtrlEdgeBoard *edge_ctrl = (CanCtrlEdgeBoard *)(event_buf + sizeof(uint8_t));
     edge_ctrl->edge_motor_speed = 0;

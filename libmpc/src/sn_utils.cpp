@@ -1,5 +1,7 @@
 #include "sn_utils.h"
 
+#include <mutex>
+
 #include "jsoncpp/jsonparse.h"
 #include "ld_log.h"
 
@@ -10,22 +12,23 @@ namespace {
 const char* const kMachineInfoPath = "/oem/bin/sys_data/factory/machine_info.json";
 const char* const kRtkMobileUpgradeBatch = "2437"; // B1.3机器，rtk直连
 
-// 机型配置表：SN编码 → 参数，新机型在这里加一行即可
+// 机型配置表：SN编码 → 参数，新机型在这里加一行即可。
+// 阶段一仍作为 model_config.json 未命中时的只读兜底；阶段二迁移完成后删除。
 struct ModelRule {
     std::string code;
     ModelInfo info;
 };
 
 // MGA系列：型号码在 sn[6:8]
-// code, {model, is_use_rtk, is_use_lidar, is_support_4g, battery_count, battery_capacity, charge_voltage}
 const ModelRule kMgaModels[] = {
     {"A0", {"R7-1600", true, true, true, 2, 2500, 48000}},
     {"A1", {"R7-2000", true, true, true, 2, 2500, 48000}},
     {"A2", {"R7-3000", true, true, true, 3, 2500, 48000}},
+    {"A3", {"R5-600", false, true, true, 2, 2000, 48000, ChassisType::kDifferential}},
+    {"A4", {"R5-1200", false, true, true, 2, 2000, 48000, ChassisType::kDifferential}},
 };
 
 // 单字符机型：sn[7]，与 mowpack_manager 的机型表保持一致
-// code, {model, is_use_rtk, is_use_lidar, is_support_4g, battery_count, battery_capacity, charge_voltage}
 const ModelRule kCharModels[] = {
     {"D", {"Genie_1000", true, false, true, 1, 5000, 28000}},
     {"E", {"Genie_3000", true, false, true, 2, 10000, 28000}},
@@ -79,99 +82,121 @@ bool IsValidSn(const std::string &sn) {
 struct SnFlags {
     std::string sn;
     std::string ui_sn;
-    bool has_valid_sn;
+    bool has_valid_sn{false};
     ModelRule rule;
-    bool rtk_mobile_upgrade_supported;
+    bool rtk_mobile_upgrade_supported{true};
 };
 
-// 首次调用时一次性解析 machine_info.json 并算出所有参数，之后全部走缓存
-const SnFlags& GetFlags() {
-    static const SnFlags flags = [] {
-        SnFlags f{};
+SnFlags ParseFlags() {
+    SnFlags f{};
 
-        Json::Value root;
-        if (!JsoncppParseRead::ReadFileToJson(kMachineInfoPath, root)) {
-            LOGE("sn_utils: failed to read %s", kMachineInfoPath);
-            return f;
-        }
-        if (root.isMember("sn") && root["sn"].isString()) {
-            f.sn = root["sn"].asString();
-        }
-        if (root.isMember("ui_sn") && root["ui_sn"].isString()) {
-            f.ui_sn = root["ui_sn"].asString();
-        }
-        LOGI("sn_utils: machine sn: %s, ui sn: %s", f.sn.c_str(), f.ui_sn.c_str());
-
-        const bool sn_valid = IsValidSn(f.sn);
-        const bool ui_sn_valid = IsValidSn(f.ui_sn);
-        f.has_valid_sn = sn_valid || ui_sn_valid;
-
-        const ModelRule *rule = nullptr;
-        if (sn_valid) {
-            // 先匹配2位型号码，再匹配单字符
-            rule = FindRule(kMgaModels, f.sn.substr(6, 2));
-            if (rule == nullptr) {
-                rule = FindRule(kCharModels, f.sn.substr(7, 1));
-            }
-            if (rule == nullptr) {
-                LOGD("sn_utils: unknown sn model code, use default flags");
-            }
-            f.rtk_mobile_upgrade_supported = (f.sn.substr(0, 4) >= kRtkMobileUpgradeBatch);
-        } else if (ui_sn_valid) {
-            rule = FindRule(kUiSnModels, f.ui_sn.substr(4, 1));
-            if (rule == nullptr) {
-                LOGD("sn_utils: unknown ui_sn model code, use default flags");
-            }
-            f.rtk_mobile_upgrade_supported = (f.ui_sn.substr(4, 1) != "5");
-        } else {
-            LOGD("sn and ui_sn are invalid, use default flags");
-        }
-
-        if (rule != nullptr) {
-            f.rule = *rule;
-        }
-
-        LOGD("sn_utils: model:%s rtk:%d lidar:%d 4g:%d battery:%d capacity:%d cv:%d rtk_upgrade:%d",
-             f.rule.info.model.c_str(), f.rule.info.is_use_rtk, f.rule.info.is_use_lidar,
-             f.rule.info.is_support_4g, f.rule.info.battery_count, f.rule.info.battery_capacity,
-             f.rule.info.charge_voltage, f.rtk_mobile_upgrade_supported);
+    Json::Value root;
+    if (!JsoncppParseRead::ReadFileToJson(kMachineInfoPath, root)) {
+        LOGE("sn_utils: failed to read %s", kMachineInfoPath);
         return f;
-    }();
+    }
+    if (root.isMember("sn") && root["sn"].isString()) {
+        f.sn = root["sn"].asString();
+    }
+    if (root.isMember("ui_sn") && root["ui_sn"].isString()) {
+        f.ui_sn = root["ui_sn"].asString();
+    }
+    LOGI("sn_utils: machine sn: %s, ui sn: %s", f.sn.c_str(), f.ui_sn.c_str());
+
+    const bool sn_valid = IsValidSn(f.sn);
+    const bool ui_sn_valid = IsValidSn(f.ui_sn);
+    f.has_valid_sn = sn_valid || ui_sn_valid;
+
+    const ModelRule *rule = nullptr;
+    if (sn_valid) {
+        // 先匹配2位型号码，再匹配单字符
+        rule = FindRule(kMgaModels, f.sn.substr(6, 2));
+        if (rule == nullptr) {
+            rule = FindRule(kCharModels, f.sn.substr(7, 1));
+        }
+        if (rule == nullptr) {
+            LOGD("sn_utils: unknown sn model code, use default flags");
+        }
+        f.rtk_mobile_upgrade_supported = (f.sn.substr(0, 4) >= kRtkMobileUpgradeBatch);
+    } else if (ui_sn_valid) {
+        rule = FindRule(kUiSnModels, f.ui_sn.substr(4, 1));
+        if (rule == nullptr) {
+            LOGD("sn_utils: unknown ui_sn model code, use default flags");
+        }
+        f.rtk_mobile_upgrade_supported = (f.ui_sn.substr(4, 1) != "5");
+    } else {
+        LOGD("sn and ui_sn are invalid, use default flags");
+    }
+
+    if (rule != nullptr) {
+        f.rule = *rule;
+    }
+
+    LOGD("sn_utils: model:%s rtk:%d lidar:%d 4g:%d battery:%d capacity:%d cv:%d chassis:%d rtk_upgrade:%d",
+         f.rule.info.model.c_str(), f.rule.info.is_use_rtk, f.rule.info.is_use_lidar,
+         f.rule.info.is_support_4g, f.rule.info.battery_count, f.rule.info.battery_capacity,
+         f.rule.info.charge_voltage, static_cast<int>(f.rule.info.chassis),
+         f.rtk_mobile_upgrade_supported);
+    return f;
+}
+
+std::mutex &FlagsMutex() {
+    static std::mutex mutex;
+    return mutex;
+}
+
+SnFlags &Flags() {
+    static SnFlags flags = ParseFlags();
     return flags;
+}
+
+// 所有访问都拷贝一份，Reload 与读取之间不暴露内部引用
+SnFlags GetFlagsCopy() {
+    std::lock_guard<std::mutex> lock(FlagsMutex());
+    return Flags();
 }
 
 } // namespace
 
 std::string GetMachineSn() {
-    return GetFlags().sn;
+    return GetFlagsCopy().sn;
 }
 
 std::string GetUiSn() {
-    return GetFlags().ui_sn;
+    return GetFlagsCopy().ui_sn;
 }
 
 ModelInfo GetModelInfo() {
-    return GetFlags().rule.info;
+    return GetFlagsCopy().rule.info;
 }
 
 bool HasValidSn() {
-    return GetFlags().has_valid_sn;
+    return GetFlagsCopy().has_valid_sn;
 }
 
 bool IsUsingRtk() {
-    return GetFlags().rule.info.is_use_rtk;
+    return GetFlagsCopy().rule.info.is_use_rtk;
 }
 
 bool IsUsingLidar() {
-    return GetFlags().rule.info.is_use_lidar;
+    return GetFlagsCopy().rule.info.is_use_lidar;
 }
 
 bool IsSupport4G() {
-    return GetFlags().rule.info.is_support_4g;
+    return GetFlagsCopy().rule.info.is_support_4g;
 }
 
 bool IsRtkMobileModuleUpgradeSupported() {
-    return GetFlags().rtk_mobile_upgrade_supported;
+    return GetFlagsCopy().rtk_mobile_upgrade_supported;
+}
+
+bool Reload() {
+    SnFlags parsed = ParseFlags();
+    {
+        std::lock_guard<std::mutex> lock(FlagsMutex());
+        Flags() = std::move(parsed);
+    }
+    return HasValidSn();
 }
 
 } // namespace sn_utils
