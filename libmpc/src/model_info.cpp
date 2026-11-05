@@ -100,7 +100,6 @@ std::string SnCodeAt(const std::string &sn, int pos, int len) {
 // 机型条目 → ModelInfo：保留字段之外的 key 展开为 modules（无顺序语义，按 type 查询）
 bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
     bool chassis_explicit = false;
-    bool imu_align_explicit = false;
 
     if (entry.contains("model") && entry["model"].is_string()) {
         info.model = entry["model"].get<std::string>();
@@ -120,10 +119,6 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
 
     if (entry.contains("chassis_params") && entry["chassis_params"].is_object()) {
         const auto &p = entry["chassis_params"];
-        if (p.contains("imu_timebase_align")) {
-            info.chassis_params.imu_timebase_align = p.value("imu_timebase_align", false);
-            imu_align_explicit = true;
-        }
         info.chassis_params.wheel_diameter_front_mm =
             static_cast<uint16_t>(p.value("wheel_diameter_front_mm",
                                           static_cast<int>(info.chassis_params.wheel_diameter_front_mm)));
@@ -133,6 +128,9 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
         info.chassis_params.track_width_mm =
             static_cast<uint16_t>(p.value("track_width_mm",
                                           static_cast<int>(info.chassis_params.track_width_mm)));
+        info.chassis_params.track_width_front_mm =
+            static_cast<uint16_t>(p.value("track_width_front_mm",
+                                          static_cast<int>(info.chassis_params.track_width_front_mm)));
         info.chassis_params.max_speed_mmps =
             static_cast<uint16_t>(p.value("max_speed_mmps",
                                           static_cast<int>(info.chassis_params.max_speed_mmps)));
@@ -253,11 +251,6 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
     } else if (info.chassis == ChassisType::kDifferential && !has_drive) {
         LOGI("model_info: differential chassis without drive boards, wheels on main_board");
     }
-    // IMU 时基换算缺省按底盘推导：差速底盘默认开启，显式配置优先
-    if (!imu_align_explicit) {
-        info.chassis_params.imu_timebase_align =
-            (info.chassis == ChassisType::kDifferential);
-    }
     return true;
 }
 
@@ -304,10 +297,6 @@ ModelInfo ConvertLegacyModelInfo(const sn_utils::ModelInfo &legacy) {
             info.chassis = ChassisType::kAckermann;
             break;
     }
-    // 旧表没有 chassis_params。实测 R5-600 的扩展板 IMU 与雷达共用传感器时基，
-    // 若只把 IMU 换算到算法板时钟，mpldslam 会看到 lidar-imu 相差数千秒而跳过 LIO；
-    // 因此兜底路径默认不做 IMU 时基换算，由配置显式开启。
-    info.chassis_params.imu_timebase_align = false;
     info.is_fallback = true;
     // 能力模块用 kNone 占位，使 HasRtk()/HasLidar() 等统一走 modules
     if (info.is_use_rtk) {
