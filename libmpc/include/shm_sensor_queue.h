@@ -415,6 +415,7 @@ struct IrImgFrame {
     uint32_t frame_no;                      // 帧序号（上电从 1 递增）
     uint16_t width;                         // 图像宽度 = 32
     uint16_t height;                        // 图像高度 = 24(MLX90642) / 32(HTPA32x32d)
+    uint16_t ta;                            // 传感器温度值
     float    pixels[IR_IMG_PIXEL_COUNT];    // 1024 像素温度值（°C），行优先
 };
 #pragma pack(pop)
