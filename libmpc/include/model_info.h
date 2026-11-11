@@ -79,9 +79,6 @@ struct ModelInfo {
     CameraInfo camera;                   // camera 条目提取
 
     bool is_fallback{false};             // 是否走了旧 sn_utils 表兜底
-
-    // 机型差异参数（来自机型条目；缺省为空，由调用方兜底）。追加在末尾，避免改动前序字段偏移
-    std::vector<uint16_t> zigzag_gap_levels;  // 弓字间距档位表 [mm]，下标=档位（0=精割, 1=高效）
 };
 
 // 板级 OTA 映射：逻辑板号 → CAN 地址 / 固件目录 / 版本槽

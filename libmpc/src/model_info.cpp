@@ -139,22 +139,6 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
                                           static_cast<int>(info.chassis_params.max_wheel_speed_mmps)));
     }
 
-    if (entry.contains("zigzag_gap_levels")) {
-        if (entry["zigzag_gap_levels"].is_array()) {
-            for (const auto &v : entry["zigzag_gap_levels"]) {
-                if (v.is_number_integer()) {
-                    info.zigzag_gap_levels.push_back(static_cast<uint16_t>(v.get<int>()));
-                } else {
-                    LOGW("model_info: model '%s': bad zigzag gap level, ignored",
-                         info.model.c_str());
-                }
-            }
-        } else {
-            LOGE("model_info: model '%s': zigzag_gap_levels is not an array, ignored",
-                 info.model.c_str());
-        }
-    }
-
     if (entry.contains("_todo") && entry["_todo"].is_array()) {
         for (const auto &todo : entry["_todo"]) {
             if (todo.is_string()) {
@@ -167,8 +151,7 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
     for (auto it = entry.begin(); it != entry.end(); ++it) {
         const std::string &key = it.key();
         if (key == "sn_codes" || key == "model" ||
-            key == "chassis" || key == "chassis_params" ||
-            key == "zigzag_gap_levels" || key == "_todo") {
+            key == "chassis" || key == "chassis_params" || key == "_todo") {
             continue;  // 保留字段
         }
         if (key == "protocol" || key == "sn_source" || key == "sn_code_pos" ||
