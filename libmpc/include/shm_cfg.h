@@ -22,6 +22,11 @@ public:
 
     bool GetBool(const char *key, bool default_value);
     int32_t SetBool(const char *key, bool value);
+    // 开关类配置读取：兼容 BOOL / INT 两种槽位类型。
+    // 同一语义的键在新配置格式里由 "type":"boolean" 落成 BOOL 槽位，在旧扁平格式
+    // （如 mowpack_config.json 的 1/0）里落成 INT 槽位；GetBool/GetInt 都对存储类型
+    // 做严格校验，选错接口只会静默返回默认值（webots_mode 曾因此一直被读成 0）。
+    bool GetSwitch(const char *key, bool default_value);
     int32_t GetInt(const char *key, int32_t default_value);
     int32_t SetInt(const char *key, int32_t value);
     double GetDouble(const char *key, double default_value);
