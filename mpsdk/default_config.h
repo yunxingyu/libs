@@ -398,6 +398,15 @@
 #ifndef ZMQ_APP_PUB_URL
 #define ZMQ_APP_PUB_URL "tcp://*:27796"
 #endif
+
+
+#ifndef ZMQ_VIR_SERIAL_RX_URL
+#define ZMQ_VIR_SERIAL_RX_URL "tcp://*:27797"
+#endif
+
+#ifndef ZMQ_VIR_SERIAL_TX_URL
+#define ZMQ_VIR_SERIAL_TX_URL "tcp://*:5556"
+#endif
 //////////////////////////////////////////////////////////////
 // File Default Configurations
 //////////////////////////////////////////////////////////////

@@ -45,6 +45,11 @@ typedef enum {
     EV_MAINTENANCE_CHECK,                      // 维修自检指令
     EV_MAINTENANCE_CHECK_STATE,                // 维修自检状态
 
+    EV_WEBOTS_MODE_ENTER,                      // 进入Webots仿真模式
+    EV_WEBOTS_MODE_EXIT,                       // 退出Webots仿真模式
+
+
+
     // carrier
     EV_CARRIER_EVENT_START = 1100,
     EV_CARRIER_CTRL_MOD,                       // 底盘控制事件(mod数据)
