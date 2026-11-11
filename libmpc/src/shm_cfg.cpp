@@ -154,6 +154,20 @@ int32_t ShmCfg::SetBool(const char *key, bool value) {
     return ret;
 }
 
+// 开关类配置读取：按槽位类型逐个尝试，兼容新格式（"type":"boolean" → BOOL）与
+// 旧扁平格式（JSON 数字 1/0 → INT）。GetBool/GetInt 各自校验类型，类型不符直接返回
+// 默认值且不报错，因此不能只调其中一个。键不存在 / 无 shm 时返回 default_value。
+bool ShmCfg::GetSwitch(const char *key, bool default_value) {
+    switch (GetKeyType(key)) {
+        case KeyType::BOOL:
+            return GetBool(key, default_value);
+        case KeyType::INT:
+            return GetInt(key, 0) != 0;
+        default:
+            return default_value;
+    }
+}
+
 int32_t ShmCfg::GetInt(const char *key, int32_t default_value) {
     if (shm_ == NULL) return default_value;
     SpinLock *locker = shm_->GetSpinLock();
