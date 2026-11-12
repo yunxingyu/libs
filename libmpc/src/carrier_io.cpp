@@ -5,6 +5,7 @@
 #include "default_config.h"
 #include "event_bus.h"
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
+#include <atomic>
 #include <cstring>
 #include <iostream>
 #include "date_time.h"
@@ -142,10 +143,24 @@ bool CarrierIo::IsOnCharger() {
     return bat.charge_IsOnPile;
 }
 
+// 0 表示无电池/数据未就绪，>100 表示异常；UI/App/低电判定统一用它，
+// 避免把无效 0 当成 0% 电量（UI 误报低电、或电量平均值被拉低误触发回充）。
+bool CarrierIo::IsBatteryLevelValid(uint8_t level) {
+    return (level > 0u) && (level <= 100u);
+}
+
+// 用户可见电量与低电判定的统一口径：显示电量 battery_status。
+// 不要改用 real_battery_level：它是电量计瞬时值，充电时会被 OCV 回正拉低（MGA02 实测），仅作诊断。
+// 数据无效时返回上一次有效值，避免单帧 0/异常值打断低电消抖或误报低电；
+// 进程启动后尚未收到有效数据时返回 0，调用方用 IsBatteryLevelValid 判断。
 uint8_t CarrierIo::GetBatteryLevel() {
+    static std::atomic<uint8_t> last_valid{0};
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
-    return bat.battery_status;
+    if (IsBatteryLevelValid(bat.battery_status)) {
+        last_valid.store(bat.battery_status);
+    }
+    return last_valid.load();
 }
 
 uint8_t CarrierIo::GetCameraStatus() {
