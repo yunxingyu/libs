@@ -108,9 +108,19 @@ public:
 
     /**
      * @brief Get the Battery Level object
+     * @note  统一口径：返回显示电量 battery_status（与 App/低电关机同源）。
+     *        real_battery_level 是电量计瞬时值，充电时会被 OCV 回正拉低，仅作诊断。
+     *        0 或 >100 视为无效（无电池/数据未就绪），此时返回上一次有效值；
+     *        从未有效过则返回 0，调用方需用 IsBatteryLevelValid 判断。
      * @return uint8_t
      */
     static uint8_t GetBatteryLevel();
+
+    /**
+     * @brief 电量百分比是否有效：0 表示无电池/数据未就绪，>100 表示异常。
+     *        UI/App/低电判定统一使用同一套有效性判断，避免把无效 0 当 0% 处理。
+     */
+    static bool IsBatteryLevelValid(uint8_t level);
 
     /**
      * @brief Get the Camera Status object
