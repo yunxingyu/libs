@@ -123,6 +123,7 @@ typedef enum {
     EV_BATTERY_LOW,                            // 电池电量低
     EV_BATTERY_EMPTY,                          // 电池电量空
     EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
+    EV_CHILD_LOCK_CHANGE,                      // 童锁状态变化(短按home+长按mow3s切换)，data为1字节：0-解除童锁，1-开启童锁
 
     // iot
     EV_IOT_EVENT_START = 1300,

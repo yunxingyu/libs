@@ -116,6 +116,8 @@ static_assert(MOD_RGB_CTL_MODE_MAX <= 16, "RGB mode overflow 4bit");
 /* 4灯统一灯效：同色、同亮度、同动效（事件表常用形式） */
 #define RGB_LED_ALL(mode, color, bright) \
     RGB_LED(mode, color, color, color, color, bright, bright, bright, bright)
+/* 童锁氛围灯：4 灯全红（童锁开启时覆盖状态基色，解除后恢复基色） */
+#define RGB_LED_CHILD_LOCK RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100)
 /* 整组不下发(沿用当前颜色)：必须保持全 0，ui_processor 以全 0 判定"事件不带 RGB 配置"；
    注意与 mode=0 的静态配置区分——宏生成的配置带 led_count=4，会下发 */
 #define RGB_LED_OFF_INIT { { 0x00 }, { 0x00000000u }, { 0, 0, 0, 0, 0, 0, 0 } }
@@ -181,6 +183,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_PRESS,                            0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
+    INIT_MAP(EE_ITEM_RGB(EV_CHILD_LOCK_CHANGE,                          0, 0, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_CHILD_LOCK)), // 童锁：氛围灯 4 灯全红（提示音在 ui_processor 直接播，这里不配语音/蜂鸣）
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 1, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
