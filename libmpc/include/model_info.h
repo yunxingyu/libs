@@ -9,7 +9,10 @@
 namespace model_info {
 
 // 模块通讯方式：kNone 表示无独立通讯（battery / camera / 4g 等参数型模块）
-enum class CommType { kNone, kSerial, kCan };
+enum class CommType { kNone, kSerial, kCan, kForward, kSpi };
+
+// 产品系列
+enum class Series { kUnknown, kMgv, kMgs, kMga };
 
 // 底盘类型：运动学与轮组拓扑；未显式配置时由轮组模块（left_wheel/right_wheel/front_wheel/steer）推导
 // 机型差异统一由模块清单（HasModule/HasSteerBoards/GetDriveWheelHost）+ 底盘类型表达。
@@ -30,16 +33,22 @@ enum class ModuleType {
 ModuleType ModuleTypeFromString(const std::string &key);
 const char *ToString(ModuleType t);
 
+// 产品系列映射
+Series SeriesFromString(const std::string &s);
+const char *ToString(Series s);
+
 // 单个模块条目：params 为配置中该条目的原始 JSON（原样保留，类型/嵌套/数组不丢）
 struct ModuleConfig {
     ModuleType type{ModuleType::kUnknown};
     CommType comm_type{CommType::kNone};   // 板卡填 serial/can；battery/camera/4g 为 kNone
+    ModuleType forward_board{ModuleType::kUnknown};  // forward: 转发板类型（如 main_board / ui_board）
     std::string port;                      // serial: 设备路径, "auto"=探测
     uint32_t baudrate{0};
+    std::string port2;                     // serial: 第二端口（如 MGA 雷达）
+    uint32_t baudrate_2{0};                // serial: 第二端口波特率
     std::string can_channel;               // can: "can0"
     uint8_t can_addr{0};                   // can: 板地址，0 表示按 ModuleType 内置映射
-    std::string shared_with;               // 复用其他模块的串口，如 charge_board.shared_with=main_board
-    nlohmann::json params;                 // 条目原始 JSON（含 can_addr/shared_with 等）
+    nlohmann::json params;                 // 条目原始 JSON（含 can_addr等）
 };
 
 // 机型属性：电池（参数型条目，无通讯参数）
@@ -66,7 +75,10 @@ struct ChassisParams {
 };
 
 struct ModelInfo {
-    std::string model;                   // 上报机型名（MOD_ID_PRODUCT_INFO_FB）
+    std::string model;                   // 上报机型名（MOD_ID_PRODUCT_INFO_FB)
+    Series series{Series::kUnknown};     // 产品系列：MGV / MGS / MGA
+    ModuleType lidar_sync_board{ModuleType::kUnknown};  // 雷达同步板（如 ui_board / sensor_board）
+    ModuleType rtk_data_board{ModuleType::kUnknown};    // RTK 数据上行板（写通道仍走 rtk 自己的串口）
     ChassisType chassis{ChassisType::kAckermann};  // 由轮组模块清单推导/校验
     std::vector<ModuleConfig> modules;
     ChassisParams chassis_params;
@@ -78,7 +90,7 @@ struct ModelInfo {
     BatteryInfo battery;                 // battery 条目提取
     CameraInfo camera;                   // camera 条目提取
 
-    bool is_fallback{false};             // 是否走了旧 sn_utils 表兜底
+    bool is_fallback{false};             // config 未命中，使用默认能力占位（原旧表兜底）
 };
 
 // 板级 OTA 映射：逻辑板号 → CAN 地址 / 固件目录 / 版本槽
@@ -105,7 +117,7 @@ const ModelInfo &GetModelInfo();
 bool IsFallback();
 
 // ---- 机型属性 ----
-bool HasRtk();    // == HasModule(ModuleType::kRtk)，兜底时用旧表能力位
+bool HasRtk();    // == HasModule(ModuleType::kRtk)
 bool HasLidar();
 uint8_t CameraCount();    // 摄像头总数（含后视）
 bool HasRearCamera();     // 是否有后视

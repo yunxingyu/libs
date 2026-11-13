@@ -9,7 +9,6 @@
 #include "data_protocol.h"
 #include "default_config.h"
 #include "ld_log.h"
-#include "sn_utils.h"
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
 
 namespace model_info {
@@ -18,6 +17,57 @@ namespace {
 
 const char *const kModelConfigPath = MODEL_CONFIG_PATH;
 constexpr int kSupportedVersionMajor = 1;
+
+
+const char *const kMachineInfoPath = MACHINE_INFO_FILE;
+const char *const kRtkMobileUpgradeBatch = "2437";  // B1.3 机器 rtk 直连
+
+struct SnInfo {
+    std::string sn;
+    std::string ui_sn;
+    bool has_valid_sn{false};
+    bool rtk_mobile_upgrade_supported{true};
+};
+
+static SnInfo sn_info;
+
+bool IsValidSn(const std::string &sn) {
+    return sn.size() == 16;
+}
+
+// 读 machine_info.json（纯解析，不缓存；缓存见 sn_info）
+SnInfo ParseSnInfo() {
+    SnInfo sn_info;
+    std::ifstream file(kMachineInfoPath);
+    if (!file.is_open()) {
+        LOGE("model_info: failed to read %s", kMachineInfoPath);
+        return sn_info;
+    }
+    nlohmann::json root;
+    try {
+        file >> root;
+    } catch (const std::exception &e) {
+        LOGE("model_info: parse %s failed: %s", kMachineInfoPath, e.what());
+        return sn_info;
+    }
+    if (root.contains("sn") && root["sn"].is_string()) {
+        sn_info.sn = root["sn"].get<std::string>();
+    }
+    if (root.contains("ui_sn") && root["ui_sn"].is_string()) {
+        sn_info.ui_sn = root["ui_sn"].get<std::string>();
+    }
+    LOGD("model_info: machine sn: %s, ui sn: %s", sn_info.sn.c_str(), sn_info.ui_sn.c_str());
+
+    const bool sn_valid = IsValidSn(sn_info.sn);
+    const bool ui_sn_valid = IsValidSn(sn_info.ui_sn);
+    sn_info.has_valid_sn = sn_valid || ui_sn_valid;
+    if (sn_valid) {
+        sn_info.rtk_mobile_upgrade_supported = (sn_info.sn.substr(0, 4) >= kRtkMobileUpgradeBatch);
+    } else if (ui_sn_valid) {
+        sn_info.rtk_mobile_upgrade_supported = (sn_info.ui_sn.substr(4, 1) != "5");
+    }
+    return sn_info;
+}
 
 // 模块类型注册表：key ↔ 枚举，唯一来源；need_comm=通讯模块（条目必须带 comm_type/port 等参数）
 struct ModuleTypeRule {
@@ -87,14 +137,10 @@ bool ParseCanAddr(const nlohmann::json &v, uint8_t &out) {
     return false;
 }
 
-// 机型码切片：整机 SN 有效 → sn[6:8]；整机无效、ui_sn 有效 → ui_sn[4:5]
-//（算法板单独 SN，仅能力标志）。旧 sn_utils 的 sn[7:8] 单字符机型已统一
-// 编码为 2 位码（如 GD/GQ），不再单独匹配。
-std::string SnCodeAt(const std::string &sn, int pos, int len) {
-    if (pos < 0 || len <= 0 || static_cast<size_t>(pos + len) > sn.size()) {
-        return std::string();
-    }
-    return sn.substr(static_cast<size_t>(pos), static_cast<size_t>(len));
+// 机型码提取（协议，代码维护，产线已统一两位码）：机型码 = sn[6:8]（第 7~8 位，如 "GD"/"A0"）。
+// model_config.json 的 sn_codes 只覆盖整机 SN，ui_sn（算法板）不参与机型匹配。
+std::string SnModelCode(const std::string &sn) {
+    return sn.size() == 16 ? sn.substr(6, 2) : std::string();
 }
 
 // 机型条目 → ModelInfo：保留字段之外的 key 展开为 modules（无顺序语义，按 type 查询）
@@ -104,6 +150,17 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
     if (entry.contains("model") && entry["model"].is_string()) {
         info.model = entry["model"].get<std::string>();
     }
+
+    if (entry.contains("series") && entry["series"].is_string()) {
+        info.series = SeriesFromString(entry["series"].get<std::string>());
+        if (info.series == Series::kUnknown) {
+            LOGW("model_info: model '%s' bad series '%s'", info.model.c_str(),
+            entry["series"].get<std::string>().c_str());
+        }
+    } else {
+        LOGW("model_info: model '%s' missing series", info.model.c_str());
+    }
+
     if (entry.contains("chassis") && entry["chassis"].is_string()) {
         const std::string chassis = entry["chassis"].get<std::string>();
         if (chassis == "differential") {
@@ -156,7 +213,7 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
         }
         if (key == "protocol" || key == "sn_source" || key == "sn_code_pos" ||
             key == "sn_code_len") {
-            // 旧配置兼容：机型码约定已固化（2 位=整机 sn[6:8]，1 位=ui_sn[4:5]），
+            // 旧配置兼容：机型码约定已固化（2 位=整机 sn[6:8]），
             // 协议代际已删除，这些字段不再需要
             LOGW("model_info: model '%s': '%s' is deprecated and ignored",
                  info.model.c_str(), key.c_str());
@@ -176,13 +233,41 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
         ModuleConfig cfg;
         cfg.type = rule->type;
         cfg.params = it.value();  // 原样保留
-        if (it.value().contains("shared_with") && it.value()["shared_with"].is_string()) {
-            cfg.shared_with = it.value()["shared_with"].get<std::string>();
-        }
+       
         if (it.value().contains("can_addr")) {
             if (!ParseCanAddr(it.value()["can_addr"], cfg.can_addr)) {
                 LOGW("model_info: '%s' bad can_addr, use default", key.c_str());
                 cfg.can_addr = 0;
+            }
+        }
+
+         // 雷达同步板：配置写在 lidar 条目里，加载后提升为机型属性，不留在板卡参数中
+        if (it.value().contains("sync_board")) {
+            if (rule->type == ModuleType::kLidar) {
+                const std::string sync_board = it.value().value("sync_board", "");
+                info.lidar_sync_board = ModuleTypeFromString(sync_board);
+                if (info.lidar_sync_board == ModuleType::kUnknown) {
+                    LOGW("model_info: '%s' bad lidar sync_board '%s'", key.c_str(),
+                         sync_board.c_str());
+                }
+                cfg.params.erase("sync_board");
+            } else {
+                LOGW("model_info: '%s' has sync_board, only lidar supports it", key.c_str());
+            }
+        }
+
+        // RTK 数据上行板：写通道仍走 rtk 自己的串口，读通道由该板转发
+        if (it.value().contains("data_board")) {
+            if (rule->type == ModuleType::kRtk) {
+                const std::string data_board = it.value().value("data_board", "");
+                info.rtk_data_board = ModuleTypeFromString(data_board);
+                if (info.rtk_data_board == ModuleType::kUnknown) {
+                    LOGW("model_info: '%s' bad rtk data_board '%s'", key.c_str(),
+                         data_board.c_str());
+                }
+                cfg.params.erase("data_board");
+            } else {
+                LOGW("model_info: '%s' has data_board, only rtk supports it", key.c_str());
             }
         }
 
@@ -200,11 +285,43 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
                     // lidar "auto" 探测等场景波特率由驱动决定
                     LOGD("model_info: serial '%s' baudrate=0 (driver default)", key.c_str());
                 }
+                // 可选第二串口（如 MGA 雷达），port2 与 baudrate_2 必须成对配置
+                cfg.port2 = it.value().value("port2", "");
+                cfg.baudrate_2 = it.value().value("baudrate_2", 0u);
+                if ((!cfg.port2.empty()) != (cfg.baudrate_2 != 0)) {
+                    LOGW("model_info: serial '%s' port2/baudrate_2 must be set together, second port ignored",
+                         key.c_str());
+                    cfg.port2.clear();
+                    cfg.baudrate_2 = 0;
+                }
             } else if (comm == "can") {
                 cfg.comm_type = CommType::kCan;
                 cfg.can_channel = it.value().value("can_channel", "");
                 if (cfg.can_channel.empty()) {
                     LOGE("model_info: can '%s' missing can_channel, ignored", key.c_str());
+                    continue;
+                }
+            } else if (comm == "forward") {
+                // 经其他板转发：不单独占用设备，复用转发板的串口/CAN 链路
+                cfg.comm_type = CommType::kForward;
+                const std::string forward_board = it.value().value("forward_board", "");
+                cfg.forward_board = ModuleTypeFromString(forward_board);
+                if (cfg.forward_board == ModuleType::kUnknown) {
+                    LOGE("model_info: forward '%s' missing/invalid forward_board '%s', ignored",
+                         key.c_str(), forward_board.c_str());
+                    continue;
+                }
+                if (cfg.forward_board == rule->type) {
+                    LOGE("model_info: forward '%s' cannot be forwarded by itself, ignored",
+                         key.c_str());
+                    continue;
+                }
+            } else if (comm == "spi") {
+                // 直挂 SPI（如 MGV LoRa 的 SX126x），port 为 spidev 设备路径
+                cfg.comm_type = CommType::kSpi;
+                cfg.port = it.value().value("port", "");
+                if (cfg.port.empty()) {
+                    LOGE("model_info: spi '%s' missing port, ignored", key.c_str());
                     continue;
                 }
             } else {
@@ -276,65 +393,8 @@ void FillCache(ModelInfo &info) {
     }
 }
 
-// 旧表兜底：只保留能力参数与协议代际；模块清单为空，调用方通过 IsFallback() 走旧行为
-ModelInfo ConvertLegacyModelInfo(const sn_utils::ModelInfo &legacy) {
-    ModelInfo info;
-    info.model = legacy.model;
-    info.is_use_rtk = legacy.is_use_rtk;
-    info.is_use_lidar = legacy.is_use_lidar;
-    info.is_support_4g = legacy.is_support_4g;
-    info.battery.count = legacy.battery_count;
-    info.battery.capacity_mah = legacy.battery_capacity;
-    info.battery.charge_voltage_mv = legacy.charge_voltage;
-    // 仅兜底路径使用旧表底盘：旧表没有模块清单。配置命中时底盘一律由模块清单决定。
-    // 两边枚举各自维护，新增底盘类型时在此显式映射。
-    switch (legacy.chassis) {
-        case sn_utils::ChassisType::kDifferential:
-            info.chassis = ChassisType::kDifferential;
-            break;
-        case sn_utils::ChassisType::kAckermann:
-        default:
-            info.chassis = ChassisType::kAckermann;
-            break;
-    }
-    info.is_fallback = true;
-    // 能力模块用 kNone 占位，使 HasRtk()/HasLidar() 等统一走 modules
-    if (info.is_use_rtk) {
-        ModuleConfig cfg;
-        cfg.type = ModuleType::kRtk;
-        info.modules.push_back(cfg);
-    }
-    if (info.is_use_lidar) {
-        ModuleConfig cfg;
-        cfg.type = ModuleType::kLidar;
-        info.modules.push_back(cfg);
-    }
-    if (info.is_support_4g) {
-        ModuleConfig cfg;
-        cfg.type = ModuleType::k4G;
-        info.modules.push_back(cfg);
-    }
-    // 轮组板占位：按旧表底盘类型补全，使 GetDriveWheelHost()/HasSteerBoards()/
-    // HasModule(kFrontWheel) 等模块查询在兜底路径与配置路径行为一致，无需各自特判
-    if (info.chassis == ChassisType::kAckermann) {
-        for (ModuleType t : {ModuleType::kFrontWheel, ModuleType::kLeftSteer,
-                             ModuleType::kRightSteer}) {
-            ModuleConfig cfg;
-            cfg.type = t;
-            info.modules.push_back(cfg);
-        }
-    } else {
-        for (ModuleType t : {ModuleType::kLeftWheel, ModuleType::kRightWheel}) {
-            ModuleConfig cfg;
-            cfg.type = t;
-            info.modules.push_back(cfg);
-        }
-    }
-    return info;
-}
-
-// 读 model_config.json，按 SN 候选码命中条目；任何异常回落旧表
-ModelInfo LoadFromConfig(const std::string &sn, const std::string &ui_sn, bool &ok) {
+// 读 model_config.json，按整机 SN 的机型码命中条目；任何异常返回 ok=false 和空 ModelInfo
+ModelInfo LoadFromConfig(const std::string &sn, bool &ok) {
     ok = false;
     std::ifstream file(kModelConfigPath);
     if (!file.is_open()) {
@@ -367,7 +427,7 @@ ModelInfo LoadFromConfig(const std::string &sn, const std::string &ui_sn, bool &
             return ModelInfo{};
         }
 
-        // 反向索引：机型码 → 条目。码长即约定：2 位 = 整机 sn[6:8]，1 位 = ui_sn[4:5]
+        // 反向索引：机型码 → 条目。码长即约定：2 位 = 整机 sn[6:8]
         std::unordered_map<std::string, const nlohmann::json *> index;
         for (auto it = root.begin(); it != root.end(); ++it) {
             if (it.key() == "version" || !it.value().is_object()) {
@@ -382,8 +442,8 @@ ModelInfo LoadFromConfig(const std::string &sn, const std::string &ui_sn, bool &
                     continue;
                 }
                 const std::string key = code.get<std::string>();
-                if (key.size() != 1 && key.size() != 2) {
-                    LOGE("model_info: entry '%s' bad sn code '%s' (need 1 or 2 chars), ignored",
+                if (key.size() != 2) {
+                    LOGE("model_info: entry '%s' bad sn code '%s' (need 2 chars), ignored",
                          it.key().c_str(), key.c_str());
                     continue;
                 }
@@ -394,32 +454,21 @@ ModelInfo LoadFromConfig(const std::string &sn, const std::string &ui_sn, bool &
             }
         }
 
-        // 匹配约定与旧 sn_utils 等价：
-        //   整机 SN 有效（16 位）→ sn[6:8]（2 位码）
-        //   整机无效、ui_sn 有效 → ui_sn[4:5]（1 位码）
-        const nlohmann::json *hit = nullptr;
-        std::string matched_code;
-        if (sn.size() == 16) {
-            matched_code = SnCodeAt(sn, 6, 2);
-        } else if (ui_sn.size() == 16) {
-            matched_code = SnCodeAt(ui_sn, 4, 1);
+         // 匹配约定：机型码 = 整机 sn[6:8]（2 位码）；ui_sn（算法板）不参与机型匹配
+        const std::string matched_code = SnModelCode(sn);
+        if (matched_code.empty()) {
+            LOGE("model_info: invalid sn (len=%zu), no model matched", sn.size());
+            return ModelInfo{};
         }
-        if (!matched_code.empty()) {
-            auto it = index.find(matched_code);
-            if (it != index.end()) {
-                hit = it->second;
-            } else {
-                matched_code.clear();
-            }
-        }
-        if (hit == nullptr) {
-            LOGE("model_info: no entry matched (sn=%s ui_sn=%s)",
-                 sn.c_str(), ui_sn.c_str());
+        const auto hit = index.find(matched_code);
+        if (hit == index.end()) {
+            LOGE("model_info: no entry matched (sn=%s code=%s)", sn.c_str(),
+                 matched_code.c_str());
             return ModelInfo{};
         }
 
         ModelInfo info;
-        if (!ParseModelEntry(*hit, info)) {
+        if (!ParseModelEntry(*hit->second, info)) {
             LOGE("model_info: entry '%s' invalid, fallback", matched_code.c_str());
             return ModelInfo{};
         }
@@ -436,15 +485,10 @@ ModelInfo LoadFromConfig(const std::string &sn, const std::string &ui_sn, bool &
 }
 
 ModelInfo LoadModelInfoWithFallback() {
-    const std::string sn = sn_utils::GetMachineSn();
-    const std::string ui_sn = sn_utils::GetUiSn();
+    sn_info = ParseSnInfo();
     bool ok = false;
-    ModelInfo info = LoadFromConfig(sn, ui_sn, ok);
-    if (ok) {
-        return info;
-    }
-    LOGW("model_info: config miss, fallback to legacy sn_utils table (sn=%s)", sn.c_str());
-    return ConvertLegacyModelInfo(sn_utils::GetModelInfo());
+    ModelInfo info = LoadFromConfig(sn_info.sn, ok);
+    return info;
 }
 
 std::mutex &InfoMutex() {
@@ -453,12 +497,11 @@ std::mutex &InfoMutex() {
 }
 
 ModelInfo &Info() {
-    // 首次调用一次性加载，之后由 Reload() 显式刷新
     static ModelInfo info = LoadModelInfoWithFallback();
     return info;
 }
 
-} // namespace
+} // namespace 
 
 ModuleType ModuleTypeFromString(const std::string &key) {
     const ModuleTypeRule *rule = FindRuleByKey(key);
@@ -472,6 +515,22 @@ const char *ToString(ModuleType t) {
         }
     }
     return "unknown";
+}
+
+Series SeriesFromString(const std::string &s) {
+    if (s == "MGV") return Series::kMgv;
+    if (s == "MGS") return Series::kMgs;
+    if (s == "MGA") return Series::kMga;
+    return Series::kUnknown;
+}
+
+const char *ToString(Series s) {
+    switch (s) {
+        case Series::kMgv: return "MGV";
+        case Series::kMgs: return "MGS";
+        case Series::kMga: return "MGA";
+        default: return "unknown";
+    }
 }
 
 uint8_t DefaultCanAddr(ModuleType type) {
@@ -491,35 +550,34 @@ uint8_t DefaultCanAddr(ModuleType type) {
 }
 
 std::string GetMachineSn() {
-    return sn_utils::GetMachineSn();
+    return sn_info.sn;
 }
 
 std::string GetUiSn() {
-    return sn_utils::GetUiSn();
+    return sn_info.ui_sn;
 }
 
 bool HasValidSn() {
-    return sn_utils::HasValidSn();
+    return sn_info.has_valid_sn;
 }
 
 bool IsRtkMobileModuleUpgradeSupported() {
-    return sn_utils::IsRtkMobileModuleUpgradeSupported();
+    return sn_info.rtk_mobile_upgrade_supported;
 }
 
 bool Init(uint32_t timeout_ms) {
-    if (timeout_ms > 0 && !sn_utils::HasValidSn()) {
+    if (timeout_ms > 0 && !sn_info.has_valid_sn) {
         const auto deadline = std::chrono::steady_clock::now() +
                               std::chrono::milliseconds(timeout_ms);
         while (std::chrono::steady_clock::now() < deadline) {
-            if (sn_utils::Reload()) {
+            sn_info = ParseSnInfo();
+            if (sn_info.has_valid_sn) {
                 break;
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-    } else {
-        sn_utils::Reload();
     }
-    return Reload();
+    return sn_info.has_valid_sn;
 }
 
 bool Reload() {
@@ -579,7 +637,6 @@ const ModuleConfig *GetModuleConfig(ModuleType type) {
 }
 
 DriveWheelHost GetDriveWheelHost() {
-    // 模块清单是唯一判据；兜底路径的轮组占位见 ConvertLegacyModelInfo
     return (HasModule(ModuleType::kLeftWheel) || HasModule(ModuleType::kRightWheel))
                ? DriveWheelHost::kDriveBoards
                : DriveWheelHost::kMainBoard;
