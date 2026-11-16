@@ -155,9 +155,11 @@ bool CarrierIo::IsOnCharger() {
 bool CarrierIo::GetChargerVersion(uint32_t *version, uint32_t timeout_ms) {
     // 充电桩为应答式上报：只在收到握手查询时才回版本帧。
     // 交互流程与 charge_task 的 CTSChgCom 一致（握手 → 等主板 CHARGE_STOP_TO_COMMN → 读版本帧）。
-    ModChargeBaseSendtagetCtl chg_base_send_taget_ctl;
-    ModBoardChargeBaseVerInfoFb chg_base_ver_info;
-    ModBatteryFb battery_status;
+    // {0} 清零：GetModByID 失败（shm 未就绪/mod 未注册）时不写输出缓冲，未清零会读到栈垃圾
+    // （垃圾版本号可能被当真返回）；发送结构体未显式赋值的 ir_mode/tagetdata[1..2] 也依赖此清零
+    ModChargeBaseSendtagetCtl chg_base_send_taget_ctl{0};
+    ModBoardChargeBaseVerInfoFb chg_base_ver_info{0};
+    ModBatteryFb battery_status{0};
     uint16_t send_cnt = 0;
     uint16_t last_pack_num = 0;
     uint64_t start_ms = GetSystemTickMs();
