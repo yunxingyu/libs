@@ -166,6 +166,9 @@ private:
     bool LoadGlobalConfig(const std::string& path);
     bool LoadOrCreateUserConfig(const std::string& path);
     bool CreateUserConfigFromGlobal();
+    // 旧 MGS 平铺配置（JSON_CONFIG_NVS_FILE）→ 富格式 user_config.json 的一次性迁移。
+    // 仅在 user_config.json 不存在时调用；成功返回 true 并填充 user_root_。
+    bool ImportLegacyFlatConfig();
     bool LoadUserConfigWithSync();
     bool SyncUserConfigWithGlobal();
     bool AttachShm();
