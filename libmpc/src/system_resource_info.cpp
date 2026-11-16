@@ -1,4 +1,5 @@
 #include "system_resource_info.h"
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -351,7 +352,22 @@ bool SystemResInfo::GetMowpackNodeCpuInfo(void) {
     return true;
 }
 
+// thermal_zone 编号与器件对应关系，两个平台的 zone 排列不同，按平台取表
+// （名称来自各平台 /sys/class/thermal/thermal_zoneN/type，去 -thermal 后缀）
+#if defined(PLATFORM_rk3576)
+// rk3576: 0 soc，1 bigcore，2 little-core，3 ddr，4 npu，5 gpu（zone 共 6 个）
+static const char *kThermalZoneName[THERMAL_COUNT] = {"soc", "bigcore", "little-core", "ddr", "npu", "gpu"};
+#else
+// mr527（SigmaStar）: 0/1 CPU，2 GPU，3 NPU，4 DDR，5 PMU
+static const char *kThermalZoneName[THERMAL_COUNT] = {"cpul", "cpub", "gpu", "npu", "ddr", "pmu"};
+#endif
+
 bool SystemResInfo::GetSysTempInfo(void) {
+    // 逐条 LOGD 会因 LdLog 的"同长度且间隔<500ms 即丢弃"策略（ld_log.cpp）只剩第一条，
+    // 这里拼成一条日志输出，保证各 zone 都能落到日志里。
+    char temps_summary[256] = {0};
+    int32_t summary_len = 0;
+
     for (int i = 0; i < THERMAL_COUNT; i++) {
         std::string command = "cat /sys/class/thermal/thermal_zone" + std::to_string(i) + "/temp";
         FILE *fp = popen(command.c_str(), "r");
@@ -368,9 +384,13 @@ bool SystemResInfo::GetSysTempInfo(void) {
             }
 
             sys_inf_new_.sys_temp_info.thermal_zone[i] = std::stoi(buffer) / 1000;
-            LOGD("thermal_zone%d: %d", i, sys_inf_new_.sys_temp_info.thermal_zone[i]);
+            if (summary_len >= 0 && summary_len < (int32_t)sizeof(temps_summary)) {
+                const char *zone_name = kThermalZoneName[i] ? kThermalZoneName[i] : "unknown";
+                summary_len += snprintf(temps_summary + summary_len, sizeof(temps_summary) - summary_len, "%s%s=%d",
+                                        (i == 0) ? "" : " ", zone_name, sys_inf_new_.sys_temp_info.thermal_zone[i]);
+            }
         } else {
-            LOGE("Failed to read thermal_zone%d", i);
+            LOGE("Failed to read thermal_zone%d, temps:[%s]", i, temps_summary);
             pclose(fp);
             return false;
         }
@@ -378,6 +398,7 @@ bool SystemResInfo::GetSysTempInfo(void) {
         pclose(fp);
     }
 
+    LOGD("thermal zone temps: %s", temps_summary);
     return true;
 }
 
