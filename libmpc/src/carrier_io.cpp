@@ -80,7 +80,11 @@ bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
     cutter_ctrl->speed     = speed;
     mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
-    LOGD("cutter work_mode:%d, speed:%d ",cutter_ctrl->work_mode,cutter_ctrl->speed);
+    static int last_speed = -1;
+    if (speed != last_speed) {
+        LOGD("cutter work_mode:%d, speed:%d ", work_mode, speed);
+        last_speed = speed;
+    }
     return 0;
 }
 
@@ -92,7 +96,12 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     cutter_lift_ctrl->height = height;
     mods.SetModByID(MOD_ID_CUTTER_LIFT_CTL, cutter_lift_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModCutterLiftCtl));
-    LOGD("SetCutterLift height:%d, pwm:%d ",height,pwm);
+    
+    static uint8_t last_height = 0xFF;
+    if (height != last_height) {
+        LOGD("SetCutterLift height:%d, pwm:%d ",height,pwm);
+        last_height = height;
+    }
     return 0;
 }
 
@@ -141,6 +150,55 @@ bool CarrierIo::IsOnCharger() {
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
     return bat.charge_IsOnPile;
+}
+
+bool CarrierIo::GetChargerVersion(uint32_t *version, uint32_t timeout_ms) {
+    // 充电桩为应答式上报：只在收到握手查询时才回版本帧。
+    // 交互流程与 charge_task 的 CTSChgCom 一致（握手 → 等主板 CHARGE_STOP_TO_COMMN → 读版本帧）。
+    ModChargeBaseSendtagetCtl chg_base_send_taget_ctl;
+    ModBoardChargeBaseVerInfoFb chg_base_ver_info;
+    ModBatteryFb battery_status;
+    uint16_t send_cnt = 0;
+    uint16_t last_pack_num = 0;
+    uint64_t start_ms = GetSystemTickMs();
+    uint64_t last_send_ms = 0;
+    bool mainboard_ok = false;
+
+    if (version == nullptr) {
+        return false;
+    }
+    *version = 0;
+
+    while (GetSystemTickMs() - start_ms < timeout_ms) {
+        if (!mainboard_ok) {
+            // 阶段1：周期发握手，等主板进入通信状态
+            if (GetSystemTickMs() - last_send_ms >= 500) {
+                last_send_ms = GetSystemTickMs();
+                chg_base_send_taget_ctl.chargebase   = 0x12345678;
+                chg_base_send_taget_ctl.basetaget_ID = 0; // CHGCTL_ID_HANDSHAKE（charge_task.h 的握手命令）
+                chg_base_send_taget_ctl.pack_num    = send_cnt++;
+                chg_base_send_taget_ctl.tagetdata[0] = 0;
+                uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChargeBaseSendtagetCtl)];
+                event_buf[0] = MOD_ID_CHARGEBASE_SEND_TARGET_CTL;
+                memcpy(event_buf + sizeof(uint8_t), &chg_base_send_taget_ctl, sizeof(ModChargeBaseSendtagetCtl));
+                evb.SendEvent(EV_CARRIER_CHARGE_CTRL_MOD, event_buf, sizeof(event_buf));
+            }
+            mods.GetModByID(MOD_ID_BATTERY_FB, &battery_status);
+            if (battery_status.charge_status == CHARGE_STOP_TO_COMMN) {
+                mainboard_ok = true;
+            }
+        } else {
+            // 阶段2：通信建立后周期读版本帧，版本非 0 且包序号在变化才算有效
+            mods.GetModByID(MOD_ID_BOARD_CHARGEBASE_VERINFO_FB, &chg_base_ver_info);
+            if ((chg_base_ver_info.app_version != 0) && (chg_base_ver_info.pack_num != last_pack_num)) {
+                *version = chg_base_ver_info.app_version;
+                return true;
+            }
+            last_pack_num = chg_base_ver_info.pack_num;
+        }
+        SleepMs(50);
+    }
+    return false;
 }
 
 // 0 表示无电池/数据未就绪，>100 表示异常；UI/App/低电判定统一用它，

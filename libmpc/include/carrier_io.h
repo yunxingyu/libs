@@ -107,6 +107,17 @@ public:
     static bool IsOnCharger();
 
     /**
+     * @brief 主动与充电桩通信并获取充电桩版本号
+     *        流程参考 charge_task 的 CTSChgCom：握手 → 等主板进入通信态 → 读版本帧。
+     *        用于桩板版本未获取到（共享内存中 app_version == 0）时主动补读，
+     *        例如 OTA 升级流程中（充电任务未运行，桩板只在被查询时才上报版本）。
+     * @param version 输出：充电桩 app_version（成功时）
+     * @param timeout_ms 整体超时时间，默认 30000ms
+     * @return true 成功读到版本号
+     * @return false 超时/通信未建立/版本仍为 0
+     */
+    static bool GetChargerVersion(uint32_t *version, uint32_t timeout_ms = 30000);
+    /**
      * @brief Get the Battery Level object
      * @note  统一口径：返回显示电量 battery_status（与 App/低电关机同源）。
      *        real_battery_level 是电量计瞬时值，充电时会被 OCV 回正拉低，仅作诊断。
