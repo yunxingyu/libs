@@ -2,20 +2,27 @@
 
 #include "data_protocol.h"
 #include "default_config.h"
+#include "model_info.h"
 
-// 3 frame camer buffer,注意，尺寸有pad，并不一定跟实际分辨率算出来相等，多留一些
-#define CAMERA_ORIGIN_SHM_SIZE  (9124840)   // 3*(sync_cont + YUV_len(1072*1280*3/2)) + 100(head)
-#define CAMERA_HALF_SHM_SIZE    (1606000)   // 3*(sync_count + 1/4*YUV_len(1072*1280*3/2)) + 100(head)
-#define CAMERA_QUARTER_SHM_SIZE (391792)    // 3*(sync_count + 1/16*YUV_len(1072*1280/3*2)) + 100(head)
+// 每相机容量 = 3 帧环；每帧按实际分辨率 + 2.5% padding 余量（V4L2 stride 对齐）
+#define CAMERA_HALF_FRAME       (544 * 640 * 3 / 2)
+#define CAMERA_QUARTER_FRAME    (272 * 320 * 3 / 2)
+#define CAMERA_HALF_SHM_SIZE    ((CAMERA_HALF_FRAME + CAMERA_HALF_FRAME / 40) * 3 + 100)
+#define CAMERA_QUARTER_SHM_SIZE ((CAMERA_QUARTER_FRAME + CAMERA_QUARTER_FRAME / 40) * 3 + 100)
 #define RTK_QUEUE_SIZE          (10)
 #define IMU_QUEUE_SIZE          (1000)
 #define ENCODE_QUEUE_SIZE       (100)
 
 ShmSensorQueue::ShmSensorQueue() {
+    uint8_t camera_count = model_info::CameraCount();
+    if (camera_count == 0) {
+        camera_count = 2;
+    }
+    const uint32_t camera_num = camera_count;
     camera_shm_queues_ = {
-        {CAMERA_SENSOR,   IMAGE_RESIZE_ORIGIN,    4 * CAMERA_ORIGIN_SHM_SIZE,      SHM_CAMERA_ORIGIN,      nullptr},
-        {CAMERA_SENSOR,   IMAGE_RESIZE_HALF,      4 * CAMERA_HALF_SHM_SIZE,        SHM_CAMERA_HALF,        nullptr},
-        {CAMERA_SENSOR,   IMAGE_RESIZE_QUARTER,   4 * CAMERA_QUARTER_SHM_SIZE,     SHM_CAMERA_QUARTER,     nullptr},
+        //{CAMERA_SENSOR,   IMAGE_RESIZE_ORIGIN,    camera_num * CAMERA_ORIGIN_SHM_SIZE,   SHM_CAMERA_ORIGIN,     nullptr},
+        {CAMERA_SENSOR,   IMAGE_RESIZE_HALF,      camera_num * static_cast<uint32_t>(CAMERA_HALF_SHM_SIZE),     SHM_CAMERA_HALF,       nullptr},
+        {CAMERA_SENSOR,   IMAGE_RESIZE_QUARTER,   camera_num * static_cast<uint32_t>(CAMERA_QUARTER_SHM_SIZE),  SHM_CAMERA_QUARTER,    nullptr},
     };
     for (uint32_t i = 0; i < camera_shm_queues_.size(); i++) {
         camera_shm_queues_[i].shm = new ShmMpmcFrame(camera_shm_queues_[i].shm_name, camera_shm_queues_[i].shm_size);
