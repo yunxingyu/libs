@@ -139,7 +139,7 @@ void JDToGregorian(double jd, int &year, int &month, int &day, int &hour, int &m
     
 }
 
-std::vector<double> caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk_lon)
+std::vector<double> caculate_sunset_time(double JD, int time_zone, int local_year, int local_mon, int local_day, double rtk_lat, double rtk_lon)
 {
     if (rtk_lat > 200 || rtk_lon > 200 ||rtk_lat < -200 || rtk_lon < -200){
         rtk_lat = rtk_lat/100;
@@ -203,24 +203,52 @@ std::vector<double> caculate_sunset_time(double JD, int time_zone ,double rtk_la
     double sunsetMinUTC = solarNoonMin + H0_hours * 60.0;
     double sunriseMinUTC = solarNoonMin - H0_hours * 60.0;
     // double darktime = solarNoonMin + H1_hours * 60.0;
-    // 9. 将分钟数转换为小时、分钟和秒（UTC）
-    int sunsetHourUTC = static_cast<int>(sunsetMinUTC / 60);
-    int sunsetMinUTC_int = static_cast<int>(sunsetMinUTC) % 60;
 
-    int sunriseHourUTC = static_cast<int>(sunriseMinUTC / 60);
-    int sunriseMinUTC_int = static_cast<int>(sunriseMinUTC) % 60;
+    int sunset_hour, sunset_min, sunrise_hour, sunrise_min;
 
-    int year,mon,day,sunset_hour,sunset_min,sunrise_hour,sunrise_min;
-    JDToGregorian(JD,year,mon,day,sunset_hour,sunset_min);
-    sunset_hour = sunsetHourUTC+time_zone;
-    sunset_min = sunsetMinUTC_int;
+    // 用调用方传入的本地日期作为基准,避免靠近日界时 JDnow 推断本地日期出错位
+    int year = local_year;
+    int mon  = local_mon;
+    int day  = local_day;
+    double JD_midnight = GregorianToJD(year, mon, day, 0, 0);
 
-    JDToGregorian(JD,year,mon,day,sunrise_hour,sunrise_min);
-    sunrise_hour = sunriseHourUTC+time_zone;
-    sunrise_min = sunriseMinUTC_int;
+    // 用 UTC 分钟数构造 JD 候选(注意:JD_midnight 是 UTC 0:00 的 JD,
+    // 必须用 UTC 分钟数,不能用 local 分钟数,否则 JDsunset 会偏晚 timeZone 小时)
+    // sunsetMinUTC / sunriseMinUTC 可能为负或 >= 1440(跨日日出/日落),
+    // ±1 天的三个候选保证覆盖未来最近一次事件
 
-    double JDsunset = GregorianToJD(year,mon,day,sunset_hour,sunset_min);
-    double JDsunrise = GregorianToJD(year,mon,day,sunrise_hour,sunrise_min);
+    // 日落与日出需要不同的选择策略:
+    //   日落:固定选"今天"的 dZero(不论过去或未来),
+    //         用于 SunSetTime 判断"今天是否已日落"
+    //   日出:选"未来最近"的一次(dZero 如果今天还没日出,dPlus 如果今天已日出),
+    //         用于 SunSetTime 判断"距下一次日出还有多久"
+    auto pickSunset = [](double /*dMinus*/, double dZero, double /*dPlus*/) {
+        return dZero;
+    };
+    auto pickSunrise = [JD](double /*dMinus*/, double dZero, double dPlus) {
+        return (dZero >= JD) ? dZero : dPlus;
+    };
+
+    double JDsunset_candidates[3] = {
+        JD_midnight - 1.0 + sunsetMinUTC  / 1440.0,
+        JD_midnight        + sunsetMinUTC  / 1440.0,
+        JD_midnight + 1.0 + sunsetMinUTC  / 1440.0,
+    };
+    double JDsunrise_candidates[3] = {
+        JD_midnight - 1.0 + sunriseMinUTC / 1440.0,
+        JD_midnight        + sunriseMinUTC / 1440.0,
+        JD_midnight + 1.0 + sunriseMinUTC / 1440.0,
+    };
+
+    double JDsunset  = pickSunset(JDsunset_candidates[0],  JDsunset_candidates[1],  JDsunset_candidates[2]);
+    double JDsunrise = pickSunrise(JDsunrise_candidates[0], JDsunrise_candidates[1], JDsunrise_candidates[2]);
+
+    // 回填 hour/min 给日志显示:从 JD 本身转 UTC 时分,再加 timeZone 转本地
+    // (与 SunSetTime 中 JDToGregorian(JDsunset)+timeZone 保持一致)
+    JDToGregorian(JDsunset,  year, mon, day, sunset_hour,  sunset_min);
+    JDToGregorian(JDsunrise, year, mon, day, sunrise_hour, sunrise_min);
+    sunset_hour  = (sunset_hour  + time_zone + 24) % 24;
+    sunrise_hour = (sunrise_hour + time_zone + 24) % 24;
 
     return {JDsunset, JDsunrise};
 

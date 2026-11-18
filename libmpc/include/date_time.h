@@ -107,4 +107,4 @@ tm* GetCurTime(int32_t time_zone);
 int day_of_year(int month, int day);
 double GregorianToJD(int year, int month, int day, int hour, int minute );
 void JDToGregorian(double jd, int &year, int &month, int &day, int &hour, int &minute);
-std::vector<double> caculate_sunset_time(double JD, int time_zone ,double rtk_lat, double rtk_lon);
+std::vector<double> caculate_sunset_time(double JD, int time_zone, int local_year, int local_mon, int local_day, double rtk_lat, double rtk_lon);
