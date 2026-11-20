@@ -36,6 +36,20 @@ typedef struct {
 
 } ShmCameraOccuStatus;
 
+// 人体检测状态块魔数：布局变化时同步升级，避免上下游结构不一致时读到脏值。
+#define SHM_BODY_STATUS_MAGIC       0x424F4459u  // 'BODY'
+
+// 人体检测状态（front_body/behind_body 由感知端计算写入，lidar_body 由导航端计算写入）
+// 0=未检测到人体  1=预警（人体在预警范围内）  2=危险（人体已进入危险范围）
+typedef struct {
+    uint32_t magic = 0;      // 魔数 SHM_BODY_STATUS_MAGIC，0 表示从未写入过（读到假值不生效）
+    uint64_t time_stamp = 0; // 感知端写入时间戳 ms
+    int32_t front_body = 0;  // 前目（前摄五分类 body 像素 + 双目深度）: 0/1/2
+    int32_t behind_body = 0; // 后目（后摄五分类 body 像素 + 单目深度）: 0/1/2
+    int32_t lidar_body = 0;  // 雷达移动人体（导航端局部地图新增障碍判定）: 0/1/2
+    int32_t valid = 0;       // 1=结构有效（配合 magic 双保险）
+} ShmBodyDetectStatus;
+
 class ShmPerceptionMap {
 private:
     SharedMemory *shm_;   ///< 共享内存
@@ -61,6 +75,7 @@ private:
     uint8_t *m_navi_state_ptr;
 
     ShmCameraOccuStatus *m_camera_occu_info_ptr; // 相机遮挡状态信息
+    ShmBodyDetectStatus *m_body_detect_status_ptr = nullptr; // 人体检测状态（尾部追加）
 
 public:
     bool saveMap(std::string pathname, std::string savename); // 出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
@@ -98,6 +113,10 @@ public:
 
     bool updateCameraOccuInfo(ShmCameraOccuStatus camera_occu_info);
     bool getCameraOccuInfo(ShmCameraOccuStatus &camera_occu_info) const; // 获取相机遮挡状态信息
+
+    // 人体检测状态
+    bool updateBodyDetectStatus(const ShmBodyDetectStatus &body_status);
+    bool getBodyDetectStatus(ShmBodyDetectStatus &body_status) const;
 
 };
 
