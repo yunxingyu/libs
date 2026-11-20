@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <ctime>
 
@@ -113,9 +114,10 @@ void validateFieldValue(const std::string& key, const json& field, const json& v
     }
 }
 
-//   true  = 工程参数：值随 OTA 刷新，global.json 是唯一权威源
-//   false = 设备侧值（用户参数/机器记录，如累计割草时间）：进 user_config.json
-bool isDeviceValueField(const json& field) {
+// is_ota_update 字段含义：true = 工程参数（值随 OTA 刷新，global.json 是唯一权威源）；
+//                         false = 用户字段（用户参数/机器记录，如累计割草时间，进 user_config.json）。
+// 本函数返回：字段是否为用户字段（显式 is_ota_update == false 才算，未标注按工程参数处理）。
+bool isUserField(const json& field) {
     if (!field.is_object()) return false;
     auto it = field.find("is_ota_update");
     return it != field.end() && it->is_boolean() && !it->get<bool>();
@@ -259,10 +261,126 @@ bool ConfigManager::LoadGlobalConfig(const std::string& path) {
 
 bool ConfigManager::LoadOrCreateUserConfig(const std::string& path) {
     if (!FileUtils::FileExist(path)) {
+        // 旧 MGS 机器 OTA 到 MGA 配置体系：首次启动优先把旧平铺配置里的
+        // 用户值迁移过来，避免直接按 global 默认值重建、丢掉用户设置。
+        if (ImportLegacyFlatConfig()) {
+            LOGI("ConfigManager: imported legacy config -> %s", path.c_str());
+            return SyncUserConfigWithGlobal();
+        }
         LOGW("ConfigManager: user config missing, creating from global: %s", path.c_str());
         return CreateUserConfigFromGlobal();
     }
     return LoadUserConfigWithSync();
+}
+
+bool ConfigManager::ImportLegacyFlatConfig() {
+    const std::string legacy_path = JSON_CONFIG_NVS_FILE;
+    if (!FileUtils::FileExist(legacy_path)) {
+        return false;
+    }
+
+    std::string content;
+    if (!FileUtils::ReadFileToStr(legacy_path.c_str(), content)) {
+        LOGE("ConfigManager: read legacy config %s failed", legacy_path.c_str());
+        return false;
+    }
+    json legacy_root;
+    try {
+        legacy_root = json::parse(content);
+    } catch (const std::exception& e) {
+        LOGE("ConfigManager: parse legacy config %s failed: %s", legacy_path.c_str(), e.what());
+        return false;
+    }
+    if (!legacy_root.is_object()) {
+        LOGE("ConfigManager: legacy config %s is not an object", legacy_path.c_str());
+        return false;
+    }
+
+    json imported = json::object();
+    int migrated = 0;
+    int defaulted = 0;
+    int rejected = 0;
+
+    // 旧固件没有 enable_adaptive_head 时，用 mow_head 推导（与旧 update_config.cpp 一致）
+    const bool legacy_has_adaptive = legacy_root.contains("enable_adaptive_head");
+
+    for (auto it = global_root_.begin(); it != global_root_.end(); ++it) {
+        const std::string& key = it.key();
+        const json& field = it.value();
+        if (key == "_meta" || !field.is_object() || !isUserField(field)) {
+            continue;  // 工程参数（is_ota_update=true）由 OTA 管理，不进用户配置
+        }
+
+        json out_field = field;  // 保留 type/minimum/maximum/enum/desc 等元数据
+        bool use_legacy = legacy_root.contains(key);
+        json legacy_value = use_legacy ? legacy_root[key] : json();
+
+        if (key == "enable_adaptive_head" && !legacy_has_adaptive && legacy_root.contains("mow_head")) {
+            const json& mow_head = legacy_root["mow_head"];
+            if (mow_head.is_number_integer()) {
+                legacy_value = (mow_head.get<int64_t>() == 180) ? 1 : 0;
+                use_legacy = true;
+                LOGI("ConfigManager: derive enable_adaptive_head=%lld from legacy mow_head=%lld",
+                     static_cast<long long>(legacy_value.get<int64_t>()),
+                     static_cast<long long>(mow_head.get<int64_t>()));
+            }
+        }
+
+        if (use_legacy) {
+            bool value_ok = true;
+            try {
+                validateFieldValue(key, field, legacy_value);
+                if (legacy_value.is_number_integer()) {
+                    const int64_t v = legacy_value.get<int64_t>();
+                    if (v < INT32_MIN || v > INT32_MAX) {
+                        value_ok = false;
+                        LOGW("ConfigManager: legacy '%s'=%lld out of int32 range, keep default",
+                             key.c_str(), static_cast<long long>(v));
+                    }
+                }
+            } catch (const ConfigError& e) {
+                value_ok = false;
+                LOGW("ConfigManager: legacy '%s' value %s rejected (%s), keep default",
+                     key.c_str(), legacy_value.dump().c_str(), e.what());
+            }
+            if (value_ok) {
+                out_field["value"] = legacy_value;
+                migrated++;
+            } else {
+                rejected++;
+            }
+        } else {
+            defaulted++;
+        }
+        imported[key] = std::move(out_field);
+    }
+
+    imported["_meta"]["created_at"] = CurrentTimestampIso8601();
+    imported["_meta"]["migrated_at"] = CurrentTimestampIso8601();
+    imported["_meta"]["migrated_from"] = legacy_path;
+    if (legacy_root.contains("cfg_version") && legacy_root["cfg_version"].is_string()) {
+        imported["_meta"]["legacy_cfg_version"] = legacy_root["cfg_version"];
+    }
+
+    user_root_ = std::move(imported);
+    if (!WriteUserConfigToFile(user_root_)) {
+        last_error_ = "migrate legacy config failed: " + user_config_path_;
+        LOGE("ConfigManager::Init %s", last_error_.c_str());
+        user_root_ = json::object();
+        return false;
+    }
+
+    // 归档旧文件：避免恢复出厂（删除 user_config.json）后再次导入旧值
+    const std::string archive_path = legacy_path + ".legacy";
+    FileUtils::RemoveFile(archive_path.c_str());
+    if (!FileUtils::RenameFile(legacy_path.c_str(), archive_path.c_str())) {
+        LOGW("ConfigManager: archive legacy config %s failed, file kept", legacy_path.c_str());
+    }
+
+    LOGI("ConfigManager: legacy config migrated: %d user values, %d defaults kept, %d rejected "
+         "(legacy=%s, user=%s)",
+         migrated, defaulted, rejected, archive_path.c_str(), user_config_path_.c_str());
+    return true;
 }
 
 // 场景 A：user_config.json 不存在（首次开机 / 恢复出厂）。
@@ -270,7 +388,7 @@ bool ConfigManager::CreateUserConfigFromGlobal() {
     user_root_ = json::object();
     for (auto it = global_root_.begin(); it != global_root_.end(); ++it) {
         if (it.key() == "_meta" || !it.value().is_object()) continue;
-        if (isDeviceValueField(it.value())) user_root_[it.key()] = it.value();
+        if (isUserField(it.value())) user_root_[it.key()] = it.value();
     }
     user_root_["_meta"]["created_at"] = CurrentTimestampIso8601();
     if (!WriteUserConfigToFile(user_root_)) {
@@ -316,7 +434,7 @@ bool ConfigManager::SyncUserConfigWithGlobal() {
 
         auto uit = user_root_.find(key);
         if (uit == user_root_.end()) {
-            if (isDeviceValueField(gfield)) {
+            if (isUserField(gfield)) {
                 user_root_[key] = gfield;  // OTA 新增字段，按默认值生效
                 changed = true;
                 LOGI("ConfigManager: sync add new field '%s'", key.c_str());
@@ -985,7 +1103,7 @@ std::vector<std::string> ConfigManager::ListUserConfigKeys() const {
     keys.reserve(user_root_.size());
     for (auto it = user_root_.begin(); it != user_root_.end(); ++it) {
         if (it.key() == "_meta") continue;
-        if (!isDeviceValueField(it.value())) continue;
+        if (!isUserField(it.value())) continue;
         keys.push_back(it.key());
     }
     std::sort(keys.begin(), keys.end());

@@ -71,11 +71,40 @@ void PingPongFileHandler::CheckFileSpace(int len) {
     }
 
     char command[612] = {0};
-    snprintf(command, sizeof(command), "cd %s && tar -zcvf %s.zip %s", file_dir_, cur_file_name_, cur_file_name_);
-    system(command);
+    std::string zip_file_path = std::string(file_dir_) + "/" + cur_file_name_ + ".zip";
+    std::string tmp_zip_path = zip_file_path + ".tmp";
+    // 清理可能残留的临时文件（上次异常退出 tar 中断产生），避免校验到旧文件
+    if (FileUtils::FileExist(tmp_zip_path)) {
+        FileUtils::RemoveFile(tmp_zip_path);
+    }
+    // 先打包到 .tmp 临时文件，压缩成功并校验非空后再原子改名成 .zip，
+    // 保证上传线程（network 进程）扫到的 .zip 永远是完整包，不会上传半成品
+    snprintf(command, sizeof(command), "cd %s && tar -zcf \"%s\" \"%s\"", file_dir_, tmp_zip_path.c_str(), cur_file_name_);
+    int ret = system(command);
+    int32_t zip_size = FileUtils::GetFileSize(tmp_zip_path);
+    if (ret != 0 || zip_size <= 0) {
+        LOGE("tar failed or zip empty, keep original file, ret:%d, zip_size:%d, command:%s", ret, zip_size, command);
+        // 清理临时文件，保留源文件，等待下次轮转时重试
+        if (FileUtils::FileExist(tmp_zip_path)) {
+            FileUtils::RemoveFile(tmp_zip_path);
+        }
+        return; // 不删除源文件，不轮转
+    }
+    // 原子重命名 tmp -> .zip（同文件系统 rename 原子操作），改名成功后 .zip 必为完整包
+    if (!FileUtils::RenameFile(tmp_zip_path.c_str(), zip_file_path.c_str())) {
+        LOGE("Failed to rename %s -> %s", tmp_zip_path.c_str(), zip_file_path.c_str());
+        if (FileUtils::FileExist(tmp_zip_path)) {
+            FileUtils::RemoveFile(tmp_zip_path);
+        }
+        return; // 重命名失败，保留源文件，等待下次轮转时重试
+    }
+    // 仅当压缩成功且重命名成功后，才删除源文件并轮转
     memset(command, 0, sizeof(command));
-    snprintf(command, sizeof(command), "cd %s && rm %s", file_dir_, cur_file_path_);
-    system(command);
+    snprintf(command, sizeof(command), "cd %s && rm %s", file_dir_, cur_file_name_);
+    ret = system(command);
+    if (ret != 0) {
+        LOGE("Failed to execute rm command, ret:%d, command:%s", ret, command);
+    }
 
     std::vector<std::string> file;
     FileUtils::GetRegFileListWaitoutDots(file_dir_, file);
