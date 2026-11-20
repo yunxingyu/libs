@@ -36,6 +36,10 @@ private:
     // 碰撞检测标志位
     bool* reflex_action_;
 
+    // 刀盘安全等级（0/1/2，见 PersonAlertLevel）。
+    // 内存布局在共享内存末尾，见 shm_navi_map.cpp 构造函数
+    uint8_t* person_alert_level_;
+
     // 机器是否在后退
     bool* is_backing_;
 
@@ -70,6 +74,13 @@ private:
     uint32_t *invalid_edge_cutting_ids_;
 
 public:
+    // 刀盘安全等级：数值必须和 moving_person_detector.cpp 里的 kAlert* 一致
+    enum PersonAlertLevel : uint8_t {
+        PERSON_ALERT_NONE = 0,    // 没有雷达数据 / 没有运动目标
+        PERSON_ALERT_MOVING = 1,  // 局部图内检出运动目标（保持到目标离开局部图）
+        PERSON_ALERT_NEAR = 2,    // 任意雷达点贴到车身外轮廓 0.2m 内（保持到该点离开局部图）
+    };
+
     // bool saveMap(std::string pathname, std::string savename); //出入保存的文件夹路径和yml文件名，如1，保存所有相关地图和文件得到1_map.yml，_compressed_occupancy_grid_global.bin";
     // bool loadMap(std::string ymlfilename); //读取yml文件
     NaviMap();
@@ -106,6 +117,9 @@ public:
 
     bool UpdateIsReflexAction(bool reflex_action);
     bool GetIsReflexAction(bool &reflex_action);
+
+    bool UpdatePersonAlertLevel(uint8_t level);
+    bool GetPersonAlertLevel(uint8_t &level);
 
     bool UpdateIsBacking(bool is_backing);
     bool GetIsBacking(bool &is_backing);
