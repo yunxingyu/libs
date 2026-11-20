@@ -291,7 +291,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // RTK通讯异常
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_FAILURE_TIMEOUT,                  0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102", RGB_LED_OFF_INIT)), // RTK失效超时
     INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103", RGB_LED_OFF_INIT)), // RTK初始化失败
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), //下桩失败，下桩初始化RTK时被碰
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "S029", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), //下桩失败，下桩初始化RTK时被碰
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104", RGB_LED_OFF_INIT)), // RTK未配对
     INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104", RGB_LED_OFF_INIT)), // LORA移动站未配对
     INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 4, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E105", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 主板通讯异常

@@ -85,6 +85,8 @@ typedef enum {
     EV_IR_THERMAL_CAL_REQUEST,                 // 红外热成像缺校准镜像，请求外围板下发 0x88
     EV_CTRL_EDGE_MODULE_FACTORY,               // 打边模组组件产测事件(标定写入/读取, 0x063)
     EV_CTRL_EDGE_LED_FACTORY,                  // 打边灯光产测控制事件(0x02D, 无回复)
+    EV_CTRL_PERIPHERAL_THERMAL_CAL,            // 外设板热标定产测事件(写入/查询, 0xE1)
+    EV_PERIPHERAL_THERMAL_CAL_FB,              // 外设板热标定回执事件(0x93 ModThermalCalFb, carrier→factory)
 
     // ui
     EV_UI_EVENT_START = 1200,
