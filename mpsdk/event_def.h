@@ -955,6 +955,7 @@ typedef enum {
     EV_WHOLE_MACHINE_FACTORY_RESULT,           // 整机产测反馈：[源板号, CanCtrlWholeMachineFactoryAck]
     EV_QUERY_CHARGE_BASE,                     // 充电桩信息查询请求
     EV_CHARGE_BASE_RESULT,                    // 充电桩查询反馈：ModBoardChargeBaseVerInfoFb
+    EV_IMU_CALIB_DATA,                         // IMU标定采样数据：ModIMUCalibrationTestFb
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
     EV_MONITOR_EVENT_START = 9000,             // monitor事件开始
