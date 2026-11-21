@@ -171,6 +171,14 @@
     #ifndef FILL_LIGHT_GPIO_PIN
         #define FILL_LIGHT_GPIO_PIN 18
     #endif
+    // 主板 OTA 期间算法板电源保持 GPIO：主板升级复位重启时其电源输出会跌落，
+    // 会把算法板（SoC）带掉电；升级前拉高保持算法板供电，升级结束/失败后拉低释放
+    #ifndef POWER_GPIO_NAME
+        #define POWER_GPIO_NAME "/dev/gpiochip2"
+    #endif
+    #ifndef POWER_GPIO_PIN
+        #define POWER_GPIO_PIN 10
+    #endif
     #ifndef PWM_MOTOR_POWER_GPIO_NAME
         #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
     #endif
@@ -291,6 +299,19 @@
 #endif
 #else
     #error "No ADC rain sensor path defined"
+#endif
+
+//////////////////////////////////////////////////////////////
+// 主板 OTA 期间算法板电源保持 GPIO
+// 主板升级复位重启时其电源输出会跌落，会把算法板（SoC）带掉电；
+// 升级前拉高保持算法板供电，升级结束/失败后拉低释放。
+// 实际值在 rk3576 平台段给出；此处为其他平台的兜底，可在构建时用 -D 覆盖。
+//////////////////////////////////////////////////////////////
+#ifndef POWER_GPIO_NAME
+    #define POWER_GPIO_NAME "/dev/gpiochip2"
+#endif
+#ifndef POWER_GPIO_PIN
+    #define POWER_GPIO_PIN 10
 #endif
 
 //////////////////////////////////////////////////////////////
