@@ -129,6 +129,12 @@ bool HasModule(ModuleType type);
 // 未配置该类型模块时返回 nullptr；同 type 多实例时返回第一个
 const ModuleConfig *GetModuleConfig(ModuleType type);
 
+// ---- 模块能力参数 ----
+// 外设板碰撞方向有效位掩码：取 peripheral_board.collision_dir_mask（bit0 左/bit1 前/bit2 右）。
+// 机型差异只在配置里表达，调用方不感知具体机型；未配置/非法时返回 0xFF（全向），
+// 并在配置加载阶段打错误日志。
+uint8_t PeripheralCollisionDirMask();
+
 // ---- 驱动轮宿主与舵轮板（硬件归属；运动学看 Chassis()）----
 // 驱动轮由谁直接带动：专用左右驱动板（控制 0x02B/0x02C、快包组装 odom、V2 帧解析）
 // 或主板（控制 0x025 左右后轮速度、0x115/0x1B1 上报）。差速底盘不必然是驱动板——

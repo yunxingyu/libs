@@ -233,7 +233,22 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
         ModuleConfig cfg;
         cfg.type = rule->type;
         cfg.params = it.value();  // 原样保留
-       
+
+        // 外设板碰撞方向是硬件能力参数：由机型配置声明哪些方向有传感器
+        // （bit0 左 / bit1 正前 / bit2 右），运行期统一按掩码过滤，
+        // 业务模块不再按机型名分支。
+        if (rule->type == ModuleType::kPeripheralBoard) {
+            const auto mask_it = cfg.params.find("collision_dir_mask");
+            if (mask_it == cfg.params.end() || !mask_it->is_number_integer()) {
+                LOGE("model_info: model '%s' peripheral_board missing/invalid collision_dir_mask, "
+                     "assume 0xFF (all directions)",
+                     info.model.c_str());
+            } else {
+                LOGI("model_info: model '%s' peripheral collision dir mask: 0x%02X",
+                     info.model.c_str(), static_cast<uint8_t>(mask_it->get<int>()));
+            }
+        }
+
         if (it.value().contains("can_addr")) {
             if (!ParseCanAddr(it.value()["can_addr"], cfg.can_addr)) {
                 LOGW("model_info: '%s' bad can_addr, use default", key.c_str());
@@ -634,6 +649,18 @@ const ModuleConfig *GetModuleConfig(ModuleType type) {
         }
     }
     return nullptr;
+}
+
+uint8_t PeripheralCollisionDirMask() {
+    const ModuleConfig *cfg = GetModuleConfig(ModuleType::kPeripheralBoard);
+    if (cfg == nullptr) {
+        return 0xFF;
+    }
+    const auto it = cfg->params.find("collision_dir_mask");
+    if (it == cfg->params.end() || !it->is_number_integer()) {
+        return 0xFF;
+    }
+    return static_cast<uint8_t>(it->get<int>());
 }
 
 DriveWheelHost GetDriveWheelHost() {

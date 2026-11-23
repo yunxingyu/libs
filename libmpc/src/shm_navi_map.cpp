@@ -20,7 +20,8 @@ static const uint32_t share_mem_size_ = sizeof(std::atomic_bool)        // spin_
                                       + sizeof(Point2D)  // charger_point_ptr_
                                       + sizeof(uint8_t) * 2  // adaptive_mow_heading_
                                       + sizeof(uint32_t) * (RIDE_ID_MAX_NUM + 1)  // invalid_ride_ids_ + invalid_ride_ids_len_
-                                      + sizeof(uint32_t) * (EDGE_CUTTING_ID_MAX_NUM + 1); // invalid_edge_cutting_ids_ + invalid_edge_cutting_ids_len_
+                                      + sizeof(uint32_t) * (EDGE_CUTTING_ID_MAX_NUM + 1) // invalid_edge_cutting_ids_ + invalid_edge_cutting_ids_len_
+                                      + sizeof(uint8_t);                 // person_alert_level_
 
 NaviMap::NaviMap() {
     shm_ = new SharedMemory(SHM_NAVIMAP_FILE, share_mem_size_);
@@ -145,10 +146,14 @@ NaviMap::NaviMap() {
     offset += sizeof(uint32_t) * EDGE_CUTTING_ID_MAX_NUM;
     LOGD("NaviMap init | invalid_edge_cutting_ids_=%p", (void*)invalid_edge_cutting_ids_);
 
+    person_alert_level_ = shm_->Ptr<uint8_t>(offset);
+    offset += sizeof(uint8_t);
+
     *elec_bridge_path_len_ = 0;
     *adaptive_mow_heading_ = 255;
     *invalid_ride_ids_len_ = 0;
     *invalid_edge_cutting_ids_len_ = 0;
+    *person_alert_level_ = PERSON_ALERT_NONE;
     LOGD("NaviMap init | all pointers initialized successfully, final offset=%zu", offset);
 }
 
@@ -573,6 +578,32 @@ bool NaviMap::GetIsReflexAction(bool &reflex_action) {
     }
     spin_lock_->lock();
     reflex_action = *reflex_action_;
+    spin_lock_->unlock();
+    return true;
+}
+
+// 刀盘安全等级：0 无目标 / 1 有运动目标 / 2 有雷达点贴近车身，由感知层锁存后下发
+bool NaviMap::UpdatePersonAlertLevel(uint8_t level) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    if (level != *person_alert_level_) {
+        LOGD("UpdatePersonAlertLevel | level = %d", level);
+    }
+    *person_alert_level_ = level;
+    spin_lock_->unlock();
+    return true;
+}
+
+bool NaviMap::GetPersonAlertLevel(uint8_t &level) {
+    if (nullptr == shm_) {
+        LOGE("NaviMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    level = *person_alert_level_;
     spin_lock_->unlock();
     return true;
 }
