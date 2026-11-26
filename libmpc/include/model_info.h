@@ -77,6 +77,7 @@ struct ChassisParams {
 struct ModelInfo {
     std::string model;                   // 上报机型名（MOD_ID_PRODUCT_INFO_FB)
     Series series{Series::kUnknown};     // 产品系列：MGV / MGS / MGA
+    std::string lidar_type{"auto"};
     ModuleType lidar_sync_board{ModuleType::kUnknown};  // 雷达同步板（如 ui_board / sensor_board）
     ModuleType rtk_data_board{ModuleType::kUnknown};    // RTK 数据上行板（写通道仍走 rtk 自己的串口）
     ChassisType chassis{ChassisType::kAckermann};  // 由轮组模块清单推导/校验
@@ -119,6 +120,7 @@ bool IsFallback();
 // ---- 机型属性 ----
 bool HasRtk();    // == HasModule(ModuleType::kRtk)
 bool HasLidar();
+const std::string &LidarType();
 uint8_t CameraCount();    // 摄像头总数（含后视）
 bool HasRearCamera();     // 是否有后视
 ChassisType Chassis();

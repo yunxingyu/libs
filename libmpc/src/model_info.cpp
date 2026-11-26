@@ -271,6 +271,25 @@ bool ParseModelEntry(const nlohmann::json &entry, ModelInfo &info) {
             }
         }
 
+        // 主雷达型号：同为 lidar 条目提升字段。"auto"/未填 = 运行时探测；
+        // 指定型号（ld/rs/vanjee/la）= 跳过探测直接创建。LD 无探测路径，只能指定。
+        if (rule->type == ModuleType::kLidar && it.value().contains("type")) {
+            std::string type;
+            if (it.value()["type"].is_string()) {
+                type = it.value()["type"].get<std::string>();
+            }
+            if (type == "auto" || type.empty()) {
+                info.lidar_type = "auto";
+            } else if (type == "ld" || type == "rs" || type == "vanjee" || type == "la") {
+                info.lidar_type = type;
+            } else {
+                LOGE("model_info: model '%s' bad lidar type '%s', fallback to auto",
+                     info.model.c_str(), type.c_str());
+                info.lidar_type = "auto";
+            }
+            cfg.params.erase("type");
+        }
+
         // RTK 数据上行板：写通道仍走 rtk 自己的串口，读通道由该板转发
         if (it.value().contains("data_board")) {
             if (rule->type == ModuleType::kRtk) {
@@ -620,6 +639,10 @@ bool HasRtk() {
 
 bool HasLidar() {
     return GetModelInfo().is_use_lidar;
+}
+
+const std::string &LidarType() {
+    return GetModelInfo().lidar_type;
 }
 
 uint8_t CameraCount() {

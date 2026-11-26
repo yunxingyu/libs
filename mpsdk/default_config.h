@@ -297,35 +297,35 @@
 // RS (RoboSense) Lidar GPIO Configurations
 // 默认按 RK3576 引脚给出,其他平台若使用 RS 雷达,请在构建时用 -D 覆盖。
 //////////////////////////////////////////////////////////////
-#ifndef RS_LIDAR_POWER_GPIO_NAME
-    #define RS_LIDAR_POWER_GPIO_NAME "/dev/gpiochip4"  // RK3576 GPIO4_C1（全局 145）
+#ifndef RK_LIDAR_POWER_GPIO_NAME
+    #define RK_LIDAR_POWER_GPIO_NAME "/dev/gpiochip4"  // RK3576 GPIO4_C1（全局 145）
 #endif
-#ifndef RS_LIDAR_POWER_GPIO_PIN
-    #define RS_LIDAR_POWER_GPIO_PIN 17
+#ifndef RK_LIDAR_POWER_GPIO_PIN
+    #define RK_LIDAR_POWER_GPIO_PIN 17
 #endif
-#ifndef RS_LIDAR_WORK_GPIO1_NAME
-    #define RS_LIDAR_WORK_GPIO1_NAME "/dev/gpiochip4"  // GPIO4_A5（全局 133）
+#ifndef RK_LIDAR_WORK_GPIO1_NAME
+    #define RK_LIDAR_WORK_GPIO1_NAME "/dev/gpiochip4"  // GPIO4_A5（全局 133）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO1_PIN
-    #define RS_LIDAR_WORK_GPIO1_PIN 5
+#ifndef RK_LIDAR_WORK_GPIO1_PIN
+    #define RK_LIDAR_WORK_GPIO1_PIN 5
 #endif
-#ifndef RS_LIDAR_WORK_GPIO2_NAME
-    #define RS_LIDAR_WORK_GPIO2_NAME "/dev/gpiochip4"  // GPIO4_A7（全局 135）
+#ifndef RK_LIDAR_WORK_GPIO2_NAME
+    #define RK_LIDAR_WORK_GPIO2_NAME "/dev/gpiochip4"  // GPIO4_A7（全局 135）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO2_PIN
-    #define RS_LIDAR_WORK_GPIO2_PIN 7
+#ifndef RK_LIDAR_WORK_GPIO2_PIN
+    #define RK_LIDAR_WORK_GPIO2_PIN 7
 #endif
-#ifndef RS_LIDAR_WORK_GPIO3_NAME
-    #define RS_LIDAR_WORK_GPIO3_NAME "/dev/gpiochip3"  // GPIO3_A2（全局 98）
+#ifndef RK_LIDAR_WORK_GPIO3_NAME
+    #define RK_LIDAR_WORK_GPIO3_NAME "/dev/gpiochip3"  // GPIO3_A2（全局 98）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO3_PIN
-    #define RS_LIDAR_WORK_GPIO3_PIN 2
+#ifndef RK_LIDAR_WORK_GPIO3_PIN
+    #define RK_LIDAR_WORK_GPIO3_PIN 2
 #endif
-#ifndef RS_LIDAR_WORK_GPIO4_NAME
-    #define RS_LIDAR_WORK_GPIO4_NAME "/dev/gpiochip3"  // GPIO3_A3（全局 99）
+#ifndef RK_LIDAR_WORK_GPIO4_NAME
+    #define RK_LIDAR_WORK_GPIO4_NAME "/dev/gpiochip3"  // GPIO3_A3（全局 99）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO4_PIN
-    #define RS_LIDAR_WORK_GPIO4_PIN 3
+#ifndef RK_LIDAR_WORK_GPIO4_PIN
+    #define RK_LIDAR_WORK_GPIO4_PIN 3
 #endif
 
 #ifndef MAIN_BOARD_SERIAL_BAUDRATE
