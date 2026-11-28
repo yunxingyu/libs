@@ -9,6 +9,7 @@
 #include <cstring>
 #include <iostream>
 #include "date_time.h"
+#include "model_info.h"
 #define FLEX_LEN_MAX 3100
 #define FLEX_LEN_MIN -2000
 
@@ -144,6 +145,34 @@ bool CarrierIo::DumpDownCtrl() {
     mods.SetModByID(MOD_ID_BOARD_COLLECTOR_CTL, collector_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModBoardCollectorSendtagetCtl));
     return 0;
+}
+
+int32_t CarrierIo::GetErrorState(ModErrorStateFb &out) {
+    // 槽位尺寸随机型变化：MGS 机型是 ModErrorStateFbMGS，字段偏移与通用布局不同，
+    // 直接用 ModErrorStateFb 读会错位（反向读进 MGS 结构则会溢出，GetModByID 不校验容量）。
+    // 这里按机型选结构体，再逐字段归一化到通用布局；MGS 没有的字段保持 0。
+    ModErrorStateFb tmp{};
+    int32_t ret;
+    if (model_info::GetModelInfo().series == model_info::Series::kMgs) {
+        ModErrorStateFbMGS mgs{};
+        ret = mods.GetModByID(MOD_ID_ERROR_STATE_FB, &mgs);
+        if (ret > 0) {
+            tmp.error_flag          = mgs.error_flag;
+            tmp.safety_trigger_flag = mgs.safety_trigger_flag;
+            tmp.bat_error_data      = mgs.bat_error_data;
+            tmp.left_error_data     = mgs.left_error_data;
+            tmp.right_error_data    = mgs.right_error_data;
+            tmp.cutter_error_data   = mgs.cutter_error_data;
+            tmp.lift_error_data     = mgs.lift_error_data;
+            tmp.mgs_lift_error_data = mgs.mgs_lift_error_data;
+            tmp.peripheral_err_data = mgs.peripheral_err_data;
+            tmp.event               = mgs.event;
+        }
+    } else {
+        ret = mods.GetModByID(MOD_ID_ERROR_STATE_FB, &tmp);
+    }
+    out = tmp;
+    return ret;
 }
 
 bool CarrierIo::IsOnCharger() {
