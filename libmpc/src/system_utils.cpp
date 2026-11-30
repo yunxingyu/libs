@@ -364,23 +364,82 @@ int SystemUtils::system_cmd(const char* command)
     return result;
 }
 
-std::string SystemUtils::getBootReason() {
-#if defined(PLATFORM_rk3576)
-    std::string bootReasonPath = "/sys/kernel/boot_mode";
-#else
-    std::string bootReasonPath = "/sys/devices/platform/soc@3000000/7090000.rtc/bootreason";
-#endif
-    std::ifstream bootReasonFile(bootReasonPath);
+namespace {
 
-    if (!bootReasonFile.is_open()) {
-        return "Failed to open bootreason file. Check path or permissions.";
+struct BootReasonSource {
+    const char *path;                   // boot reason 文件路径
+    SystemUtils::BootReasonFormat format;  // 文件内容编码
+    const char *key;                    // 非空时从内容中提取 "<key>=<value>"（如 /proc/cmdline）
+};
+
+// 按优先级探测，命中第一个可读且非空的来源；新增平台在此追加一项即可
+const BootReasonSource kBootReasonSources[] = {
+    {"/sys/kernel/boot_mode", SystemUtils::BootReasonFormat::kString, nullptr},                                   // Rockchip(rk3576)
+    {"/sys/devices/platform/soc@3000000/7090000.rtc/bootreason", SystemUtils::BootReasonFormat::kHex, nullptr},  // RV1126
+    {"/proc/device-tree/chosen/bootreason", SystemUtils::BootReasonFormat::kString, nullptr},                     // 通用设备树
+    {"/proc/cmdline", SystemUtils::BootReasonFormat::kString, "androidboot.bootreason"},                          // Android 风格内核
+};
+
+bool IsBlankChar(char ch) {
+    return ch == '\0' || ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
+}
+
+std::string TrimBootReasonText(const std::string &text) {
+    size_t begin = 0;
+    size_t end = text.size();
+    while (begin < end && IsBlankChar(text[begin])) {
+        begin++;
     }
+    while (end > begin && IsBlankChar(text[end - 1])) {
+        end--;
+    }
+    return text.substr(begin, end - begin);
+}
 
-    std::string bootReason;
-    std::getline(bootReasonFile, bootReason);
-    bootReasonFile.close();
+std::string ExtractKeyValue(const std::string &text, const char *key) {
+    std::string token = std::string(key) + "=";
+    size_t pos = text.find(token);
+    if (pos == std::string::npos) {
+        return "";
+    }
+    pos += token.size();
+    size_t end = text.find_first_of(" \t\r\n", pos);
+    if (end == std::string::npos) {
+        end = text.size();
+    }
+    return text.substr(pos, end - pos);
+}
 
-    return bootReason.empty() ? "No boot reason found." : bootReason;
+}  // namespace
+
+SystemUtils::BootReasonRaw SystemUtils::getBootReasonRaw() {
+    BootReasonRaw result;
+    for (const auto &source : kBootReasonSources) {
+        std::ifstream file(source.path);
+        if (!file.is_open()) {
+            continue;
+        }
+        std::string content;
+        std::getline(file, content);
+        if (source.key != nullptr) {
+            content = ExtractKeyValue(content, source.key);
+        }
+        std::string value = TrimBootReasonText(content);
+        if (value.empty()) {
+            continue;
+        }
+        result.value = value;
+        result.source = source.path;
+        result.format = source.format;
+        LOGD("Boot reason source:%s raw:[%s]", source.path, value.c_str());
+        return result;
+    }
+    LOGD("Boot reason: no known source available");
+    return result;
+}
+
+std::string SystemUtils::getBootReason() {
+    return getBootReasonRaw().value;
 }
 
 int SystemUtils::system_ex(const char * command)
