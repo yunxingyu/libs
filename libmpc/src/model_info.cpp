@@ -488,6 +488,9 @@ ModelInfo LoadModelInfoWithFallback() {
     sn_info = ParseSnInfo();
     bool ok = false;
     ModelInfo info = LoadFromConfig(sn_info.sn, ok);
+    if (!ok) {
+        info.is_fallback = true;
+    }
     return info;
 }
 
