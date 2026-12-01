@@ -18,7 +18,7 @@ class SensorSync {
     SensorSync &operator=(const SensorSync &sensor_sync) = delete;
 
     int32_t PushImuData(const ModSyncImuFb *data);
-    int32_t PushEncodeData(const ModSyncChassisPosFb *data);
+    int32_t PushEncodeData(const void *data);
     int32_t GetCameraTimeStamp(uint32_t count, uint64_t &time_stamp);
     int32_t GetEncoderTimeOffset(int64_t &time_offset);
     int32_t UpdateEncoderSyncTime(uint32_t count, uint64_t imu_sync_time_stamp);
