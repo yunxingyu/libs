@@ -92,6 +92,34 @@
     #ifndef WIPER4_GPIO_NAME
         #define WIPER4_GPIO_NAME 358
     #endif
+
+    //////////////////////////////////////////////////////////////
+    // mr527无这些硬件配置，定义为空/0，避免编译报错
+    //////////////////////////////////////////////////////////////
+    #ifndef EDGE_LIDAR_POWER_GPIO_NAME
+        #define EDGE_LIDAR_POWER_GPIO_NAME ""
+    #endif
+    #ifndef EDGE_LIDAR_POWER_GPIO_PIN
+        #define EDGE_LIDAR_POWER_GPIO_PIN 0
+    #endif
+    #ifndef EDGE_LIDAR_SERIAL_PORT
+        #define EDGE_LIDAR_SERIAL_PORT ""
+    #endif
+    #ifndef EDGE_LIDAR_SERIAL_BAUDRATE
+        #define EDGE_LIDAR_SERIAL_BAUDRATE 0
+    #endif
+    #ifndef PERIPHERAL_BOARD_SERIAL_PORT
+        #define PERIPHERAL_BOARD_SERIAL_PORT ""
+    #endif
+      #ifndef PERIPHERAL_BOARD_SERIAL_BAUDRATE
+        #define PERIPHERAL_BOARD_SERIAL_BAUDRATE 0
+    #endif
+    #ifndef POWER_GPIO_NAME
+        #define POWER_GPIO_NAME ""
+    #endif
+    #ifndef POWER_GPIO_PIN
+        #define POWER_GPIO_PIN 0
+    #endif
 #elif defined(PLATFORM_rk3576)
     #ifndef ADC_RAIN_SENSOR_PATH
         #define ADC_RAIN_SENSOR_PATH "/dev/sar0"

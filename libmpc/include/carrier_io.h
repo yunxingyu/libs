@@ -134,6 +134,17 @@ public:
     static bool IsBatteryLevelValid(uint8_t level);
 
     /**
+     * @brief 读取主板错误状态槽（MOD_ID_ERROR_STATE_FB）并归一化为通用(MGA)布局
+     * @note  槽位尺寸随机型变化（mod_table 的 AdjustModTableForMgs）：MGS 机型是
+     *        ModErrorStateFbMGS，字段偏移与通用布局不同，必须按机型选结构体读取。
+     *        本接口内部按 model_info::Series::kMgs 分支，并逐字段拷入通用布局；
+     *        MGS 没有的字段（fleft/fright/cutter_b/edge 各字段/mga_lift）保持 0。
+     * @param out 输出：通用布局的错误状态（读取失败时全 0）
+     * @return GetModByID 的返回值，>=0 成功
+     */
+    static int32_t GetErrorState(ModErrorStateFb &out);
+
+    /**
      * @brief Get the Camera Status object
      * @return uint8_t
      */

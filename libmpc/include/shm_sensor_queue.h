@@ -59,7 +59,7 @@ class ShmSensorQueue {
 
     int32_t PushImuData(const ModSyncImuFb *data);
 
-    int32_t PushEncodeData(const ModSyncChassisPosFb *data);
+    int32_t PushEncodeData(const void *data);
 
     int32_t PopAllCameraData(uint8_t resize_type, CameraFrame &frame);
     /**
@@ -81,7 +81,7 @@ class ShmSensorQueue {
      * @param data
      * @return int32_t >0 :success  <=0 fail
      */
-    int32_t PopEncodeData(ModSyncChassisPosFb *data);
+    int32_t PopEncodeData(void *data);
 
  private:
     struct CameraQueueShm {
