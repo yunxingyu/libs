@@ -85,13 +85,17 @@ int32_t ShmSensorQueue::PushAllCameraData(uint8_t size, const uint8_t *buf, uint
     return ret;
 }
 
-int32_t ShmSensorQueue::PushRtkData(const ModRTKFB *data) {
+int32_t ShmSensorQueue::PushRtkData(const void *data) {
     int32_t ret = -1;
     if (rtk_shm_ != nullptr) {
+        // MGS 机型队列里是 MGS 布局，调用方需传入 ModRTKFBMGS
+        const uint32_t len = (model_info::GetModelInfo().series == model_info::Series::kMgs)
+                                 ? sizeof(ModRTKFBMGS)
+                                 : sizeof(ModRTKFB);
         ShmMpmcFrame::Frame frame;
-        frame.head.len   = sizeof(ModRTKFB);
+        frame.head.len   = len;
         frame.buffer     = (uint8_t *)data;
-        frame.buffer_len = sizeof(ModRTKFB);
+        frame.buffer_len = len;
         ret = rtk_shm_->PushFrame(frame, 1);
     }
     return ret;
@@ -109,13 +113,16 @@ int32_t ShmSensorQueue::PushImuData(const ModSyncImuFb *data) {
     return ret;
 }
 
-int32_t ShmSensorQueue::PushEncodeData(const ModSyncChassisPosFb *data) {
+int32_t ShmSensorQueue::PushEncodeData(const void *data) {
     int32_t ret = -1;
     if (encode_shm_ != nullptr) {
+        const uint32_t len = (model_info::GetModelInfo().series == model_info::Series::kMgs)
+                                 ? sizeof(ModSyncChassisPosFbMGS)
+                                 : sizeof(ModSyncChassisPosFb);
         ShmMpmcFrame::Frame frame;
-        frame.head.len = sizeof(ModSyncChassisPosFb);
+        frame.head.len = len;
         frame.buffer   = (uint8_t *)data;
-        frame.buffer_len = sizeof(ModSyncChassisPosFb);
+        frame.buffer_len = len;
         ret = encode_shm_->PushFrame(frame, 1);
     }
     return ret;
@@ -143,12 +150,16 @@ int32_t ShmSensorQueue::PopAllCameraData(uint8_t resize_type, CameraFrame &frame
     return ret;
 }
 
-int32_t ShmSensorQueue::PopRtkData(ModRTKFB *data) {
+int32_t ShmSensorQueue::PopRtkData(void *data) {
     int32_t ret = -1;
     if (rtk_shm_ != nullptr) {
+        // MGS 机型队列里是 MGS 布局，调用方需传入 ModRTKFBMGS
+        const uint32_t len = (model_info::GetModelInfo().series == model_info::Series::kMgs)
+                                 ? sizeof(ModRTKFBMGS)
+                                 : sizeof(ModRTKFB);
         ShmMpmcFrame::Frame tmp_frame;
         tmp_frame.buffer     = (uint8_t*)data;
-        tmp_frame.buffer_len = sizeof(ModRTKFB);
+        tmp_frame.buffer_len = len;
         ret = rtk_shm_->PopFrame(tmp_frame);
     }
     return ret;
@@ -165,12 +176,16 @@ int32_t ShmSensorQueue::PopImuData(ModSyncImuFb *data) {
     return ret;
 }
 
-int32_t ShmSensorQueue::PopEncodeData(ModSyncChassisPosFb *data) {
+int32_t ShmSensorQueue::PopEncodeData(void *data) {
     int32_t ret = -1;
     if (encode_shm_ != nullptr) {
+        // MGS 机型队列里是 MGS 布局，调用方需传入 ModSyncChassisPosFbMGS
+        const uint32_t len = (model_info::GetModelInfo().series == model_info::Series::kMgs)
+                                 ? sizeof(ModSyncChassisPosFbMGS)
+                                 : sizeof(ModSyncChassisPosFb);
         ShmMpmcFrame::Frame tmp_frame;
         tmp_frame.buffer = (uint8_t*)data;
-        tmp_frame.buffer_len = sizeof(ModSyncChassisPosFb);
+        tmp_frame.buffer_len = len;
         ret = encode_shm_->PopFrame(tmp_frame);
     }
     return ret;

@@ -1,6 +1,7 @@
 #include "sensor_sync.h"
 #include "date_time.h"
 #include "ld_log.h"
+#include "model_info.h"
 #include <functional>
 
 SensorSync::SensorSync() {
@@ -30,17 +31,24 @@ int32_t SensorSync::PushImuData(const ModSyncImuFb *data) {
     return 0;
 }
 
-int32_t SensorSync::PushEncodeData(const ModSyncChassisPosFb *data) {
+int32_t SensorSync::PushEncodeData(const void *data) {
+    SyncData sync_data;
+    if (model_info::GetModelInfo().series == model_info::Series::kMgs) {
+        const auto *mgs_data = static_cast<const ModSyncChassisPosFbMGS *>(data);
+        sync_data.pulse_count = mgs_data->sync_count;
+        sync_data.pulse_time  = mgs_data->sync_start_time;
+    } else {
+        const auto *com_data = static_cast<const ModSyncChassisPosFb *>(data);
+        sync_data.pulse_count = com_data->sync_count;
+        sync_data.pulse_time  = com_data->sync_start_time;
+    }
     std::lock_guard<std::mutex> lock(encoder_queue_mutex_);
     static uint32_t last_sync_count = 0;
     //相同count的数据，不需要
-    if (data->sync_count == last_sync_count) {
+    if (sync_data.pulse_count == last_sync_count) {
         return 0;
     }
-    last_sync_count = data->sync_count;
-    SyncData sync_data;
-    sync_data.pulse_count = data->sync_count;
-    sync_data.pulse_time  = data->sync_start_time;
+    last_sync_count = sync_data.pulse_count;
 
     if(encoder_data_queue_.size() >= 10) {
         encoder_data_queue_.pop();
