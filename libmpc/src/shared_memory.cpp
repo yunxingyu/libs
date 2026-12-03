@@ -48,7 +48,23 @@ bool SharedMemory::MmapShareMemory(const char *filepath, size_t size) {
         if (exists_flag_ == false) { // new created, resize to given share_size_.
             truncate_ret = ftruncate(fd, share_size_);
         } else {
+            // attach 时创建者可能尚未完成 ftruncate（其 open 成功与 truncate 之间有窗口），
+            // 文件仍为 0 字节会让 mmap 长度为 0 而失败；按 10ms 轮询文件大小，至多等 1s。
+            // 判据用本进程期望大小：创建者参数更大时按实际文件大小 mmap，
+            // 更小则视为两进程参数不一致，报错退出
             share_size_ = FileUtils::GetFileSize(filepath);
+            int retry = 0;
+            while (share_size_ < data_size_ + shm_head_size && retry < 100) {
+                usleep(10000); // 10ms
+                share_size_ = FileUtils::GetFileSize(filepath);
+                retry++;
+            }
+            if (share_size_ < data_size_ + shm_head_size) {
+                LOGE("Shared memory file size mismatch after waiting: %d < %d, file:%s",
+                     (int)share_size_, (int)(data_size_ + shm_head_size), filepath);
+                close(fd);
+                return false;
+            }
         }
 
         if (truncate_ret == 0) {
@@ -75,6 +91,20 @@ bool SharedMemory::MmapShareMemory(const char *filepath, size_t size) {
         data_write_time_    = ((uint64_t *)(share_ptr_ + sizeof(std::atomic_bool) + sizeof(int32_t) + sizeof(int32_t)));
         spin_lock_->unlock();
     } else {
+        // ftruncate 后文件内容为全 0，创建者 memset+写头完成前 attach 会读到全 0 头部
+        // （头部 share_size_ 字段为 0 → data_size_ 算出负值）。10ms 轮询该字段，至多等 1s
+        volatile int32_t *head_share_size = (volatile int32_t *)(share_ptr_ + sizeof(std::atomic_bool));
+        int header_retry = 0;
+        while (*head_share_size == 0 && header_retry < 100) {
+            usleep(10000); // 10ms
+            header_retry++;
+        }
+        if (*head_share_size == 0) {
+            LOGE("Shared memory header not initialized after waiting, file:%s", filepath);
+            munmap(share_ptr_, share_size_);
+            share_ptr_ = (uint8_t *)MAP_FAILED;
+            return false;
+        }
         spin_lock_          = new SpinLock((std::atomic_bool *)share_ptr_);
         share_size_         = *((int32_t *)(share_ptr_ + sizeof(std::atomic_bool)));
         data_use_len_       = ((int32_t *)(share_ptr_ + sizeof(std::atomic_bool) + sizeof(int32_t)));
