@@ -955,6 +955,11 @@ typedef enum {
     EV_WHOLE_MACHINE_FACTORY_RESULT,           // 整机产测反馈：[源板号, CanCtrlWholeMachineFactoryAck]
     EV_QUERY_CHARGE_BASE,                     // 充电桩信息查询请求
     EV_CHARGE_BASE_RESULT,                    // 充电桩查询反馈：ModBoardChargeBaseVerInfoFb
+    EV_IMU_CALIB_DATA,                         // IMU标定采样数据：ModIMUCalibrationTestFb
+    EV_FACTORY_NRTK_START,                    // 请求 PPP RTK 冷启动并开始采集 GGA
+    EV_FACTORY_NRTK_STOP,                     // 停止采集
+    EV_FACTORY_NRTK_START_RESULT,             // 冷启动指令写入结果，uint8_t
+    EV_FACTORY_NRTK_GGA,                      // 已校验 GGA，FctNrtkGgaSample
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
     EV_MONITOR_EVENT_START = 9000,             // monitor事件开始
