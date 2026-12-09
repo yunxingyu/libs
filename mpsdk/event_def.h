@@ -90,6 +90,8 @@ typedef enum {
     EV_IR_THERMAL_CAL_REQUEST,                 // 红外热成像缺校准镜像，请求外围板下发 0x88
     EV_CTRL_EDGE_MODULE_FACTORY,               // 打边模组组件产测事件(标定写入/读取, 0x063)
     EV_CTRL_EDGE_LED_FACTORY,                  // 打边灯光产测控制事件(0x02D, 无回复)
+    EV_CTRL_PERIPHERAL_THERMAL_CAL,            // 外设板热标定产测事件(写入/查询, 0xE1)
+    EV_PERIPHERAL_THERMAL_CAL_FB,              // 外设板热标定回执事件(0x93 ModThermalCalFb, carrier→factory)
 
     // ui
     EV_UI_EVENT_START = 1200,
@@ -128,6 +130,7 @@ typedef enum {
     EV_BATTERY_LOW,                            // 电池电量低
     EV_BATTERY_EMPTY,                          // 电池电量空
     EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
+    EV_CHILD_LOCK_CHANGE,                      // 童锁状态变化(短按home+长按mow3s切换)，data为1字节：0-解除童锁，1-开启童锁
 
     // iot
     EV_IOT_EVENT_START = 1300,
@@ -955,6 +958,13 @@ typedef enum {
     EV_BOARD_FACTORY_MODE_RESULT,              // 单板产测模式结果：[CAN板号, 模式, 成功标志]
     EV_CTRL_WHOLE_MACHINE_FACTORY,             // 整机产测请求：[CAN板号, CanCtrlWholeMachineFactory]
     EV_WHOLE_MACHINE_FACTORY_RESULT,           // 整机产测反馈：[源板号, CanCtrlWholeMachineFactoryAck]
+    EV_QUERY_CHARGE_BASE,                     // 充电桩信息查询请求
+    EV_CHARGE_BASE_RESULT,                    // 充电桩查询反馈：ModBoardChargeBaseVerInfoFb
+    EV_IMU_CALIB_DATA,                         // IMU标定采样数据：ModIMUCalibrationTestFb
+    EV_FACTORY_NRTK_START,                    // 请求 PPP RTK 冷启动并开始采集 GGA
+    EV_FACTORY_NRTK_STOP,                     // 停止采集
+    EV_FACTORY_NRTK_START_RESULT,             // 冷启动指令写入结果，uint8_t
+    EV_FACTORY_NRTK_GGA,                      // 已校验 GGA，FctNrtkGgaSample
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
     EV_MONITOR_EVENT_START = 9000,             // monitor事件开始

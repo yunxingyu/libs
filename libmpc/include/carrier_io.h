@@ -107,10 +107,42 @@ public:
     static bool IsOnCharger();
 
     /**
+     * @brief 主动与充电桩通信并获取充电桩版本号
+     *        流程参考 charge_task 的 CTSChgCom：握手 → 等主板进入通信态 → 读版本帧。
+     *        用于桩板版本未获取到（共享内存中 app_version == 0）时主动补读，
+     *        例如 OTA 升级流程中（充电任务未运行，桩板只在被查询时才上报版本）。
+     * @param version 输出：充电桩 app_version（成功时）
+     * @param timeout_ms 整体超时时间，默认 30000ms
+     * @return true 成功读到版本号
+     * @return false 超时/通信未建立/版本仍为 0
+     */
+    static bool GetChargerVersion(uint32_t *version, uint32_t timeout_ms = 30000);
+    /**
      * @brief Get the Battery Level object
+     * @note  统一口径：返回显示电量 battery_status（与 App/低电关机同源）。
+     *        real_battery_level 是电量计瞬时值，充电时会被 OCV 回正拉低，仅作诊断。
+     *        0 或 >100 视为无效（无电池/数据未就绪），此时返回上一次有效值；
+     *        从未有效过则返回 0，调用方需用 IsBatteryLevelValid 判断。
      * @return uint8_t
      */
     static uint8_t GetBatteryLevel();
+
+    /**
+     * @brief 电量百分比是否有效：0 表示无电池/数据未就绪，>100 表示异常。
+     *        UI/App/低电判定统一使用同一套有效性判断，避免把无效 0 当 0% 处理。
+     */
+    static bool IsBatteryLevelValid(uint8_t level);
+
+    /**
+     * @brief 读取主板错误状态槽（MOD_ID_ERROR_STATE_FB）并归一化为通用(MGA)布局
+     * @note  槽位尺寸随机型变化（mod_table 的 AdjustModTableForMgs）：MGS 机型是
+     *        ModErrorStateFbMGS，字段偏移与通用布局不同，必须按机型选结构体读取。
+     *        本接口内部按 model_info::Series::kMgs 分支，并逐字段拷入通用布局；
+     *        MGS 没有的字段（fleft/fright/cutter_b/edge 各字段/mga_lift）保持 0。
+     * @param out 输出：通用布局的错误状态（读取失败时全 0）
+     * @return GetModByID 的返回值，>=0 成功
+     */
+    static int32_t GetErrorState(ModErrorStateFb &out);
 
     /**
      * @brief Get the Camera Status object

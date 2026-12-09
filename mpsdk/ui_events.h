@@ -116,6 +116,8 @@ static_assert(MOD_RGB_CTL_MODE_MAX <= 16, "RGB mode overflow 4bit");
 /* 4灯统一灯效：同色、同亮度、同动效（事件表常用形式） */
 #define RGB_LED_ALL(mode, color, bright) \
     RGB_LED(mode, color, color, color, color, bright, bright, bright, bright)
+/* 童锁氛围灯：4 灯全红（童锁开启时覆盖状态基色，解除后恢复基色） */
+#define RGB_LED_CHILD_LOCK RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100)
 /* 整组不下发(沿用当前颜色)：必须保持全 0，ui_processor 以全 0 判定"事件不带 RGB 配置"；
    注意与 mode=0 的静态配置区分——宏生成的配置带 led_count=4，会下发 */
 #define RGB_LED_OFF_INIT { { 0x00 }, { 0x00000000u }, { 0, 0, 0, 0, 0, 0, 0 } }
@@ -136,7 +138,7 @@ static_assert(MOD_RGB_CTL_MODE_MAX <= 16, "RGB mode overflow 4bit");
 const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NULL,                                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_BROADCAST,                                  0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM_RGB(EV_POWR_ON,                                0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_WHITE, 70))),
+    INIT_MAP(EE_ITEM_RGB(EV_POWR_ON,                                0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_GREEN, 70))), // 开机：绿灯（原白灯，产品要求 RGB 全绿）
     INIT_MAP(EE_ITEM_RGB(EV_USER_SHUTDOWN,                              0, 2, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_ALL(MOD_RGB_CTL_MODE_PULSE, RGB_COLOR_GREEN, 100))), // 关机：绿色脉冲灯效
     INIT_MAP(EE_ITEM_RGB(EV_SYSTEM_SHUTDOWN,                            0, 0, "A025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_ALL(MOD_RGB_CTL_MODE_PULSE, RGB_COLOR_GREEN, 100))), // 关机：绿色脉冲灯效
     INIT_MAP(EE_ITEM(EV_FACTORY_RESET_SUCCESS,                      0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -149,7 +151,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_NETWORK_CONNECTED,                          0, 0, "", ICON(BK_ON, 0, 0, WIFI_ON, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_NETWORK_DISCONNECTED,                       0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_BT_CONNECTED,                               0, 0, "P001", ICON(BK_ON, 0, 0, 0, BLE_ON, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_BT_CONNECTING,                              0, 0, "P002", ICON(0, 0, 0, 0, BLE_BLINK, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
+    INIT_MAP(EE_ITEM(EV_BT_CONNECTING,                              0, 0, "P002", ICON(0, 0, 0, 0, BLE_BLINK, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_BLINK, RGB_COLOR_GREEN, 100))), // 配对中：氛围灯绿灯闪烁（会话结束由 RgbStateHandler 重导基色恢复）
     INIT_MAP(EE_ITEM(EV_BT_DISCONNECTED,                            0, 0, "", ICON(0, 0, 0, 0, BLE_OFF, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_4G_CONNECTED,                               0, 0, "", ICON(0, FOUR_G_ON, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_4G_CONNECTING,                              0, 0, "", ICON(0, FOUR_G_BLINK, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -176,11 +178,12 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_DISPLAY_ON,                                 0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LOG,                                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_HOME_KEY_PRESS,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM_RGB(EV_MOW_KEY_PRESS,                              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_WHITE, 70))),
-    INIT_MAP(EE_ITEM_RGB(EV_STOP_KEY_PRESS,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_WHITE, 70))),
+    INIT_MAP(EE_ITEM_RGB(EV_MOW_KEY_PRESS,                              0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_GREEN, 70))), // 按键反馈：绿灯（原白灯）
+    INIT_MAP(EE_ITEM_RGB(EV_STOP_KEY_PRESS,                             0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_GREEN, 70))), // 按键反馈：绿灯（原白灯）
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_PRESS,                            0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
+    INIT_MAP(EE_ITEM_RGB(EV_CHILD_LOCK_CHANGE,                          0, 0, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_CHILD_LOCK)), // 童锁：氛围灯 4 灯全红（提示音在 ui_processor 直接播，这里不配语音/蜂鸣）
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 1, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -219,7 +222,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_LOW_BAT_POWEROFF,                           0, 0, "A009", ICON(BK_ON, 0, 0, 0, 0, BAT_EMPTY), HOLD_NONE, 3, "8888", RGB_LED_OFF_INIT)),
     //INIT_MAP(EE_ITEM(EV_TRY_POWEROFF_ON_CHARGER,                    0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_REBOOT,                                     0, 2, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 3, "8888", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))),
+    INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_PASSWD_ERROR,                   0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "0000", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),
     INIT_MAP(EE_ITEM(EV_LOW_BATTERY_FIND_CHARGER,                   0, 2, "S008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_TOO_LOW_BATTERY_TO_MOW,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 70))),
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_NO_CONDITION,              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -262,18 +265,18 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_BUILD_MAP_START_FAIL_OFF_MAP,               0, 0, "C018", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),// 请在地图边界内启动扩建地图
     INIT_MAP(EE_ITEM(EV_GO_TARGET_POINT_START,                      0, 0, "S024", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 开始前往指定位置
     INIT_MAP(EE_ITEM(EV_OTA_FIRMWARE_START,                         0, 1, "S025", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 开始OTA固件升级
-    INIT_MAP(EE_ITEM(EV_ERROR_START_POINT_ON_CHARGER,               0, 2, "A023", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // 桩上不能启动定点割草
+    INIT_MAP(EE_ITEM(EV_ERROR_START_POINT_ON_CHARGER,               0, 2, "A023", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 桩上不能启动定点割草
     INIT_MAP(EE_ITEM(EV_OTA_FIRMWARE_UPGRADING,                     0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 升级中，语音S015，由于硬件走线问题会影响底板通讯，暂时关闭
     INIT_MAP(EE_ITEM(EV_FACTORY_ENTER,                              0, 0, "T001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_FACTORY_EXIT,                               0, 0, "T002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_ERROR_CLEARCODE,                            0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_GREEN, 100))),
-    INIT_MAP(EE_ITEM(EV_ERROR_LOW_BATTERY_TO_DO_TASK,               0, 0, "A008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))),
+    INIT_MAP(EE_ITEM(EV_ERROR_LOW_BATTERY_TO_DO_TASK,               0, 0, "A008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),
     INIT_MAP(EE_ITEM(EV_MOW_CANNOT_ARRIVE,                          0, 1, "A013", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 割草区域不可达
     INIT_MAP(EE_ITEM(EV_RAINING_GO_BACK_CHARGE,                     0, 1, "A015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),// 下雨返回充电桩
     INIT_MAP(EE_ITEM(EV_ERRO_RAIN_CAN_NOT_DO_TASK,                  0, 0, "A017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),// 下雨不能启动任务
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_QUAL_LOW,                         0, 2, "A026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // RTK信号差      
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_QUAL_LOW,                         0, 2, "A026", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // RTK信号差      
     INIT_MAP(EE_ITEM(EV_ENTER_CEC_MODE,                             0, 0, "",     ICON(BK_OFF, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 检测到CEC
-    INIT_MAP(EE_ITEM(EV_ERROR_NO_MAP_START_GLOBAL_MOW,              0, 1, "E005", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // 无地图不能启动全局割草
+    INIT_MAP(EE_ITEM(EV_ERROR_NO_MAP_START_GLOBAL_MOW,              0, 1, "E005", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 无地图不能启动全局割草
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_FAIL,                      0, 2, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 固件升级失败
     INIT_MAP(EE_ITEM(EV_FIRMWARE_UPGRADE_DOWNLOAD_FAIL,             0, 0, "E015", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 固件下载失败
     INIT_MAP(EE_ITEM(EV_START_FORM_FORBID_AREA,                     0, 0, "E025", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 禁区不能启动割草
@@ -288,7 +291,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_COMM,                             0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // RTK通讯异常
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_FAILURE_TIMEOUT,                  0, 4, "E102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E102", RGB_LED_OFF_INIT)), // RTK失效超时
     INIT_MAP(EE_ITEM(EV_RTK_INIT_FAIL,                              0, 4, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103", RGB_LED_OFF_INIT)), // RTK初始化失败
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "E103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), //下桩失败，下桩初始化RTK时被碰
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_FAIL,                   0, 2, "S029", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E103", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), //下桩失败，下桩初始化RTK时被碰
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_NOT_PAIR,                         0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104", RGB_LED_OFF_INIT)), // RTK未配对
     INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_NOT_PAIR,                 0, 0, "E104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E104", RGB_LED_OFF_INIT)), // LORA移动站未配对
     INIT_MAP(EE_ITEM(EV_ERROR_MAIN_BOARD_COMMUNICATION,             0, 4, "E105", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E105", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 主板通讯异常
@@ -301,7 +304,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_BLADE_LOST_DAMAGED,                   0, 3, "E205", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 刀片丢失或者损坏
     INIT_MAP(EE_ITEM(EV_BACK_TO_CHARGER_FAIL,                       0, 3, "E301", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E301", RGB_LED_OFF_INIT)), // 回充失败
     INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_TRAPPED,                     0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E302", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 机器被困
-    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_PLAN_TRAPPED,                    0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E302", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // 机器无法规划离开困境
+    INIT_MAP(EE_ITEM(EV_ERROR_NAVI_PLAN_TRAPPED,                    0, 3, "E302", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E302", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 机器无法规划离开困境
     INIT_MAP(EE_ITEM(EV_ERROR_CAN_NOT_DO_TASK_ON_SLOPE,             0, 3, "E303", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E303", RGB_LED_OFF_INIT)), // 斜坡不能启动
     INIT_MAP(EE_ITEM(EV_LOCALIZATION_ERROR,                         0, 3, "E305", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E305", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 定位异常
     INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_OUT_OF_MAP,                  0, 4, "E306", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E306", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 机器出工作区域
@@ -360,7 +363,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_OVERTEMP,                     0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E506", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_UNDERTEMP,                    0, 0, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E507", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),
     INIT_MAP(EE_ITEM(EV_ERROR_BATTERY_NO_INSTALL,                   0, 4, "E501", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E508", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 0, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))),
+    INIT_MAP(EE_ITEM(EV_ERROR_BUILD_MAP_NOT_START_FROM_CHARGER,     0, 0, "C017", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),
     INIT_MAP(EE_ITEM(EV_DUAL_CAMERA_DIRTY_ERROR,                    0, 0, "E602", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E600", RGB_LED_OFF_INIT)), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_ERROR_CAMERA_HARD,                          0, 4, "E605", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E605", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 摄像头异常,TODO:待分开
     INIT_MAP(EE_ITEM(EV_PERCEP_FRONT_LEFT_DIRTY,                    0, 2, "E601", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
@@ -372,13 +375,13 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_PHYSICAL_KEY_OFF,                     0, 4, "E700", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E700", RGB_LED_OFF_INIT)), // 物理开关被拔离异常
     INIT_MAP(EE_ITEM(EV_ERROR_UI_BOARD_COMM,                        0, 4, "E106", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E106", RGB_LED_OFF_INIT)), // UI板通讯异常
     INIT_MAP(EE_ITEM(EV_ERROR_NO_SENSOR_DATA,                       0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E704", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 感知异常，这种一般由程序bug导致，但是由于导航会停止机器，显示错误码，方便debug
-    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E705", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // 离桩超时，用于debug
+    INIT_MAP(EE_ITEM(EV_ERROR_LEAVE_CHARGER_TIMEOUT,                0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 3, "E705", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 离桩超时，用于debug
     INIT_MAP(EE_ITEM(EV_MOW_NODE_EXIT,                              0, 0, "T100", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 节点崩溃事件
     INIT_MAP(EE_ITEM(EV_CUTTER_UP,                                  0, 0, "T101", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 刀盘上升提醒
     INIT_MAP(EE_ITEM(EV_CUTTER_DOWN,                                0, 0, "TF102", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 刀盘下降提醒
     INIT_MAP(EE_ITEM(EV_CUTTER_STOP,                                0, 0, "T103", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 刀盘停止提醒
     INIT_MAP(EE_ITEM(EV_NETWORK_QUALITY_BAD,                        0, 0, "T104", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 当前网络环境不佳，连接服务器超时
-    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_SCORE_LOW,                   0, 0, "A031", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // RTK基站信号弱
+    INIT_MAP(EE_ITEM(EV_ERROR_RTK_BASE_SCORE_LOW,                   0, 0, "A031", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // RTK基站信号弱
     INIT_MAP(EE_ITEM(EV_VOLUME_CTRL,                                0, 2, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),   // 音量设置
     INIT_MAP(EE_ITEM(EV_PIN_PROTECT,                                0, 0, "A032", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // PIN码保护
     INIT_MAP(EE_ITEM(EV_MAINTENANCE_MANUAL_SPEEKER,                 0, 0, "A001", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 喇叭检测，播放开机音乐
@@ -493,7 +496,7 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_PACKAGE_TIMEOUT,          0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),    // LORA移动站数据整包超时
     INIT_MAP(EE_ITEM(EV_ERROR_LORA_MOBILE_BASE_COMM_TIMEOUT,        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),    // LORA移动站基站通讯超时
     INIT_MAP(EE_ITEM(EV_ERROR_RTK_MOBILE_POSE_QUAL,                 0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))),    // RTK移动站无差分数据
-    INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_ERROR,                          0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // 配网失败
-    INIT_MAP(EE_ITEM(EV_WIFI_LINK_ERROR,                            0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // wifi连接错误
-    INIT_MAP(EE_ITEM(EV_BT_LINK_ERROR,                              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_YELLOW, 100))), // 蓝牙连接错误
+    INIT_MAP(EE_ITEM(EV_WIFI_CONFIG_ERROR,                          0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 配网失败
+    INIT_MAP(EE_ITEM(EV_WIFI_LINK_ERROR,                            0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // wifi连接错误
+    INIT_MAP(EE_ITEM(EV_BT_LINK_ERROR,                              0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_RED, 100))), // 蓝牙连接错误
 };

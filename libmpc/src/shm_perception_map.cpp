@@ -59,7 +59,9 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_localmapSize * sizeof(GridWithHeight) +
         m_globalmapSize * sizeof(OccupancyGrid) +
         m_blockmapSize * sizeof(BlockGrid) + 
-        sizeof(uint8_t);
+        sizeof(uint8_t) +
+        sizeof(ShmCameraOccuStatus) +
+        sizeof(ShmBodyDetectStatus);
 
     //
     shm_ = new SharedMemory(SHM_PERCEPTIONMAP_FILE, share_mem_size_);
@@ -73,6 +75,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_Map_block_ptr = nullptr;
         m_navi_state_ptr = nullptr;
         m_camera_occu_info_ptr = nullptr;
+        m_body_detect_status_ptr = nullptr;
         return;
     }
     uint32_t total_size = shm_->GetShareMemroySize();
@@ -88,6 +91,7 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
         m_Map_block_ptr = nullptr;
         m_navi_state_ptr = nullptr;
         m_camera_occu_info_ptr = nullptr;
+        m_body_detect_status_ptr = nullptr;
         return;
     }
 
@@ -107,6 +111,8 @@ ShmPerceptionMap::ShmPerceptionMap(/* args */) {
     offset += sizeof(BlockGrid) * m_blockmapSize;
     m_navi_state_ptr = shm_->Ptr<uint8_t>(offset);
     m_camera_occu_info_ptr = shm_->Ptr<ShmCameraOccuStatus>(offset + sizeof(uint8_t));
+    m_body_detect_status_ptr =
+        shm_->Ptr<ShmBodyDetectStatus>(offset + sizeof(uint8_t) + sizeof(ShmCameraOccuStatus));
 
     // 初始化
     *m_Info_local_ptr = m_Info_local;
@@ -560,6 +566,30 @@ bool ShmPerceptionMap::getCameraOccuInfo(ShmCameraOccuStatus &info) const {
     }
     spin_lock_->lock();
     info = *m_camera_occu_info_ptr;
+    spin_lock_->unlock();
+    return true;
+}
+
+// 写入人体检测状态（整结构覆盖写，调用方需先 get 再合并，避免覆盖对方写的字段）
+bool ShmPerceptionMap::updateBodyDetectStatus(const ShmBodyDetectStatus &body_status) {
+    if (nullptr == shm_ || nullptr == m_body_detect_status_ptr) {
+        LOGE("ShmPerceptionMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    *m_body_detect_status_ptr = body_status;
+    spin_lock_->unlock();
+    return true;
+}
+
+// 读取人体检测状态
+bool ShmPerceptionMap::getBodyDetectStatus(ShmBodyDetectStatus &body_status) const {
+    if (nullptr == shm_ || nullptr == m_body_detect_status_ptr) {
+        LOGE("ShmPerceptionMap memory does not exist \n");
+        return false;
+    }
+    spin_lock_->lock();
+    body_status = *m_body_detect_status_ptr;
     spin_lock_->unlock();
     return true;
 }

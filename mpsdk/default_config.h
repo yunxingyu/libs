@@ -92,6 +92,34 @@
     #ifndef WIPER4_GPIO_NAME
         #define WIPER4_GPIO_NAME 358
     #endif
+
+    //////////////////////////////////////////////////////////////
+    // mr527无这些硬件配置，定义为空/0，避免编译报错
+    //////////////////////////////////////////////////////////////
+    #ifndef EDGE_LIDAR_POWER_GPIO_NAME
+        #define EDGE_LIDAR_POWER_GPIO_NAME ""
+    #endif
+    #ifndef EDGE_LIDAR_POWER_GPIO_PIN
+        #define EDGE_LIDAR_POWER_GPIO_PIN 0
+    #endif
+    #ifndef EDGE_LIDAR_SERIAL_PORT
+        #define EDGE_LIDAR_SERIAL_PORT ""
+    #endif
+    #ifndef EDGE_LIDAR_SERIAL_BAUDRATE
+        #define EDGE_LIDAR_SERIAL_BAUDRATE 0
+    #endif
+    #ifndef PERIPHERAL_BOARD_SERIAL_PORT
+        #define PERIPHERAL_BOARD_SERIAL_PORT ""
+    #endif
+      #ifndef PERIPHERAL_BOARD_SERIAL_BAUDRATE
+        #define PERIPHERAL_BOARD_SERIAL_BAUDRATE 0
+    #endif
+    #ifndef POWER_GPIO_NAME
+        #define POWER_GPIO_NAME ""
+    #endif
+    #ifndef POWER_GPIO_PIN
+        #define POWER_GPIO_PIN 0
+    #endif
 #elif defined(PLATFORM_rk3576)
     #ifndef ADC_RAIN_SENSOR_PATH
         #define ADC_RAIN_SENSOR_PATH "/dev/sar0"
@@ -170,6 +198,14 @@
     #endif
     #ifndef FILL_LIGHT_GPIO_PIN
         #define FILL_LIGHT_GPIO_PIN 18
+    #endif
+    // 主板 OTA 期间算法板电源保持 GPIO：主板升级复位重启时其电源输出会跌落，
+    // 会把算法板（SoC）带掉电；升级前拉高保持算法板供电，升级结束/失败后拉低释放
+    #ifndef POWER_GPIO_NAME
+        #define POWER_GPIO_NAME "/dev/gpiochip2"
+    #endif
+    #ifndef POWER_GPIO_PIN
+        #define POWER_GPIO_PIN 10
     #endif
     #ifndef PWM_MOTOR_POWER_GPIO_NAME
         #define PWM_MOTOR_POWER_GPIO_NAME "/dev/gpiochip1"
@@ -294,38 +330,51 @@
 #endif
 
 //////////////////////////////////////////////////////////////
+// 主板 OTA 期间算法板电源保持 GPIO
+// 主板升级复位重启时其电源输出会跌落，会把算法板（SoC）带掉电；
+// 升级前拉高保持算法板供电，升级结束/失败后拉低释放。
+// 实际值在 rk3576 平台段给出；此处为其他平台的兜底，可在构建时用 -D 覆盖。
+//////////////////////////////////////////////////////////////
+#ifndef POWER_GPIO_NAME
+    #define POWER_GPIO_NAME "/dev/gpiochip2"
+#endif
+#ifndef POWER_GPIO_PIN
+    #define POWER_GPIO_PIN 10
+#endif
+
+//////////////////////////////////////////////////////////////
 // RS (RoboSense) Lidar GPIO Configurations
 // 默认按 RK3576 引脚给出,其他平台若使用 RS 雷达,请在构建时用 -D 覆盖。
 //////////////////////////////////////////////////////////////
-#ifndef RS_LIDAR_POWER_GPIO_NAME
-    #define RS_LIDAR_POWER_GPIO_NAME "/dev/gpiochip4"  // RK3576 GPIO4_C1（全局 145）
+#ifndef RK_LIDAR_POWER_GPIO_NAME
+    #define RK_LIDAR_POWER_GPIO_NAME "/dev/gpiochip4"  // RK3576 GPIO4_C1（全局 145）
 #endif
-#ifndef RS_LIDAR_POWER_GPIO_PIN
-    #define RS_LIDAR_POWER_GPIO_PIN 17
+#ifndef RK_LIDAR_POWER_GPIO_PIN
+    #define RK_LIDAR_POWER_GPIO_PIN 17
 #endif
-#ifndef RS_LIDAR_WORK_GPIO1_NAME
-    #define RS_LIDAR_WORK_GPIO1_NAME "/dev/gpiochip4"  // GPIO4_A5（全局 133）
+#ifndef RK_LIDAR_WORK_GPIO1_NAME
+    #define RK_LIDAR_WORK_GPIO1_NAME "/dev/gpiochip4"  // GPIO4_A5（全局 133）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO1_PIN
-    #define RS_LIDAR_WORK_GPIO1_PIN 5
+#ifndef RK_LIDAR_WORK_GPIO1_PIN
+    #define RK_LIDAR_WORK_GPIO1_PIN 5
 #endif
-#ifndef RS_LIDAR_WORK_GPIO2_NAME
-    #define RS_LIDAR_WORK_GPIO2_NAME "/dev/gpiochip4"  // GPIO4_A7（全局 135）
+#ifndef RK_LIDAR_WORK_GPIO2_NAME
+    #define RK_LIDAR_WORK_GPIO2_NAME "/dev/gpiochip4"  // GPIO4_A7（全局 135）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO2_PIN
-    #define RS_LIDAR_WORK_GPIO2_PIN 7
+#ifndef RK_LIDAR_WORK_GPIO2_PIN
+    #define RK_LIDAR_WORK_GPIO2_PIN 7
 #endif
-#ifndef RS_LIDAR_WORK_GPIO3_NAME
-    #define RS_LIDAR_WORK_GPIO3_NAME "/dev/gpiochip3"  // GPIO3_A2（全局 98）
+#ifndef RK_LIDAR_WORK_GPIO3_NAME
+    #define RK_LIDAR_WORK_GPIO3_NAME "/dev/gpiochip3"  // GPIO3_A2（全局 98）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO3_PIN
-    #define RS_LIDAR_WORK_GPIO3_PIN 2
+#ifndef RK_LIDAR_WORK_GPIO3_PIN
+    #define RK_LIDAR_WORK_GPIO3_PIN 2
 #endif
-#ifndef RS_LIDAR_WORK_GPIO4_NAME
-    #define RS_LIDAR_WORK_GPIO4_NAME "/dev/gpiochip3"  // GPIO3_A3（全局 99）
+#ifndef RK_LIDAR_WORK_GPIO4_NAME
+    #define RK_LIDAR_WORK_GPIO4_NAME "/dev/gpiochip3"  // GPIO3_A3（全局 99）
 #endif
-#ifndef RS_LIDAR_WORK_GPIO4_PIN
-    #define RS_LIDAR_WORK_GPIO4_PIN 3
+#ifndef RK_LIDAR_WORK_GPIO4_PIN
+    #define RK_LIDAR_WORK_GPIO4_PIN 3
 #endif
 
 #ifndef MAIN_BOARD_SERIAL_BAUDRATE
@@ -350,6 +399,10 @@
 
 #ifndef UI_BOARD_SERIAL_BAUDRATE
     #define UI_BOARD_SERIAL_BAUDRATE 460800
+#endif
+
+#ifndef CAMERA_COUNT
+    #define CAMERA_COUNT 2
 #endif
 
 //////////////////////////////////////////////////////////////

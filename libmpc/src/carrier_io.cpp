@@ -5,9 +5,11 @@
 #include "default_config.h"
 #include "event_bus.h"
 #include "uart_comm_protocol/robot_comm_can_protocol.h"
+#include <atomic>
 #include <cstring>
 #include <iostream>
 #include "date_time.h"
+#include "model_info.h"
 #define FLEX_LEN_MAX 3100
 #define FLEX_LEN_MIN -2000
 
@@ -79,7 +81,11 @@ bool CarrierIo::SetCutter(int16_t speed, uint8_t work_mode) {
     cutter_ctrl->speed     = speed;
     mods.SetModByID(MOD_ID_MOTOR_CUTTER_CTL, cutter_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModMotorCutterCtl));
-    LOGD("cutter work_mode:%d, speed:%d ",cutter_ctrl->work_mode,cutter_ctrl->speed);
+    static int last_speed = -1;
+    if (speed != last_speed) {
+        LOGD("cutter work_mode:%d, speed:%d ", work_mode, speed);
+        last_speed = speed;
+    }
     return 0;
 }
 
@@ -91,7 +97,12 @@ bool CarrierIo::SetCutterLift(int16_t pwm, uint8_t height) {
     cutter_lift_ctrl->height = height;
     mods.SetModByID(MOD_ID_CUTTER_LIFT_CTL, cutter_lift_ctrl);
     evb.SendEvent(EV_CARRIER_CTRL_MOD, event_buf, sizeof(uint8_t) + sizeof(ModCutterLiftCtl));
-    LOGD("SetCutterLift height:%d, pwm:%d ",height,pwm);
+    
+    static uint8_t last_height = 0xFF;
+    if (height != last_height) {
+        LOGD("SetCutterLift height:%d, pwm:%d ",height,pwm);
+        last_height = height;
+    }
     return 0;
 }
 
@@ -136,16 +147,109 @@ bool CarrierIo::DumpDownCtrl() {
     return 0;
 }
 
+int32_t CarrierIo::GetErrorState(ModErrorStateFb &out) {
+    // 槽位尺寸随机型变化：MGS 机型是 ModErrorStateFbMGS，字段偏移与通用布局不同，
+    // 直接用 ModErrorStateFb 读会错位（反向读进 MGS 结构则会溢出，GetModByID 不校验容量）。
+    // 这里按机型选结构体，再逐字段归一化到通用布局；MGS 没有的字段保持 0。
+    ModErrorStateFb tmp{};
+    int32_t ret;
+    if (model_info::GetModelInfo().series == model_info::Series::kMgs) {
+        ModErrorStateFbMGS mgs{};
+        ret = mods.GetModByID(MOD_ID_ERROR_STATE_FB, &mgs);
+        if (ret > 0) {
+            tmp.error_flag          = mgs.error_flag;
+            tmp.safety_trigger_flag = mgs.safety_trigger_flag;
+            tmp.bat_error_data      = mgs.bat_error_data;
+            tmp.left_error_data     = mgs.left_error_data;
+            tmp.right_error_data    = mgs.right_error_data;
+            tmp.cutter_error_data   = mgs.cutter_error_data;
+            tmp.lift_error_data     = mgs.lift_error_data;
+            tmp.mgs_lift_error_data = mgs.mgs_lift_error_data;
+            tmp.peripheral_err_data = mgs.peripheral_err_data;
+            tmp.event               = mgs.event;
+        }
+    } else {
+        ret = mods.GetModByID(MOD_ID_ERROR_STATE_FB, &tmp);
+    }
+    out = tmp;
+    return ret;
+}
+
 bool CarrierIo::IsOnCharger() {
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
     return bat.charge_IsOnPile;
 }
 
+bool CarrierIo::GetChargerVersion(uint32_t *version, uint32_t timeout_ms) {
+    // 充电桩为应答式上报：只在收到握手查询时才回版本帧。
+    // 交互流程与 charge_task 的 CTSChgCom 一致（握手 → 等主板 CHARGE_STOP_TO_COMMN → 读版本帧）。
+    // {0} 清零：GetModByID 失败（shm 未就绪/mod 未注册）时不写输出缓冲，未清零会读到栈垃圾
+    // （垃圾版本号可能被当真返回）；发送结构体未显式赋值的 ir_mode/tagetdata[1..2] 也依赖此清零
+    ModChargeBaseSendtagetCtl chg_base_send_taget_ctl{0};
+    ModBoardChargeBaseVerInfoFb chg_base_ver_info{0};
+    ModBatteryFb battery_status{0};
+    uint16_t send_cnt = 0;
+    uint16_t last_pack_num = 0;
+    uint64_t start_ms = GetSystemTickMs();
+    uint64_t last_send_ms = 0;
+    bool mainboard_ok = false;
+
+    if (version == nullptr) {
+        return false;
+    }
+    *version = 0;
+
+    while (GetSystemTickMs() - start_ms < timeout_ms) {
+        if (!mainboard_ok) {
+            // 阶段1：周期发握手，等主板进入通信状态
+            if (GetSystemTickMs() - last_send_ms >= 500) {
+                last_send_ms = GetSystemTickMs();
+                chg_base_send_taget_ctl.chargebase   = 0x12345678;
+                chg_base_send_taget_ctl.basetaget_ID = 0; // CHGCTL_ID_HANDSHAKE（charge_task.h 的握手命令）
+                chg_base_send_taget_ctl.pack_num    = send_cnt++;
+                chg_base_send_taget_ctl.tagetdata[0] = 0;
+                uint8_t event_buf[sizeof(uint8_t) + sizeof(ModChargeBaseSendtagetCtl)];
+                event_buf[0] = MOD_ID_CHARGEBASE_SEND_TARGET_CTL;
+                memcpy(event_buf + sizeof(uint8_t), &chg_base_send_taget_ctl, sizeof(ModChargeBaseSendtagetCtl));
+                evb.SendEvent(EV_CARRIER_CHARGE_CTRL_MOD, event_buf, sizeof(event_buf));
+            }
+            mods.GetModByID(MOD_ID_BATTERY_FB, &battery_status);
+            if (battery_status.charge_status == CHARGE_STOP_TO_COMMN) {
+                mainboard_ok = true;
+            }
+        } else {
+            // 阶段2：通信建立后周期读版本帧，版本非 0 且包序号在变化才算有效
+            mods.GetModByID(MOD_ID_BOARD_CHARGEBASE_VERINFO_FB, &chg_base_ver_info);
+            if ((chg_base_ver_info.app_version != 0) && (chg_base_ver_info.pack_num != last_pack_num)) {
+                *version = chg_base_ver_info.app_version;
+                return true;
+            }
+            last_pack_num = chg_base_ver_info.pack_num;
+        }
+        SleepMs(50);
+    }
+    return false;
+}
+
+// 0 表示无电池/数据未就绪，>100 表示异常；UI/App/低电判定统一用它，
+// 避免把无效 0 当成 0% 电量（UI 误报低电、或电量平均值被拉低误触发回充）。
+bool CarrierIo::IsBatteryLevelValid(uint8_t level) {
+    return (level > 0u) && (level <= 100u);
+}
+
+// 用户可见电量与低电判定的统一口径：显示电量 battery_status。
+// 不要改用 real_battery_level：它是电量计瞬时值，充电时会被 OCV 回正拉低（MGA02 实测），仅作诊断。
+// 数据无效时返回上一次有效值，避免单帧 0/异常值打断低电消抖或误报低电；
+// 进程启动后尚未收到有效数据时返回 0，调用方用 IsBatteryLevelValid 判断。
 uint8_t CarrierIo::GetBatteryLevel() {
+    static std::atomic<uint8_t> last_valid{0};
     ModBatteryFb bat;
     mods.GetModByID(MOD_ID_BATTERY_FB, &bat);
-    return bat.battery_status;
+    if (IsBatteryLevelValid(bat.battery_status)) {
+        last_valid.store(bat.battery_status);
+    }
+    return last_valid.load();
 }
 
 uint8_t CarrierIo::GetCameraStatus() {

@@ -21,10 +21,11 @@ enum FillObjType {
     CONTROLPATH,
     ISGRASS,
     ISBACKGROUND,
-    ISROAD,
+    ISLIDAROBSTACLE, // 原 ISROAD(路面) 槽位复用为雷达障碍物（原始雷达点，不参与规控避障）
     ISWATER,
     ISSOIL,
     ISANIMAL,
+    ISHOLE,
     GROUND,
     OBSTACLE,
     CLIFF,
@@ -47,13 +48,15 @@ namespace perception_map {
 // 定义 障碍物mask
 #define RTK_MASK 0b10000000           // 用于记录RTK信号有无
 #define CONTRAL_PATH_MASK 0b01000000  // 记录遥控路径，导航规划用
-#define AI_MASK 0b00111000            // 分割的类别 可以表示7类 目前使用了6类 还能增加1类
+#define AI_MASK 0b00111000            // 分割的类别 可以表示7类 目前使用了7类（1~7已全部占用）
 #define AI_GRASS_MASK 0b00001000      // 1.草地
 #define AI_BACKGROUND_MASK 0b00010000 // 2.背景
-#define AI_ROAD_MASK 0b00011000       // 3.路面
+#define AI_LIDAR_OBS_MASK 0b00011000  // 3.雷达障碍物（原始雷达点，不参与规控避障；原路面槽位复用）
+#define AI_ROAD_MASK AI_LIDAR_OBS_MASK // 兼容旧命名，语义已改为雷达障碍物
 #define AI_WATER_MASK 0b00100000      // 4.水面
 #define AI_SOIL_MASK 0b00101000       // 5.泥土
 #define AI_ANIMAL_MASK 0b00110000     // 6.动物
+#define AI_HOLE_MASK 0b00111000       // 7.坑洞
 #define POINTCLOUD_MASK 0b00000111    // 点云的类别 可以表示7类 目前使用了4类 还能增加3类
 #define GROUND_MASK 0b00000001        // 1.可行驶地面
 #define OBSTACLE_MASK 0b00000010      // 2.点云障碍物
@@ -207,9 +210,13 @@ namespace perception_map {
             obstacles_ = obstacles_ & (~AI_MASK);
             obstacles_ = obstacles_ | AI_BACKGROUND_MASK;
         }
-        inline void setAIRoad() {
+        inline void setAILidarObstacle() {
             obstacles_ = obstacles_ & (~AI_MASK);
-            obstacles_ = obstacles_ | AI_ROAD_MASK;
+            obstacles_ = obstacles_ | AI_LIDAR_OBS_MASK;
+        }
+        // 兼容旧接口：语义已改为雷达障碍物
+        inline void setAIRoad() {
+            setAILidarObstacle();
         }
         inline void setAIWater() {
             obstacles_ = obstacles_ & (~AI_MASK);
@@ -223,19 +230,25 @@ namespace perception_map {
             obstacles_ = obstacles_ & (~AI_MASK);
             obstacles_ = obstacles_ | AI_ANIMAL_MASK;
         }
+        inline void setAIHole() {
+            obstacles_ = obstacles_ & (~AI_MASK);
+            obstacles_ = obstacles_ | AI_HOLE_MASK;
+        }
         inline void setAIType(FillObjType type) {
             if (type == ISGRASS) {
                 setAIGrass();
             } else if (type == ISBACKGROUND) {
                 setAIBackground();
-            } else if (type == ISROAD) {
-                setAIRoad();
+            } else if (type == ISLIDAROBSTACLE) {
+                setAILidarObstacle();
             } else if (type == ISWATER) {
                 setAIWater();
             } else if (type == ISSOIL) {
                 setAISoil();
             } else if (type == ISANIMAL) {
                 setAIAnimal();
+            } else if (type == ISHOLE) {
+                setAIHole();
             }
         }
 
@@ -292,13 +305,15 @@ namespace perception_map {
             } else if (typeValue == 2) {
                 return ISBACKGROUND;
             } else if (typeValue == 3) {
-                return ISROAD;
+                return ISLIDAROBSTACLE;
             } else if (typeValue == 4) {
                 return ISWATER;
             } else if (typeValue == 5) {
                 return ISSOIL;
             } else if (typeValue == 6) {
                 return ISANIMAL;
+            } else if (typeValue == 7) {
+                return ISHOLE;
             }
             return UNKONWN;
         }
@@ -309,8 +324,12 @@ namespace perception_map {
         inline bool isBackground() const {
             return getAIType() == ISBACKGROUND;
         }
+        inline bool isLidarObstacle() const {
+            return getAIType() == ISLIDAROBSTACLE;
+        }
+        // 兼容旧接口：语义已改为雷达障碍物（路面不再使用）
         inline bool isRoad() const {
-            return getAIType() == ISROAD;
+            return isLidarObstacle();
         }
         inline bool isWater() const {
             return getAIType() == ISWATER;
@@ -320,6 +339,12 @@ namespace perception_map {
         }
         inline bool isAnimal() const {
             return getAIType() == ISANIMAL;
+        }
+        inline bool isHole() const {
+            return getAIType() == ISHOLE;
+        }
+        inline bool isUnkonwn() const {
+            return getAIType() == UNKONWN;
         }
     };
 

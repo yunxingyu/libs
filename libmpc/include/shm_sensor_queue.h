@@ -55,11 +55,16 @@ class ShmSensorQueue {
      */
     int32_t PushAllCameraData(uint8_t size, const uint8_t *buf, uint32_t len);
 
-    int32_t PushRtkData(const ModRTKFB *data);
+    /**
+     * @brief 写入 RTK 数据
+     * @param data 通用机型传 ModRTKFB，MGS 系列传 ModRTKFBMGS（长度按机型选择）
+     * @return int32_t >0 :success  <=0 fail
+     */
+    int32_t PushRtkData(const void *data);
 
     int32_t PushImuData(const ModSyncImuFb *data);
 
-    int32_t PushEncodeData(const ModSyncChassisPosFb *data);
+    int32_t PushEncodeData(const void *data);
 
     int32_t PopAllCameraData(uint8_t resize_type, CameraFrame &frame);
     /**
@@ -67,7 +72,7 @@ class ShmSensorQueue {
      * @param data
      * @return int32_t >0 :success  <=0 fail
      */
-    int32_t PopRtkData(ModRTKFB *data);
+    int32_t PopRtkData(void *data);
 
     /**
      * @brief 读取IMU数据
@@ -81,7 +86,7 @@ class ShmSensorQueue {
      * @param data
      * @return int32_t >0 :success  <=0 fail
      */
-    int32_t PopEncodeData(ModSyncChassisPosFb *data);
+    int32_t PopEncodeData(void *data);
 
  private:
     struct CameraQueueShm {

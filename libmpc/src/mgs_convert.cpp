@@ -1,0 +1,96 @@
+#include "mgs_convert.h"
+
+#include "data_protocol.h"
+#include "data_protocol_mgs.h"
+
+namespace mod_compat {
+
+namespace {
+
+// MGS 旧协议编号 ↔ 通用协议编号的差异项（55 个 CTL）。
+// FB 段两边同名同值，不在表内；MGS 独有的 COLLISION/POWER_KEY/EXTERNPARAM_GET/BAK
+// 在通用协议无对应语义且业务代码未使用，收到时原样透传。
+struct IdPair {
+    uint8_t mgs;
+    uint8_t common;
+};
+
+constexpr IdPair kDiffIds[] = {
+    {MGS_MOD_ID_CHASSIS_CTL,                MOD_ID_CHASSIS_CTL},
+    {MGS_MOD_ID_WHEEL_LEFT_CTL,             MOD_ID_WHEEL_LEFT_CTL},
+    {MGS_MOD_ID_WHEEL_RIGHT_CTL,            MOD_ID_WHEEL_RIGHT_CTL},
+    {MGS_MOD_ID_MOTOR_CUTTER_CTL,           MOD_ID_MOTOR_CUTTER_CTL},
+    {MGS_MOD_ID_MOTOR_LIFT_CTL,             MOD_ID_MOTOR_LIFT_CTL},
+    {MGS_MOD_ID_NAVIGATOR_CTL,              MOD_ID_NAVIGATOR_CTL},
+    {MGS_MOD_ID_CHARGEBASE_SEND_TARGET_CTL, MOD_ID_CHARGEBASE_SEND_TARGET_CTL},
+    {MGS_MOD_ID_CUTTER_LIFT_CTL,            MOD_ID_CUTTER_LIFT_CTL},
+    {MGS_MOD_ID_PARAM_CTL,                  MOD_ID_PARAM_CTL},
+    {MGS_MOD_ID_HEART_CTL,                  MOD_ID_HEART_CTL},
+    {MGS_MOD_ID_CHASSIS_OTA_UPDATA_CTL,     MOD_ID_CHASSIS_OTA_UPDATA_CTL},
+    {MGS_MOD_ID_BOARD_OTA_UPDATE_CTL,       MOD_ID_BOARD_OTA_UPDATE_CTL},
+    {MGS_MOD_ID_FACTORY_CTL,                MOD_ID_FACTORY_CTL},
+    {MGS_MOD_ID_FACTORYSN_CTL,              MOD_ID_FACTORYSN_CTL},
+    {MGS_MOD_ID_PIN_RST_CTL,                MOD_ID_PIN_RST_CTL},
+    {MGS_MOD_ID_POWEROFF_CTL,               MOD_ID_POWEROFF_CTL},
+    {MGS_MOD_ID_FACTORYTEST_CTL,            MOD_ID_FACTORYTEST_CTL},
+    {MGS_MOD_ID_IMUCALIBRATION_CTL,         MOD_ID_IMUCALIBRATION_CTL},
+    {MGS_MOD_ID_FACTORYINFO_CTL,            MOD_ID_FACTORYINFO_CTL},
+    {MGS_MOD_ID_RTC_CTL,                    MOD_ID_RTC_CTL},
+    {MGS_MOD_ID_ALARM_CTL,                  MOD_ID_ALARM_CTL},
+    {MGS_MOD_ID_CHARGEBOARD_FACTORY_CTL,    MOD_ID_CHARGEBOARD_FACTORY_CTL},
+    {MGS_MOD_ID_RESET_SYNC_COUNT_CTL,       MOD_ID_RESET_SYNC_COUNT_CTL},
+    {MGS_MOD_ID_SCREEN_CTL,                 MOD_ID_SCREEN_CTL},
+    {MGS_MOD_ID_UI_POWER_CTL,               MOD_ID_UI_POWER_CTL},
+    {MGS_MOD_ID_UI_FACTORY_CTL,             MOD_ID_UI_FACTORY_CTL},
+    {MGS_MOD_ID_CAN_MOTOR_OTA_CTL,          MOD_ID_CAN_MOTOR_OTA_CTL},
+    {MGS_MOD_ID_RTKBASE_LORA_BACK_CTL,      MOD_ID_RTKBASE_LORA_BACK_CTL},
+    {MGS_MOD_ID_EXTENSION_CTL,              MOD_ID_EXTENSION_CTL},
+    {MGS_MOD_ID_CEC_CTL,                    MOD_ID_CEC_CTL},
+    {MGS_MOD_ID_DEBUGER_OTA_CTL,            MOD_ID_DEBUGER_OTA_CTL},
+    {MGS_MOD_ID_ROBOT_WORK_STATUS,          MOD_ID_ROBOT_WORK_STATUS},
+    {MGS_MOD_ID_RTK_POWER_CTL,              MOD_ID_RTK_POWER_CTL},
+    {MGS_MOD_ID_IMU_CTL,                    MOD_ID_IMU_CTL},
+    {MGS_MOD_ID_IMU_CALIBRATION_CTL,        MOD_ID_IMU_CALIBRATION_CTL},
+    {MGS_MOD_ID_BAT_CAPACITY_CTL,           MOD_ID_BAT_CAPACITY_CTL},
+    {MGS_MOD_ID_RTK_FACTORY_CTL,            MOD_ID_RTK_FACTORY_CTL},
+    {MGS_MOD_ID_MAINBOARD_FACTORY_COMPLETED_CTL, MOD_ID_MAINBOARD_FACTORY_COMPLETED_CTL},
+    {MGS_MOD_ID_FACTORY_DATA_CTL,           MOD_ID_FACTORY_DATA_CTL},
+    {MGS_MOD_ID_FACTORY_MODE_CTL,           MOD_ID_FACTORY_MODE_CTL},
+    {MGS_MOD_ID_COLLISION_CALI_CTL,         MOD_ID_COLLISION_CALI_CTL},
+    {MGS_MOD_ID_MOBILE_LORA_CTL,            MOD_ID_MOBILE_LORA_CTL},
+    {MGS_MOD_ID_BOARD_UI_CTL,               MOD_ID_BOARD_UI_CTL},
+    {MGS_MOD_ID_BOARD_COLLECTOR_CTL,        MOD_ID_BOARD_COLLECTOR_CTL},
+    {MGS_MOD_ID_BOARD_EXTERNPARAM_CTL,      MOD_ID_BOARD_EXTERNPARAM_CTL},
+    {MGS_MOD_ID_BOARD_CUTTERPARAM_CTL,      MOD_ID_BOARD_CUTTERPARAM_CTL},
+    {MGS_MOD_ID_BOARD_UI_BEEP_CTL,          MOD_ID_BOARD_UI_BEEP_CTL},
+    {MGS_MOD_ID_BOARD_UI_LED_CTL,           MOD_ID_BOARD_UI_LED_CTL},
+    {MGS_MOD_ID_MAIN_TO_CUTTER_CTL,         MOD_ID_MAIN_TO_CUTTER_CTL},
+    {MGS_MOD_ID_CUTTER_TO_COLLECT_CTL,      MOD_ID_CUTTER_TO_COLLECT_CTL},
+    {MGS_MOD_ID_LIDAR_CTL,                  MOD_ID_LIDAR_CTL},
+    {MGS_MOD_ID_SN_CTL,                     MOD_ID_SN_CTL},
+    {MGS_MOD_ID_GRASS_COLLECTOR_FACTORY_SN_CTL, MOD_ID_GRASS_COLLECTOR_FACTORY_SN_CTL},
+    {MGS_MOD_ID_GRASS_COLLECTOR_FACTORY_CTL, MOD_ID_GRASS_COLLECTOR_FACTORY_CTL},
+    {MGS_MOD_ID_GET_LIDAR_POINT_CLOUD_CTL,  MOD_ID_GET_LIDAR_POINT_CLOUD_CTL},
+};
+
+} // namespace
+
+uint8_t MgsToCommonModId(uint8_t mgs_id) {
+    for (const auto &p : kDiffIds) {
+        if (p.mgs == mgs_id) {
+            return p.common;
+        }
+    }
+    return mgs_id;
+}
+
+uint8_t CommonToMgsModId(uint8_t common_id) {
+    for (const auto &p : kDiffIds) {
+        if (p.common == common_id) {
+            return p.mgs;
+        }
+    }
+    return common_id;
+}
+
+} // namespace mod_compat
