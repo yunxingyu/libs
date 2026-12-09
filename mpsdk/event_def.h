@@ -1047,6 +1047,11 @@ typedef enum {
     EV_UPDATE_CAN_RIGHT_WHEEL_FIRMWARE,  // 升级右驱动板固件
     EV_FB_LEFT_STEER_MODULE_FACTORY,    // 左舵机组件产测回复(0x1E0), carrier转factory回上位机
     EV_FB_RIGHT_STEER_MODULE_FACTORY,   // 右舵机组件产测回复(0x1E1), carrier转factory回上位机
+
+    // ================================ WEBOTS EVENTS ===========================================
+    EV_WEBOTS_EVENT_START = 20000,// WEBOTS事件开始
+    EV_WEBOTS_EVENT_RESET, // WEBOTS重置事件
+
     // max event id
     EV_MAX
 } EventEnum;
