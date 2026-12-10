@@ -150,8 +150,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_WIFI_AP_CREATE_SUCCESS,                     0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_NETWORK_CONNECTED,                          0, 0, "", ICON(BK_ON, 0, 0, WIFI_ON, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_NETWORK_DISCONNECTED,                       0, 0, "", ICON(0, 0, 0, WIFI_OFF, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_BT_CONNECTED,                               0, 0, "P001", ICON(BK_ON, 0, 0, 0, BLE_ON, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
-    INIT_MAP(EE_ITEM(EV_BT_CONNECTING,                              0, 0, "P002", ICON(0, 0, 0, 0, BLE_BLINK, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_BLINK, RGB_COLOR_GREEN, 100))), // 配对中：氛围灯绿灯闪烁（会话结束由 RgbStateHandler 重导基色恢复）
+    INIT_MAP(EE_ITEM_RGB(EV_BT_CONNECTED,                           0, 0, "P001", ICON(BK_ON, 0, 0, 0, BLE_ON, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_OFF, RGB_COLOR_GREEN, 100))), // 蓝牙连上：绿灯常亮（终止配对绿闪）
+    INIT_MAP(EE_ITEM_RGB(EV_BT_CONNECTING,                          0, 0, "P002", ICON(0, 0, 0, 0, BLE_BLINK, 0), HOLD_NONE, 0, "", RGB_LED_ALL(MOD_RGB_CTL_MODE_BLINK, RGB_COLOR_GREEN, 100))), // 配对中：氛围灯绿灯闪烁（连上由 EV_BT_CONNECTED 切常亮）
     INIT_MAP(EE_ITEM(EV_BT_DISCONNECTED,                            0, 0, "", ICON(0, 0, 0, 0, BLE_OFF, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_4G_CONNECTED,                               0, 0, "", ICON(0, FOUR_G_ON, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_4G_CONNECTING,                              0, 0, "", ICON(0, FOUR_G_BLINK, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
