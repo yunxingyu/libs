@@ -184,6 +184,8 @@ const std::map<EventEnum, UIEventItem> UIEventItemMap = {
     INIT_MAP(EE_ITEM(EV_ONOFF_KEY_LONG_PRESS,                       0, 0, "", ICON(BK_ON, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_HOME_MOW_KEY_LONG_PRESS,                    0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM_RGB(EV_CHILD_LOCK_CHANGE,                          0, 0, "A030", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_CHILD_LOCK)), // 童锁：氛围灯 4 灯全红（提示音在 ui_processor 直接播，这里不配语音/蜂鸣）
+    INIT_MAP(EE_ITEM(EV_PERSON_ALERT_ON,                         0, 2, "A004", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 打边人检告警进入：语音A004(临时借用寻找机器人音)，整个告警周期只响一次；氛围灯红由 MowerLed 标志位驱动
+    INIT_MAP(EE_ITEM(EV_PERSON_ALERT_OFF,                        0, 0, "", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)), // 打边人检告警解除：清标志位，氛围灯回落基色
     INIT_MAP(EE_ITEM(EV_LORA_CONFIGURE_MODE,                        0, 1, "P002", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_SUCCESS,                          0, 2, "P008", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
     INIT_MAP(EE_ITEM(EV_LORA_PAIR_FAIL,                             0, 0, "P009", ICON(0, 0, 0, 0, 0, 0), HOLD_NONE, 0, "", RGB_LED_OFF_INIT)),
