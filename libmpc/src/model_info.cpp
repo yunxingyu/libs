@@ -747,13 +747,13 @@ const BoardUpgradeInfo *GetBoardUpgradeInfo(uint8_t logical_id) {
                 info = {ADDR_ID_LEFT_WHEEL,
                         CanAddr(ModuleType::kLeftWheel, CAN_ADDR_LEFT_WHEEL),
                         MCU_BINS_DRIVE_BOARD_SUBDIR, "drive_board",
-                        MOD_ID_BOARD_FRONT_WHEEL_VERINFO_FB};
+                        MOD_ID_BOARD_LEFT_WHEEL_VERINFO_FB};   // 原复用 0x74
                 return &info;
             case ADDR_ID_RIGHT_WHEEL:
                 info = {ADDR_ID_RIGHT_WHEEL,
                         CanAddr(ModuleType::kRightWheel, CAN_ADDR_RIGHT_WHEEL),
                         MCU_BINS_DRIVE_BOARD_SUBDIR, "drive_board",
-                        MOD_ID_BOARD_RIGHT_STEER_VERINFO_FB};
+                        MOD_ID_BOARD_RIGHT_WHEEL_VERINFO_FB};  // 原复用 0x7E
                 return &info;
             default:
                 return nullptr;
