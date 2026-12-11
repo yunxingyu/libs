@@ -192,6 +192,12 @@ public:
      */
     static bool SetEdgeCutter(int16_t speed);
     /**
+     * @brief 设置打边板灯光（运行时；经 EV_CTRL_EDGE_LED → carrier 转 CAN 0x02D，打边板无应答）
+     * @param color RgbColorType（RGB_COLOR_RED / RGB_COLOR_GREEN 等），effect 固定常亮、bright 100、scene=RGB 直驱
+     * @return true 事件下发成功；false 事件总线发送失败
+     */
+    static bool SetEdgeBoardLight(uint8_t color);
+    /**
      * @brief 控制打边摆臂展开/收回
      * @param cmd 1=展开, 2=收回
      * @return bool 
