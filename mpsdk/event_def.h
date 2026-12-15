@@ -87,6 +87,7 @@ typedef enum {
     EV_CTRL_EDGE_LED_FACTORY,                  // 打边灯光产测控制事件(0x02D, 无回复)
     EV_CTRL_PERIPHERAL_THERMAL_CAL,            // 外设板热标定产测事件(写入/查询, 0xE1)
     EV_PERIPHERAL_THERMAL_CAL_FB,              // 外设板热标定回执事件(0x93 ModThermalCalFb, carrier→factory)
+    EV_CTRL_EDGE_LED,                         // 打边灯光运行时控制事件(0x02D, 无回复，载荷 CanCtrlEdgeBoardLed)
     EV_LBAND_FACTORY_CTL,                      // L-BAND产测开始/停止 [ModLbandFactoryCtl]
     EV_LBAND_FACTORY_RESULT,                   // L-BAND产测结果 [ModLbandFactoryResult]
 
@@ -128,6 +129,8 @@ typedef enum {
     EV_BATTERY_EMPTY,                          // 电池电量空
     EV_KEY_POINT_MOW_START,                    // 当前定点割草按键事件
     EV_CHILD_LOCK_CHANGE,                      // 童锁状态变化(短按home+长按mow3s切换)，data为1字节：0-解除童锁，1-开启童锁
+    EV_PERSON_ALERT_ON,                        // 打边人检告警进入：喇叭提示一次 + 氛围灯红 + 打边灯红（整个告警周期仅一次）
+    EV_PERSON_ALERT_OFF,                       // 打边人检告警解除：氛围灯回落基色、打边灯回绿
 
     // iot
     EV_IOT_EVENT_START = 1300,

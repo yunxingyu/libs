@@ -311,6 +311,15 @@ bool CarrierIo::SetEdgeCutter(int16_t speed) {
     return 0;
 }
 
+bool CarrierIo::SetEdgeBoardLight(uint8_t color) {
+    CanCtrlEdgeBoardLed led_ctl{};
+    led_ctl.effect = 1;                       // 常亮
+    led_ctl.color = color;                    // RgbColorType
+    led_ctl.bright = 100;
+    led_ctl.scene = CAN_EDGE_LED_SCENE_RGB;   // RGB 直驱
+    return evb.SendEvent(EV_CTRL_EDGE_LED, &led_ctl, sizeof(led_ctl));
+}
+
 bool CarrierIo::SetEdgeCutterArm(int16_t cmd) {
     uint8_t event_buf[sizeof(uint8_t) + sizeof(CanCtrlEdgeBoard)] = {0};
     event_buf[0] = MOD_ID_EDGE_CTL;
