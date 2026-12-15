@@ -963,6 +963,10 @@ typedef enum {
     EV_FACTORY_NRTK_STOP,                     // 停止采集
     EV_FACTORY_NRTK_START_RESULT,             // 冷启动指令写入结果，uint8_t
     EV_FACTORY_NRTK_GGA,                      // 已校验 GGA，FctNrtkGgaSample
+    EV_PCBA_UART_CHECK,                       // 短接回环请求：uint8_t 端口号 2/3/7
+    EV_PCBA_UART_RESULT,                      // 短接回环结果：[端口号, 成功标志]
+    EV_PCBA_CAN_TX,                           // CAN 测试帧发送请求：uint8_t 序号
+    EV_PCBA_CAN_TX_RESULT,                    // CAN 测试帧发送结果：[序号, 成功标志]
     EV_FACTORY_EVENT_END,                      // 工厂事件结束
     // ================================ MONITOR EVENTS ===========================================
     EV_MONITOR_EVENT_START = 9000,             // monitor事件开始
