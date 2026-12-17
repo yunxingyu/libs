@@ -88,6 +88,8 @@ typedef enum {
     EV_CTRL_PERIPHERAL_THERMAL_CAL,            // 外设板热标定产测事件(写入/查询, 0xE1)
     EV_PERIPHERAL_THERMAL_CAL_FB,              // 外设板热标定回执事件(0x93 ModThermalCalFb, carrier→factory)
     EV_CTRL_EDGE_LED,                         // 打边灯光运行时控制事件(0x02D, 无回复，载荷 CanCtrlEdgeBoardLed)
+    EV_LBAND_FACTORY_CTL,                      // L-BAND产测开始/停止 [ModLbandFactoryCtl]
+    EV_LBAND_FACTORY_RESULT,                   // L-BAND产测结果 [ModLbandFactoryResult]
 
     // ui
     EV_UI_EVENT_START = 1200,
