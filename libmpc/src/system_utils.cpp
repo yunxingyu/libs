@@ -202,7 +202,7 @@ bool SystemUtils::CheckAppSingleton(const char* lock_file) {
     pid_t pid;
     char buf[128];
     struct flock lock;
-    fd = open(lock_file, O_RDWR | O_CREAT, 0666);
+    fd = open(lock_file, O_RDWR | O_CREAT | O_CLOEXEC, 0666);
     if(fd < 0) {
         return false;
     }
