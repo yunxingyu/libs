@@ -88,6 +88,19 @@ class ShmSensorQueue {
      */
     int32_t PopEncodeData(void *data);
 
+    /**
+     * @brief 获取指定 resize 摄像头队列的累计丢帧数
+     *        （读者落后、生产者覆盖最旧帧时增长，用于观测采集侧丢帧）
+     */
+    int64_t GetCameraLossCount(uint8_t resize_type) {
+        for (auto &q : camera_shm_queues_) {
+            if (q.type == CAMERA_SENSOR && q.resize == resize_type && q.shm != nullptr) {
+                return q.shm->GetLossCount();
+            }
+        }
+        return 0;
+    }
+
  private:
     struct CameraQueueShm {
         SENSOR_TYPE type;
