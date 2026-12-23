@@ -519,7 +519,7 @@ bool SystemResInfo::GetWifiRssi(void) {
 }
 
 bool SystemResInfo::FourGStart(void) {
-    four_g_fd_ = open(LTE_SERIAL_PORT, O_RDWR | O_NOCTTY);
+    four_g_fd_ = open(LTE_SERIAL_PORT, O_RDWR | O_NOCTTY | O_CLOEXEC);
     if (four_g_fd_ < 0) {
         LOGE("Open %s failed", LTE_SERIAL_PORT);
         return false;
